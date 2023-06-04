@@ -8,7 +8,7 @@
           :style="`background-color: ${account.iconColor}`"
         >
           <img
-            :src="'assets/colorables/accounting.png' ?? account.iconPath"
+            :src="'/' + ('assets/colorables/accounting.png' ?? account.iconPath)"
             class="cursor-pointer"
             alt="account_image"
           />
