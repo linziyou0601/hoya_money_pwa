@@ -6,9 +6,7 @@
       </div>
 
       <div class="col m-0 p-0">
-        <div class="container-fluid d-flex flex-column p-0 h-100">
-          <slot />
-        </div>
+        <slot />
       </div>
     </div>
   </div>
