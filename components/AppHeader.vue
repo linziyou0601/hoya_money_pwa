@@ -11,7 +11,7 @@
               <font-awesome-icon
                 class="mx-auto cursor-pointer"
                 :icon="['fas', 'language']"
-                @click="showChooseLanguageModal = true"
+                @click="showChooseLanguageModal"
               />
             </client-only>
           </div>
@@ -20,7 +20,7 @@
               <font-awesome-icon
                 class="mx-auto cursor-pointer"
                 :icon="['fas', 'palette']"
-                @click="showChooseThemeModal = true"
+                @click="showChooseThemeModal"
               />
             </client-only>
           </div>
@@ -28,26 +28,9 @@
       </div>
     </nav>
 
-    <!-- ChooseLanguageModal -->
-    <div v-if="showChooseLanguageModal">
-      <ChoiceModal
-        :icon="['fas', 'language']"
-        :title="$t('dialog_title.choose_language')"
-        :items="localeItems"
-        @item-selected="onLanguageSelected"
-        @close-modal="closeChooseLanguageModal"
-      />
-    </div>
-
-    <!-- ChooseThemeModal -->
-    <div v-if="showChooseThemeModal">
-      <ChoiceModal
-        :icon="['fas', 'palette']"
-        :title="$t('dialog_title.choose_theme')"
-        :items="themeItems"
-        @item-selected="onThemeSelected"
-        @close-modal="closeChooseThemeModal"
-      />
+    <!-- ChooseModal -->
+    <div v-if="showChooseModal">
+      <ChoiceModal :modalData="choiceModalData" />
     </div>
   </header>
 </template>
@@ -56,38 +39,56 @@
 import localeList from "~/assets/locales.json";
 import themeList from "~/assets/themes.json";
 
+import ChoiceModalData from "~/models/choice_modal_data";
 import ChoiceItem from "~/models/choice_item";
 import LocaleItem from "~/models/locale_item";
 
 import { useI18n } from "vue-i18n";
-
 const { locale, t } = useI18n();
+
 const colorMode = useColorMode();
 
-// -------------------- Choose Language Modal --------------------
-const showChooseLanguageModal = ref(false);
+// -------------------- Choose Data List --------------------
 const localeItems: LocaleItem[] = localeList;
-const onLanguageSelected = (item: ChoiceItem) => {
-  locale.value = (item as LocaleItem).localeValue;
-  showChooseLanguageModal.value = false;
-};
-const closeChooseLanguageModal = () => {
-  showChooseLanguageModal.value = false;
-};
-
-// -------------------- Choose Theme Modal --------------------
-const showChooseThemeModal = ref(false);
 const themeItems: ChoiceItem[] = themeList.map((theme) => {
   return {
     text: t(theme.text),
     value: theme.value,
   };
 });
+
+// -------------------- Choose Modal --------------------
+const choiceModalData = reactive(new ChoiceModalData());
+const showChooseModal = ref(false);
+const closeChooseModal = () => {
+  showChooseModal.value = false;
+};
+const onLanguageSelected = (item: ChoiceItem) => {
+  locale.value = (item as LocaleItem).localeValue;
+  showChooseModal.value = false;
+};
 const onThemeSelected = (item: ChoiceItem) => {
   colorMode.preference = item.value ?? "system";
-  showChooseThemeModal.value = false;
+  showChooseModal.value = false;
 };
-const closeChooseThemeModal = () => {
-  showChooseThemeModal.value = false;
-};
+
+// -------------------- Open Choose Modal --------------------
+const showChooseLanguageModal = () => {
+  choiceModalData.icon = ["fas", "language"];
+  choiceModalData.title = t("dialog_title.choose_language");
+  choiceModalData.items = localeItems;
+  choiceModalData.onItemSelected = onLanguageSelected;
+  choiceModalData.onModalClose = closeChooseModal;
+  choiceModalData.searches = "";
+  showChooseModal.value = true;
+}
+const showChooseThemeModal = () => {
+  choiceModalData.icon = ["fas", "palette"];
+  choiceModalData.title = t("dialog_title.choose_theme");
+  choiceModalData.items = themeItems;
+  choiceModalData.onItemSelected = onThemeSelected;
+  choiceModalData.onModalClose = closeChooseModal;
+  choiceModalData.searches = "";
+  showChooseModal.value = true;
+}
 </script>

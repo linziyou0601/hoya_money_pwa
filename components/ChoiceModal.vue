@@ -6,40 +6,56 @@
     role="dialog"
   >
     <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content content-bg-color-lighten">
+      <div class="modal-content content-bg-color">
         <div class="modal-body">
-          <!-- Avatar Icon -->
-          <div v-if="icon" class="avatar-icon dialog-icon-style">
-            <client-only>
-              <font-awesome-icon class="mx-auto" :icon="icon" />
-            </client-only>
+          <!-- Header -->
+          <div class="row">
+            <!-- Avatar Icon -->
+            <div v-if="modalData.icon" class="avatar-icon dialog-icon-style">
+              <client-only>
+                <font-awesome-icon class="mx-auto" :icon="modalData.icon" />
+              </client-only>
+            </div>
+
+            <!-- Modal Header -->
+            <h5 class="modal-title text-center fw-900 mb-3">
+              {{ modalData.title }}
+            </h5>
           </div>
 
-          <!-- Modal Header -->
-          <h5 class="modal-title text-center fw-900 mb-3">{{ title }}</h5>
-
           <!-- Modal body -->
-          <div
-            v-for="item in items"
-            :key="item.value"
-            class="d-grid gap-2 mb-2"
-          >
-            <button
-              class="btn btn-dialog-primary fw-700"
-              @click="onClick(item)"
+          <div id="items-panel" class="row ios-scrollbar">
+            <div class="mb-3">
+              <!--search input-->
+              <input type="text" class="search-input" :placeholder="$t('title.search')" v-model="modalData.searches" />
+            </div>
+            <div
+              v-for="item in modalData.filteredItems()"
+              :key="item.value"
+              class="d-grid gap-2 mb-2"
             >
-              {{ item.text }}
-            </button>
+              <button
+                class="btn btn-dialog-primary fw-700"
+                @click="modalData.onItemSelected(item)"
+              >
+                {{ item.text }}
+              </button>
+            </div>
           </div>
 
           <!-- Close Button -->
-          <div class="cursor-pointer close-btn mt-3" @click="onClose()">
-            <client-only>
-              <font-awesome-icon
-                class="mx-auto cursor-pointer"
-                :icon="['fas', 'xmark']"
-              />
-            </client-only>
+          <div class="row">
+            <div
+              class="cursor-pointer close-btn mt-3"
+              @click="modalData.onModalClose()"
+            >
+              <client-only>
+                <font-awesome-icon
+                  class="mx-auto cursor-pointer"
+                  :icon="['fas', 'xmark']"
+                />
+              </client-only>
+            </div>
           </div>
         </div>
       </div>
@@ -49,34 +65,21 @@
 </template>
 
 <script lang="ts" setup>
-import ChoiceItem from '~/models/choice_item';
+import ChoiceModalData from "~/models/choice_modal_data";
 
 const props = defineProps({
-  icon: {
-    type: Array as () => string[],
-    required: false,
-  },
-  title: {
-    type: String,
-    required: false,
-  },
-  items: {
-    type: Array as () => ChoiceItem[],
+  modalData: {
+    type: ChoiceModalData,
     required: true,
   },
 });
-
-const emit = defineEmits(["item-selected", "close-modal"]);
-
-const onClick = (item: ChoiceItem) => {
-  emit("item-selected", item);
-};
-const onClose = () => {
-  emit("close-modal");
-};
 </script>
 
 <style lang="scss" scoped>
+#items-panel {
+  max-height: 50dvh;
+  overflow-y: auto;
+}
 .modal-content {
   border: none;
   border-radius: 1.5rem;

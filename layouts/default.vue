@@ -19,6 +19,22 @@ body {
     sans-serif;
 }
 
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+  background: #171C24;
+  border-radius: 4px;
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+  background: #0E1115;
+  border-radius: 4px;
+}
+
 .vh-100 {
   height: 100dvh !important;
 }
@@ -173,7 +189,7 @@ body {
     }
 
     .btn-dialog-primary {
-      background-color: map-get($colors, content-background) !important;
+      background-color: map-get($colors, content-background-lighten) !important;
       color: map-get($colors, primary) !important;
       border: none;
 
@@ -182,6 +198,22 @@ body {
           $colors,
           content-background-lighten-hover
         ) !important;
+      }
+    }
+
+    .search-input {
+      width: 100%;
+      height: 2.5rem;
+      border-radius: 1.25rem;
+      border: none;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 500;
+      background-color: map-get($colors, card-background) !important;
+      color: map-get($colors, gray-text) !important;
+
+      &:focus {
+        outline: none;
       }
     }
   }

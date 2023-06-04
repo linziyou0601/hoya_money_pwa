@@ -23,7 +23,7 @@
     <div class="row mb-3 align-items-center justify-content-center">
       <div class="col-auto px-1">
         <div class="fs-h6 lh-5 fw-500">{{ $t("title.balance") }}</div>
-        <div class="fs-h5 lh-5 fw-700 cursor-pointer">
+        <div class="fs-h5 lh-5 fw-700 cursor-pointer" @click="showChooseCurrencyModal">
           {{ account.currency }}
         </div>
       </div>
@@ -43,11 +43,25 @@
         :placeholder="$t('title.input_comment_here')"
       />
     </div>
+
+  
+    <!-- ChooseModal -->
+    <div v-if="showChooseModal">
+      <ChoiceModal :modalData="choiceModalData" />
+    </div>
   </div>
 </template>
 
 <script lang="ts" setup>
+import currencyMap from "~/assets/currencies.json";
+
 import Account from "~/models/account";
+import ChoiceModalData from "~/models/choice_modal_data";
+import ChoiceItem from "~/models/choice_item";
+import CurrencyItem from "~/models/currency_item";
+
+import { useI18n } from "vue-i18n";
+const { locale, t } = useI18n();
 
 const props = defineProps({
   account: {
@@ -64,6 +78,48 @@ const adjustHeight = () => {
   el.style.height = "auto";
   el.style.height = `${Math.min(el.scrollHeight, 300)}px`;
 };
+
+// -------------------- Choose Data List --------------------
+const currencyItems: CurrencyItem[] = Object.entries(currencyMap).map(
+  ([key, value]) => {
+    const currencyI18n = locale.value === "en" 
+        ? value.en : locale.value === "zh-CN"
+        ? value.zh_CN : value.zh_TW; 
+    return {
+      text: `${value.emoji} ${key} - ${currencyI18n}`,
+      value: key,
+      symbol: value.symbol,
+      symbol_native: value.symbol_native,
+      code: value.code,
+      emoji: value.emoji,
+      en: value.en,
+      zh_CN: value.zh_CN,
+      zh_TW: value.zh_TW,
+    };
+  }
+);
+
+// -------------------- Choose Modal --------------------
+const choiceModalData = reactive(new ChoiceModalData());
+const showChooseModal = ref(false);
+const closeChooseModal = () => {
+  showChooseModal.value = false;
+};
+const onCurrencySelected = (item: ChoiceItem) => {
+  props.account.currency = item.value ?? props.account.currency;
+  showChooseModal.value = false;
+};
+
+// -------------------- Open Choose Modal --------------------
+const showChooseCurrencyModal = () => {
+  choiceModalData.icon = ["fas", "dollar-sign"];
+  choiceModalData.title = t("dialog_title.choose_currency");
+  choiceModalData.items = currencyItems;
+  choiceModalData.onItemSelected = onCurrencySelected;
+  choiceModalData.onModalClose = closeChooseModal;
+  choiceModalData.searches = "";
+  showChooseModal.value = true;
+}
 </script>
 
 <style lang="scss" scoped>

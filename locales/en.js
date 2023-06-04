@@ -10,6 +10,7 @@ export default {
     dialog_title: {
         choose_language: "Choose Language",
         choose_theme: "Choose Theme",
+        choose_currency: "Choose Currency",
     },
     theme: {
         system: "System",
@@ -21,6 +22,7 @@ export default {
         edit_account: "Edit Account",
     },
     title: {
+        search: "Search",
         balance: "Balance",
         input_comment_here: "#Input comment here",
     }

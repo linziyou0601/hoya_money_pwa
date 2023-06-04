@@ -52,9 +52,10 @@ $color-theme: (
         error: #F03738,
         success: #00E676,
         title-text: #1B4F71,
+        gray-text: #7E7E7E,
         content-background: #E2E7ED,
-        content-background-lighten: #FFFFFF,
-        content-background-lighten-hover: #d3d9e2,
+        content-background-lighten: #d3d9e2,
+        content-background-lighten-hover: #c6d1df,
         content-text: #151B23,
         background-shadow: rgba(48, 48, 48, 0.3),
         bottom-nav-bar-color: #FFFFFF,
@@ -62,6 +63,7 @@ $color-theme: (
         bottom-nav-bar-icon-unselected: #CCC,
         bottom-nav-bar-icon-selected: #1B4F71,
         bottom-nav-bar-icon-selected-background: #1b4f7140,
+        card-background: #FFFFFF,
     ),
 
     // Dark Mode
@@ -74,9 +76,10 @@ $color-theme: (
         error: #F03738,
         success: #00E676,
         title-text: #F5FCF9,
+        gray-text: #7E7E7E,
         content-background: #151B23,
-        content-background-lighten: #1c232e,
-        content-background-lighten-hover: #0f141c,
+        content-background-lighten: #10151c,
+        content-background-lighten-hover: #0d1016,
         content-text: #F5FCF9,
         background-shadow: #1f374799,
         bottom-nav-bar-color: #151B23,
@@ -84,5 +87,6 @@ $color-theme: (
         bottom-nav-bar-icon-unselected: #CCC,
         bottom-nav-bar-icon-selected: #2DA8CF,
         bottom-nav-bar-icon-selected-background: #2DA8CF40,
+        card-background: #0d1117,
     )
 );
