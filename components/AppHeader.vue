@@ -2,11 +2,11 @@
   <header class="px-0">
     <nav class="navbar navbar-expand-sm background-shadow">
       <div class="container-fluid justify-content-between">
-        <div class="pagetitle text-title">
+        <div class="text-title fs-h3 fw-700">
           {{ $t(['navlink', $route.name].join('.')) }}
         </div>
         <div class="d-flex flex-row">
-          <div class="icon-btn mx-2">
+          <div class="fs-h4 mx-2">
             <client-only>
               <font-awesome-icon
                 class="mx-auto cursor-pointer"
@@ -15,7 +15,7 @@
               />
             </client-only>
           </div>
-          <div class="icon-btn mx-2">
+          <div class="fs-h4 mx-2">
             <client-only>
               <font-awesome-icon
                 class="mx-auto cursor-pointer"
@@ -68,6 +68,7 @@ const showChooseLanguageModal = ref(false);
 const localeItems: LocaleItem[] = localeList;
 const onLanguageSelected = (item: ChoiceItem) => {
   locale.value = (item as LocaleItem).localeValue;
+  showChooseLanguageModal.value = false;
 };
 const closeChooseLanguageModal = () => {
   showChooseLanguageModal.value = false;
@@ -83,18 +84,9 @@ const themeItems: ChoiceItem[] = themeList.map((theme) => {
 });
 const onThemeSelected = (item: ChoiceItem) => {
   colorMode.preference = item.value ?? "system";
+  showChooseThemeModal.value = false;
 };
 const closeChooseThemeModal = () => {
   showChooseThemeModal.value = false;
 };
 </script>
-
-<style lang="scss" scoped>
-.pagetitle {
-  font-size: 1.3rem;
-  font-weight: 700;
-}
-.icon-btn {
-  font-size: 1.3rem;
-}
-</style>

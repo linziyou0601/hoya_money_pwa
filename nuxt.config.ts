@@ -20,15 +20,15 @@ export default defineNuxtConfig({
     // Keys within public are also exposed client-side
     public: {
       // API
-      API_BASE: '/api',
+      API_BASE: process.env.API_BASE,
       // Firebase
-      FIREBASE_API_KEY: 'AIzaSyDhCmc54xwIaYCd4J2gPutqoxSXOe3jvA8',
-      FIREBASE_AUTH_DOMAIN: 'hoya-money-app.firebaseapp.com',
-      FIREBASE_PROJECT_ID: 'hoya-money-app',
-      FIREBASE_STORAGE_BUCKET: 'hoya-money-app.appspot.com',
-      FIREBASE_MESSAGING_SENDER_ID: '55412143228',
-      FIREBASE_APP_ID: '1:55412143228:web:6c08473e1f404efe1bc5f9',
-      FIREBASE_MEASUREMENT_ID: 'G-JB11T8GDCP',
+      FIREBASE_API_KEY: process.env.FIREBASE_API_KEY,
+      FIREBASE_AUTH_DOMAIN: process.env.FIREBASE_AUTH_DOMAIN,
+      FIREBASE_PROJECT_ID: process.env.FIREBASE_PROJECT_ID,
+      FIREBASE_STORAGE_BUCKET: process.env.FIREBASE_STORAGE_BUCKET,
+      FIREBASE_MESSAGING_SENDER_ID: process.env.FIREBASE_MESSAGING_SENDER_ID,
+      FIREBASE_APP_ID: process.env.FIREBASE_APP_ID,
+      FIREBASE_MEASUREMENT_ID: process.env.FIREBASE_MEASUREMENT_ID,
     }
   },
   modules: [

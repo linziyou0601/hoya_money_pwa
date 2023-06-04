@@ -11,10 +11,7 @@
           <!-- Avatar Icon -->
           <div v-if="icon" class="avatar-icon dialog-icon-style">
             <client-only>
-              <font-awesome-icon
-                class="mx-auto"
-                :icon="icon"
-              />
+              <font-awesome-icon class="mx-auto" :icon="icon" />
             </client-only>
           </div>
 
@@ -22,8 +19,15 @@
           <h5 class="modal-title text-center fw-900 mb-3">{{ title }}</h5>
 
           <!-- Modal body -->
-          <div v-for="item in items" :key="item.value" class="d-grid gap-2 mb-2">
-            <button class="btn btn-dialog-primary fw-700" @click="onClick(item)">
+          <div
+            v-for="item in items"
+            :key="item.value"
+            class="d-grid gap-2 mb-2"
+          >
+            <button
+              class="btn btn-dialog-primary fw-700"
+              @click="onClick(item)"
+            >
               {{ item.text }}
             </button>
           </div>
@@ -65,7 +69,6 @@ const props = defineProps({
 const emit = defineEmits(["item-selected", "close-modal"]);
 
 const onClick = (item: ChoiceItem) => {
-  emit("close-modal");
   emit("item-selected", item);
 };
 const onClose = () => {
@@ -92,11 +95,11 @@ const onClose = () => {
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  border: 1px solid #AAA;
+  border: 1px solid #aaa;
   display: flex;
   justify-content: center;
   align-items: center;
   margin: 0 auto;
-  color: #AAA;
+  color: #aaa;
 }
 </style>

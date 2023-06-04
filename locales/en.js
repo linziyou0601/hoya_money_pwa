@@ -15,5 +15,9 @@ export default {
         system: "System",
         light: "Light",
         dark: "Dark",
+    },
+    function: {
+        create_account: "Create Account",
+        edit_account: "Edit Account",
     }
 }

@@ -33,6 +33,25 @@ body {
   height: 100dvh !important;
 }
 
+.fs-h1 {
+  font-size: 3rem;
+}
+.fs-h2 {
+  font-size: 2rem;
+}
+.fs-h3 {
+  font-size: 1.5rem;
+}
+.fs-h4 {
+  font-size: 1.25rem;
+}
+.fs-h5 {
+  font-size: 1rem;
+}
+.fs-h6 {
+  font-size: 0.75rem;
+}
+
 .fw-900 {
   font-weight: 900;
 }

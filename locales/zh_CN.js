@@ -15,5 +15,9 @@ export default {
         system: "系统预设",
         light: "明亮",
         dark: "深色",
+    },
+    function: {
+        create_account: "新增帐户",
+        edit_account: "编辑帐户",
     }
 }
