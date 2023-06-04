@@ -19,5 +19,9 @@ export default {
     function: {
         create_account: "新增帳戶",
         edit_account: "編輯帳戶",
+    },
+    title: {
+        balance: "餘額",
+        input_comment_here: "#在此輸入備註",
     }
 }

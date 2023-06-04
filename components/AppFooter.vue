@@ -44,6 +44,3 @@ const iconOfHomeRoute = (routeName: string) => {
 
 const pages = ref(bottomMenus);
 </script>
-
-<style scoped>
-</style>

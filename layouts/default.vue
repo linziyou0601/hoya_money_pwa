@@ -13,16 +13,6 @@
 </template>
 
 <style lang="scss">
-.page-enter-active,
-.page-leave-active {
-  transition: all 0.4s;
-}
-.page-enter-from,
-.page-leave-to {
-  opacity: 0;
-  filter: blur(1rem);
-}
-
 body {
   font-family: SweiGothicCJKtc, system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue",
@@ -33,11 +23,30 @@ body {
   height: 100dvh !important;
 }
 
+.lh-1 {
+  line-height: 3rem;
+}
+.lh-2 {
+  line-height: 2.5rem;
+}
+.lh-3 {
+  line-height: 1.5rem;
+}
+.lh-4 {
+  line-height: 1.25rem;
+}
+.lh-5 {
+  line-height: 1rem;
+}
+.lh-6 {
+  line-height: 0.75rem;
+}
+
 .fs-h1 {
   font-size: 3rem;
 }
 .fs-h2 {
-  font-size: 2rem;
+  font-size: 2.5rem;
 }
 .fs-h3 {
   font-size: 1.5rem;

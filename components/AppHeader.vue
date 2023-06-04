@@ -56,8 +56,9 @@
 import localeList from "~/assets/locales.json";
 import themeList from "~/assets/themes.json";
 
-import { ChoiceItem } from "~/types/choice_item";
-import { LocaleItem } from "~/types/locale_item";
+import ChoiceItem from "~/models/choice_item";
+import LocaleItem from "~/models/locale_item";
+
 import { useI18n } from "vue-i18n";
 
 const { locale, t } = useI18n();

@@ -19,5 +19,9 @@ export default {
     function: {
         create_account: "Create Account",
         edit_account: "Edit Account",
+    },
+    title: {
+        balance: "Balance",
+        input_comment_here: "#Input comment here",
     }
 }

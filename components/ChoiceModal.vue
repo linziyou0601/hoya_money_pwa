@@ -49,7 +49,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ChoiceItem } from "~/types/choice_item";
+import ChoiceItem from '~/models/choice_item';
 
 const props = defineProps({
   icon: {
@@ -76,7 +76,7 @@ const onClose = () => {
 };
 </script>
 
-<style lang='scss' scoped>
+<style lang="scss" scoped>
 .modal-content {
   border: none;
   border-radius: 1.5rem;

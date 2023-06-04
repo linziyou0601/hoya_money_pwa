@@ -8,7 +8,7 @@
     <!-- Content -->
     <div class="row flex-grow-1 m-0 p-2">
       <div>
-        <h1>Hello World {{ content }}</h1>
+        <h1>Hello World {{ currentAccount.name }}</h1>
         <AppAlert> This is an auto-imported component. </AppAlert>
 
         Counter: {{ counter }}
@@ -23,18 +23,17 @@
       <AppFooter />
     </div>
 
-    <!-- CreateEditiableAccountModal -->
+    <!-- EditiableAccountModal -->
     <div v-if="showEditiableAccountModal">
       <EditableModal
         :title="$t('function.create_account')"
         :deleteBtn="false"
-        @submit="closeEditiableAccountModal"
-        @delete="closeEditiableAccountModal"
+        @submit="doSubmitCurrentAccount"
+        @delete="doDeleteCurrentAccount"
         @close-modal="closeEditiableAccountModal"
       >
         <EditableAccount
-          :content="content"
-          @update-content="content = $event.target.value"
+          :account="currentAccount"
         />
       </EditableModal>
     </div>
@@ -42,23 +41,27 @@
 </template>
 
 <script lang="ts" setup>
+import Account from "~/models/account";
 const counter = useState("counter", () => Math.round(Math.random() * 1000));
 const { useApiPost } = useApi();
 
 // 取得所有帳戶
-const account = ref(null);
+const accounts: Account[] = reactive([]);
 const result = await useApiPost("/account/get_all", {});
 if (!result.message) {
-  account.value = result.data;
+  console.log(result.data)
+  accounts.length = 0;
+  accounts.push(...result.data);
 }
 
-// 建立帳戶
-const content = ref("");
+// 建立/編輯帳戶
+const currentAccount = reactive<Account>(new Account());
 const showEditiableAccountModal = ref(false);
-const submitEditiableAccountModal = () => {
+const doSubmitCurrentAccount = () => {
   showEditiableAccountModal.value = false;
+  console.log(currentAccount)
 };
-const deleteEditiableAccountModal = () => {
+const doDeleteCurrentAccount = () => {
   showEditiableAccountModal.value = false;
 };
 const closeEditiableAccountModal = () => {

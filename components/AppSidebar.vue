@@ -6,7 +6,7 @@
         class="d-flex justify-content-center align-items-center text-decoration-none text-primary"
         aria-current="page"
       >
-        <img src="/images/icon.png" class="mx-2" height="30" />
+        <img src="assets/icon.png" class="mx-2" height="30" />
         <span class="fs-4 fw-700 mx-2">{{ $t("app_name") }}</span>
       </NuxtLink>
     </div>

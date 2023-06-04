@@ -10,7 +10,6 @@ export default defineNuxtConfig({
         { rel: 'script', href: 'https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css', crossorigin: 'anonymous' }
       ],
     },
-    pageTransition: { name: 'page', mode: 'out-in' }
   },
   css: [
     '@fortawesome/fontawesome-svg-core/styles.css'

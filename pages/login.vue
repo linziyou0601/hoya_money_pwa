@@ -18,7 +18,7 @@
   </div>
 </template>
   
-<script lang='ts' setup>
+<script lang="ts" setup>
 const { signInWithGoogle, signOutUser } = useFirebaseAuth();
 const { useFirebaseUser } = useStates();
 const firebaseUser = useFirebaseUser();

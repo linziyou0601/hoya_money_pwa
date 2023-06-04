@@ -1,5 +1,4 @@
-import { e } from "ofetch/dist/error-04138797";
-import { ApiData } from "~/types/api_data";
+import ApiData from "~/models/api_data";
 
 export default function () {
     const config = useRuntimeConfig();
