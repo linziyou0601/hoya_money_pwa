@@ -1,0 +1,14 @@
+[
+    {
+        "text": "theme.system",
+        "value": "system"
+    },
+    {
+        "text": "theme.light",
+        "value": "light"
+    },
+    {
+        "text": "theme.dark",
+        "value": "dark"
+    }
+]

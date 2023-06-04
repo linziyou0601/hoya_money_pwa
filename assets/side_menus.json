@@ -1,0 +1,47 @@
+{
+    "overview": {
+        "i18n": "navlink.index",
+        "path": "/",
+        "routeName": "index",
+        "icon": [
+            "fas",
+            "user"
+        ]
+    },
+    "project": {
+        "i18n": "navlink.project",
+        "path": "/project",
+        "routeName": "project",
+        "icon": [
+            "fas",
+            "wallet"
+        ]
+    },
+    "home": {
+        "i18n": "navlink.home",
+        "path": "/home",
+        "routeName": "home",
+        "icon": [
+            "fas",
+            "feather-pointed"
+        ]
+    },
+    "chart": {
+        "i18n": "navlink.chart",
+        "path": "/chart",
+        "routeName": "chart",
+        "icon": [
+            "fas",
+            "chart-pie"
+        ]
+    },
+    "setting": {
+        "i18n": "navlink.setting",
+        "path": "/setting",
+        "routeName": "setting",
+        "icon": [
+            "fas",
+            "bars"
+        ]
+    }
+}

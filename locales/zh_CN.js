@@ -1,0 +1,19 @@
+export default {
+    app_name: "Hoya记帐",
+    navlink: {
+        index: "个人总览",
+        project: "专案及预算",
+        home: "纪录",
+        chart: "统计资料",
+        setting: "设置",
+    },
+    dialog_title: {
+        choose_language: "选择语言",
+        choose_theme: "选择主题",
+    },
+    theme: {
+        system: "系统预设",
+        light: "明亮",
+        dark: "深色",
+    }
+}

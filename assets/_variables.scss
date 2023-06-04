@@ -1,0 +1,88 @@
+@font-face {
+    font-family: SweiGothicCJKtc;
+    src: url(https://cdn.jsdelivr.net/gh/max32002/swei-gothic@2.129/WebFont/CJK%20TC/SweiGothicCJKtc-Thin.woff2) format(woff2),
+         url(https://cdn.jsdelivr.net/gh/max32002/swei-gothic@2.129/WebFont/CJK%20TC/SweiGothicCJKtc-Thin.woff) format(woff);
+    font-weight: 100;
+}
+@font-face {
+    font-family: SweiGothicCJKtc;
+    src: url(https://cdn.jsdelivr.net/gh/max32002/swei-gothic@2.129/WebFont/CJK%20TC/SweiGothicCJKtc-Light.woff2) format(woff2),
+         url(https://cdn.jsdelivr.net/gh/max32002/swei-gothic@2.129/WebFont/CJK%20TC/SweiGothicCJKtc-Light.woff) format(woff);
+    font-weight: 200;
+}
+@font-face {
+    font-family: SweiGothicCJKtc;
+    src: url(https://cdn.jsdelivr.net/gh/max32002/swei-gothic@2.129/WebFont/CJK%20TC/SweiGothicCJKtc-DemiLight.woff2) format(woff2),
+         url(https://cdn.jsdelivr.net/gh/max32002/swei-gothic@2.129/WebFont/CJK%20TC/SweiGothicCJKtc-DemiLight.woff) format(woff);
+    font-weight: 300;
+}
+@font-face {
+    font-family: SweiGothicCJKtc;
+    src: url(https://cdn.jsdelivr.net/gh/max32002/swei-gothic@2.129/WebFont/CJK%20TC/SweiGothicCJKtc-Regular.woff2) format(woff2),
+         url(https://cdn.jsdelivr.net/gh/max32002/swei-gothic@2.129/WebFont/CJK%20TC/SweiGothicCJKtc-Regular.woff) format(woff);
+    font-weight: 400;
+}
+@font-face {
+    font-family: SweiGothicCJKtc;
+    src: url(https://cdn.jsdelivr.net/gh/max32002/swei-gothic@2.129/WebFont/CJK%20TC/SweiGothicCJKtc-Medium.woff2) format(woff2),
+         url(https://cdn.jsdelivr.net/gh/max32002/swei-gothic@2.129/WebFont/CJK%20TC/SweiGothicCJKtc-Medium.woff) format(woff);
+    font-weight: 500;
+}
+@font-face {
+    font-family: SweiGothicCJKtc;
+    src: url(https://cdn.jsdelivr.net/gh/max32002/swei-gothic@2.129/WebFont/CJK%20TC/SweiGothicCJKtc-Bold.woff2) format(woff2),
+         url(https://cdn.jsdelivr.net/gh/max32002/swei-gothic@2.129/WebFont/CJK%20TC/SweiGothicCJKtc-Bold.woff) format(woff);
+    font-weight: 700;
+}
+@font-face {
+    font-family: SweiGothicCJKtc;
+    src: url(https://cdn.jsdelivr.net/gh/max32002/swei-gothic@2.129/WebFont/CJK%20TC/SweiGothicCJKtc-Black.woff2) format(woff2),
+         url(https://cdn.jsdelivr.net/gh/max32002/swei-gothic@2.129/WebFont/CJK%20TC/SweiGothicCJKtc-Black.woff) format(woff);
+    font-weight: 900;
+}
+
+$color-theme: (
+    // Light Mode (Default)
+    light: (
+        primary: #1B4F71,
+        accent: #E2E7ED,
+        secondary: #FE9901,
+        info: #26A69A,
+        warning: #F3BB1C,
+        error: #F03738,
+        success: #00E676,
+        title-text: #1B4F71,
+        content-background: #E2E7ED,
+        content-background-lighten: #FFFFFF,
+        content-background-lighten-hover: #d3d9e2,
+        content-text: #151B23,
+        background-shadow: rgba(48, 48, 48, 0.3),
+        bottom-nav-bar-color: #FFFFFF,
+        bottom-nav-bar-shadow: #7e7e7eAA,
+        bottom-nav-bar-icon-unselected: #CCC,
+        bottom-nav-bar-icon-selected: #1B4F71,
+        bottom-nav-bar-icon-selected-background: #1b4f7140,
+    ),
+
+    // Dark Mode
+    dark: (
+        primary: #2DA8CF,
+        accent: #1F2631,
+        secondary: #FE9901,
+        info: #26A69A,
+        warning: #F3BB1C,
+        error: #F03738,
+        success: #00E676,
+        title-text: #F5FCF9,
+        content-background: #151B23,
+        content-background-lighten: #1c232e,
+        content-background-lighten-hover: #0f141c,
+        content-text: #F5FCF9,
+        background-shadow: #1f374799,
+        bottom-nav-bar-color: #151B23,
+        bottom-nav-bar-shadow: #030405c0,
+        bottom-nav-bar-icon-unselected: #CCC,
+        bottom-nav-bar-icon-selected: #2DA8CF,
+        bottom-nav-bar-icon-selected-background: #2DA8CF40,
+    )
+);

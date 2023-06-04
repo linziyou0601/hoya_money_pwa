@@ -1,0 +1,47 @@
+{
+    "overview": {
+        "path": "/",
+        "routeName": "index",
+        "icon": [
+            "fas",
+            "user"
+        ],
+        "type": "normal"
+    },
+    "project": {
+        "path": "/project",
+        "routeName": "project",
+        "icon": [
+            "fas",
+            "wallet"
+        ],
+        "type": "normal"
+    },
+    "home": {
+        "path": "/home",
+        "routeName": "home",
+        "icon": [
+            "fas",
+            "feather-pointed"
+        ],
+        "type": "main"
+    },
+    "chart": {
+        "path": "/chart",
+        "routeName": "chart",
+        "icon": [
+            "fas",
+            "chart-pie"
+        ],
+        "type": "normal"
+    },
+    "setting": {
+        "path": "/setting",
+        "routeName": "setting",
+        "icon": [
+            "fas",
+            "bars"
+        ],
+        "type": "normal"
+    }
+}

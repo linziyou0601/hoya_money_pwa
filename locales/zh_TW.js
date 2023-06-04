@@ -1,0 +1,19 @@
+export default {
+    app_name: "Hoya記帳",
+    navlink: {
+        index: "個人總覽",
+        project: "專案及預算",
+        home: "紀錄",
+        chart: "統計資料",
+        setting: "設定",
+    },
+    dialog_title: {
+        choose_language: "選擇語言",
+        choose_theme: "選擇主題",
+    },
+    theme: {
+        system: "系統預設",
+        light: "明亮",
+        dark: "深色",
+    }
+}
