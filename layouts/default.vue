@@ -1,5 +1,5 @@
 <template>
-  <div class="container-fluid vh-100 content-bg-color text-primary">
+  <div class="container-fluid vh-100 text-primary bg-primary">
     <div class="row h-100">
       <div class="d-none d-md-flex col-auto m-0 p-0">
         <AppSidebar />
@@ -17,22 +17,7 @@ body {
   font-family: SweiGothicCJKtc, system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue",
     sans-serif;
-}
-
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-/* Track */
-::-webkit-scrollbar-track {
-  background: #171C24;
-  border-radius: 4px;
-}
-
-/* Handle */
-::-webkit-scrollbar-thumb {
-  background: #0E1115;
-  border-radius: 4px;
+  word-break: break-all;
 }
 
 .vh-100 {
@@ -109,42 +94,71 @@ body {
 // Color Scheme
 @each $mode, $colors in $color-theme {
   .#{$mode}-mode {
-    .text-primary {
-      color: map-get($colors, primary) !important;
+    // ------------------ Color ------------------
+    ::-webkit-scrollbar {
+      width: 5px;
     }
-    .text-title {
-      color: map-get($colors, title-text) !important;
+
+    /* Track */
+    ::-webkit-scrollbar-track {
+      background: map-get($colors, scrollbar-track) !important;
+      border-radius: 2.5px;
+    }
+
+    /* Handle */
+    ::-webkit-scrollbar-thumb {
+      background: map-get($colors, scrollbar-thumb) !important;
+      border-radius: 2.5px;
+    }
+
+    // ------------------ Color ------------------
+    .text-primary {
+      color: map-get($colors, fg-primary) !important;
+    }
+    .text-secondary {
+      color: map-get($colors, fg-secondary) !important;
+    }
+    .text-accent {
+      color: map-get($colors, fg-accent) !important;
+    }
+    .text-warning {
+      color: map-get($colors, fg-warning) !important;
+    }
+    .text-info {
+      color: map-get($colors, fg-info) !important;
     }
     .text-content {
-      color: map-get($colors, content-text) !important;
+      color: map-get($colors, fg-content) !important;
+    }
+    .text-gray {
+      color: map-get($colors, fg-gray) !important;
     }
 
-    .content-bg-color {
-      background-color: map-get($colors, content-background) !important;
+    // ------------------ Background ------------------
+    .bg-primary {
+      background-color: map-get($colors, bg-primary) !important;
     }
-    .content-bg-color-lighten {
-      background-color: map-get($colors, content-background-lighten) !important;
+    .bg-secondary {
+      background-color: map-get($colors, bg-secondary) !important;
     }
-    .dialog-icon-style {
-      background-color: #1b4f71 !important;
-      color: #ffffff !important;
-      border: 3px solid #ffffff !important;
-      font-size: 2rem;
+    .bg-lighten {
+      background-color: map-get($colors, bg-lighten) !important;
+    }
+    .bg-neutral {
+      background-color: map-get($colors, bg-neutral) !important;
+    }
+    .bg-shadow {
+      box-shadow: 2px 2px 5px map-get($colors, bg-shadow) !important;
     }
 
-    .background-shadow {
-      box-shadow: 2px 2px 5px map-get($colors, background-shadow) !important;
-    }
-
+    // ------------------ Bottom Nav ------------------
     #bottom-nav {
       height: 3rem;
       justify-content: center;
       border-radius: 1.5rem;
-      background-color: map-get($colors, bottom-nav-bar-color) !important;
-      box-shadow: 0px
-        0px
-        15px
-        map-get($colors, bottom-nav-bar-shadow) !important;
+      background-color: map-get($colors, nav-bg) !important;
+      color: map-get($colors, nav-fg) !important;
+      box-shadow: 0px 0px 15px map-get($colors, nav-shadow) !important;
 
       .bottom-nav-main-icon {
         height: 3.5rem;
@@ -154,53 +168,112 @@ body {
         margin-left: 0.5rem;
         margin-right: 0.5rem;
         border-radius: 50%;
-        background-color: map-get(
-          $colors,
-          bottom-nav-bar-icon-selected
-        ) !important;
-        color: #ffffff !important;
+        background-color: map-get($colors, nav-fg-selected) !important;
+        color: map-get($colors, nav-fg-main) !important;
       }
+
+      .bottom-nav-selected {
+        background-color: map-get($colors, nav-bg-selected) !important;
+        color: map-get($colors, nav-fg-selected) !important;
+      }
+
       .bottom-nav-icon-wrapper {
         height: 3rem;
         width: 3rem;
         font-size: 1.25rem;
         padding: 0.3rem;
-        color: map-get($colors, bottom-nav-bar-icon-unselected);
+        color: map-get($colors, nav-fg);
 
         &.active {
-          color: map-get($colors, bottom-nav-bar-icon-selected) !important;
+          color: map-get($colors, nav-fg-selected) !important;
 
           & > .bottom-nav-icon {
             height: 100%;
             width: 100%;
             border-radius: 50%;
-            background-color: map-get(
-              $colors,
-              bottom-nav-bar-icon-selected-background
-            ) !important;
+            background-color: map-get($colors, nav-bg-selected) !important;
           }
         }
       }
     }
 
+    // ------------------ Sidebar Nav ------------------
     .nav-link.active {
-      background-color: map-get($colors, primary) !important;
-      color: map-get($colors, content-background) !important;
+      background-color: map-get($colors, fg-primary) !important;
+      color: map-get($colors, bg-primary) !important;
     }
 
-    .btn-dialog-primary {
-      background-color: map-get($colors, content-background-lighten) !important;
-      color: map-get($colors, primary) !important;
+    // ------------------ Dialog ------------------
+    .dialog-icon-style {
+      width: 5rem;
+      height: 5rem;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: map-get($colors, dialog-icon-bg) !important;
+      color: map-get($colors, dialog-icon-fg) !important;
+      border: 3px solid map-get($colors, dialog-icon-fg) !important;
+      font-size: 2rem;
+    }
+
+    .dialog-btn-primary {
+      background-color: map-get($colors, bg-secondary) !important;
+      color: map-get($colors, fg-primary) !important;
       border: none;
 
       &:hover {
-        background-color: map-get(
-          $colors,
-          content-background-lighten-hover
-        ) !important;
+        background-color: map-get($colors, bg-lighten) !important;
       }
     }
 
+    .dialog-btn-close {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      border: 1px solid map-get($colors, fg-gray) !important;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto;
+      color: map-get($colors, fg-gray);
+    }
+
+    .modal-content {
+      border: none;
+      border-radius: 1.5rem;
+      box-shadow: 0 0.5rem 1rem #00000026;
+    }
+
+    // ------------------ Component - IconColorPicker ------------------
+    .icon-color-picker {
+      width: 25px;
+      height: 25px;
+
+      input {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        width: 25px;
+        height: 25px;
+        border-radius: 10px;
+        border: 1px solid map-get($colors, dialog-icon-fg) !important;
+        cursor: pointer;
+        padding: 0;
+        box-shadow: 0 0 5px 2px #00000048;
+
+        &::-webkit-color-swatch {
+          border-radius: 10px;
+          border: none;
+        }
+        &::-moz-color-swatch {
+          border-radius: 10px;
+          border: none;
+        }
+      }
+    }
+
+    // ------------------ Component - SearchInput ------------------
     .search-input {
       width: 100%;
       height: 2.5rem;
@@ -209,11 +282,62 @@ body {
       text-align: center;
       font-size: 1rem;
       font-weight: 500;
-      background-color: map-get($colors, card-background) !important;
-      color: map-get($colors, gray-text) !important;
+      background-color: map-get($colors, card-bg) !important;
+      color: map-get($colors, text-gray) !important;
 
       &:focus {
         outline: none;
+      }
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      border-radius: 1.25rem;
+      border: none;
+      padding: 0.25rem;
+      background-color: map-get($colors, card-bg) !important;
+    
+      input {
+        height: 100%;
+        width: 100%;
+        text-align: center;
+        font-size: 1rem;
+        font-weight: 500;
+        border: none;
+        padding: 0 1rem;
+        background-color: map-get($colors, card-bg) !important;
+        color: map-get($colors, fg-content) !important;
+
+        &:focus {
+          outline: none;
+        }
+      }
+
+      .readonly-field {
+        height: 100%;
+        width: 100%;
+        text-align: center;
+        font-size: 1rem;
+        font-weight: 500;
+        border: none;
+        padding: 0 1rem;
+        background-color: map-get($colors, card-bg) !important;
+        color: map-get($colors, fg-content) !important;
+      }
+
+      .tag {
+        align-items: center;
+        min-width: 7rem !important;
+        text-align: center;
+        font-size: 1rem;
+        font-weight: 500;
+        border-radius: 1rem;
+        padding: 0.1rem 1rem;
+        background-color: map-get($colors, bg-neutral) !important;
+        color: map-get($colors, fg-content) !important;
       }
     }
   }

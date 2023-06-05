@@ -16,6 +16,15 @@
         <button @click="counter--">-</button>
         <button @click="showEditiableAccountModal = true">-</button>
       </div>
+      <div>
+        <div class="text-primary">primary</div>
+        <div class="text-secondary">secondary</div>
+        <div class="text-accent">accent</div>
+        <div class="text-warning">secondary</div>
+        <div class="text-info">info</div>
+        <div class="text-content">content</div>
+        <div class="text-gray">gray</div>
+      </div>
     </div>
 
     <!-- Footer -->
@@ -26,7 +35,7 @@
     <!-- EditiableAccountModal -->
     <div v-if="showEditiableAccountModal">
       <EditableModal
-        :title="$t('function.create_account')"
+        :title="t('function.create_account')"
         :deleteBtn="false"
         @submit="doSubmitCurrentAccount"
         @delete="doDeleteCurrentAccount"
@@ -41,6 +50,9 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from "vue-i18n";
+const { t } = useI18n();
+
 import Account from "~/models/account";
 const counter = useState("counter", () => Math.round(Math.random() * 1000));
 const { useApiPost } = useApi();

@@ -10,6 +10,8 @@ export default {
     dialog_title: {
         choose_language: "選擇語言",
         choose_theme: "選擇主題",
+        choose_icon: "選擇圖示",
+        choose_group: "選擇群組",
         choose_currency: "選擇貨幣",
     },
     theme: {
@@ -25,5 +27,11 @@ export default {
         search: "搜尋",
         balance: "餘額",
         input_comment_here: "#在此輸入備註",
+        group: "群組",
+        name: "名稱",
+        currency: "貨幣",
+        initial_balance: "初始餘額",
+        bill_closing_date: "結帳日",
+        payment_due_date: "繳款日",
     }
 }

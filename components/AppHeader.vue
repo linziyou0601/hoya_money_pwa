@@ -1,9 +1,9 @@
 <template>
   <header class="px-0">
-    <nav class="navbar navbar-expand-sm background-shadow">
+    <nav class="navbar navbar-expand-sm bg-shadow">
       <div class="container-fluid justify-content-between">
-        <div class="text-title fs-h3 fw-700">
-          {{ $t(['navlink', $route.name].join('.')) }}
+        <div class="fs-h3 fw-700">
+          {{ t(['navlink', $route.name].join('.')) }}
         </div>
         <div class="d-flex flex-row">
           <div class="fs-h4 mx-2">

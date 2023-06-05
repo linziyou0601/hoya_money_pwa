@@ -6,7 +6,7 @@
     role="dialog"
   >
     <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content content-bg-color">
+      <div class="modal-content bg-primary">
         <div class="modal-body">
           <!-- Modal Header -->
           <div class="row justify-content-center align-items-center mb-3">

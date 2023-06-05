@@ -1,5 +1,5 @@
 <template>
-  <div id="sidebar" class="container d-flex flex-column h-100 background-shadow" style="width: 280px">
+  <div id="sidebar" class="container d-flex flex-column h-100 bg-shadow" style="width: 280px">
     <div class="row pt-3">
       <NuxtLink
         to="/"
@@ -7,7 +7,7 @@
         aria-current="page"
       >
         <img src="/assets/icon.png" class="mx-2" height="30" />
-        <span class="fs-4 fw-700 mx-2">{{ $t("app_name") }}</span>
+        <span class="fs-4 fw-700 mx-2">{{ t("app_name") }}</span>
       </NuxtLink>
     </div>
     <hr />
@@ -27,7 +27,7 @@
                   <font-awesome-icon class="me-3" :icon="page.icon" />
                 </client-only>
               </span>
-              <span v-text="$t(page.i18n)" />
+              <span v-text="t(page.i18n)" />
             </div>
           </NuxtLink>
         </li>
@@ -69,6 +69,9 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from "vue-i18n";
+const { t } = useI18n();
+
 import sideMenus from "~/assets/side_menus.json";
 const route = useRoute();
 
