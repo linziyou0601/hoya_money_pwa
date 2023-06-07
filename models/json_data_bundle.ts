@@ -9,6 +9,7 @@ import colorableIcons from "~/assets/colorable_icons.json";
 import accountGroupMap from "~/assets/account_groups.json";
 import currencyMap from "~/assets/currencies.json";
 
+
 const dayList = Array.from(Array(31), (_, i) => (i + 1).toString());
 const toBeCountedList = [
     { text: "segmented_option.total_included", value: true },
