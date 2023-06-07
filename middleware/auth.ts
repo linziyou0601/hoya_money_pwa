@@ -4,6 +4,6 @@ export default defineNuxtRouteMiddleware((to, from) => {
 
   if (!firebaseUser.value?.uid) {
     console.log(`access page ${to.fullPath} without login, redirecting...`)
-    return navigateTo('/login')
+    return navigateTo('/')
   }
 })

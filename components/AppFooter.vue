@@ -1,7 +1,7 @@
 <template>
   <footer class="d-flex justify-content-center pb-4 px-4">
     <div id="bottom-nav" class="row">
-      <div class="col-auto px-0" v-for="page in pages" :key="page.i18n">
+      <div class="col-auto px-0" v-for="(page, key) in pages" :key="key">
         <NuxtLink
           v-if="page.type==='normal'"
           :to="page.path"
@@ -32,7 +32,7 @@
 </template>
 
 <script lang="ts" setup>
-import bottomMenus from "~/assets/bottom_menus.json";
+import JsonDataBundle from "~/models/json_data_bundle";
 const route = useRoute();
 
 const classByRouteName = (routeName: string) => {
@@ -42,5 +42,5 @@ const iconOfHomeRoute = (routeName: string) => {
   return route.name === routeName ? ["fas", "plus"] : ["fas", "feather-pointed"];
 };
 
-const pages = ref(bottomMenus);
+const pages = ref(JsonDataBundle.bottomMenus);
 </script>

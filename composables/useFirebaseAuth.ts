@@ -14,7 +14,7 @@ export default function () {
         console.log(`user logged in, user = ${firebaseUser.value?.email}`)
       } else {
         console.log('user logged out, redirecting to login...')
-        router.push("/login");
+        router.push("/");
       }
     });
   };

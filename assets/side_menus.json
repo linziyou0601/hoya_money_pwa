@@ -1,8 +1,17 @@
 {
-    "overview": {
+    "index": {
         "i18n": "navlink.index",
         "path": "/",
         "routeName": "index",
+        "icon": [
+            "fas",
+            "user"
+        ]
+    },
+    "overview": {
+        "i18n": "navlink.overview",
+        "path": "/overview",
+        "routeName": "overview",
         "icon": [
             "fas",
             "user"

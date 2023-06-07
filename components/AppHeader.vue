@@ -36,8 +36,7 @@
 </template>
 
 <script lang="ts" setup>
-import localeList from "~/assets/locales.json";
-import themeList from "~/assets/themes.json";
+import JsonDataBundle from "~/models/json_data_bundle";
 
 import ChoiceModalData from "~/models/choice_modal_data";
 import ChoiceItem from "~/models/choice_item";
@@ -49,8 +48,8 @@ const { locale, t } = useI18n();
 const colorMode = useColorMode();
 
 // -------------------- Choose Data List --------------------
-const localeItems: LocaleItem[] = localeList;
-const themeItems: ChoiceItem[] = themeList.map((theme) => {
+const localeItems: LocaleItem[] = JsonDataBundle.localeList;
+const themeItems: ChoiceItem[] = JsonDataBundle.themeList.map((theme) => {
   return {
     text: t(theme.text),
     value: theme.value,
@@ -80,6 +79,7 @@ const showChooseLanguageModal = () => {
   choiceModalData.onItemSelected = onLanguageSelected;
   choiceModalData.onModalClose = closeChooseModal;
   choiceModalData.searches = "";
+  choiceModalData.showSearch = true;
   showChooseModal.value = true;
 }
 const showChooseThemeModal = () => {
@@ -89,6 +89,7 @@ const showChooseThemeModal = () => {
   choiceModalData.onItemSelected = onThemeSelected;
   choiceModalData.onModalClose = closeChooseModal;
   choiceModalData.searches = "";
+  choiceModalData.showSearch = true;
   showChooseModal.value = true;
 }
 </script>

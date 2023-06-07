@@ -69,15 +69,15 @@
 </template>
 
 <script lang="ts" setup>
+import JsonDataBundle from "~/models/json_data_bundle";
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 
-import sideMenus from "~/assets/side_menus.json";
 const route = useRoute();
 
 const classByRouteName = (routeName: string) => {
   return route.name === routeName ? "active" : "text-primary";
 };
 
-const pages = ref(sideMenus);
+const pages = ref(JsonDataBundle.sideMenus);
 </script>

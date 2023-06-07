@@ -32,6 +32,7 @@ export default defineNuxtConfig({
   },
   modules: [
     '@nuxtjs/color-mode',
+    '@vueuse/nuxt',
   ],
   vite: {
     css: {

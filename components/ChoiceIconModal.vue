@@ -1,6 +1,7 @@
 <template>
   <div
     class="modal fade show"
+    :class="keyboardData.keybaordModalOffsetClass"
     style="display: block"
     tabindex="-1"
     role="dialog"
@@ -67,36 +68,28 @@
 </template>
 
 <script lang="ts" setup>
-import accountIcons from "~/assets/account_icons.json";
-import colorableIcons from "~/assets/colorable_icons.json";
-
-import { useI18n } from "vue-i18n";
-const { t } = useI18n();
-
+import JsonDataBundle from "~/models/json_data_bundle";
 import ChoiceModalData from "~/models/choice_modal_data";
-import ChoiceItem from "~/models/choice_item";
-import { on } from "events";
+import KeyboardData from "~/models/keyboard_data";
+const { useKeyboardData } = useStates();
+const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
 
-const props = defineProps({
-  modalData: {
-    type: ChoiceModalData,
-    required: true,
-  },
-  backgroundColor: {
-    type: String,
-    default: "bg-primary",
-  },
+const props = withDefaults(defineProps<{
+  modalData: ChoiceModalData,
+  backgroundColor: string,
+}>(), {
+  backgroundColor: "bg-primary",
 });
 
-const size = "75px";
+const size = "70px";
 
 // -------------------- Choose Data List --------------------
-props.modalData.items = accountIcons
+props.modalData.items = JsonDataBundle.accountIcons
   .map((icon) => {
     return { text: icon, value: icon };
   })
   .concat(
-    colorableIcons.map((icon) => {
+    JsonDataBundle.colorableIcons.map((icon) => {
       return { text: icon, value: icon };
     })
   );

@@ -1,7 +1,8 @@
 export default {
     app_name: "Hoya Money",
     navlink: {
-        index: "Overview",
+        index: "Index",
+        overview: "Overview",
         project: "Project & Budget",
         home: "Home",
         chart: "Chart",
@@ -13,6 +14,8 @@ export default {
         choose_icon: "Choose Icon",
         choose_group: "Choose Group",
         choose_currency: "Choose Currency",
+        choose_bill_closing_day: "Choose Closing Day",
+        choose_payment_due_day: "Choose Payment Day",
     },
     theme: {
         system: "System",
@@ -24,6 +27,7 @@ export default {
         edit_account: "Edit Account",
     },
     title: {
+        none: "None",
         search: "Search",
         balance: "Balance",
         input_comment_here: "#Input comment here",
@@ -31,7 +35,13 @@ export default {
         name: "Name",
         currency: "Currency",
         initial_balance: "Init. Balance",
-        bill_closing_date: "Closing Date",
-        payment_due_date: "Payment Date",
+        bill_closing_day: "Closing Day",
+        payment_due_day: "Payment Day",
+    },
+    segmented_option: {
+        total_included: "Total Included",
+        total_excluded: "Total Excluded",
+        show: "Show",
+        archive: "Archive",
     }
 }

@@ -1,7 +1,7 @@
 {
     "overview": {
-        "path": "/",
-        "routeName": "index",
+        "path": "/overview",
+        "routeName": "overview",
         "icon": [
             "fas",
             "user"

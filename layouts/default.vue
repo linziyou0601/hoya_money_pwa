@@ -9,8 +9,24 @@
         <slot />
       </div>
     </div>
+
+    <KeyboardModal v-if="keyboardData.showKeyboardModal">TEST</KeyboardModal>
   </div>
 </template>
+
+<script lang="ts" setup>
+import KeyboardData from "~/models/keyboard_data";
+const { useKeyboardData } = useStates();
+const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
+
+// onMounted(() => {
+//   window.addEventListener('beforeunload', (event) => {
+//     // 此处可以执行一些代码，例如询问用户是否确定离开页面
+//     event.preventDefault()
+//     event.returnValue = ''
+//   })
+// })
+</script>
 
 <style lang="scss">
 body {
@@ -43,22 +59,28 @@ body {
   line-height: 0.75rem;
 }
 
-.fs-h1 {
+.fs-h1,
+.df-h1 {
   font-size: 3rem;
 }
-.fs-h2 {
+.fs-h2,
+.df-h2 {
   font-size: 2.5rem;
 }
-.fs-h3 {
+.fs-h3,
+.df-h3 {
   font-size: 1.5rem;
 }
-.fs-h4 {
+.fs-h4,
+.df-h4 {
   font-size: 1.25rem;
 }
-.fs-h5 {
+.fs-h5,
+.df-h5 {
   font-size: 1rem;
 }
-.fs-h6 {
+.fs-h6,
+.df-h6 {
   font-size: 0.75rem;
 }
 
@@ -220,6 +242,7 @@ body {
     .dialog-btn-primary {
       background-color: map-get($colors, bg-secondary) !important;
       color: map-get($colors, fg-primary) !important;
+      border-radius: 0.75rem;
       border: none;
 
       &:hover {
@@ -243,6 +266,83 @@ body {
       border: none;
       border-radius: 1.5rem;
       box-shadow: 0 0.5rem 1rem #00000026;
+    }
+
+    // ------------------ Component - Keyboard ------------------
+    #keyboard-panel {
+      position: fixed;
+      z-index: 2147483647;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 0;
+      background-color: transparent !important;
+    }
+
+    #keyboard-content {
+      height: 300px;
+      width: 500px;
+      margin: 0 auto 20px auto;
+      border-radius: 1rem;
+      box-shadow: 0px 0px 5px 2px rgba(0, 0, 0, 0.25);
+
+      @media screen and (max-width: 768px) {
+        width: calc(100% - 30px);
+        margin: 0 15px 20px 15px;
+      }
+
+      .keyboard-btn-wrapper {
+        border: none;
+        padding: 3px !important;
+
+        .keyboard-btn {
+          width: 100%;
+          height: 100%;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          border-radius: 0.75rem;
+          background: map-get($colors, bg-secondary) !important;
+          color: map-get($colors, fg-content) !important;
+          font-size: 1.25rem;
+          font-weight: 700;
+        }
+
+        .keyboard-btn-placeholder {
+          width: 100%;
+          height: 100%;
+          background: transparent !important;
+        }
+      }
+    }
+
+    #keyboard-preview-text-wrapper {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: start;
+      align-items: center;
+      border-radius: 0.75rem;
+      background-color: map-get($colors, bg-secondary) !important;
+
+      & input {
+        width: 100%;
+        height: 100%;
+        border: none;
+        text-align: left;
+        background-color: transparent !important;
+        color: map-get($colors, fg-primary) !important;
+        font-size: 1rem;
+        font-weight: 500;
+
+        &:focus {
+          outline: none;
+        }
+      }
+    }
+
+    .keyboard-screen-offset {
+      padding-bottom: 300px !important;
     }
 
     // ------------------ Component - IconColorPicker ------------------
@@ -273,6 +373,46 @@ body {
       }
     }
 
+    // ------------------ Component - SlidingSegmented ------------------
+    .common-sliding-segmented-control {
+      position: relative;
+      display: flex;
+      align-items: center;
+      border-radius: 1.25rem;
+      padding: 4px;
+      background-color: map-get($colors, card-bg) !important;
+
+      .common-sliding-segmented-control-item {
+        height: 30px;
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 1.25rem;
+        padding: 0;
+        font-size: 1rem;
+        font-weight: 500;
+        background-color: transparent;
+        color: map-get($colors, fg-primary) !important;
+        z-index: 2;
+
+        &.active {
+          color: map-get($colors, card-bg) !important;
+          transition: color 0.5s ease-in-out;
+        }
+      }
+
+      .common-sliding-segmented-control-thumb {
+        position: absolute;
+        height: 30px;
+        padding: 0;
+        border-radius: 1.25rem;
+        background-color: map-get($colors, fg-primary) !important;
+        transition: left 0.5s ease-in-out;
+        z-index: 1;
+      }
+    }
+
     // ------------------ Component - SearchInput ------------------
     .search-input {
       width: 100%;
@@ -283,13 +423,14 @@ body {
       font-size: 1rem;
       font-weight: 500;
       background-color: map-get($colors, card-bg) !important;
-      color: map-get($colors, text-gray) !important;
+      color: map-get($colors, fg-gray) !important;
 
       &:focus {
         outline: none;
       }
     }
 
+    // ------------------ Component - TagInputGroup ------------------
     .input-group {
       display: flex;
       flex-direction: row;
@@ -299,7 +440,7 @@ body {
       border: none;
       padding: 0.25rem;
       background-color: map-get($colors, card-bg) !important;
-    
+
       input {
         height: 100%;
         width: 100%;

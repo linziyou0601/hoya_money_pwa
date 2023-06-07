@@ -1,5 +1,5 @@
 <template>
-  <div id="account-icon" :style="`background-color: ${backgroundColor}; width: ${size}; height: ${size}`">
+  <div id="account-icon" :style="`background-color: ${backgroundColor}; width: ${size ?? defaultSize}; height: ${size ?? defaultSize}`">
     <img
       :src="`/${iconPath}`"
       alt="icon_image"
@@ -8,20 +8,15 @@
 </template>
 
 <script lang="ts" setup>
-const props = defineProps({
-  backgroundColor: {
-    type: String,
-    default: "bg-primary",
-  },
-  iconPath: {
-    type: String,
-    default: "",
-  },
-  size: {
-    type: String,
-    default: "90px",
-  },
+const props = withDefaults(defineProps<{
+  backgroundColor: string,
+  iconPath: string,
+  size?: string
+}>(), {
+  backgroundColor: "bg-primary",
+  iconPath: "",
 });
+const defaultSize = '90px'
 </script>
 
 <style lang="scss" scoped>

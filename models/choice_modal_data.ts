@@ -5,6 +5,7 @@ export default class ChoiceModalData {
     title?: string;
     items: ChoiceItem[] = [];
     searches: string = '';
+    showSearch: boolean = true;
 
     onItemSelected: (item: ChoiceItem) => void = (_) => {};
     onModalClose: () => void = () => {};

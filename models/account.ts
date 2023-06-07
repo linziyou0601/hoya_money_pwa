@@ -7,8 +7,8 @@ export default class Account {
     iconColor: string;
     comment: string;
     initialBalance: number;
-    billClosingDate: number;
-    paymentDueDate: number | null;
+    billClosingDay: number;
+    paymentDueDay: number | null;
     toBeCounted: boolean;
     toBeShown: boolean;
     order: number;
@@ -23,8 +23,8 @@ export default class Account {
       this.iconColor = '#00aec4';
       this.comment = '';
       this.initialBalance = 0;
-      this.billClosingDate = 31;
-      this.paymentDueDate = null;
+      this.billClosingDay = 31;
+      this.paymentDueDay = null;
       this.toBeCounted = true;
       this.toBeShown = true;
       this.order = -1;

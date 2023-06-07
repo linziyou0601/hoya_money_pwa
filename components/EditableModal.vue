@@ -1,7 +1,8 @@
 <template>
   <div
     class="modal fade show"
-    style="display: block"
+    :class="keyboardData.keybaordModalOffsetClass"
+    style="display: block;"
     tabindex="-1"
     role="dialog"
   >
@@ -63,16 +64,15 @@
 </template>
 
 <script lang="ts" setup>
-const props = defineProps({
-  title: {
-    type: String,
-    required: true,
-  },
-  deleteBtn: {
-    type: Boolean,
-    required: false,
-    default: false,
-  },
+import KeyboardData from "~/models/keyboard_data";
+const { useKeyboardData } = useStates();
+const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
+
+const props = withDefaults(defineProps<{
+  title: string,
+  deleteBtn: boolean,
+}>(), {
+  deleteBtn: false,
 });
 
 const emit = defineEmits(["close-modal", "submit", "delete"]);

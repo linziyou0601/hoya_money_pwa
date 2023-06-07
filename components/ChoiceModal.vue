@@ -1,6 +1,7 @@
 <template>
   <div
     class="modal fade show"
+    :class="keyboardData.keybaordModalOffsetClass"
     style="display: block"
     tabindex="-1"
     role="dialog"
@@ -23,7 +24,7 @@
             </h5>
 
             <!--search input-->
-            <div class="mb-3">
+            <div v-if="modalData.showSearch" class="mb-3">
               <input type="text" class="search-input" :placeholder="t('title.search')" v-model="modalData.searches" />
             </div>
           </div>
@@ -66,17 +67,17 @@
 </template>
 
 <script lang="ts" setup>
+import ChoiceModalData from "~/models/choice_modal_data";
+import KeyboardData from "~/models/keyboard_data";
+const { useKeyboardData } = useStates();
+const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
+
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 
-import ChoiceModalData from "~/models/choice_modal_data";
-
-const props = defineProps({
-  modalData: {
-    type: ChoiceModalData,
-    required: true,
-  },
-});
+const props = withDefaults(defineProps<{
+  modalData: ChoiceModalData,
+}>(), {});
 </script>
 
 <style lang="scss" scoped>
