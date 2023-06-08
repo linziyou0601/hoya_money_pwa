@@ -50,7 +50,7 @@
 </template>
 
 <script lang="ts" setup>
-import { onClickOutside } from '@vueuse/core'
+import { onClickOutside, onKeyStroke } from '@vueuse/core'
 import keyboardButton from "~/models/keyboard_button";
 import KeyboardData from "~/models/keyboard_data";
 const { useKeyboardData } = useStates();
@@ -84,36 +84,46 @@ const submitButtonHandler = (text: string) => {
 }
 
 // 設定鍵盤的按鈕
+const keyboardButtonMap: any = {
+  "empty": new keyboardButton(""),
+  "1": new keyboardButton("1"),
+  "2": new keyboardButton("2"),
+  "3": new keyboardButton("3"),
+  "4": new keyboardButton("4"),
+  "5": new keyboardButton("5"),
+  "6": new keyboardButton("6"),
+  "7": new keyboardButton("7"),
+  "8": new keyboardButton("8"),
+  "9": new keyboardButton("9"),
+  "0": new keyboardButton("0"),
+  "00": new keyboardButton("00"),
+  ".": new keyboardButton("．").withOperatorHandler("."),
+  "+": new keyboardButton("＋").withOperatorHandler("+"),
+  "-": new keyboardButton("－").withOperatorHandler("-"),
+  "*": new keyboardButton("×").withOperatorHandler("*"),
+  "/": new keyboardButton("÷").withOperatorHandler("/"),
+  "=": new keyboardButton("＝").withHandler(submitButtonHandler),
+  "C": new keyboardButton("C").withHandler(() => "0"),
+  "←": new keyboardButton("←").withHandler((text: string) => (text.length === 1 ? "0" : text.slice(0, -1)))
+}
 const keyboardButtons: keyboardButton[][] = [
-  [
-    new keyboardButton("C").withHandler(() => "0"),
-    new keyboardButton("←").withHandler((text: string) => (text.length === 1 ? "0" : text.slice(0, -1))),
-    new keyboardButton(""),
-    new keyboardButton("×").withOperatorHandler("*")
-  ],
-  [
-    new keyboardButton("7"),
-    new keyboardButton("8"),
-    new keyboardButton("9"),
-    new keyboardButton("÷").withOperatorHandler("/")
-  ],
-  [
-    new keyboardButton("4"),
-    new keyboardButton("5"),
-    new keyboardButton("6"),
-    new keyboardButton("－").withOperatorHandler("-")
-  ],
-  [
-    new keyboardButton("1"),
-    new keyboardButton("2"),
-    new keyboardButton("3"),
-    new keyboardButton("＋").withOperatorHandler("+")
-  ],
-  [
-    new keyboardButton("0"),
-    new keyboardButton("00"),
-    new keyboardButton("．").withOperatorHandler("."),
-    new keyboardButton("＝").withHandler(submitButtonHandler)
-  ]
+  [ keyboardButtonMap["C"], keyboardButtonMap["←"], keyboardButtonMap["empty"], keyboardButtonMap["*"] ],
+  [ keyboardButtonMap["7"], keyboardButtonMap["8"], keyboardButtonMap["9"], keyboardButtonMap["/"] ],
+  [ keyboardButtonMap["4"], keyboardButtonMap["5"], keyboardButtonMap["6"], keyboardButtonMap["-"] ],
+  [ keyboardButtonMap["1"], keyboardButtonMap["2"], keyboardButtonMap["3"], keyboardButtonMap["+"] ],
+  [ keyboardButtonMap["0"], keyboardButtonMap["00"], keyboardButtonMap["."], keyboardButtonMap["="] ]
 ]
+
+onKeyStroke(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '+', '-', '*', '/', '=', 'Enter', 'Backspace', 'Escape'], (e) => {
+  e.preventDefault()
+  if (e.key === 'Escape') {
+    keyboardData.value.switchShowKeyboardModal();
+  } else if (e.key === 'Enter') {
+    calculateAmountText.value = keyboardButtonMap['='].handler(calculateAmountText.value);
+  } else if (e.key === 'Backspace') {
+    calculateAmountText.value = keyboardButtonMap['←'].handler(calculateAmountText.value);
+  } else {
+    calculateAmountText.value = keyboardButtonMap[e.key].handler(calculateAmountText.value);
+  }
+})
 </script>

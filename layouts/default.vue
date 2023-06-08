@@ -306,6 +306,7 @@ body {
           color: map-get($colors, fg-content) !important;
           font-size: 1.25rem;
           font-weight: 700;
+          cursor: pointer;
         }
 
         .keyboard-btn-placeholder {

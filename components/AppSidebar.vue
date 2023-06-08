@@ -6,7 +6,7 @@
         class="d-flex justify-content-center align-items-center text-decoration-none text-primary"
         aria-current="page"
       >
-        <img src="/assets/icon.png" class="mx-2" height="30" />
+        <img :src="JsonDataBundle.imageMap['assets/icon.png']" class="mx-2" height="30" />
         <span class="fs-4 fw-700 mx-2">{{ t("app_name") }}</span>
       </NuxtLink>
     </div>
@@ -70,6 +70,7 @@
 
 <script lang="ts" setup>
 import JsonDataBundle from "~/models/json_data_bundle";
+
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 

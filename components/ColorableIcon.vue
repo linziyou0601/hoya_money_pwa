@@ -1,13 +1,15 @@
 <template>
   <div id="account-icon" :style="`background-color: ${backgroundColor}; width: ${size ?? defaultSize}; height: ${size ?? defaultSize}`">
     <img
-      :src="`/${iconPath}`"
+      :src="JsonDataBundle.imageMap[iconPath]"
       alt="icon_image"
     />
   </div>
 </template>
 
 <script lang="ts" setup>
+import JsonDataBundle from "~/models/json_data_bundle";
+
 const props = withDefaults(defineProps<{
   backgroundColor: string,
   iconPath: string,

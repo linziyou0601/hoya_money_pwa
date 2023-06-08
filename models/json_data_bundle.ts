@@ -1,3 +1,6 @@
+const imageModules: { [key: string]: any } = import.meta.glob('~/assets/images/**', { eager: true })
+const imageMap: { [key: string]: string } = Object.fromEntries(Object.entries(imageModules).map(([path, image]) => [path.replace('/assets/images', 'assets'), image.default]));
+
 import sideMenus from "~/assets/side_menus.json";
 import bottomMenus from "~/assets/bottom_menus.json";
 import localeList from "~/assets/locales.json";
@@ -21,6 +24,7 @@ const toBeShownList = [
 ]
 
 export default {
+    imageMap,
     sideMenus,
     bottomMenus,
     localeList,

@@ -1,5 +1,10 @@
 export default class Account {
-    id: string;
+
+    static API_GET_ALL = '/account/get_all';  
+    static API_UPSERT = '/account/upsert';
+    static API_DELETE = '/account/delete';
+
+    id: string | null;
     name: string;
     currency: string;
     group: string;
@@ -15,7 +20,7 @@ export default class Account {
     user_id: string | null;
   
     constructor() {
-      this.id = '';
+      this.id = null;
       this.name = '';
       this.currency = 'TWD';
       this.group = '現金';
@@ -29,6 +34,72 @@ export default class Account {
       this.toBeShown = true;
       this.order = -1;
       this.user_id = null;
+    }
+
+    // -------------------- 必要方法 [讀入、複製、寫入id、寫入uid、輸出] --------------------
+    static fromJson(json: any): Account {
+      const account = new Account();
+      account.id = json._id;
+      account.name = json.name;
+      account.currency = json.currency;
+      account.group = json.group;
+      account.iconPath = json.iconPath;
+      account.iconColor = json.iconColor;
+      account.comment = json.comment;
+      account.initialBalance = json.initialBalance;
+      account.billClosingDay = json.billClosingDay;
+      account.paymentDueDay = json.paymentDueDay;
+      account.toBeCounted = json.toBeCounted;
+      account.toBeShown = json.toBeShown;
+      account.order = json.order;
+      account.user_id = json.user_id;
+      return account as Account;
+    }
+  
+    cloneFrom: (account: Account) => void = (account) => {
+      this.id = account.id;
+      this.name = account.name;
+      this.currency = account.currency;
+      this.group = account.group;
+      this.iconPath = account.iconPath;
+      this.iconColor = account.iconColor;
+      this.comment = account.comment;
+      this.initialBalance = account.initialBalance;
+      this.billClosingDay = account.billClosingDay;
+      this.paymentDueDay = account.paymentDueDay;
+      this.toBeCounted = account.toBeCounted;
+      this.toBeShown = account.toBeShown;
+      this.order = account.order;
+      this.user_id = account.user_id;
+    }
+  
+    putId: (id?: string) => Account = (id) => {
+      this.id = id ?? null;
+      return this;
+    }
+  
+    putUid: (uid?: string) => Account = (uid) => {
+      this.user_id = uid ?? null;
+      return this;
+    }
+  
+    toJson: () => any = () => {
+      return {
+        _id: this.id,
+        name: this.name,
+        currency: this.currency,
+        group: this.group,
+        iconPath: this.iconPath,
+        iconColor: this.iconColor,
+        comment: this.comment,
+        initialBalance: this.initialBalance,
+        billClosingDay: this.billClosingDay,
+        paymentDueDay: this.paymentDueDay,
+        toBeCounted: this.toBeCounted,
+        toBeShown: this.toBeShown,
+        order: this.order,
+        user_id: this.user_id
+      }
     }
   }
   

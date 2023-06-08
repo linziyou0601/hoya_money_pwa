@@ -60,5 +60,4 @@ const props = withDefaults(
     onValueChanged: () => {},
   }
 );
-console.log(props.children);
 </script>
