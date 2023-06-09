@@ -10,7 +10,7 @@
       <div>
         <h1>Hello World {{ currentAccount.name }}</h1>
         <AppAlert> This is an auto-imported component. </AppAlert>
-        <div v-for="(account, index) in accounts" :key="index" @click="onEditCurrentAccount(account)">
+        <div v-for="(account, index) in appDataBundle.accounts" :key="index" @click="onEditCurrentAccount(account)">
           {{  JSON.stringify(account) }}
         </div>
       </div>
@@ -50,8 +50,9 @@
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 
-const { useFirebaseUser } = useStates();
+const { useFirebaseUser, useAppDataBundle } = useStates();
 const firebaseUser = useFirebaseUser();
+const appDataBundle = useAppDataBundle();
 
 import HeaderIcon from "~/models/header_icon";
 import Account from "~/models/account";
@@ -59,13 +60,11 @@ import Account from "~/models/account";
 const { useApiPost } = useApi();
 
 // -------------------- 取得所有帳戶 --------------------
-const accounts: Account[] = reactive([]);
 const doGetAllAccounts = async () => {
   const result = await useApiPost(Account.API_GET_ALL, {});
   if (!result.message) {
     console.log(result.data)
-    accounts.length = 0;
-    accounts.push(...result.data.map((item: any) => Account.fromJson(item)));
+    appDataBundle.value.putAccountFromDb(result.data);
   }
 };
 
