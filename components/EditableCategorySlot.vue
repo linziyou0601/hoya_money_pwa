@@ -40,9 +40,10 @@
           />
         </client-only>
       </div>
-      <div class="col-12 p-0 m-0">
+      <div id="sub-category-panel" class="col-12 p-0 m-0">
         <draggable
           v-model="category.subCategories"
+          delay="200"
           item-key="id"
         >
           <template #item="{ element }">
@@ -195,5 +196,9 @@ const subCategoryEditableModalData = reactive(
   margin-top: -90px;
   left: calc(50% - 45px);
   // 左測 = (100% - Icon.width) / 2 = Icon的最左側
+}
+#sub-category-panel {
+  max-height: 30dvh;
+  overflow-y: auto;
 }
 </style>
