@@ -19,11 +19,13 @@ export default function () {
                     data: apiData.data,
                 };
             } else {
+                console.log(apiData.message)
                 return {
                     message: apiData.message,
                 }
             }
         } else {
+            console.log(error.value.message)
             return {
                 message: error.value.message,
             }
@@ -31,9 +33,11 @@ export default function () {
     }
 
     const useApiPost = async (url: string, payload: any): Promise<any> => {
-        return mockData;
         const { data, error } = await useFetch(`${config.public.API_BASE}${url}`, {
             method: "POST",
+            headers: {
+                Authorization: `Bearer ${await firebaseUser.value?.getIdToken()}`,
+            },
             body: {
                 ...payload,
                 user_id: firebaseUser.value?.uid

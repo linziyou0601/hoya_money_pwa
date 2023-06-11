@@ -2,7 +2,7 @@
   <div class="container-fluid">
     <!-- Account Icon -->
     <div class="row mb-3">
-      <div id="account-icon-warpper">
+      <div class="position-relative">
         <ColorableIcon
           class="cursor-pointer"
           :iconPath="account.iconPath"
@@ -18,7 +18,7 @@
     <!-- Balance -->
     <div class="row flex-nowrap mb-3 align-items-center justify-content-center">
       <div class="col-auto px-1">
-        <div class="fs-h6 lh-5 fw-500">{{ t("title.balance") }}</div>
+        <div class="fs-h7 lh-5 fw-500">{{ t("title.account.balance") }}</div>
         <div
           class="fs-h5 lh-5 fw-700 cursor-pointer"
           @click="openChooseCurrencyModal"
@@ -41,30 +41,28 @@
         class="fs-h5 lh-5 text-gray"
         v-model="account.comment"
         @input="adjustHeight"
-        :placeholder="t('title.input_comment_here')"
+        :placeholder="t('title.account.input_comment_here')"
         rows="1"
       />
     </div>
 
     <!-- Input - Group -->
     <div class="row mb-2">
-      <InputWithTag :tag="t('title.group')">
-        <div
-          type="text"
-          class="readonly-field cursor-pointer"
+      <InputWithTag :tag="t('title.account.group')">
+        <SlidableFontDiv
+          :text-style="'cursor-pointer'"
+          :content="accountGroupTextFilter(account.group)"
           @click="openChooseAccountGroupModal"
-        >
-          {{ accountGroupTextFilter(account.group) }}
-        </div>
+        />
       </InputWithTag>
     </div>
 
     <!-- Input - Name -->
     <div class="row mb-2">
-      <InputWithTag :tag="t('title.name')">
+      <InputWithTag :tag="t('title.account.name')">
         <input
           type="text"
-          :placeholder="t('title.name')"
+          :placeholder="t('title.account.name')"
           v-model="account.name"
         />
       </InputWithTag>
@@ -72,57 +70,49 @@
 
     <!-- Input - Currency -->
     <div class="row mb-2">
-      <InputWithTag :tag="t('title.currency')">
-        <div
-          type="text"
-          class="readonly-field cursor-pointer"
+      <InputWithTag :tag="t('title.account.currency')">
+        <SlidableFontDiv
+          :text-style="'cursor-pointer'"
+          :content="currencyTextFilter(account.currency)"
           @click="openChooseCurrencyModal"
-        >
-          {{ currencyTextFilter(account.currency) }}
-        </div>
+        />
       </InputWithTag>
     </div>
 
     <!-- Input - InitialBalance -->
     <div class="row mb-2">
-      <InputWithTag :tag="t('title.initial_balance')">
-        <div
-          type="text"
-          class="readonly-field cursor-pointer"
+      <InputWithTag :tag="t('title.account.initial_balance')">
+        <SlidableFontDiv
+          :text-style="'cursor-pointer'"
+          :content="`${amountTextFilter(account.initialBalance)}`"
           @click="bindingKeyboardModalSubmitInitialBalance"
-        >
-          {{ amountTextFilter(account.initialBalance) }}
-        </div>
+        />
       </InputWithTag>
     </div>
 
     <!-- Input - BillClosingDay -->
     <div class="row mb-2">
-      <InputWithTag :tag="t('title.bill_closing_day')">
-        <div
-          type="text"
-          class="readonly-field cursor-pointer"
+      <InputWithTag :tag="t('title.account.bill_closing_day')">
+        <SlidableFontDiv
+          :text-style="'cursor-pointer'"
+          :content="`${account.billClosingDay}`"
           @click="openChooseBillClosingDayModal"
-        >
-          {{ account.billClosingDay }}
-        </div>
+        />
       </InputWithTag>
     </div>
 
     <!-- Input - PaymentDueDay -->
     <div class="row mb-2">
       <InputWithTag
-        :tag="t('title.payment_due_day')"
+        :tag="t('title.account.payment_due_day')"
         :clear-btn="!!account.paymentDueDay"
         :on-clear="() => (account.paymentDueDay = null)"
       >
-        <div
-          type="text"
-          class="readonly-field cursor-pointer"
+        <SlidableFontDiv
+          :text-style="'cursor-pointer'"
+          :content="`${account.paymentDueDay ?? t('title.none')}`"
           @click="openChoosePaymentDueDayModal"
-        >
-          {{ account.paymentDueDay ?? t("title.none") }}
-        </div>
+        />
       </InputWithTag>
     </div>
 
@@ -148,33 +138,32 @@
       />
     </div>
 
-
     <!-- ChooseIconModal -->
     <ChoiceIconModal
       v-if="showChooseIconModal"
-      :modalData="choiceIconModalData"
-      :backgroundColor="account.iconColor"
+      :modal-data="choiceIconModalData"
+      :background-color="account.iconColor"
     />
 
     <!-- ChooseModal -->
-    <ChoiceModal v-if="showChooseModal" :modalData="choiceModalData" />
+    <ChoiceModal v-if="showChooseModal" :modal-data="choiceModalData" />
   </div>
 </template>
 
 <script lang="ts" setup>
 import JsonDataBundle from "~/models/json_data_bundle";
 
+import { useI18n } from "vue-i18n";
+const { locale, t } = useI18n();
+
 import Account from "~/models/account";
-import ChoiceModalData from "~/models/choice_modal_data";
+import ModalData from "~/models/modal_data";
 import ChoiceItem from "~/models/choice_item";
 import AccountGroupItem from "~/models/account_group_item";
 import CurrencyItem from "~/models/currency_item";
 import KeyboardData from "~/models/keyboard_data";
 const { useKeyboardData } = useStates();
 const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
-
-import { useI18n } from "vue-i18n";
-const { locale, t } = useI18n();
 
 const props = withDefaults(
   defineProps<{
@@ -216,14 +205,14 @@ const toBeShownItems: ChoiceItem[] = JsonDataBundle.toBeShownList.map(
 );
 
 // -------------------- Choose Data List --------------------
-const accountGroupItems: AccountGroupItem[] = Object.entries(
-  JsonDataBundle.accountGroupMap
+const accountGroupItems: AccountGroupItem[] = Object.values(
+  JsonDataBundle.accountGroupItemMap
 )
-  .map(([key, value]) => new AccountGroupItem(key, value, locale.value))
+  .map((item) => item.withLocale(locale.value))
   .filter((item) => !item.sysType);
-const currencyItems: CurrencyItem[] = Object.entries(
-  JsonDataBundle.currencyMap
-).map(([key, value]) => new CurrencyItem(key, value, locale.value));
+const currencyItems: CurrencyItem[] = Object.values(
+  JsonDataBundle.currencyItemMap
+).map((item) => item.withLocale(locale.value));
 const dayItems: ChoiceItem[] = JsonDataBundle.dayList.map((item) => {
   return { value: item, text: item };
 });
@@ -242,18 +231,15 @@ const amountTextFilter: (value: number) => number = (value: number) => {
 };
 
 // -------------------- Choose Modal --------------------
-// iconPath
-const choiceIconModalData = reactive(new ChoiceModalData());
+//  ----- iconPath -----
+const choiceIconModalData = reactive(new ModalData());
 const showChooseIconModal = ref(false);
-const closeChooseIconModal = () => {
-  showChooseIconModal.value = false;
-};
 const onIconSelected = (item: ChoiceItem) => {
   props.account.iconPath = item.value ?? props.account.iconPath;
   showChooseIconModal.value = false;
 };
-// others
-const choiceModalData = reactive(new ChoiceModalData());
+// ----- others -----
+const choiceModalData = reactive(new ModalData());
 const showChooseModal = ref(false);
 const closeChooseModal = () => {
   showChooseModal.value = false;
@@ -278,66 +264,64 @@ const onPaymentDueDaySelected = (item: ChoiceItem) => {
 };
 
 // -------------------- Open Choose Modal --------------------
+//  ----- iconPath -----
 const openChooseIconModal = () => {
-  choiceIconModalData.icon = ["fas", "marker"];
-  choiceIconModalData.title = t("dialog_title.choose_icon");
-  choiceIconModalData.onItemSelected = onIconSelected;
-  choiceIconModalData.onModalClose = closeChooseIconModal;
-  choiceIconModalData.searches = "";
+  choiceIconModalData
+  .withIcon(["fas", "marker"])
+  .withTitle(t("dialog_title.choose_icon"))
+  .withOnItemSelected(onIconSelected)
+  .withOnModalClose(() => showChooseIconModal.value = false)
   showChooseIconModal.value = true;
 };
+// ----- others -----
 const openChooseAccountGroupModal = () => {
-  choiceModalData.icon = ["fas", "layer-group"];
-  choiceModalData.title = t("dialog_title.choose_group");
-  choiceModalData.items = accountGroupItems;
-  choiceModalData.onItemSelected = onAccountGroupSelected;
-  choiceModalData.onModalClose = closeChooseModal;
-  choiceModalData.searches = "";
-  choiceModalData.showSearch = true;
+  choiceModalData.withIcon(["fas", "layer-group"])
+  .withTitle(t("dialog_title.choose_group"))
+  .withItems(accountGroupItems)
+  .withOnItemSelected(onAccountGroupSelected)
+  .withOnModalClose(closeChooseModal)
+  .withSearches("")
+  .withShowSearch(true);
   showChooseModal.value = true;
 };
 const openChooseCurrencyModal = () => {
-  choiceModalData.icon = ["fas", "dollar-sign"];
-  choiceModalData.title = t("dialog_title.choose_currency");
-  choiceModalData.items = currencyItems;
-  choiceModalData.onItemSelected = onCurrencySelected;
-  choiceModalData.onModalClose = closeChooseModal;
-  choiceModalData.searches = "";
-  choiceModalData.showSearch = true;
+  choiceModalData.withIcon(["fas", "dollar-sign"])
+  .withTitle(t("dialog_title.choose_currency"))
+  .withItems(currencyItems)
+  .withOnItemSelected(onCurrencySelected)
+  .withOnModalClose(closeChooseModal)
+  .withSearches("")
+  .withShowSearch(true);
   showChooseModal.value = true;
 };
 const openChooseBillClosingDayModal = () => {
-  choiceModalData.icon = ["fas", "calendar-check"];
-  choiceModalData.title = t("dialog_title.choose_bill_closing_day");
-  choiceModalData.items = dayItems;
-  choiceModalData.onItemSelected = onBillClosingDaySelected;
-  choiceModalData.onModalClose = closeChooseModal;
-  choiceModalData.searches = "";
-  choiceModalData.showSearch = false;
+  choiceModalData.withIcon(["fas", "calendar-check"])
+  .withTitle(t("dialog_title.choose_bill_closing_day"))
+  .withItems(dayItems)
+  .withOnItemSelected(onBillClosingDaySelected)
+  .withOnModalClose(closeChooseModal)
+  .withSearches("")
+  .withShowSearch(true);
   showChooseModal.value = true;
 };
 const openChoosePaymentDueDayModal = () => {
-  choiceModalData.icon = ["fas", "calendar-check"];
-  choiceModalData.title = t("dialog_title.choose_payment_due_day");
-  choiceModalData.items = dayItems;
-  choiceModalData.onItemSelected = onPaymentDueDaySelected;
-  choiceModalData.onModalClose = closeChooseModal;
-  choiceModalData.searches = "";
-  choiceModalData.showSearch = false;
+  choiceModalData.withIcon(["fas", "calendar-check"])
+  .withTitle(t("dialog_title.choose_payment_due_day"))
+  .withItems(dayItems)
+  .withOnItemSelected(onPaymentDueDaySelected)
+  .withOnModalClose(closeChooseModal)
+  .withSearches("")
+  .withShowSearch(true);
   showChooseModal.value = true;
 };
 </script>
 
 <style lang="scss" scoped>
-#account-icon-warpper {
-  position: relative;
-}
-
 .icon-color-picker {
   position: absolute;
   margin-top: -90px;
   left: calc(50% - 45px);
-  // 左測 = (100% - accountIcon.width) / 2 = accountIcon的最左側
+  // 左測 = (100% - Icon.width) / 2 = accountIcon的最左側
 }
 
 #account-comment {

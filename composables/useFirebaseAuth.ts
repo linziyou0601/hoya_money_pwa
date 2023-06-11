@@ -1,8 +1,11 @@
 import { getAuth, Auth, onAuthStateChanged, signInWithRedirect, getRedirectResult, GoogleAuthProvider, signOut } from "firebase/auth";
+import AppDataBundle from "~/models/app_data_bundle";
 
 export default function () {
-  const { useFirebaseUser } = useStates();
+  const { useFirebaseUser, useAppDataBundle } = useStates();
   const firebaseUser = useFirebaseUser();
+  const appDataBundle = useAppDataBundle();
+  const { useApiPost } = useApi();
 
   // Call by plugins/firebase.client.ts
   const initUser = async (): Promise<void> => {
@@ -12,6 +15,10 @@ export default function () {
       firebaseUser.value = user;
       if (user) {
         console.log(`user logged in, user = ${firebaseUser.value?.email}`)
+        appDataBundle.value.getAllDataFromDb(
+          useApiPost(AppDataBundle.API_GET_ALL_DATA, {})
+        );
+        router.push("/overview");
       } else {
         console.log('user logged out, redirecting to login...')
         router.push("/");
@@ -24,8 +31,6 @@ export default function () {
     const provider = new GoogleAuthProvider();
     const { $auth } = useNuxtApp();
     const auth: Auth = $auth as Auth;
-    console.log('currentUser = ', auth?.currentUser);
-    console.log('firebaseUser = ', firebaseUser.value);
     if (firebaseUser.value) {
       return;
     }
@@ -39,10 +44,10 @@ export default function () {
     const auth: Auth = $auth as Auth;
     signOut(auth)
       .catch(error => {
-      const errorCode = error.code;
-      const errorMessage = error.message;
-      console.error(errorCode, errorMessage)
-    });
+        const errorCode = error.code;
+        const errorMessage = error.message;
+        console.error(errorCode, errorMessage)
+      });
   };
 
   return {

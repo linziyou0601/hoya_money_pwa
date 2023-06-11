@@ -6,7 +6,7 @@
     </div>
 
     <!-- Content -->
-    <div class="row flex-grow-1 m-0 p-2">
+    <div class="row flex-grow-1 m-0 px-2 py-4">
       <div>
         <h1>Project</h1>
         <AppAlert> This is an Project page </AppAlert>
@@ -19,3 +19,9 @@
     </div>
   </div>
 </template>
+
+<script lang="ts" setup>
+definePageMeta({
+  middleware: ["auth"]
+})
+</script>

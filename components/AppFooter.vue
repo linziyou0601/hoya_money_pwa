@@ -1,6 +1,6 @@
 <template>
   <footer class="d-flex justify-content-center pb-4 px-4">
-    <div id="bottom-nav" class="row">
+    <div id="bottom-nav" class="row flex-nowrap">
       <div class="col-auto px-0" v-for="(page, key) in pages" :key="key">
         <NuxtLink
           v-if="page.type==='normal'"

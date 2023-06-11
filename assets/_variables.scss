@@ -48,8 +48,8 @@ $color-theme: (
         scrollbar-track: #D3D9E2,
 
         fg-primary: #143E5A,
-        fg-secondary: #268FA6,
-        fg-accent: #FD5785,
+        fg-secondary: #346174,
+        fg-accent: #c81e4e,
         fg-warning: #FE9901,
         fg-info: #26A69A,
         fg-content: #143E5A,
@@ -57,7 +57,6 @@ $color-theme: (
 
         bg-primary: #E2E7ED,
         bg-secondary: #D3D9E2,
-        bg-lighten:  #C6D1DF,
         bg-neutral: #c2e0f2,
         bg-shadow: #3030304D,
 
@@ -71,7 +70,10 @@ $color-theme: (
         dialog-icon-fg: #FFFFFF,
         dialog-icon-bg: #143E5A,
 
-        card-bg: #FFFFFF,
+        card-bg: #fbfdff,
+
+        loading-fg: #143E5A,
+        loading-bg: #CCCCCC,
     ),
 
     // Dark Mode
@@ -80,7 +82,7 @@ $color-theme: (
         scrollbar-track: #10151C,
 
         fg-primary: #2DA8CF,
-        fg-secondary: #527193,
+        fg-secondary: #6391aa,
         fg-accent: #e1406d,
         fg-warning: #FFB249,
         fg-info: #229b9b,
@@ -89,7 +91,6 @@ $color-theme: (
 
         bg-primary: #151B23,
         bg-secondary: #10151C,
-        bg-lighten:  #0D1016,
         bg-neutral: #1D2A36,
         bg-shadow: #1F374799,
 
@@ -104,5 +105,8 @@ $color-theme: (
         dialog-icon-bg: #143E5A,
 
         card-bg: #0d1117,
+
+        loading-fg: #2DA8CF,
+        loading-bg: #EFEFEF,
     )
 );

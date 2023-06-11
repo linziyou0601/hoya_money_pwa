@@ -1,0 +1,127 @@
+import { ComposerTranslation } from "vue-i18n";
+import SubCategory from "~/models/sub_category";
+import DefaultCategoryItem from "~/models/default_category_item";
+
+export default class Category {
+
+    static API_GET_ALL = '/category/get_all';  
+    static API_UPSERT = '/category/upsert';
+    static API_DELETE = '/category/delete';
+    static API_UPDATE_ORDER = '/category/update_order';
+    static API_IMPORT_DEFAULT = '/category/import_default';
+
+    id: string | null;
+    name: string;
+    group: string;
+    iconPath: string;
+    iconColor: string;
+    order: number;
+    user_id: string | null;
+  
+    // subLink
+    subCategories: SubCategory[] = reactive([]);
+    // temp
+    deleteSubCategories: SubCategory[] = reactive([]);
+  
+    constructor() {
+      this.id = null;
+      this.name = '';
+      this.group = '支出';
+      this.iconPath = 'assets/accounts/coins.png';
+      this.iconColor = '#00aec4';
+      this.order = -1;
+      this.user_id = null;
+    }
+
+    validate: (t: ComposerTranslation) => string = (t) => {
+      const subCategoryNames = this.subCategories.map((item) => item.name);
+      const subCategoryNameSet = new Set(subCategoryNames);
+
+      if (!this.name) {
+        return t('message.name_is_required');
+      } else if (subCategoryNames.length !== subCategoryNameSet.size) {
+        return t('message.sub_category_name_is_duplicated');
+      }
+      return ''
+    }
+
+    // -------------------- 設定連結 --------------------
+    setSubCategoriesFromJson: (json: any) => void = (json) => {
+      this.subCategories.length = 0;
+      this.subCategories.push(...[...json.map((item: any) => SubCategory.fromJson(item))].sort((a, b) => a.order - b.order));
+    }
+
+    // -------------------- 必要方法 [讀入、複製、寫入id、寫入uid、輸出] --------------------
+    static fromDefulatCategoryItem: (item: DefaultCategoryItem) => Category = (item) => {
+      const category = new Category();
+      category.name = item.text;
+      category.group = item.group;
+      category.iconPath = item.iconPath;
+      category.iconColor = item.iconColor;
+      category.order = item.order;
+      category.subCategories.push(...item.subCategories.map(item => SubCategory.fromDefulatSubCategoryItem(item)));
+      return category;
+    }
+
+    static fromJson(json: any): Category {
+      const category = new Category();
+      category.id = json._id;
+      category.name = json.name;
+      category.group = json.group;
+      category.iconPath = json.iconPath;
+      category.iconColor = json.iconColor;
+      category.order = json.order;
+      category.user_id = json.user_id;
+      category.setSubCategoriesFromJson(json.subCategories);
+      return category;
+    }
+  
+    cloneFrom: (category: Category) => void = (category) => {
+      this.id = category.id;
+      this.name = category.name;
+      this.group = category.group;
+      this.iconPath = category.iconPath;
+      this.iconColor = category.iconColor;
+      this.order = category.order;
+      this.user_id = category.user_id;
+      this.subCategories.length = 0;
+      this.subCategories.push(...category.subCategories);
+    }
+  
+    putId: (id?: string) => Category = (id) => {
+      this.id = id ?? null;
+      return this;
+    }
+  
+    putUid: (uid?: string) => Category = (uid) => {
+      this.user_id = uid ?? null;
+      this.subCategories.forEach((item) => item.putUid(uid));
+      return this;
+    }
+
+    putGroup: (group?: string) => Category = (group) => {
+      this.group = group ?? '支出';
+      return this;
+    }
+  
+    toJson: () => any = () => {
+      return {
+        _id: this.id,
+        name: this.name,
+        group: this.group,
+        iconPath: this.iconPath,
+        iconColor: this.iconColor,
+        order: this.order,
+        user_id: this.user_id
+      }
+    }
+  
+    toJsonWithChildren: () => any = () => {
+      return {
+        ...this.toJson(),
+        subCategories: [...this.subCategories.map((item) => item.toJson())],
+        deleteSubCategories: [...this.deleteSubCategories.map((item) => item.toJson())]
+      }
+    }
+  }
+  

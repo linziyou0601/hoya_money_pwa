@@ -1,12 +1,20 @@
 <template>
-  <div id="sidebar" class="container d-flex flex-column h-100 bg-shadow" style="width: 280px">
+  <div
+    id="sidebar"
+    class="container d-flex flex-column h-100 bg-shadow"
+    style="width: 280px"
+  >
     <div class="row pt-3">
       <NuxtLink
         to="/"
         class="d-flex justify-content-center align-items-center text-decoration-none text-primary"
         aria-current="page"
       >
-        <img :src="JsonDataBundle.imageMap['assets/icon.png']" class="mx-2" height="30" />
+        <img
+          :src="JsonDataBundle.imageMap['assets/icon.png']"
+          class="mx-2"
+          height="30"
+        />
         <span class="fs-4 fw-700 mx-2">{{ t("app_name") }}</span>
       </NuxtLink>
     </div>
@@ -36,32 +44,35 @@
     <hr />
 
     <div class="row pb-3">
-      <div class="dropdown">
-        <a
-          href="#"
-          class="d-flex align-items-center link-dark text-decoration-none dropdown-toggle"
-          id="dropdownUser2"
-          data-bs-toggle="dropdown"
-          aria-expanded="false"
-        >
+      <div class="cursor-pointer" @click="showDropdownUser = !showDropdownUser">
+        <div class="align-items-center link-dark text-decoration-none">
           <img
-            src="https://github.com/mdo.png"
-            alt=""
+            :src="
+              firebaseUser?.photoURL ??
+              JsonDataBundle.imageMap['assets/user.png']
+            "
+            alt="user photo"
             width="32"
             height="32"
             class="rounded-circle me-2"
           />
-          <strong>mdo</strong>
-        </a>
+          <strong class="text-primary">{{
+            firebaseUser?.displayName ?? t("title.not_sign_in")
+          }}</strong>
+        </div>
         <ul
-          class="dropdown-menu text-small shadow"
-          aria-labelledby="dropdownUser2"
+          id="sidebar-dropdown-user"
+          class="dropdown-menu shadow"
+          :class="showDropdownUser ? 'show' : ''"
         >
-          <li><a class="dropdown-item" href="#">New project...</a></li>
-          <li><a class="dropdown-item" href="#">Settings</a></li>
-          <li><a class="dropdown-item" href="#">Profile</a></li>
-          <li><hr class="dropdown-divider" /></li>
-          <li><a class="dropdown-item" href="#">Sign out</a></li>
+          <!-- <li><div class="dropdown-item">New project...</div></li>
+          <li><hr class="dropdown-divider" /></li> -->
+          <li v-if="!firebaseUser" @click="signIn">
+            <div class="dropdown-item">{{ t("title.sign_in") }}</div>
+          </li>
+          <li v-if="firebaseUser" @click="signOut">
+            <div class="dropdown-item">{{ t("title.sign_out") }}</div>
+          </li>
         </ul>
       </div>
     </div>
@@ -70,6 +81,10 @@
 
 <script lang="ts" setup>
 import JsonDataBundle from "~/models/json_data_bundle";
+
+const { signInWithGoogle, signOutUser } = useFirebaseAuth();
+const { useFirebaseUser } = useStates();
+const firebaseUser = useFirebaseUser();
 
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
@@ -80,5 +95,19 @@ const classByRouteName = (routeName: string) => {
   return route.name === routeName ? "active" : "text-primary";
 };
 
-const pages = ref(JsonDataBundle.sideMenus);
+const pages = computed(() =>
+  Object.values(JsonDataBundle.sideMenus).filter(
+    (page) => page.anonymous || firebaseUser.value
+  )
+);
+
+// -------------------- Dropdown --------------------
+const showDropdownUser = ref(false);
+const signIn = () => {
+  signInWithGoogle();
+};
+
+const signOut = () => {
+  signOutUser();
+};
 </script>

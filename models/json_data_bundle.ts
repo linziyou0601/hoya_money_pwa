@@ -1,39 +1,64 @@
-const imageModules: { [key: string]: any } = import.meta.glob('~/assets/images/**', { eager: true })
-const imageMap: { [key: string]: string } = Object.fromEntries(Object.entries(imageModules).map(([path, image]) => [path.replace('/assets/images', 'assets'), image.default]));
+import ChoiceItem from "~/models/choice_item";
+import CurrencyItem from "~/models/currency_item";
+import AccountGroupItem from "~/models/account_group_item";
+import CategoryGroupItem from "~/models/category_group_item";
+import DefaultCategoryItem from "~/models/default_category_item";
 
 import sideMenus from "~/assets/side_menus.json";
 import bottomMenus from "~/assets/bottom_menus.json";
 import localeList from "~/assets/locales.json";
 import themeList from "~/assets/themes.json";
-
 import accountIcons from "~/assets/account_icons.json";
 import colorableIcons from "~/assets/colorable_icons.json";
-
 import accountGroupMap from "~/assets/account_groups.json";
 import currencyMap from "~/assets/currencies.json";
+import categoryGroupMap from "~/assets/category_groups.json";
+import defaultCategoryList from "~/assets/default_categories.json";
 
-
-const dayList = Array.from(Array(31), (_, i) => (i + 1).toString());
-const toBeCountedList = [
+const accountIconItems: ChoiceItem[] = accountIcons.map((icon) => {
+    return { text: icon, value: icon };
+})
+const colorableIconItems: ChoiceItem[] = colorableIcons.map((icon) => {
+    return { text: icon, value: icon };
+})
+const dayList: string[] = Array.from(Array(31), (_, i) => (i + 1).toString());
+const toBeCountedList: ChoiceItem[] = [
     { text: "segmented_option.total_included", value: true },
     { text: "segmented_option.total_excluded", value: false },
 ]
-const toBeShownList = [
+const toBeShownList: ChoiceItem[] = [
     { text: "segmented_option.show", value: true },
     { text: "segmented_option.archive", value: false },
 ]
+const imageModules: { [k: string]: any } = Object.fromEntries(Object.entries(import.meta.glob('~/assets/images/**', { eager: true })))
+const imageMap: { [k: string]: string } = Object.fromEntries(Object.entries(imageModules)
+    .map(([path, image]) => [path.replace('/assets/images', 'assets'), image.default])
+);
+
+const accountGroupItemMap: { [k: string]: AccountGroupItem } = Object.fromEntries(Object.entries(accountGroupMap)
+    .map(([key, value]) => [key, new AccountGroupItem(key, value)])
+);
+const currencyItemMap: { [k: string]: CurrencyItem} = Object.fromEntries(Object.entries(currencyMap)
+    .map(([key, value]) => [key, new CurrencyItem(key, value)])
+);
+const categoryGroupItemMap: { [k: string]: CategoryGroupItem } = Object.fromEntries(Object.entries(categoryGroupMap)
+    .map(([key, value]) => [key, new CategoryGroupItem(key, value)])
+);
+const defaultCategoryItemList: DefaultCategoryItem[] = defaultCategoryList.map((item) => new DefaultCategoryItem(item));
 
 export default {
-    imageMap,
     sideMenus,
     bottomMenus,
     localeList,
     themeList,
-    accountIcons,
-    colorableIcons,
-    accountGroupMap,
-    currencyMap,
+    accountIconItems,
+    colorableIconItems,
     dayList,
     toBeCountedList,
-    toBeShownList
+    toBeShownList,
+    imageMap,
+    accountGroupItemMap,
+    currencyItemMap,
+    categoryGroupItemMap,
+    defaultCategoryItemList
 }

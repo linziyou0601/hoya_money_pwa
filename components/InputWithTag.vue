@@ -1,6 +1,6 @@
 <template>
     <div class="input-group">
-        <div class="col-auto">
+        <div v-if="tag" class="col-auto">
           <div class="tag">{{ tag }}</div>
         </div>
         <div class="col">

@@ -6,10 +6,20 @@
     </div>
 
     <!-- Content -->
-    <div class="row flex-grow-1 m-0 p-2">
-      <div>
-        <h1>Setting</h1>
-        <AppAlert> This is an Setting page </AppAlert>
+    <div class="row flex-grow-1 m-0 px-2 py-4">
+      <div class="col-12 p-0 m-0">
+        <div v-for="[settignGroup, settingList] in Object.entries(settingItems)" :key="settignGroup" class="mb-3">
+          <div class="row mx-3 mb-1">
+            <div class="col fs-h6 fw-500 text-secondary p-0">{{ t(settignGroup) }}</div>
+          </div>
+          <CardSettingItem
+            v-for="(item, index) in settingList"
+            class="mb-2 lh-1 cursor-pointer"
+            :key="index"
+            :item="item"
+            @click="item.onClick"
+          />
+        </div>
       </div>
     </div>
 
@@ -17,5 +27,128 @@
     <div class="d-flex d-md-none row m-0">
       <AppFooter />
     </div>
+
+    <!-- ------------------------------ Modal Area ------------------------------ -->
+    <!-- ChooseModal -->
+    <ChoiceModal v-if="showChooseModal" :modal-data="choiceModalData" />
   </div>
 </template>
+
+<script lang="ts" setup>
+definePageMeta({
+  middleware: ["auth"]
+})
+
+import JsonDataBundle from "~/models/json_data_bundle";
+
+import { useI18n } from "vue-i18n";
+const { locale, t } = useI18n();
+
+const colorMode = useColorMode();
+
+import ActionItem from "~/models/action_item";
+import LocaleItem from "~/models/locale_item";
+import ChoiceItem from "~/models/choice_item";
+import ModalData from "~/models/modal_data";
+
+const localeMap: { [k: string]: string } = JsonDataBundle.localeList.reduce(
+  (map: { [key: string]: string }, item: LocaleItem) => {
+    map[item.localeValue] = item.text;
+    return map;
+  },
+  {}
+);
+
+const themeMap: ComputedRef<{ [k: string]: string }> = computed(() => {
+  return JsonDataBundle.themeList.reduce(
+    (map: { [key: string]: string }, item: ChoiceItem) => {
+      map[item.value] = t(item.text);
+      return map;
+    },
+    {}
+  );
+})
+
+const settingItems: ComputedRef<{ [k: string]: ActionItem[] }> = computed(() => {
+  return {
+    "title.setting.function": [
+      {
+        text: t("title.setting.category", {
+          language: localeMap[locale.value],
+        }),
+        style: "text-primary fw-700",
+        onClick: () => navigateTo("/category"),
+      },
+      {
+        text: t("title.setting.periodic_event", {
+          language: localeMap[locale.value],
+        }),
+        style: "text-primary fw-700",
+        onClick: () => navigateTo("/periodic_event"),
+      }
+    ],
+    "title.setting.preference": [
+      {
+        text: t("title.setting.language", {
+          language: localeMap[locale.value],
+        }),
+        style: "text-primary fw-700",
+        onClick: () => openChooseLanguageModal(),
+      },
+      {
+        text: t("title.setting.theme", {
+          theme: themeMap.value[colorMode.preference],
+        }),
+        style: "text-primary fw-700",
+        onClick: () => openChooseThemeModal(),
+      },
+    ],
+  }
+});
+
+// -------------------- Choose Data List --------------------
+const localeItems: LocaleItem[] = JsonDataBundle.localeList;
+const themeItems: ChoiceItem[] = JsonDataBundle.themeList.map((theme) => {
+  return {
+    text: t(theme.text),
+    value: theme.value,
+  };
+});
+
+// -------------------- Choose Modal --------------------
+const choiceModalData = reactive(new ModalData());
+const showChooseModal = ref(false);
+const closeChooseModal = () => {
+  showChooseModal.value = false;
+};
+const onLanguageSelected = (item: ChoiceItem) => {
+  locale.value = (item as LocaleItem).localeValue;
+  showChooseModal.value = false;
+};
+const onThemeSelected = (item: ChoiceItem) => {
+  colorMode.preference = item.value ?? "system";
+  showChooseModal.value = false;
+};
+
+// -------------------- Open Choose Modal --------------------
+const openChooseLanguageModal = () => {
+  choiceModalData.withIcon(["fas", "language"])
+  .withTitle(t("dialog_title.choose_language"))
+  .withItems(localeItems)
+  .withOnItemSelected(onLanguageSelected)
+  .withOnModalClose(closeChooseModal)
+  .withSearches("")
+  .withShowSearch(true);
+  showChooseModal.value = true;
+};
+const openChooseThemeModal = () => {
+  choiceModalData.withIcon(["fas", "palette"])
+  .withTitle(t("dialog_title.choose_theme"))
+  .withItems(themeItems)
+  .withOnItemSelected(onThemeSelected)
+  .withOnModalClose(closeChooseModal)
+  .withSearches("")
+  .withShowSearch(true);
+  showChooseModal.value = true;
+};
+</script>

@@ -6,7 +6,8 @@
         "icon": [
             "fas",
             "user"
-        ]
+        ],
+        "anonymous": true
     },
     "overview": {
         "i18n": "navlink.overview",
@@ -15,7 +16,8 @@
         "icon": [
             "fas",
             "user"
-        ]
+        ],
+        "anonymous": false
     },
     "project": {
         "i18n": "navlink.project",
@@ -24,7 +26,8 @@
         "icon": [
             "fas",
             "wallet"
-        ]
+        ],
+        "anonymous": false
     },
     "home": {
         "i18n": "navlink.home",
@@ -33,7 +36,8 @@
         "icon": [
             "fas",
             "feather-pointed"
-        ]
+        ],
+        "anonymous": false
     },
     "chart": {
         "i18n": "navlink.chart",
@@ -42,7 +46,28 @@
         "icon": [
             "fas",
             "chart-pie"
-        ]
+        ],
+        "anonymous": false
+    },
+    "category": {
+        "i18n": "navlink.category",
+        "path": "/category",
+        "routeName": "category",
+        "icon": [
+            "fas",
+            "shapes"
+        ],
+        "anonymous": false
+    },
+    "periodic_event": {
+        "i18n": "navlink.periodic_event",
+        "path": "/periodic_event",
+        "routeName": "periodic_event",
+        "icon": [
+            "fas",
+            "calendar-day"
+        ],
+        "anonymous": false
     },
     "setting": {
         "i18n": "navlink.setting",
@@ -51,6 +76,7 @@
         "icon": [
             "fas",
             "bars"
-        ]
+        ],
+        "anonymous": false
     }
 }

@@ -6,12 +6,11 @@
     </div>
 
     <!-- Content -->
-    <div class="row flex-grow-1 m-0 p-2">
+    <div class="row flex-grow-1 m-0 px-2 py-4">
       <div>
         <h1>Index</h1>
         <AppAlert> Index Page </AppAlert>
         <NuxtLink to="/overview" >個人總覽</NuxtLink>
-
 
         <button class="btn button" @click="signIn" v-if="!firebaseUser">
           Log In
@@ -24,11 +23,6 @@
         </div>
         <div v-else>User is signed out</div>
       </div>
-    </div>
-
-    <!-- Footer -->
-    <div class="d-flex d-md-none row m-0">
-      <AppFooter />
     </div>
   </div>
 </template>

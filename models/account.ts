@@ -1,8 +1,11 @@
+import { ComposerTranslation } from "vue-i18n";
+
 export default class Account {
 
     static API_GET_ALL = '/account/get_all';  
     static API_UPSERT = '/account/upsert';
     static API_DELETE = '/account/delete';
+    static API_UPDATE_ORDER = '/account/update_order';
 
     id: string | null;
     name: string;
@@ -36,6 +39,13 @@ export default class Account {
       this.user_id = null;
     }
 
+    validate: (t: ComposerTranslation) => string = (t) => {
+      if (!this.name) {
+        return t('message.name_is_required');
+      }
+      return ''
+    }
+
     // -------------------- 必要方法 [讀入、複製、寫入id、寫入uid、輸出] --------------------
     static fromJson(json: any): Account {
       const account = new Account();
@@ -53,10 +63,10 @@ export default class Account {
       account.toBeShown = json.toBeShown;
       account.order = json.order;
       account.user_id = json.user_id;
-      return account as Account;
+      return account;
     }
   
-    cloneFrom: (account: Account) => void = (account) => {
+    cloneFrom: (account: Account) => Account = (account) => {
       this.id = account.id;
       this.name = account.name;
       this.currency = account.currency;
@@ -71,6 +81,7 @@ export default class Account {
       this.toBeShown = account.toBeShown;
       this.order = account.order;
       this.user_id = account.user_id;
+      return this;
     }
   
     putId: (id?: string) => Account = (id) => {

@@ -10,12 +10,27 @@
       </div>
     </div>
 
+    <!-- ------------------------------ Modal Area ------------------------------ -->
     <KeyboardModal v-if="keyboardData.showKeyboardModal">TEST</KeyboardModal>
+
+    <!-- ConfirmMessageModal -->
+    <MessageModal
+      v-if="confirmMessageText"
+      :message="confirmMessageText"
+      :modal-data="confirmModalData"
+    />
+
+    <!-- LoadingModal -->
+    <LoadingModal v-if="showLoadingModal" />
   </div>
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from "vue-i18n";
+const { t } = useI18n();
+
 import KeyboardData from "~/models/keyboard_data";
+import ModalData from "~/models/modal_data";
 const { useKeyboardData } = useStates();
 const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
 
@@ -26,6 +41,26 @@ const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
 //     event.returnValue = ''
 //   })
 // })
+
+// -------------------- 提示訊息視窗 --------------------
+const confirmMessageText = ref("");
+const confirmModalData = computed(() =>
+  new ModalData()
+    .withTitle(t("title.confirm"))
+    .withIcon(["fas", "info-circle"])
+    .withActions([
+      {
+        text: t("title.confirm"),
+        style: "action-btn-primary",
+        onClick: () => (confirmMessageText.value = ""),
+      },
+    ])
+);
+
+// -------------------- 載入中視窗 --------------------
+const showLoadingModal = ref(false);
+provide("confirmMessageText", confirmMessageText);
+provide("showLoadingModal", showLoadingModal);
 </script>
 
 <style lang="scss">
@@ -41,22 +76,25 @@ body {
 }
 
 .lh-1 {
-  line-height: 3rem;
+  line-height: 3rem !important;
 }
 .lh-2 {
-  line-height: 2.5rem;
+  line-height: 2.5rem !important;
 }
 .lh-3 {
-  line-height: 1.5rem;
+  line-height: 1.5rem !important;
 }
 .lh-4 {
-  line-height: 1.25rem;
+  line-height: 1.25rem !important;
 }
 .lh-5 {
-  line-height: 1rem;
+  line-height: 1rem !important;
 }
 .lh-6 {
-  line-height: 0.75rem;
+  line-height: 0.85rem !important;
+}
+.lh-7 {
+  line-height: 0.75rem !important;
 }
 
 .fs-h1,
@@ -81,6 +119,10 @@ body {
 }
 .fs-h6,
 .df-h6 {
+  font-size: 0.85rem;
+}
+.fs-h7,
+.df-h7 {
   font-size: 0.75rem;
 }
 
@@ -109,8 +151,17 @@ body {
   font-weight: 100;
 }
 
+@for $i from 8 through 30 {
+  .len-limit-#{$i} {
+    max-width: #{$i}ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 .cursor-pointer {
-  cursor: pointer;
+  cursor: pointer !important;
 }
 
 // Color Scheme
@@ -131,6 +182,28 @@ body {
     ::-webkit-scrollbar-thumb {
       background: map-get($colors, scrollbar-thumb) !important;
       border-radius: 2.5px;
+    }
+
+    // ------------------ Dialog Btn ------------------
+    .action-btn-primary {
+      background-color: map-get($colors, fg-primary) !important;
+      color: map-get($colors, bg-primary) !important;
+      border-radius: 0.75rem;
+      border: none;
+
+      &:hover {
+        background-color: lighten(map-get($colors, fg-primary), 5%) !important;
+      }
+    }
+    .action-btn-accent {
+      background-color: map-get($colors, fg-accent) !important;
+      color: map-get($colors, bg-primary) !important;
+      border-radius: 0.75rem;
+      border: none;
+
+      &:hover {
+        background-color: lighten(map-get($colors, fg-accent), 5%) !important;
+      }
     }
 
     // ------------------ Color ------------------
@@ -163,14 +236,44 @@ body {
     .bg-secondary {
       background-color: map-get($colors, bg-secondary) !important;
     }
-    .bg-lighten {
-      background-color: map-get($colors, bg-lighten) !important;
-    }
     .bg-neutral {
       background-color: map-get($colors, bg-neutral) !important;
     }
     .bg-shadow {
       box-shadow: 2px 2px 5px map-get($colors, bg-shadow) !important;
+    }
+
+    // ------------------ Loading Spinner ------------------
+    .loading-spinner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .spinner {
+        width: 50px;
+        height: 50px;
+        border: 4px solid map-get($colors, loading-bg);
+        border-top-color: map-get($colors, loading-fg);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      .text {
+        margin-top: 0.5rem;
+        font-size: 1rem;
+        color: map-get($colors, fg-gray);
+        text-align: center;
+      }
     }
 
     // ------------------ Bottom Nav ------------------
@@ -219,6 +322,25 @@ body {
       }
     }
 
+    // ------------------ Sidebar DropdownUser ------------------
+    #sidebar-dropdown-user {
+      bottom: 5rem;
+      border-radius: 0.75rem;
+      border: none;
+      background-color: lighten(map-get($colors, bg-primary), 4) !important;
+      box-shadow: 0 0 1rem #00000050;
+
+      li * {
+        font-weight: 500;
+        background-color: transparent !important;
+        color: map-get($colors, fg-primary) !important;
+      }
+
+      hr {
+        background-color: rgba(map-get($colors, fg-secondary), 50%) !important;
+      }
+    }
+
     // ------------------ Sidebar Nav ------------------
     .nav-link.active {
       background-color: map-get($colors, fg-primary) !important;
@@ -246,7 +368,7 @@ body {
       border: none;
 
       &:hover {
-        background-color: map-get($colors, bg-lighten) !important;
+        background-color: darken(map-get($colors, bg-secondary), 5%) !important;
       }
     }
 
@@ -280,11 +402,11 @@ body {
     }
 
     #keyboard-content {
-      height: 300px;
+      height: 320px;
       width: 500px;
       margin: 0 auto 20px auto;
       border-radius: 1rem;
-      box-shadow: 0px 0px 5px 2px rgba(0, 0, 0, 0.25);
+      box-shadow: 0px 0px 5px 2px #00000040;
 
       @media screen and (max-width: 768px) {
         width: calc(100% - 30px);
@@ -317,33 +439,8 @@ body {
       }
     }
 
-    #keyboard-preview-text-wrapper {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      justify-content: start;
-      align-items: center;
-      border-radius: 0.75rem;
-      background-color: map-get($colors, bg-secondary) !important;
-
-      & input {
-        width: 100%;
-        height: 100%;
-        border: none;
-        text-align: left;
-        background-color: transparent !important;
-        color: map-get($colors, fg-primary) !important;
-        font-size: 1rem;
-        font-weight: 500;
-
-        &:focus {
-          outline: none;
-        }
-      }
-    }
-
     .keyboard-screen-offset {
-      padding-bottom: 300px !important;
+      padding-bottom: 320px !important;
     }
 
     // ------------------ Component - IconColorPicker ------------------
@@ -385,19 +482,30 @@ body {
 
       .common-sliding-segmented-control-item {
         height: 30px;
-        flex: 1;
+        width: 100%;
         display: flex;
-        justify-content: center;
-        align-items: center;
         border-radius: 1.25rem;
         padding: 0;
-        font-size: 1rem;
-        font-weight: 500;
         background-color: transparent;
-        color: map-get($colors, fg-primary) !important;
         z-index: 2;
 
-        &.active {
+        input {
+          width: 100%;
+          height: 100%;
+          border: none;
+          font-size: 1rem;
+          font-weight: 500;
+          text-align: center;
+          background-color: transparent;
+          color: map-get($colors, fg-primary) !important;
+          cursor: pointer;
+
+          &:focus {
+            outline: none;
+          }
+        }
+
+        &.active input {
           color: map-get($colors, card-bg) !important;
           transition: color 0.5s ease-in-out;
         }
@@ -449,7 +557,7 @@ body {
         font-size: 1rem;
         font-weight: 500;
         border: none;
-        padding: 0 1rem;
+        padding: 0.35rem 1rem;
         background-color: map-get($colors, card-bg) !important;
         color: map-get($colors, fg-content) !important;
 
@@ -480,6 +588,43 @@ body {
         padding: 0.1rem 1rem;
         background-color: map-get($colors, bg-neutral) !important;
         color: map-get($colors, fg-content) !important;
+      }
+    }
+
+    // ------------------ Component - SlidableFontDiv ------------------
+    .slidable-font {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      border-radius: 0.75rem;
+      background-color: transparent;
+
+      & input {
+        width: 100%;
+        height: 100%;
+        border: none;
+        background-color: transparent;
+        cursor: default;
+
+        &:focus {
+          outline: none;
+        }
+      }
+    }
+
+    // ------------------ Component - CardLayout ------------------
+    .card-layout {
+      width: 100%;
+      border-radius: 1.25rem;
+      padding: 0.5rem;
+      background-color: map-get($colors, card-bg) !important;
+      color: map-get($colors, fg-content) !important;
+
+      .card-slot-layout {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
       }
     }
   }

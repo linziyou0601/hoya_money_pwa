@@ -9,7 +9,7 @@ export default class CurrencyItem implements ChoiceItem, I18nItem {
   zh_CN: string | null = '';
   zh_TW: string | null = '';
 
-  constructor(key: string, json: any, locale: string) {
+  constructor(key: string, json: any, locale?: string) {
     const { en, zh_CN, zh_TW } = json;
     const localeText = locale === "en"
       ? en : locale === "zh-CN"
@@ -24,6 +24,14 @@ export default class CurrencyItem implements ChoiceItem, I18nItem {
     this.en = en;
     this.zh_CN = zh_CN;
     this.zh_TW = zh_TW;
+  }
+
+  withLocale: (locale: string) => CurrencyItem = (locale) => {
+    const localeText = locale === "en"
+      ? this.en : locale === "zh-CN"
+      ? this.zh_CN : this.zh_TW;
+    this.text = `${this.emoji} ${this.value} - ${localeText}`;
+    return this;
   }
 
   symbol: string = '';

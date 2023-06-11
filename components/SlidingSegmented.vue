@@ -7,23 +7,12 @@
       :class="child.value === currentValue ? 'active' : ''"
       @click="onSegmentedControlItemClick(child.value)"
     >
-      {{ child.text }}
+      <input readonly :value="child.text" />
     </div>
     <div
       class="common-sliding-segmented-control-thumb"
       :style="{ left: thumbPosition, width: thumbWidth }"
     ></div>
-
-    <!-- <div
-      class="common-sliding-segmented-control-thumb"
-      style="left: calc(0.25rem + (20% - 0.1rem) * 0); width: calc(20% - 0.1rem);"
-    ></div>
-    <div
-      class="common-sliding-segmented-control-thumb"
-      style="left: calc(0.25rem + (20% - 0.1rem) * 1); width: calc(20% - 0.1rem);"
-    ></div> -->
-
-
     </div>
 </template>
   

@@ -9,8 +9,8 @@
         "zh_TW": "歐元"
     },
     "USD": {
-        "symbol": "\\$",
-        "symbol_native": "\\$",
+        "symbol": "$",
+        "symbol_native": "$",
         "code": "USD",
         "emoji": "🇺🇸",
         "en": "US Dollar",
@@ -18,8 +18,8 @@
         "zh_TW": "美元"
     },
     "CAD": {
-        "symbol": "CA\\$",
-        "symbol_native": "\\$",
+        "symbol": "CA$",
+        "symbol_native": "$",
         "code": "CAD",
         "emoji": "🇨🇦",
         "en": "Canadian Dollar",
@@ -81,8 +81,8 @@
         "zh_TW": "安哥拉匡撒"
     },
     "ARS": {
-        "symbol": "AR\\$",
-        "symbol_native": "\\$",
+        "symbol": "AR$",
+        "symbol_native": "$",
         "code": "ARS",
         "emoji": "🇦🇷",
         "en": "Argentine Peso",
@@ -90,8 +90,8 @@
         "zh_TW": "阿根廷披索"
     },
     "AUD": {
-        "symbol": "AU\\$",
-        "symbol_native": "\\$",
+        "symbol": "AU$",
+        "symbol_native": "$",
         "code": "AUD",
         "emoji": "🇦🇺",
         "en": "Australian Dollar",
@@ -153,8 +153,8 @@
         "zh_TW": "蒲隆地法郎"
     },
     "BND": {
-        "symbol": "BN\\$",
-        "symbol_native": "\\$",
+        "symbol": "BN$",
+        "symbol_native": "$",
         "code": "BND",
         "emoji": "🇧🇳",
         "en": "Brunei Dollar",
@@ -162,8 +162,8 @@
         "zh_TW": "汶萊元"
     },
     "BMD": {
-        "symbol": "\\$",
-        "symbol_native": "\\$",
+        "symbol": "$",
+        "symbol_native": "$",
         "code": "BMD",
         "emoji": "🇧🇲",
         "en": "Bermudian Dollar",
@@ -180,8 +180,8 @@
         "zh_TW": "玻利維亞玻利維亞諾"
     },
     "BRL": {
-        "symbol": "R\\$",
-        "symbol_native": "R\\$",
+        "symbol": "R$",
+        "symbol_native": "R$",
         "code": "BRL",
         "emoji": "🇧🇷",
         "en": "Brazilian Real",
@@ -216,8 +216,8 @@
         "zh_TW": "白俄羅斯盧布"
     },
     "BZD": {
-        "symbol": "BZ\\$",
-        "symbol_native": "\\$",
+        "symbol": "BZ$",
+        "symbol_native": "$",
         "code": "BZD",
         "emoji": "🇧🇿",
         "en": "Belize Dollar",
@@ -243,8 +243,8 @@
         "zh_TW": "瑞士法郎"
     },
     "CLP": {
-        "symbol": "CL\\$",
-        "symbol_native": "\\$",
+        "symbol": "CL$",
+        "symbol_native": "$",
         "code": "CLP",
         "emoji": "🇨🇱",
         "en": "Chilean Peso",
@@ -261,8 +261,8 @@
         "zh_TW": "人民幣"
     },
     "COP": {
-        "symbol": "CO\\$",
-        "symbol_native": "\\$",
+        "symbol": "CO$",
+        "symbol_native": "$",
         "code": "COP",
         "emoji": "🇨🇴",
         "en": "Colombian Peso",
@@ -279,8 +279,8 @@
         "zh_TW": "哥斯大黎加科朗"
     },
     "CVE": {
-        "symbol": "Esc\\$",
-        "symbol_native": "Esc\\$",
+        "symbol": "Esc$",
+        "symbol_native": "Esc$",
         "code": "CVE",
         "emoji": "🇨🇻",
         "en": "Cape Verdean Escudo",
@@ -315,8 +315,8 @@
         "zh_TW": "丹麥克朗"
     },
     "DOP": {
-        "symbol": "RD\\$",
-        "symbol_native": "RD\\$",
+        "symbol": "RD$",
+        "symbol_native": "RD$",
         "code": "DOP",
         "emoji": "🇩🇴",
         "en": "Dominican Peso",
@@ -432,8 +432,8 @@
         "zh_TW": "瓜地馬拉格查爾"
     },
     "HKD": {
-        "symbol": "HK\\$",
-        "symbol_native": "\\$",
+        "symbol": "HK$",
+        "symbol_native": "$",
         "code": "HKD",
         "emoji": "🇭🇰",
         "en": "Hong Kong Dollar",
@@ -522,8 +522,8 @@
         "zh_TW": "冰島克朗"
     },
     "JMD": {
-        "symbol": "J\\$",
-        "symbol_native": "\\$",
+        "symbol": "J$",
+        "symbol_native": "$",
         "code": "JMD",
         "emoji": "🇯🇲",
         "en": "Jamaican Dollar",
@@ -594,8 +594,8 @@
         "zh_TW": "科威特第納爾"
     },
     "KYD": {
-        "symbol": "\\$",
-        "symbol_native": "\\$‏",
+        "symbol": "$",
+        "symbol_native": "$‏",
         "code": "KYD",
         "emoji": "🇰🇾",
         "en": "Cayman Islands dollar",
@@ -639,8 +639,8 @@
         "zh_TW": "斯里蘭卡盧比"
     },
     "LRD": {
-        "symbol": "\\$",
-        "symbol_native": "\\$",
+        "symbol": "$",
+        "symbol_native": "$",
         "code": "LRD",
         "emoji": "🇱🇷",
         "en": "Liberian Dollar",
@@ -720,8 +720,8 @@
         "zh_TW": "緬元"
     },
     "MOP": {
-        "symbol": "MOP\\$",
-        "symbol_native": "MOP\\$",
+        "symbol": "MOP$",
+        "symbol_native": "MOP$",
         "code": "MOP",
         "emoji": "🇲🇴",
         "en": "Macanese Pataca",
@@ -756,8 +756,8 @@
         "zh_TW": "馬爾地夫拉菲亞"
     },
     "MXN": {
-        "symbol": "MX\\$",
-        "symbol_native": "\\$",
+        "symbol": "MX$",
+        "symbol_native": "$",
         "code": "MXN",
         "emoji": "🇲🇽",
         "en": "Mexican Peso",
@@ -783,8 +783,8 @@
         "zh_TW": "莫三比克梅蒂卡爾"
     },
     "NAD": {
-        "symbol": "N\\$",
-        "symbol_native": "N\\$",
+        "symbol": "N$",
+        "symbol_native": "N$",
         "code": "NAD",
         "emoji": "🇳🇦",
         "en": "Namibian Dollar",
@@ -801,8 +801,8 @@
         "zh_TW": "奈拉"
     },
     "NIO": {
-        "symbol": "C\\$",
-        "symbol_native": "C\\$",
+        "symbol": "C$",
+        "symbol_native": "C$",
         "code": "NIO",
         "emoji": "🇳🇮",
         "en": "Nicaraguan Córdoba",
@@ -828,8 +828,8 @@
         "zh_TW": "尼泊爾盧比"
     },
     "NZD": {
-        "symbol": "NZ\\$",
-        "symbol_native": "\\$",
+        "symbol": "NZ$",
+        "symbol_native": "$",
         "code": "NZD",
         "emoji": "🇳🇿",
         "en": "New Zealand Dollar",
@@ -954,8 +954,8 @@
         "zh_TW": "沙烏地里亞爾"
     },
     "SBD": {
-        "symbol": "\\$",
-        "symbol_native": "\\$",
+        "symbol": "$",
+        "symbol_native": "$",
         "code": "SBD",
         "emoji": "🇸🇧",
         "en": "Solomon Islander Dollar",
@@ -981,8 +981,8 @@
         "zh_TW": "瑞典克朗"
     },
     "SGD": {
-        "symbol": "S\\$",
-        "symbol_native": "\\$",
+        "symbol": "S$",
+        "symbol_native": "$",
         "code": "SGD",
         "emoji": "🇸🇬",
         "en": "Singapore Dollar",
@@ -1071,8 +1071,8 @@
         "zh_TW": "突尼西亞第納爾"
     },
     "TOP": {
-        "symbol": "T\\$",
-        "symbol_native": "T\\$",
+        "symbol": "T$",
+        "symbol_native": "T$",
         "code": "TOP",
         "emoji": "🇹🇴",
         "en": "Tongan Paʻanga",
@@ -1089,8 +1089,8 @@
         "zh_TW": "土耳其里拉"
     },
     "TTD": {
-        "symbol": "TT\\$",
-        "symbol_native": "\\$",
+        "symbol": "TT$",
+        "symbol_native": "$",
         "code": "TTD",
         "emoji": "🇹🇹",
         "en": "Trinidad and Tobago Dollar",
@@ -1098,8 +1098,8 @@
         "zh_TW": "千里達及托巴哥元"
     },
     "TWD": {
-        "symbol": "NT\\$",
-        "symbol_native": "NT\\$",
+        "symbol": "NT$",
+        "symbol_native": "NT$",
         "code": "TWD",
         "emoji": "🇹🇼",
         "en": "New Taiwan Dollar",
@@ -1134,8 +1134,8 @@
         "zh_TW": "烏干達先令"
     },
     "UYU": {
-        "symbol": "\\$U",
-        "symbol_native": "\\$",
+        "symbol": "$U",
+        "symbol_native": "$",
         "code": "UYU",
         "emoji": "🇺🇾",
         "en": "Uruguayan Peso",
@@ -1188,8 +1188,8 @@
         "zh_TW": "中非法郎"
     },
     "XCD": {
-        "symbol": "\\$",
-        "symbol_native": "\\$",
+        "symbol": "$",
+        "symbol_native": "$",
         "code": "XCD",
         "emoji": "🇦🇬",
         "en": "East Caribbean Dollar",

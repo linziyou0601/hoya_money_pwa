@@ -1,28 +1,39 @@
 <template>
   <header class="px-0">
     <nav class="navbar navbar-expand-sm bg-shadow">
-      <div class="container-fluid justify-content-between">
-        <div class="fs-h3 fw-700">
-          {{ t(["navlink", $route.name].join(".")) }}
-        </div>
-        <div class="d-flex flex-row">
-          <div v-for="(item, index) in headerIcons" :key="index" class="fs-h4 mx-2">
-            <client-only>
-              <font-awesome-icon
-                class="mx-auto cursor-pointer"
-                :icon="item.icon"
-                @click="item.onClick"
-              />
-            </client-only>
+      <div class="container-fluid d-block">
+        <div class="row justify-content-center align-items-center">
+          <div v-if="onBackClick" class="col text-start">
+            <div class="d-inline fs-h4 mx-2">
+              <client-only>
+                <font-awesome-icon
+                  class="mx-auto cursor-pointer"
+                  :icon="['fas', 'arrow-left']"
+                  @click="onBackClick"
+                />
+              </client-only>
+            </div>
+          </div>
+          <div class="col-auto fs-h3 fw-700">
+            {{ t(["navlink", $route.name].join(".")) }}
+          </div>
+          <div class="col text-end">
+            <div v-for="(item, index) in headerIcons" :key="index" class="d-inline fs-h4 mx-2">
+              <client-only>
+                <font-awesome-icon
+                  class="mx-auto cursor-pointer"
+                  :icon="item.icon"
+                  @click="item.onClick"
+                />
+              </client-only>
+            </div>
           </div>
         </div>
       </div>
     </nav>
 
     <!-- ChooseModal -->
-    <div v-if="showChooseModal">
-      <ChoiceModal :modalData="choiceModalData" />
-    </div>
+    <ChoiceModal v-if="showChooseModal" :modal-data="choiceModalData" />
   </header>
 </template>
 
@@ -30,7 +41,7 @@
 import JsonDataBundle from "~/models/json_data_bundle";
 
 import HeaderIcon from "~/models/header_icon";
-import ChoiceModalData from "~/models/choice_modal_data";
+import ModalData from "~/models/modal_data";
 import ChoiceItem from "~/models/choice_item";
 import LocaleItem from "~/models/locale_item";
 
@@ -41,6 +52,7 @@ const colorMode = useColorMode();
 
 const props = withDefaults(defineProps<{
   headerIcons?: HeaderIcon[],
+  onBackClick?: () => void,
 }>(), {});
 
 const headerIcons = computed(() => {
@@ -57,7 +69,7 @@ const themeItems: ChoiceItem[] = JsonDataBundle.themeList.map((theme) => {
 });
 
 // -------------------- Choose Modal --------------------
-const choiceModalData = reactive(new ChoiceModalData());
+const choiceModalData = reactive(new ModalData());
 const showChooseModal = ref(false);
 const closeChooseModal = () => {
   showChooseModal.value = false;
@@ -73,23 +85,23 @@ const onThemeSelected = (item: ChoiceItem) => {
 
 // -------------------- Open Choose Modal --------------------
 const showChooseLanguageModal = () => {
-  choiceModalData.icon = ["fas", "language"];
-  choiceModalData.title = t("dialog_title.choose_language");
-  choiceModalData.items = localeItems;
-  choiceModalData.onItemSelected = onLanguageSelected;
-  choiceModalData.onModalClose = closeChooseModal;
-  choiceModalData.searches = "";
-  choiceModalData.showSearch = true;
+  choiceModalData.withIcon(["fas", "language"])
+  .withTitle(t("dialog_title.choose_language"))
+  .withItems(localeItems)
+  .withOnItemSelected(onLanguageSelected)
+  .withOnModalClose(closeChooseModal)
+  .withSearches("")
+  .withShowSearch(true);
   showChooseModal.value = true;
 };
 const showChooseThemeModal = () => {
-  choiceModalData.icon = ["fas", "palette"];
-  choiceModalData.title = t("dialog_title.choose_theme");
-  choiceModalData.items = themeItems;
-  choiceModalData.onItemSelected = onThemeSelected;
-  choiceModalData.onModalClose = closeChooseModal;
-  choiceModalData.searches = "";
-  choiceModalData.showSearch = true;
+  choiceModalData.withIcon(["fas", "palette"])
+  .withTitle(t("dialog_title.choose_theme"))
+  .withItems(themeItems)
+  .withOnItemSelected(onThemeSelected)
+  .withOnModalClose(closeChooseModal)
+  .withSearches("")
+  .withShowSearch(true);
   showChooseModal.value = true;
 };
 
