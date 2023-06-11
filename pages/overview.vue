@@ -6,7 +6,7 @@
     </div>
 
     <!-- Content -->
-    <div class="row flex-grow-1 m-0 px-2 py-4">
+    <div class="row flex-grow-1 m-0 px-2 py-4 list-view">
       <div class="col-12 p-0 m-0">
         <div
           v-for="[accountGroup, accountValue] in Object.entries(
@@ -22,6 +22,7 @@
           <draggable 
             class="row mx-0 g-2"
             v-model="accountValue.data" 
+            delay="200"
             @change="doMoveAccountOrder"
             item-key="id">
             <template #item="{element}">
@@ -39,7 +40,7 @@
     </div>
 
     <!-- Footer -->
-    <div class="d-flex d-md-none row m-0">
+    <div class="footer d-block d-md-none">
       <AppFooter />
     </div>
 
@@ -191,3 +192,10 @@ const headerButtonList: HeaderIcon[] = [
   },
 ];
 </script>
+
+<style lang="scss" scoped>
+.list-view {
+  height: calc(100dvh - 150px);
+  overflow-y: auto;
+}
+</style>

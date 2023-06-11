@@ -16,6 +16,14 @@
           :content="category.name"
         />
       </div>
+      <div class="col-auto mx-3">
+        <client-only>
+          <font-awesome-icon
+            class="handle mx-auto cursor-pointer text-secondary"
+            :icon="['fas', 'grip-vertical']"
+          />
+        </client-only>
+      </div>
     </div>
   </div>
 </template>

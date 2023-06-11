@@ -277,6 +277,11 @@ body {
     }
 
     // ------------------ Bottom Nav ------------------
+    .footer {
+      position: fixed;
+      width: 100%;
+      bottom: 0;
+    }
     #bottom-nav {
       height: 3rem;
       justify-content: center;

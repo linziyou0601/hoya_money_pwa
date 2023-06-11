@@ -14,7 +14,7 @@
     </div>
 
     <!-- Footer -->
-    <div class="d-flex d-md-none row m-0">
+    <div class="footer d-block d-md-none">
       <AppFooter />
     </div>
   </div>

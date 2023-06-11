@@ -24,8 +24,9 @@
 
         <!-- View - CategoryGroupList -->
         <draggable
-          class="row mx-0 g-2"
+          class="row mx-0 g-2 list-view"
           v-model="appDataBundle.getGroupedCategories()[categoryGroup]"
+          handle=".handle"
           @change="doMoveCategoryOrder"
           item-key="id"
         >
@@ -289,4 +290,10 @@ const headerButtonList: HeaderIcon[] = [
   },
 ];
 </script>
-  
+
+<style lang="scss" scoped>
+.list-view {
+  height: calc(100dvh - 150px);
+  overflow-y: auto;
+}
+</style>
