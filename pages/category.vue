@@ -23,23 +23,27 @@
         </div>
 
         <!-- View - CategoryGroupList -->
-        <draggable
-          class="row mx-0 g-2 list-view"
-          v-model="appDataBundle.getGroupedCategories()[categoryGroup]"
-          handle=".handle"
-          @change="doMoveCategoryOrder"
-          item-key="id"
-        >
-          <template #item="{ element }">
-            <div class="col-12 col-md-6 col-lg-4 col-xl-3">
-              <CardCategory
-                class="cursor-pointer"
-                :category="element"
-                @click="openEditCategoryModal(element)"
-              />
-            </div>
-          </template>
-        </draggable>
+        <div class="row mx-0 px-1 list-view">
+          <div class="col-12 p-0 m-0">
+            <draggable
+              class="row mx-0 g-2"
+              v-model="appDataBundle.getGroupedCategories()[categoryGroup]"
+              handle=".handle"
+              @change="doMoveCategoryOrder"
+              item-key="id"
+            >
+              <template #item="{ element }">
+                <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+                  <CardCategory
+                    class="cursor-pointer"
+                    :category="element"
+                    @click="openEditCategoryModal(element)"
+                  />
+                </div>
+              </template>
+            </draggable>
+          </div>
+        </div>
       </div>
     </div>
 
