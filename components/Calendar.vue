@@ -203,7 +203,10 @@ const onSelectedDate = (date: Date) => {
 
 // -------------------- Swiper --------------------
 const calendarEl = ref();
+const swipeEventStart = ref(false);
 const onSwipeCalendar = (e: any, direction: UseSwipeDirection) => {
+  if (swipeEventStart.value) return;
+  swipeEventStart.value = true;
   if (direction === "left") {
     nextMonth();
   } else if (direction === "right") {
@@ -213,6 +216,9 @@ const onSwipeCalendar = (e: any, direction: UseSwipeDirection) => {
   } else if (direction === "down") {
     biWeek.value = false;
   }
+  setTimeout(() => {
+    swipeEventStart.value = false;
+  }, 200);
 };
 usePointerSwipe(calendarEl, {
   onSwipeEnd: onSwipeCalendar,

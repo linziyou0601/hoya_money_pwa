@@ -100,7 +100,10 @@ const carouselProjectIndex = ref(0);
 const carouselProjectList = computed(() => {
   return appDataBundle.value.getGroupedProjects(currentDate.value)["進行中"];
 });
+const swipeEventStart = ref(false);
 const onSwipeCarouselProject = (e: any, direction: UseSwipeDirection) => {
+  if (swipeEventStart.value) return;
+  swipeEventStart.value = true;
   if (direction === "left") {
     carouselProjectIndex.value = Math.min(
       carouselProjectIndex.value + 1,
@@ -109,6 +112,9 @@ const onSwipeCarouselProject = (e: any, direction: UseSwipeDirection) => {
   } else if (direction === "right") {
     carouselProjectIndex.value = Math.max(carouselProjectIndex.value - 1, 0);
   }
+  setTimeout(() => {
+    swipeEventStart.value = false;
+  }, 200);
 };
 usePointerSwipe(carouselProjectEl, {
   onSwipeEnd: onSwipeCarouselProject,
