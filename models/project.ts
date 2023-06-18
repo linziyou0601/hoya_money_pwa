@@ -1,0 +1,268 @@
+import { ComposerTranslation } from "vue-i18n";
+import Utils from "~/models/utils";
+import JsonDataBundle from "~/models/json_data_bundle";
+import Category from "~/models/category";
+import TxnDetail from "~/models/txn_detail";
+
+interface ProjectPeriodic {
+  type: '一次' | '每月' | '每年',
+  start?: Date,      // 一次 | 每年
+  end?: Date,        // 一次
+  startDay?: number, // 每月
+}
+
+interface ProjectCashFlow {
+  [periodKey: string]: {
+    [dateKey: string]: {
+      [categoryKey: string]: number
+    }
+  }
+}
+
+export default class Project {
+
+  static API_GET_ALL = '/project/get_all';
+  static API_UPSERT = '/project/upsert';
+  static API_DELETE = '/project/delete';
+  static API_UPDATE_ORDER = '/project/update_order';
+
+  id: string | null;
+  name: string;
+  currency: string;
+  iconPath: string;
+  iconColor: string;
+  periodic: ProjectPeriodic;
+  totalBudget: number;
+  typeBudgets: { [key: string]: number };
+  threshold: number;
+  avgPerDay: string;
+  toBeShown: boolean;
+  order: number;
+  user_id: string | null;
+
+  // relatedLink
+  txnDetails: TxnDetail[] = reactive([]);
+
+  constructor() {
+    this.id = null;
+    this.name = '';
+    this.currency = 'TWD';
+    this.iconPath = 'assets/accounts/coins.png';
+    this.iconColor = '#00aec4';
+    this.periodic = { 'type': '每月', 'startDay': 1 };
+    this.totalBudget = 0;
+    this.typeBudgets = {};
+    this.threshold = 0.3;
+    this.avgPerDay = '固定金額';
+    this.toBeShown = true;
+    this.order = -1;
+    this.user_id = null;
+  }
+
+  validate: (t: ComposerTranslation) => string = (t) => {
+    if (!this.name) {
+      return t('message.name_is_required');
+    }
+    return ''
+  }
+
+  getGroup: (spcDate?: Date) => string = (spcDate) => {
+    const today: Date = spcDate ?? new Date();
+    const period: { [key: string]: Date } = this.getProjectPeriod(today);
+    // 公式：若傳入時間>=週期結束日，則為結束；若傳入時間<週期開始日，則為未開始；否則為進行中
+    return !this.toBeShown
+      ? "封存" : !Utils.isBefore(today, period.end)
+        ? "已結束" : Utils.isBefore(today, period.start)
+          ? "未開始" : "進行中";
+  }
+
+  getProjectPeriod: (spcDate?: Date) => { [key: string]: Date } = (spcDate) => {
+    spcDate ??= new Date();
+    if (this.periodic['type'] === "一次") {
+      return { start: this.periodic['start'] as Date, end: this.periodic['end'] as Date };
+    } else if (this.periodic['type'] === "每月") {
+      // 取得開始日
+      const projectStartDay = this.periodic['startDay'] as number;
+      // 若今天日期大於等於開始日，則週期為本月（終止月為下個月）；否則週期為上個月（終止月為本月）
+      const offsetFuture = spcDate.getDate() >= projectStartDay ? 1 : 0;
+      // 取得週期的終止月份、起始月份的第一天
+      const firstDateOfEndingMonth: Date = new Date(spcDate.getFullYear(), spcDate.getMonth() + offsetFuture, 1);
+      const firstDateOfStartingMonth: Date = new Date(firstDateOfEndingMonth.getFullYear(), firstDateOfEndingMonth.getMonth() - 1, 1);
+      // 取得週期的終止日（下個週期第一天的前一天）、起始日（本週期第一天）
+      const ending = Utils.getDateAddMillis(Utils.getDateByEndDayWithinDate(projectStartDay, firstDateOfEndingMonth), -1);
+      const starting = Utils.getDateByEndDayWithinDate(projectStartDay, firstDateOfStartingMonth);
+      return { start: starting, end: ending };
+    } else {
+      // 取得開始日期
+      const projectStartDate = this.periodic['start'] as Date;
+      // 若今天日期大於等於開始日，則週期為本年（終止年為下一年）；否則週期為上一年（終止年為本年）
+      const offsetFuture = spcDate.getMonth() > projectStartDate.getMonth()
+        || (spcDate.getMonth() === projectStartDate.getMonth() && spcDate.getDate() >= projectStartDate.getDate()) ? 1 : 0;
+      // 取得週期的終止月份、起始月份的第一天
+      const firstDateOfEndingMonth: Date = new Date(spcDate.getFullYear() + offsetFuture, projectStartDate.getMonth(), 1);
+      const firstDateOfStartingMonth: Date = new Date(firstDateOfEndingMonth.getFullYear() - 1, projectStartDate.getMonth(), 1);
+      // 取得週期的終止日（下個週期第一天的前一天）、起始日（本週期第一天）
+      const ending = Utils.getDateAddMillis(Utils.getDateByEndDayWithinDate(projectStartDate.getDate(), firstDateOfEndingMonth), -1);
+      const starting = Utils.getDateByEndDayWithinDate(projectStartDate.getDate(), firstDateOfStartingMonth);
+      return { start: starting, end: ending };
+    }
+  }
+
+  getCashFlow: () => ProjectCashFlow = () => {
+    const cacheRateMap: { [key: string]: number } = {};
+    const result: ProjectCashFlow = {};
+
+    for (const txnDetail of this.txnDetails) {
+      const txnDatetime = txnDetail.txnHeader!.datetime;
+      const projectPeriod = this.getProjectPeriod(txnDatetime);
+      const periodKey = `${Utils.yyyyMMddTextFilter(projectPeriod.start)}-${Utils.yyyyMMddTextFilter(projectPeriod.end)}`;
+      const dateKey = Utils.yyyyMMddTextFilter(txnDatetime);
+      const categoryKey = txnDetail.category_id!;
+
+      // 設定MAP的KEY
+      result[periodKey] ??= {};
+      result[periodKey][dateKey] ??= {};
+      result[periodKey][dateKey][categoryKey] ??= 0;
+
+      // 若資料在週期之外，不計入
+      if (this.periodic.type === '一次' &&
+        (Utils.isBefore(txnDatetime, projectPeriod.start)
+          || Utils.isAfter(txnDatetime, projectPeriod.end))) {
+        continue;
+      }
+      // 若不計入預算者，不計算
+      if (!txnDetail.toBeCounted) {
+        continue;
+      }
+      // 若有in的資料，加到該筆專案的類別下（單純餘額加總，不管轉出轉入）
+      if (txnDetail.inAccount) {
+        const inAccount = txnDetail.inAccount;
+        const rateAccProjKey = `${inAccount.currency}${this.currency}`;
+        cacheRateMap[rateAccProjKey] ??= 1;
+        // 先exRate[txnD->account]再exRate[account->project]
+        const amount = txnDetail.amount * txnDetail.exRateIn * cacheRateMap[rateAccProjKey];
+        result[periodKey][dateKey][categoryKey] = (result[periodKey][dateKey][categoryKey] ?? 0) + amount;
+      }
+      // 若有out的資料，減到該筆專案的類別下（單純餘額加總，不管轉出轉入）
+      if (txnDetail.outAccount) {
+        const outAccount = txnDetail.outAccount;
+        const rateAccProjKey = `${outAccount.currency}${this.currency}`;
+        cacheRateMap[rateAccProjKey] ??= 1;
+        // 先exRate[txnD->account]再exRate[account->project]
+        const amount = txnDetail.amount * txnDetail.exRateOut * cacheRateMap[rateAccProjKey];
+        result[periodKey][dateKey][categoryKey] = (result[periodKey][dateKey][categoryKey] ?? 0) - amount;
+      }
+    }
+    return result;
+  }
+
+  _getTotalBudget: () => string = () => {
+    return Utils.thousandTextFilter(this.totalBudget)
+  }
+
+  getCurrencyWithTotalBudget: () => string = () => {
+    return `${JsonDataBundle.currencyItemMap[this.currency]?.symbol_native} ${this._getTotalBudget()}`
+  }
+
+  _getRestBudget: () => string = () => {
+    return Utils.thousandTextFilter(this.totalBudget)
+  }
+
+  getCurrencyWithRestBudget: () => string = () => {
+    return `${JsonDataBundle.currencyItemMap[this.currency]?.symbol_native} ${this._getRestBudget()}`
+  }
+
+  _getSumCategoriesBudget: () => string = () => {
+    const sum = Object.values(this.typeBudgets).reduce((acc, item) => acc + item, 0);
+    return Utils.thousandTextFilter(sum)
+  }
+
+  getCurrencyWithSumCategoriesBudget: () => string = () => {
+    return `${JsonDataBundle.currencyItemMap[this.currency]?.symbol_native} ${this._getSumCategoriesBudget()}`
+  }
+
+  // -------------------- 設定連結 --------------------
+  setTxnDetails: (txnDetails: TxnDetail[]) => void = (txnDetails) => {
+    this.txnDetails.length = 0;
+    this.txnDetails.push(...txnDetails);
+  }
+
+  // -------------------- 必要方法 [讀入、複製、寫入id、寫入uid、輸出] --------------------
+  static fromJson(json: any): Project {
+    const project = new Project();
+    project.id = json._id;
+    project.name = json.name;
+    project.currency = json.currency;
+    project.iconPath = json.iconPath;
+    project.iconColor = json.iconColor;
+    project.periodic = {
+      type: json.periodic.type,
+      start: json.periodic.start ? new Date(json.periodic.start) : undefined,
+      end: json.periodic.end ? new Date(json.periodic.end) : undefined,
+      startDay: json.periodic.startDay
+    }
+    project.totalBudget = json.totalBudget;
+    project.typeBudgets = json.typeBudgets;
+    project.threshold = json.threshold;
+    project.avgPerDay = json.avgPerDay;
+    project.toBeShown = json.toBeShown;
+    project.order = json.order;
+    project.user_id = json.user_id;
+    return project;
+  }
+
+  cloneFrom: (project: Project) => Project = (project) => {
+    this.id = project.id;
+    this.name = project.name;
+    this.currency = project.currency;
+    this.iconPath = project.iconPath;
+    this.iconColor = project.iconColor;
+    this.periodic = project.periodic;
+    this.totalBudget = project.totalBudget;
+    this.typeBudgets = project.typeBudgets;
+    this.threshold = project.threshold;
+    this.avgPerDay = project.avgPerDay;
+    this.toBeShown = project.toBeShown;
+    this.order = project.order;
+    this.user_id = project.user_id;
+    return this;
+  }
+
+  putId: (id?: string) => Project = (id) => {
+    this.id = id ?? null;
+    return this;
+  }
+
+  putUid: (uid?: string) => Project = (uid) => {
+    this.user_id = uid ?? null;
+    return this;
+  }
+
+  toJson: () => any = () => {
+    return {
+      _id: this.id,
+      name: this.name,
+      currency: this.currency,
+      iconPath: this.iconPath,
+      iconColor: this.iconColor,
+      periodic: this.periodic,
+      totalBudget: this.totalBudget,
+      typeBudgets: this.typeBudgets,
+      threshold: this.threshold,
+      avgPerDay: this.avgPerDay,
+      toBeShown: this.toBeShown,
+      order: this.order,
+      user_id: this.user_id
+    }
+  }
+
+  initCategoryBudgets: (categories: Category[]) => void = (categories) => {
+    const oldKeys: string[] = Object.keys(this.typeBudgets);
+    const newKeys: string[] = categories.map((item) => item.id!);
+    const newTypeBudgets: { [key: string]: number } = {};
+    for (const key of newKeys) {
+      newTypeBudgets[key] = oldKeys.includes(key) ? this.typeBudgets[key] : 0;
+    }
+    this.typeBudgets = newTypeBudgets;
+  }
+}

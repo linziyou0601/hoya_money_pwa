@@ -2,15 +2,15 @@ export default function () {
   const typeMap = {
     'df-h1': {
       baseFontSize: 3,
-      baseLength: 8,
+      baseLength: 10,
     },
     'df-h2': {
       baseFontSize: 2.5,
-      baseLength: 10,
+      baseLength: 12,
     },
     'df-h3': {
       baseFontSize: 1.5,
-      baseLength: 12,
+      baseLength: 14,
     },
     'df-h4': {
       baseFontSize: 1.25,

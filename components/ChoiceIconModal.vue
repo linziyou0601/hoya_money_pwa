@@ -24,6 +24,7 @@ import ModalData from "~/models/modal_data";
 const props = withDefaults(
   defineProps<{
     modalData: ModalData;
+    accountIcon?: boolean;
     backgroundColor: string;
     size?: string | null;
   }>(),
@@ -33,12 +34,12 @@ const props = withDefaults(
 );
 
 const size = computed(() => {
-  return props.size ?? "70px";
+  return props.size ?? "65px";
 });
 
 // -------------------- Choose Data List --------------------
 props.modalData.items = [
-  ...JsonDataBundle.accountIconItems,
+  ...(props.accountIcon ? JsonDataBundle.accountIconItems : JsonDataBundle.typeIconItems),
   ...JsonDataBundle.colorableIconItems,
 ];
 </script>
@@ -47,6 +48,6 @@ props.modalData.items = [
 .grid-container {
   display: grid;
   justify-content: space-around;
-  grid-gap: 20px;
+  grid-gap: 10px;
 }
 </style>

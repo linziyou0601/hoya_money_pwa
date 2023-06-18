@@ -1,6 +1,7 @@
 import { ComposerTranslation } from "vue-i18n";
-import SubCategory from "~/models/sub_category";
 import DefaultCategoryItem from "~/models/default_category_item";
+import SubCategory from "~/models/sub_category";
+import TxnDetail from "~/models/txn_detail";
 
 export default class Category {
 
@@ -20,6 +21,8 @@ export default class Category {
   
     // subLink
     subCategories: SubCategory[] = reactive([]);
+    // relatedLink
+    txnDetails: TxnDetail[] = reactive([]);
     // temp
     deleteSubCategories: SubCategory[] = reactive([]);
   
@@ -49,6 +52,11 @@ export default class Category {
     setSubCategoriesFromJson: (json: any) => void = (json) => {
       this.subCategories.length = 0;
       this.subCategories.push(...[...json.map((item: any) => SubCategory.fromJson(item))].sort((a, b) => a.order - b.order));
+    }
+  
+    setTxnDetails: (txnDetails: TxnDetail[]) => void = (txnDetails) => {
+      this.txnDetails.length = 0;
+      this.txnDetails.push(...txnDetails);
     }
 
     // -------------------- 必要方法 [讀入、複製、寫入id、寫入uid、輸出] --------------------

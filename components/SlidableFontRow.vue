@@ -1,0 +1,42 @@
+<template>
+  <div class="slidable-font m-0 p-0">
+    <input readonly :class="textStyle" :value="content" />
+  </div>
+</template>
+  
+<script lang="ts" setup>
+const props = withDefaults(
+  defineProps<{
+    content?: string;
+    textStyle?: string;
+  }>(),
+  {}
+);
+</script>
+
+<style lang="scss" scoped>
+@each $mode, $colors in $color-theme {
+  .#{$mode}-mode {
+    // ------------------ Component - SlidableFontRow ------------------
+    .slidable-font {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      border-radius: 0.75rem;
+      background-color: transparent;
+
+      & input {
+        width: 100%;
+        line-height: normal;
+        border: none;
+        background-color: transparent;
+        cursor: default;
+
+        &:focus {
+          outline: none;
+        }
+      }
+    }
+  }
+}
+</style>

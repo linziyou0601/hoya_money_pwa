@@ -10,18 +10,20 @@
               <font-awesome-icon
                 class="mx-auto cursor-pointer"
                 :icon="['fas', 'arrow-left']"
-                @click="keyboardData.switchShowKeyboardModal()"
+                @click="keyboardData.switchShowKeyboardModal"
               />
             </client-only>
           </div>
         </div>
 
         <!-- preview area -->
-        <SlidableFontDiv
-          class="col bg-secondary px-3"
-          :text-style="'text-primary py-2 fs-h3 fw-500 text-end'"
-          :content="calculateAmountText"
-        />
+        <div class="col p-0 m-0">
+          <SlidableFontRow
+            class="bg-secondary px-3"
+            :text-style="'text-primary py-2 fs-h3 fw-500 text-end'"
+            :content="calculateAmountText"
+          />
+        </div>
 
         <!-- right toolbar -->
         <div class="col-auto text-end">
@@ -88,7 +90,7 @@ const submitButtonHandler = (text: string) => {
     const value = new Function(`return ${text}`)();
     const tempAmount = parseFloat(value);
     if (!isNaN(tempAmount)) {
-      if (tempAmount === Infinity) {
+      if (tempAmount === Infinity || tempAmount === -Infinity) {
         return "NaN";
       } else {
         keyboardData.value.setAmount(tempAmount);
@@ -181,6 +183,7 @@ onKeyStroke(
     "Enter",
     "Backspace",
     "Escape",
+    "Delete"
   ],
   (e) => {
     e.preventDefault();
@@ -194,6 +197,10 @@ onKeyStroke(
       calculateAmountText.value = keyboardButtonMap["←"].handler(
         calculateAmountText.value
       );
+    } else if (e.key === "Delete") {
+      calculateAmountText.value = keyboardButtonMap["C"].handler(
+        calculateAmountText.value
+      );
     } else {
       calculateAmountText.value = keyboardButtonMap[e.key].handler(
         calculateAmountText.value
@@ -202,3 +209,58 @@ onKeyStroke(
   }
 );
 </script>
+
+<style lang="scss" scoped>
+@each $mode, $colors in $color-theme {
+  .#{$mode}-mode {
+    // ------------------ Component - Keyboard ------------------
+    #keyboard-panel {
+      position: fixed;
+      z-index: 2147483647;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 0;
+      background-color: transparent !important;
+    }
+
+    #keyboard-content {
+      height: 320px;
+      width: 500px;
+      margin: 0 auto 20px auto;
+      border-radius: 1rem;
+      box-shadow: 0px 0px 5px 2px #00000040;
+
+      @media screen and (max-width: 768px) {
+        width: calc(100% - 30px);
+        margin: 0 15px 20px 15px;
+      }
+
+      .keyboard-btn-wrapper {
+        border: none;
+        padding: 3px !important;
+
+        .keyboard-btn {
+          width: 100%;
+          height: 100%;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          border-radius: 0.75rem;
+          background: map-get($colors, bg-secondary) !important;
+          color: map-get($colors, fg-content) !important;
+          font-size: 1.25rem;
+          font-weight: 700;
+          cursor: pointer;
+        }
+
+        .keyboard-btn-placeholder {
+          width: 100%;
+          height: 100%;
+          background: transparent !important;
+        }
+      }
+    }
+  }
+}
+</style>

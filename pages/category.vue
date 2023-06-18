@@ -11,22 +11,21 @@
     </div>
 
     <!-- Content -->
-    <div class="row flex-grow-1 m-0 px-2 py-4">
+    <div class="row flex-grow-1 m-0 px-2 py-3">
       <div class="col-12 p-0 m-0">
         <!-- Segemented - CategoryGroup -->
-        <div class="row mb-3 mx-1">
-          <SlidingSegmented
-            :current-value="categoryGroup"
-            :children="categoryGroupItems"
-            :on-value-changed="(val) => (categoryGroup = val ?? categoryGroup)"
-          />
-        </div>
+        <SlidingSegmentedRow
+          class="mb-3 mx-1"
+          :current-value="categoryGroup"
+          :children="categoryGroupItems"
+          :on-value-changed="(val) => (categoryGroup = val ?? categoryGroup)"
+        />
 
         <!-- View - CategoryGroupList -->
         <div class="row mx-0 px-1 list-view">
           <div class="col-12 p-0 m-0">
             <draggable
-              class="row mx-0 g-2"
+              class="row mx-0 g-1"
               v-model="appDataBundle.getGroupedCategories()[categoryGroup]"
               handle=".handle"
               @change="doMoveCategoryOrder"
@@ -35,9 +34,9 @@
               <template #item="{ element }">
                 <div class="col-12 col-md-6 col-lg-4 col-xl-3">
                   <CardCategory
-                    class="cursor-pointer"
+                    class="mb-1 cursor-pointer"
                     :category="element"
-                    @click="openEditCategoryModal(element)"
+                    @click="() => openEditCategoryModal(element)"
                   />
                 </div>
               </template>
@@ -85,43 +84,29 @@
 
 <script lang="ts" setup>
 definePageMeta({
-  middleware: ["auth"]
-})
+  middleware: ["auth"],
+});
 
-import draggable from "vuedraggable";
-
+import Utils from "~/models/utils";
 import JsonDataBundle from "~/models/json_data_bundle";
+import draggable from "vuedraggable";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-
+const { useApiPost } = useApi();
 const { useFirebaseUser, useAppDataBundle } = useStates();
 const firebaseUser = useFirebaseUser();
 const appDataBundle = useAppDataBundle();
 
+import AppDataBundle from "~/models/app_data_bundle";
+import ModalData from "~/models/modal_data";
 import HeaderIcon from "~/models/header_icon";
 import Category from "~/models/category";
-import CategoryGroupItem from "~/models/category_group_item";
-import ModalData from "~/models/modal_data";
-import AppDataBundle from "~/models/app_data_bundle";
+import CategoryGroupItem from "~/models/group_item";
 import DefaultCategoryItem from "~/models/default_category_item";
-
-const { useApiPost } = useApi();
 
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
-
-// -------------------- Segmented Data List --------------------
-const categoryGroup: Ref<string> = ref("支出");
-const categoryGroupItems: CategoryGroupItem[] = Object.values(
-  JsonDataBundle.categoryGroupItemMap
-).map((item) => item.withLocale(locale.value));
-
-// -------------------- Text Formatter --------------------
-const categoryGroupTextFilter: (value: string) => string = (value: string) => {
-  const found = categoryGroupItems.find((item) => item.value === value);
-  return found?.text ?? "";
-};
 
 // -------------------- 取得所有資料 --------------------
 const doGetAllData = async () => {
@@ -146,6 +131,17 @@ const doMoveCategoryOrder = async (event: any) => {
     ),
   });
   showLoadingModal!.value = false;
+};
+
+// -------------------- Segmented Data List --------------------
+const categoryGroup: Ref<string> = ref("支出");
+const categoryGroupItems: CategoryGroupItem[] = Object.values(
+  JsonDataBundle.categoryGroupItemMap
+).map((item) => item.withLocale(locale.value));
+
+// -------------------- Text Formatter --------------------
+const categoryGroupTextFilter: (value: string) => string = (value: string) => {
+  return Utils.categoryGroupTextFilter(categoryGroupItems, value);
 };
 
 // -------------------- 建立/編輯類別 --------------------
@@ -275,7 +271,7 @@ const confirmImportCategoryModalData = computed(() =>
 );
 onMounted(() => {
   if (
-    !appDataBundle.value.user.user_id ||
+    !appDataBundle.value.userData.user_id ||
     appDataBundle.value.categories.length > 0
   )
     return;

@@ -1,60 +1,62 @@
 <template>
-  <div class="container-fluid">
-    <!-- Category Icon -->
-    <div class="row mb-3">
-      <div class="position-relative">
-        <ColorableIcon
-          class="cursor-pointer"
-          :iconPath="category.iconPath"
-          :backgroundColor="category.iconColor"
-          @click="openChooseIconModal"
-        />
-        <div class="icon-color-picker">
-          <input type="color" v-model="category.iconColor" />
-        </div>
-      </div>
-    </div>
-
-    <!-- Input - Name -->
-    <div class="row mb-2">
-      <InputWithTag>
-        <input
-          type="text"
-          :placeholder="t('title.category.name')"
-          v-model="category.name"
-        />
-      </InputWithTag>
-    </div>
-
-    <!-- ListView - SubCategories -->
-    <div class="row mt-3">
-      <div class="col-6 fs-h6 fw-500 text-secondary text-start py-0 ps-3 mb-2">
-        {{ t("title.category.sub_category") }}
-      </div>
-      <div class="col-6 fs-h6 fw-500 text-secondary text-end py-0 pe-3 mb-2">
-        <client-only>
-          <font-awesome-icon
-            class="mx-auto cursor-pointer text-secondary"
-            :icon="['fas', 'plus']"
-            @click="openCreateSubCategoryModal"
-          />
-        </client-only>
-      </div>
-      <div id="sub-category-panel" class="col-12 p-0 m-0">
-        <draggable
-          v-model="category.subCategories"
-          delay="200"
-          item-key="id"
-        >
-          <template #item="{ element }">
-            <CardSubCategory
-              class="mb-2 lh-1 cursor-pointer"
-              :name="element.name"
-              :on-edit="() => openEditSubCategoryModal(element)"
-              :on-delete="() => doDeleteSubCategory(element)"
+  <div class="container-fluid px-0">
+    <div class="row p-0 m-0">
+      <div class="col-12 p-0 m-0 justify-content-center align-items-center">
+        <!-- Category Icon -->
+        <div class="row mx-0 mb-3">
+          <div class="position-relative">
+            <ColorableIcon
+              class="cursor-pointer"
+              :iconPath="category.iconPath"
+              :backgroundColor="category.iconColor"
+              @click="openChooseIconModal"
             />
-          </template>
-        </draggable>
+            <div class="icon-color-picker">
+              <input type="color" v-model="category.iconColor" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Input - Name -->
+        <InputWithTagRow class="mb-2">
+          <input
+            type="text"
+            :placeholder="t('title.category.name')"
+            v-model="category.name"
+          />
+        </InputWithTagRow>
+
+        <!-- ListView - SubCategories -->
+        <div class="row mx-0 mt-3">
+          <div class="col-6 fs-h6 fw-500 text-secondary text-start py-0 ps-3 mb-2">
+            {{ t("title.category.sub_category") }}
+          </div>
+          <div class="col-6 fs-h6 fw-500 text-secondary text-end py-0 pe-3 mb-2">
+            <client-only>
+              <font-awesome-icon
+                class="mx-auto cursor-pointer text-secondary"
+                :icon="['fas', 'plus']"
+                @click="openCreateSubCategoryModal"
+              />
+            </client-only>
+          </div>
+          <div id="sub-category-panel" class="col-12 p-0 m-0">
+            <draggable
+              v-model="category.subCategories"
+              delay="200"
+              item-key="id"
+            >
+              <template #item="{ element }">
+                <CardSubCategory
+                  class="mb-2 lh-1 cursor-pointer"
+                  :name="element.name"
+                  :on-edit="() => openEditSubCategoryModal(element)"
+                  :on-delete="() => doDeleteSubCategory(element)"
+                />
+              </template>
+            </draggable>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -72,13 +74,13 @@
       :modal-data="subCategoryEditableModalData"
     >
       <div class="col text-center">
-        <InputWithTag>
+        <InputWithTagRow>
           <input
             type="text"
             :placeholder="t('title.category.name')"
             v-model="currentSubCategory.name"
           />
-        </InputWithTag>
+        </InputWithTagRow>
       </div>
     </TemplateModal>
   </div>
@@ -90,11 +92,10 @@ import draggable from "vuedraggable";
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 
-import Category from "~/models/category";
-
 import ModalData from "~/models/modal_data";
-import ChoiceItem from "~/models/choice_item";
+import Category from "~/models/category";
 import SubCategory from "~/models/sub_category";
+import ChoiceItem from "~/models/choice_item";
 
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 

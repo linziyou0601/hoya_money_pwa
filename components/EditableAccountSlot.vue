@@ -1,147 +1,146 @@
 <template>
-  <div class="container-fluid">
-    <!-- Account Icon -->
-    <div class="row mb-3">
-      <div class="position-relative">
-        <ColorableIcon
-          class="cursor-pointer"
-          :iconPath="account.iconPath"
-          :backgroundColor="account.iconColor"
-          @click="openChooseIconModal"
-        />
-        <div class="icon-color-picker">
-          <input type="color" v-model="account.iconColor" />
+  <div :key="forceUpdate" class="container-fluid px-0">
+    <div class="row p-0 m-0">
+      <div class="col-12 p-0 m-0 justify-content-center align-items-center">
+        <!-- Account Icon -->
+        <div class="row mb-3">
+          <div class="position-relative">
+            <ColorableIcon
+              class="cursor-pointer"
+              :iconPath="account.iconPath"
+              :backgroundColor="account.iconColor"
+              @click="openChooseIconModal"
+            />
+            <div class="icon-color-picker">
+              <input type="color" v-model="account.iconColor" />
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
 
-    <!-- Balance -->
-    <div class="row flex-nowrap mb-3 align-items-center justify-content-center">
-      <div class="col-auto px-1">
-        <div class="fs-h7 lh-5 fw-500">{{ t("title.account.balance") }}</div>
+        <!-- Balance -->
         <div
-          class="fs-h5 lh-5 fw-700 cursor-pointer"
-          @click="openChooseCurrencyModal"
+          class="row flex-nowrap mx-0 mb-3 align-items-center justify-content-center"
         >
-          {{ account.currency }}
+          <div class="col-auto px-1">
+            <div class="fs-h7 lh-5 fw-500">
+              {{ t("title.account.balance") }}
+            </div>
+            <div
+              class="fs-h5 lh-5 fw-700 cursor-pointer"
+              @click="openChooseCurrencyModal"
+            >
+              {{ account.currency }}
+            </div>
+          </div>
+          <div class="col-auto px-1">
+            <DynamicFontDiv class="df-h2 lh-2 fw-700">
+              {{ account.getCurrencyWithTotalAmount() }}
+            </DynamicFontDiv>
+          </div>
         </div>
+
+        <!-- Comment -->
+        <div class="row mx-0 mb-3">
+          <textarea
+            ref="commentInputEl"
+            id="account-comment"
+            class="fs-h5 lh-5 text-gray"
+            v-model="account.comment"
+            @input="adjustHeight"
+            :placeholder="t('title.account.input_comment_here')"
+            rows="1"
+          />
+        </div>
+
+        <!-- Input - Group -->
+        <InputWithTagRow class="mb-2" :tag="t('title.account.group')">
+          <SlidableFontRow
+            :text-style="'fw-h5 cursor-pointer'"
+            :content="accountGroupTextFilter(account.group)"
+            @click="openChooseAccountGroupModal"
+          />
+        </InputWithTagRow>
+
+        <!-- Input - Name -->
+        <InputWithTagRow class="mb-2" :tag="t('title.account.name')">
+          <input
+            type="text"
+            :placeholder="t('title.account.name')"
+            v-model="account.name"
+          />
+        </InputWithTagRow>
+
+        <!-- Input - Currency -->
+        <InputWithTagRow class="mb-2" :tag="t('title.account.currency')">
+          <SlidableFontRow
+            :text-style="'cursor-pointer'"
+            :content="currencyTextFilter(account.currency)"
+            @click="openChooseCurrencyModal"
+          />
+        </InputWithTagRow>
+
+        <!-- Input - InitialBalance -->
+        <InputWithTagRow class="mb-2" :tag="t('title.account.initial_balance')">
+          <SlidableFontRow
+            :text-style="'cursor-pointer'"
+            :content="`${Utils.thousandTextFilter(account.initialBalance)}`"
+            @click="bindingKeyboardModalInitialBalance"
+          />
+        </InputWithTagRow>
+
+        <!-- Input - BillClosingDay -->
+        <InputWithTagRow
+          class="mb-2"
+          :tag="t('title.account.bill_closing_day')"
+        >
+          <SlidableFontRow
+            :text-style="'cursor-pointer'"
+            :content="`${account.billClosingDay}`"
+            @click="openChooseBillClosingDayModal"
+          />
+        </InputWithTagRow>
+
+        <!-- Input - PaymentDueDay -->
+        <InputWithTagRow
+          class="mb-2"
+          :tag="t('title.account.payment_due_day')"
+          :clear-btn="!!account.paymentDueDay"
+          :on-clear="() => (account.paymentDueDay = null)"
+        >
+          <SlidableFontRow
+            :text-style="'cursor-pointer'"
+            :content="`${account.paymentDueDay ?? t('title.none')}`"
+            @click="openChoosePaymentDueDayModal"
+          />
+        </InputWithTagRow>
+
+        <!-- Input - ToBeCounted -->
+        <SlidingSegmentedRow
+          class="mb-2"
+          :current-value="account.toBeCounted"
+          :children="toBeCountedItems"
+          :on-value-changed="
+            (val) => (account.toBeCounted = val ?? account.toBeCounted)
+          "
+        />
+
+        <!-- Input - ToBeShown -->
+        <SlidingSegmentedRow
+          class="mb-2"
+          :current-value="account.toBeShown"
+          :children="toBeShownItems"
+          :on-value-changed="
+            (val) => (account.toBeShown = val ?? account.toBeShown)
+          "
+        />
       </div>
-      <div class="col-auto px-1">
-        <DynamicFontDiv class="df-h2 lh-2 fw-700">
-          {{ amountTextFilter(account.initialBalance) }}
-        </DynamicFontDiv>
-      </div>
-    </div>
-
-    <!-- Comment -->
-    <div class="row mb-3">
-      <textarea
-        ref="commentInputEl"
-        id="account-comment"
-        class="fs-h5 lh-5 text-gray"
-        v-model="account.comment"
-        @input="adjustHeight"
-        :placeholder="t('title.account.input_comment_here')"
-        rows="1"
-      />
-    </div>
-
-    <!-- Input - Group -->
-    <div class="row mb-2">
-      <InputWithTag :tag="t('title.account.group')">
-        <SlidableFontDiv
-          :text-style="'cursor-pointer'"
-          :content="accountGroupTextFilter(account.group)"
-          @click="openChooseAccountGroupModal"
-        />
-      </InputWithTag>
-    </div>
-
-    <!-- Input - Name -->
-    <div class="row mb-2">
-      <InputWithTag :tag="t('title.account.name')">
-        <input
-          type="text"
-          :placeholder="t('title.account.name')"
-          v-model="account.name"
-        />
-      </InputWithTag>
-    </div>
-
-    <!-- Input - Currency -->
-    <div class="row mb-2">
-      <InputWithTag :tag="t('title.account.currency')">
-        <SlidableFontDiv
-          :text-style="'cursor-pointer'"
-          :content="currencyTextFilter(account.currency)"
-          @click="openChooseCurrencyModal"
-        />
-      </InputWithTag>
-    </div>
-
-    <!-- Input - InitialBalance -->
-    <div class="row mb-2">
-      <InputWithTag :tag="t('title.account.initial_balance')">
-        <SlidableFontDiv
-          :text-style="'cursor-pointer'"
-          :content="`${amountTextFilter(account.initialBalance)}`"
-          @click="bindingKeyboardModalSubmitInitialBalance"
-        />
-      </InputWithTag>
-    </div>
-
-    <!-- Input - BillClosingDay -->
-    <div class="row mb-2">
-      <InputWithTag :tag="t('title.account.bill_closing_day')">
-        <SlidableFontDiv
-          :text-style="'cursor-pointer'"
-          :content="`${account.billClosingDay}`"
-          @click="openChooseBillClosingDayModal"
-        />
-      </InputWithTag>
-    </div>
-
-    <!-- Input - PaymentDueDay -->
-    <div class="row mb-2">
-      <InputWithTag
-        :tag="t('title.account.payment_due_day')"
-        :clear-btn="!!account.paymentDueDay"
-        :on-clear="() => (account.paymentDueDay = null)"
-      >
-        <SlidableFontDiv
-          :text-style="'cursor-pointer'"
-          :content="`${account.paymentDueDay ?? t('title.none')}`"
-          @click="openChoosePaymentDueDayModal"
-        />
-      </InputWithTag>
-    </div>
-
-    <!-- Input - ToBeCounted -->
-    <div class="row mb-2">
-      <SlidingSegmented
-        :current-value="account.toBeCounted"
-        :children="toBeCountedItems"
-        :on-value-changed="
-          (val) => (account.toBeCounted = val ?? account.toBeCounted)
-        "
-      />
-    </div>
-
-    <!-- Input - ToBeShown -->
-    <div class="row mb-2">
-      <SlidingSegmented
-        :current-value="account.toBeShown"
-        :children="toBeShownItems"
-        :on-value-changed="
-          (val) => (account.toBeShown = val ?? account.toBeShown)
-        "
-      />
     </div>
 
     <!-- ChooseIconModal -->
     <ChoiceIconModal
       v-if="showChooseIconModal"
       :modal-data="choiceIconModalData"
+      :account-icon="true"
       :background-color="account.iconColor"
     />
 
@@ -151,20 +150,23 @@
 </template>
 
 <script lang="ts" setup>
+import Utils from "~/models/utils";
 import JsonDataBundle from "~/models/json_data_bundle";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
 
-import Account from "~/models/account";
 import ModalData from "~/models/modal_data";
+import Account from "~/models/account";
 import ChoiceItem from "~/models/choice_item";
 import AccountGroupItem from "~/models/account_group_item";
 import CurrencyItem from "~/models/currency_item";
+
 import KeyboardData from "~/models/keyboard_data";
 const { useKeyboardData } = useStates();
 const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
 
+const forceUpdate = ref(0);
 const props = withDefaults(
   defineProps<{
     account: Account;
@@ -183,8 +185,9 @@ const adjustHeight = () => {
 // -------------------- 鍵盤送出後 --------------------
 const onSubmitInitialBalance = (amount: number) => {
   props.account.initialBalance = amount;
+  forceUpdate.value++;
 };
-const bindingKeyboardModalSubmitInitialBalance = () => {
+const bindingKeyboardModalInitialBalance = () => {
   keyboardData.value.initialize(
     props.account.initialBalance,
     onSubmitInitialBalance
@@ -219,15 +222,10 @@ const dayItems: ChoiceItem[] = JsonDataBundle.dayList.map((item) => {
 
 // -------------------- Text Formatter --------------------
 const accountGroupTextFilter: (value: string) => string = (value: string) => {
-  const found = accountGroupItems.find((item) => item.value === value);
-  return found?.text ?? "";
+  return Utils.accountGroupTextFilter(accountGroupItems, value);
 };
 const currencyTextFilter: (value: string) => string = (value: string) => {
-  const found = currencyItems.find((item) => item.value === value);
-  return `${found?.emoji ?? ""} ${found?.value ?? ""}`;
-};
-const amountTextFilter: (value: number) => number = (value: number) => {
-  return parseFloat(value.toFixed(2));
+  return Utils.currencyTextFilter(currencyItems, value);
 };
 
 // -------------------- Choose Modal --------------------
@@ -267,51 +265,55 @@ const onPaymentDueDaySelected = (item: ChoiceItem) => {
 //  ----- iconPath -----
 const openChooseIconModal = () => {
   choiceIconModalData
-  .withIcon(["fas", "marker"])
-  .withTitle(t("dialog_title.choose_icon"))
-  .withOnItemSelected(onIconSelected)
-  .withOnModalClose(() => showChooseIconModal.value = false)
+    .withIcon(["fas", "marker"])
+    .withTitle(t("dialog_title.choose_icon"))
+    .withOnItemSelected(onIconSelected)
+    .withOnModalClose(() => (showChooseIconModal.value = false));
   showChooseIconModal.value = true;
 };
 // ----- others -----
 const openChooseAccountGroupModal = () => {
-  choiceModalData.withIcon(["fas", "layer-group"])
-  .withTitle(t("dialog_title.choose_group"))
-  .withItems(accountGroupItems)
-  .withOnItemSelected(onAccountGroupSelected)
-  .withOnModalClose(closeChooseModal)
-  .withSearches("")
-  .withShowSearch(true);
+  choiceModalData
+    .withIcon(["fas", "layer-group"])
+    .withTitle(t("dialog_title.choose_group"))
+    .withItems(accountGroupItems)
+    .withOnItemSelected(onAccountGroupSelected)
+    .withOnModalClose(closeChooseModal)
+    .withSearches("")
+    .withShowSearch(true);
   showChooseModal.value = true;
 };
 const openChooseCurrencyModal = () => {
-  choiceModalData.withIcon(["fas", "dollar-sign"])
-  .withTitle(t("dialog_title.choose_currency"))
-  .withItems(currencyItems)
-  .withOnItemSelected(onCurrencySelected)
-  .withOnModalClose(closeChooseModal)
-  .withSearches("")
-  .withShowSearch(true);
+  choiceModalData
+    .withIcon(["fas", "dollar-sign"])
+    .withTitle(t("dialog_title.choose_currency"))
+    .withItems(currencyItems)
+    .withOnItemSelected(onCurrencySelected)
+    .withOnModalClose(closeChooseModal)
+    .withSearches("")
+    .withShowSearch(true);
   showChooseModal.value = true;
 };
 const openChooseBillClosingDayModal = () => {
-  choiceModalData.withIcon(["fas", "calendar-check"])
-  .withTitle(t("dialog_title.choose_bill_closing_day"))
-  .withItems(dayItems)
-  .withOnItemSelected(onBillClosingDaySelected)
-  .withOnModalClose(closeChooseModal)
-  .withSearches("")
-  .withShowSearch(true);
+  choiceModalData
+    .withIcon(["fas", "calendar-check"])
+    .withTitle(t("dialog_title.choose_bill_closing_day"))
+    .withItems(dayItems)
+    .withOnItemSelected(onBillClosingDaySelected)
+    .withOnModalClose(closeChooseModal)
+    .withSearches("")
+    .withShowSearch(true);
   showChooseModal.value = true;
 };
 const openChoosePaymentDueDayModal = () => {
-  choiceModalData.withIcon(["fas", "calendar-check"])
-  .withTitle(t("dialog_title.choose_payment_due_day"))
-  .withItems(dayItems)
-  .withOnItemSelected(onPaymentDueDaySelected)
-  .withOnModalClose(closeChooseModal)
-  .withSearches("")
-  .withShowSearch(true);
+  choiceModalData
+    .withIcon(["fas", "calendar-check"])
+    .withTitle(t("dialog_title.choose_payment_due_day"))
+    .withItems(dayItems)
+    .withOnItemSelected(onPaymentDueDaySelected)
+    .withOnModalClose(closeChooseModal)
+    .withSearches("")
+    .withShowSearch(true);
   showChooseModal.value = true;
 };
 </script>
@@ -321,7 +323,7 @@ const openChoosePaymentDueDayModal = () => {
   position: absolute;
   margin-top: -90px;
   left: calc(50% - 45px);
-  // 左測 = (100% - Icon.width) / 2 = accountIcon的最左側
+  // 左測 = (100% - Icon.width) / 2 = Icon的最左側
 }
 
 #account-comment {

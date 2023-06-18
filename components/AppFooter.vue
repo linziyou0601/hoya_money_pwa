@@ -44,3 +44,55 @@ const iconOfHomeRoute = (routeName: string) => {
 
 const pages = ref(JsonDataBundle.bottomMenus);
 </script>
+
+<style lang="scss" scoped>
+@each $mode, $colors in $color-theme {
+  .#{$mode}-mode {
+    // ------------------ Bottom Nav ------------------
+    #bottom-nav {
+      height: 3rem;
+      justify-content: center;
+      border-radius: 1.5rem;
+      background-color: map-get($colors, nav-bg) !important;
+      color: map-get($colors, nav-fg) !important;
+      box-shadow: 0px 0px 15px map-get($colors, nav-shadow) !important;
+
+      .bottom-nav-main-icon {
+        height: 3.5rem;
+        width: 3.5rem;
+        font-size: 1.5rem;
+        margin-top: calc(-0.5rem / 2);
+        margin-left: 0.5rem;
+        margin-right: 0.5rem;
+        border-radius: 50%;
+        background-color: map-get($colors, nav-fg-selected) !important;
+        color: map-get($colors, nav-fg-main) !important;
+      }
+
+      .bottom-nav-selected {
+        background-color: map-get($colors, nav-bg-selected) !important;
+        color: map-get($colors, nav-fg-selected) !important;
+      }
+
+      .bottom-nav-icon-wrapper {
+        height: 3rem;
+        width: 3rem;
+        font-size: 1.25rem;
+        padding: 0.3rem;
+        color: map-get($colors, nav-fg);
+
+        &.active {
+          color: map-get($colors, nav-fg-selected) !important;
+
+          & > .bottom-nav-icon {
+            height: 100%;
+            width: 100%;
+            border-radius: 50%;
+            background-color: map-get($colors, nav-bg-selected) !important;
+          }
+        }
+      }
+    }
+  }
+}
+</style>

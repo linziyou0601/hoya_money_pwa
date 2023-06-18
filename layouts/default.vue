@@ -69,6 +69,7 @@ body {
     "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue",
     sans-serif;
   word-break: break-all;
+  overscroll-behavior-y: contain;
 }
 
 .vh-100 {
@@ -243,107 +244,11 @@ body {
       box-shadow: 2px 2px 5px map-get($colors, bg-shadow) !important;
     }
 
-    // ------------------ Loading Spinner ------------------
-    .loading-spinner {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-
-      @keyframes spin {
-        0% {
-          transform: rotate(0deg);
-        }
-        100% {
-          transform: rotate(360deg);
-        }
-      }
-
-      .spinner {
-        width: 50px;
-        height: 50px;
-        border: 4px solid map-get($colors, loading-bg);
-        border-top-color: map-get($colors, loading-fg);
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-      }
-
-      .text {
-        margin-top: 0.5rem;
-        font-size: 1rem;
-        color: map-get($colors, fg-gray);
-        text-align: center;
-      }
-    }
-
     // ------------------ Bottom Nav ------------------
     .footer {
       position: fixed;
       width: 100%;
       bottom: 0;
-    }
-    #bottom-nav {
-      height: 3rem;
-      justify-content: center;
-      border-radius: 1.5rem;
-      background-color: map-get($colors, nav-bg) !important;
-      color: map-get($colors, nav-fg) !important;
-      box-shadow: 0px 0px 15px map-get($colors, nav-shadow) !important;
-
-      .bottom-nav-main-icon {
-        height: 3.5rem;
-        width: 3.5rem;
-        font-size: 1.5rem;
-        margin-top: calc(-0.5rem / 2);
-        margin-left: 0.5rem;
-        margin-right: 0.5rem;
-        border-radius: 50%;
-        background-color: map-get($colors, nav-fg-selected) !important;
-        color: map-get($colors, nav-fg-main) !important;
-      }
-
-      .bottom-nav-selected {
-        background-color: map-get($colors, nav-bg-selected) !important;
-        color: map-get($colors, nav-fg-selected) !important;
-      }
-
-      .bottom-nav-icon-wrapper {
-        height: 3rem;
-        width: 3rem;
-        font-size: 1.25rem;
-        padding: 0.3rem;
-        color: map-get($colors, nav-fg);
-
-        &.active {
-          color: map-get($colors, nav-fg-selected) !important;
-
-          & > .bottom-nav-icon {
-            height: 100%;
-            width: 100%;
-            border-radius: 50%;
-            background-color: map-get($colors, nav-bg-selected) !important;
-          }
-        }
-      }
-    }
-
-    // ------------------ Sidebar DropdownUser ------------------
-    #sidebar-dropdown-user {
-      bottom: 5rem;
-      border-radius: 0.75rem;
-      border: none;
-      background-color: lighten(map-get($colors, bg-primary), 4) !important;
-      box-shadow: 0 0 1rem #00000050;
-
-      li * {
-        font-weight: 500;
-        background-color: transparent !important;
-        color: map-get($colors, fg-primary) !important;
-      }
-
-      hr {
-        background-color: rgba(map-get($colors, fg-secondary), 50%) !important;
-      }
     }
 
     // ------------------ Sidebar Nav ------------------
@@ -395,55 +300,6 @@ body {
       box-shadow: 0 0.5rem 1rem #00000026;
     }
 
-    // ------------------ Component - Keyboard ------------------
-    #keyboard-panel {
-      position: fixed;
-      z-index: 2147483647;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 0;
-      background-color: transparent !important;
-    }
-
-    #keyboard-content {
-      height: 320px;
-      width: 500px;
-      margin: 0 auto 20px auto;
-      border-radius: 1rem;
-      box-shadow: 0px 0px 5px 2px #00000040;
-
-      @media screen and (max-width: 768px) {
-        width: calc(100% - 30px);
-        margin: 0 15px 20px 15px;
-      }
-
-      .keyboard-btn-wrapper {
-        border: none;
-        padding: 3px !important;
-
-        .keyboard-btn {
-          width: 100%;
-          height: 100%;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          border-radius: 0.75rem;
-          background: map-get($colors, bg-secondary) !important;
-          color: map-get($colors, fg-content) !important;
-          font-size: 1.25rem;
-          font-weight: 700;
-          cursor: pointer;
-        }
-
-        .keyboard-btn-placeholder {
-          width: 100%;
-          height: 100%;
-          background: transparent !important;
-        }
-      }
-    }
-
     .keyboard-screen-offset {
       padding-bottom: 320px !important;
     }
@@ -476,57 +332,6 @@ body {
       }
     }
 
-    // ------------------ Component - SlidingSegmented ------------------
-    .common-sliding-segmented-control {
-      position: relative;
-      display: flex;
-      align-items: center;
-      border-radius: 1.25rem;
-      padding: 4px;
-      background-color: map-get($colors, card-bg) !important;
-
-      .common-sliding-segmented-control-item {
-        height: 30px;
-        width: 100%;
-        display: flex;
-        border-radius: 1.25rem;
-        padding: 0;
-        background-color: transparent;
-        z-index: 2;
-
-        input {
-          width: 100%;
-          height: 100%;
-          border: none;
-          font-size: 1rem;
-          font-weight: 500;
-          text-align: center;
-          background-color: transparent;
-          color: map-get($colors, fg-primary) !important;
-          cursor: pointer;
-
-          &:focus {
-            outline: none;
-          }
-        }
-
-        &.active input {
-          color: map-get($colors, card-bg) !important;
-          transition: color 0.5s ease-in-out;
-        }
-      }
-
-      .common-sliding-segmented-control-thumb {
-        position: absolute;
-        height: 30px;
-        padding: 0;
-        border-radius: 1.25rem;
-        background-color: map-get($colors, fg-primary) !important;
-        transition: left 0.5s ease-in-out;
-        z-index: 1;
-      }
-    }
-
     // ------------------ Component - SearchInput ------------------
     .search-input {
       width: 100%;
@@ -541,79 +346,6 @@ body {
 
       &:focus {
         outline: none;
-      }
-    }
-
-    // ------------------ Component - TagInputGroup ------------------
-    .input-group {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: center;
-      border-radius: 1.25rem;
-      border: none;
-      padding: 0.25rem;
-      background-color: map-get($colors, card-bg) !important;
-
-      input {
-        height: 100%;
-        width: 100%;
-        text-align: center;
-        font-size: 1rem;
-        font-weight: 500;
-        border: none;
-        padding: 0.35rem 1rem;
-        background-color: map-get($colors, card-bg) !important;
-        color: map-get($colors, fg-content) !important;
-
-        &:focus {
-          outline: none;
-        }
-      }
-
-      .readonly-field {
-        height: 100%;
-        width: 100%;
-        text-align: center;
-        font-size: 1rem;
-        font-weight: 500;
-        border: none;
-        padding: 0 1rem;
-        background-color: map-get($colors, card-bg) !important;
-        color: map-get($colors, fg-content) !important;
-      }
-
-      .tag {
-        align-items: center;
-        min-width: 7rem !important;
-        text-align: center;
-        font-size: 1rem;
-        font-weight: 500;
-        border-radius: 1rem;
-        padding: 0.1rem 1rem;
-        background-color: map-get($colors, bg-neutral) !important;
-        color: map-get($colors, fg-content) !important;
-      }
-    }
-
-    // ------------------ Component - SlidableFontDiv ------------------
-    .slidable-font {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      border-radius: 0.75rem;
-      background-color: transparent;
-
-      & input {
-        width: 100%;
-        height: 100%;
-        border: none;
-        background-color: transparent;
-        cursor: default;
-
-        &:focus {
-          outline: none;
-        }
       }
     }
 

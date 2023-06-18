@@ -2,13 +2,10 @@
   <div class="card-layout">
     <div class="card-slot-layout py-2 px-2">
       <div class="col mx-2">
-        <div class="row">
-          <SlidableFontDiv
-            class="col-12"
-            :text-style="`cursor-pointer ${item.style}`"
-            :content="item.text"
-          />
-        </div>
+        <SlidableFontRow
+          :text-style="`fs-h5 lh-4 cursor-pointer ${item.style}`"
+          :content="item.text"
+        />
       </div>
       <div class="col-auto mx-2 d-flex">
         <client-only>

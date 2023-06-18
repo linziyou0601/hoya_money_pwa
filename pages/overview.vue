@@ -6,7 +6,7 @@
     </div>
 
     <!-- Content -->
-    <div class="row flex-grow-1 m-0 px-2 py-4 list-view">
+    <div class="row flex-grow-1 m-0 px-2 py-3 list-view">
       <div class="col-12 p-0 m-0">
         <div
           v-for="[accountGroup, accountValue] in Object.entries(
@@ -16,27 +16,31 @@
         >
           <div class="row mx-3 mb-1">
             <div class="col fs-h6 fw-500 text-secondary p-0">
-              {{ accountGroup }} ({{ accountValue.amount }})
+              {{ accountGroupTextFilter(accountGroup) }} ({{
+                accountValue.amount
+              }})
             </div>
           </div>
-          <draggable 
-            class="row mx-0 g-2"
-            v-model="accountValue.data" 
+          <draggable
+            class="row mx-0 mb-1 g-1"
+            v-model="accountValue.data"
             delay="200"
             @change="doMoveAccountOrder"
-            item-key="id">
-            <template #item="{element}">
+            item-key="id"
+          >
+            <template #item="{ element }">
               <div class="col-12 col-md-6">
                 <CardAccount
-                  class="mb-2 cursor-pointer"
+                  class="mb-1 cursor-pointer"
                   :account="element"
-                  @click="openEditAccountModal(element)"
+                  @click="() => openEditAccountModal(element)"
                 />
               </div>
             </template>
           </draggable>
         </div>
       </div>
+      <CardBottomPlaceholder />
     </div>
 
     <!-- Footer -->
@@ -70,24 +74,25 @@
 
 <script lang="ts" setup>
 definePageMeta({
-  middleware: ["auth"]
-})
+  middleware: ["auth"],
+});
 
-import draggable from 'vuedraggable'
+import Utils from "~/models/utils";
+import JsonDataBundle from "~/models/json_data_bundle";
+import draggable from "vuedraggable";
 
 import { useI18n } from "vue-i18n";
-const { t } = useI18n();
-
+const { locale, t } = useI18n();
+const { useApiPost } = useApi();
 const { useFirebaseUser, useAppDataBundle } = useStates();
 const firebaseUser = useFirebaseUser();
 const appDataBundle = useAppDataBundle();
 
+import AppDataBundle from "~/models/app_data_bundle";
+import ModalData from "~/models/modal_data";
 import HeaderIcon from "~/models/header_icon";
 import Account from "~/models/account";
-import ModalData from "~/models/modal_data";
-import AppDataBundle from "~/models/app_data_bundle";
-
-const { useApiPost } = useApi();
+import AccountGroupItem from "~/models/account_group_item";
 
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
@@ -102,7 +107,11 @@ const doGetAllData = async () => {
 // -------------------- 拖動排序 --------------------
 const doMoveAccountOrder = async (event: any) => {
   if (!event.moved) return;
-  appDataBundle.value.updateGroupedAccountOrder(event.moved.element.id, event.moved.oldIndex, event.moved.newIndex);
+  appDataBundle.value.updateGroupedAccountOrder(
+    event.moved.element.id,
+    event.moved.oldIndex,
+    event.moved.newIndex
+  );
   // 更新排序
   showLoadingModal!.value = true;
   await useApiPost(Account.API_UPDATE_ORDER, {
@@ -111,6 +120,16 @@ const doMoveAccountOrder = async (event: any) => {
     ),
   });
   showLoadingModal!.value = false;
+};
+
+// -------------------- Choose Data List --------------------
+const accountGroupItems: AccountGroupItem[] = Object.values(
+  JsonDataBundle.accountGroupItemMap
+).map((item) => item.withLocale(locale.value));
+
+// -------------------- Text Formatter --------------------
+const accountGroupTextFilter: (value: string) => string = (value: string) => {
+  return Utils.accountGroupTextFilter(accountGroupItems, value);
 };
 
 // -------------------- 建立/編輯帳戶 --------------------
@@ -162,7 +181,7 @@ const doDeleteAccount = async () => {
   showEditiableAccountModal.value = false;
   showConfirmDeleteAccountModal.value = false;
 };
-const confirmDeleteAccountModalData = computed(() => 
+const confirmDeleteAccountModalData = computed(() =>
   new ModalData()
     .withTitle(t("title.confirm"))
     .withIcon(["fas", "exclamation-triangle"])

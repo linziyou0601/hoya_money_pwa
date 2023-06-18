@@ -9,10 +9,9 @@
           :size="'50px'"
         />
       </div>
-      <div class="col mx-3">
-        <SlidableFontDiv
-          class="col-12"
-          :text-style="'text-primary fs-h5 fw-700 cursor-pointer'"
+      <div class="col mx-1">
+        <SlidableFontRow
+          :text-style="'text-primary fs-h5 lh-4 fw-700 cursor-pointer'"
           :content="category.name"
         />
       </div>

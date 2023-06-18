@@ -111,3 +111,28 @@ const signOut = () => {
   signOutUser();
 };
 </script>
+
+<style lang="scss" scoped>
+@each $mode, $colors in $color-theme {
+  .#{$mode}-mode {
+    // ------------------ Sidebar DropdownUser ------------------
+    #sidebar-dropdown-user {
+      bottom: 5rem;
+      border-radius: 0.75rem;
+      border: none;
+      background-color: lighten(map-get($colors, bg-primary), 4) !important;
+      box-shadow: 0 0 1rem #00000050;
+
+      li * {
+        font-weight: 500;
+        background-color: transparent !important;
+        color: map-get($colors, fg-primary) !important;
+      }
+
+      hr {
+        background-color: rgba(map-get($colors, fg-secondary), 50%) !important;
+      }
+    }
+  }
+}
+</style>

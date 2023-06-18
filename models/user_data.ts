@@ -1,4 +1,4 @@
-export default class HoyamoneyUser {
+export default class UserData {
 
     id: string | null;
     user_id: string | null;
@@ -8,8 +8,8 @@ export default class HoyamoneyUser {
       this.user_id = null;
     }
 
-    static fromJson(json: any): HoyamoneyUser {
-      const user = new HoyamoneyUser();
+    static fromJson(json: any): UserData {
+      const user = new UserData();
       user.id = json._id;
       user.user_id = json.user_id;
       return user;

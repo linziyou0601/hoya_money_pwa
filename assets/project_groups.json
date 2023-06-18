@@ -1,0 +1,22 @@
+{
+    "進行中": {
+      "en": "In Progress",
+      "zh_CN": "进行中",
+      "zh_TW": "進行中"
+    },
+    "未開始": {
+      "en": "Not Started",
+      "zh_CN": "未开始",
+      "zh_TW": "未開始"
+    },
+    "已結束": {
+      "en": "Finished",
+      "zh_CN": "已结束",
+      "zh_TW": "已結束"
+    },
+    "封存": {
+      "en": "Archive",
+      "zh_CN": "封存",
+      "zh_TW": "封存"
+    }
+}

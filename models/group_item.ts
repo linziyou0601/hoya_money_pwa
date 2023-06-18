@@ -1,7 +1,7 @@
 import ChoiceItem from "./choice_item";
 import I18nItem from "./i18n_item";
 
-export default class CategoryGroupItem implements ChoiceItem, I18nItem {
+export default class GroupItem implements ChoiceItem, I18nItem {
   text: string = '';
   value: string = '';
 
@@ -22,7 +22,7 @@ export default class CategoryGroupItem implements ChoiceItem, I18nItem {
     this.zh_TW = zh_TW;
   }
 
-  withLocale: (locale: string) => CategoryGroupItem = (locale) => {
+  withLocale: (locale: string) => GroupItem = (locale) => {
     const localeText = locale === "en"
       ? this.en : locale === "zh-CN"
       ? this.zh_CN : this.zh_TW;
