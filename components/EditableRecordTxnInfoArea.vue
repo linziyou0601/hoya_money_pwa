@@ -51,7 +51,7 @@
         <div
           v-for="(item, index) in [
             ...txnHeader.txnDetails,
-            (new TxnDetail()).putId('new'),
+            placeholderTxnDetail,
           ]"
           :key="index"
         >
@@ -140,6 +140,8 @@ const props = withDefaults(
   }>(),
   {}
 );
+
+const placeholderTxnDetail = new TxnDetail().putId("new");
 </script>
 
 <style lang="scss" scoped>
