@@ -195,9 +195,9 @@ const onSwipePage = (e: any, direction: UseSwipeDirection) => {
   if (swipeEventStart.value) return;
   swipeEventStart.value = true;
   if (direction === "left") {
-    currentDate.value = Utils.getDateAddDays(currentDate.value, 1);
+    currentDate.value = Utils.getStartOfDate(Utils.getDateAddDays(currentDate.value, 1));
   } else if (direction === "right") {
-    currentDate.value = Utils.getDateAddDays(currentDate.value, -1);
+    currentDate.value = Utils.getStartOfDate(Utils.getDateAddDays(currentDate.value, -1));
   }
   forceUpdate.value++;
   setTimeout(() => {

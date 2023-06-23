@@ -51,7 +51,7 @@
         <div
           v-for="(item, index) in [
             ...txnHeader.txnDetails,
-            new TxnDetail().putId('new'),
+            (new TxnDetail()).putId('new'),
           ]"
           :key="index"
         >
