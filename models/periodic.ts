@@ -98,7 +98,8 @@ export default class Periodic {
     this.savedTxnHeader = periodic.savedTxnHeader;
     this.user_id = periodic.user_id;
     // relatedLink
-    this.txnHeaders = periodic.txnHeaders;
+    this.txnHeaders.length = 0;
+    this.txnHeaders.push(...periodic.txnHeaders);
     return this;
   }
 

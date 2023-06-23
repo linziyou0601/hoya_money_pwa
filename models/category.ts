@@ -94,11 +94,14 @@ export default class Category {
       this.order = category.order;
       this.user_id = category.user_id;
       // subLink
-      this.subCategories = category.subCategories;
+      this.subCategories.length = 0;
+      this.subCategories.push(...category.subCategories);
       // temp
-      this.deleteSubCategories = category.deleteSubCategories;
+      this.deleteSubCategories.length = 0;
+      this.deleteSubCategories.push(...category.deleteSubCategories);
       // relatedLink
-      this.txnDetails = category.txnDetails;
+      this.txnDetails.length = 0;
+      this.txnDetails.push(...category.txnDetails);
     }
   
     putUid: (uid?: string) => Category = (uid) => {

@@ -250,9 +250,11 @@ export default class TxnHeader {
     this.user_id = txnHeader.user_id;
     this.periodic_id = txnHeader.periodic_id;
     // subLink
-    this.txnDetails = txnHeader.txnDetails;
+    this.txnDetails.length = 0;
+    this.txnDetails.push(...txnHeader.txnDetails);
     // temp
-    this.deleteTxnDetails = txnHeader.deleteTxnDetails;
+    this.deleteTxnDetails.length = 0;
+    this.deleteTxnDetails.push(...txnHeader.deleteTxnDetails);
     // relatedLink
     this.periodic = txnHeader.periodic;
     return this;

@@ -237,7 +237,8 @@ export default class Project {
     this.order = project.order;
     this.user_id = project.user_id;
     // relatedLink
-    this.txnDetails = project.txnDetails;
+    this.txnDetails.length = 0;
+    this.txnDetails.push(...project.txnDetails);
     return this;
   }
 

@@ -123,8 +123,10 @@ export default class Account {
     this.order = account.order;
     this.user_id = account.user_id;
     // relatedLink
-    this.txnOutDetails = account.txnOutDetails;
-    this.txnInDetails = account.txnInDetails;
+    this.txnOutDetails.length = 0;
+    this.txnOutDetails.push(...account.txnOutDetails);
+    this.txnInDetails.length = 0;
+    this.txnInDetails.push(...account.txnInDetails);
     return this;
   }
 
