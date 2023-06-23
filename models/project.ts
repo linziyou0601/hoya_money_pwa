@@ -66,6 +66,16 @@ export default class Project {
     return ''
   }
 
+  initCategoryBudgets: (categories: Category[]) => void = (categories) => {
+    const oldKeys: string[] = Object.keys(this.typeBudgets);
+    const newKeys: string[] = categories.map((item) => item.id!);
+    const newTypeBudgets: { [key: string]: number } = {};
+    for (const key of newKeys) {
+      newTypeBudgets[key] = oldKeys.includes(key) ? this.typeBudgets[key] : 0;
+    }
+    this.typeBudgets = newTypeBudgets;
+  }
+
   getGroup: (spcDate?: Date) => string = (spcDate) => {
     const today: Date = spcDate ?? new Date();
     const period: { [key: string]: Date } = this.getProjectPeriod(today);
@@ -164,12 +174,13 @@ export default class Project {
     return `${JsonDataBundle.currencyItemMap[this.currency]?.symbol_native} ${this._getTotalBudget()}`
   }
 
-  _getRestBudget: () => string = () => {
+  _getRestBudget: (spcDate?: Date) => string = (spcDate) => {
+    const until: Date = spcDate ?? new Date();
     return Utils.thousandTextFilter(this.totalBudget)
   }
 
-  getCurrencyWithRestBudget: () => string = () => {
-    return `${JsonDataBundle.currencyItemMap[this.currency]?.symbol_native} ${this._getRestBudget()}`
+  getCurrencyWithRestBudget: (spcDate?: Date) => string = (spcDate) => {
+    return `${JsonDataBundle.currencyItemMap[this.currency]?.symbol_native} ${this._getRestBudget(spcDate)}`
   }
 
   _getSumCategoriesBudget: () => string = () => {
@@ -184,7 +195,7 @@ export default class Project {
   // -------------------- 設定連結 --------------------
   setTxnDetails: (txnDetails: TxnDetail[]) => void = (txnDetails) => {
     this.txnDetails.length = 0;
-    this.txnDetails.push(...txnDetails);
+    this.txnDetails.push(...txnDetails.filter((item) => item.project_id === this.id));
   }
 
   // -------------------- 必要方法 [讀入、複製、寫入id、寫入uid、輸出] --------------------
@@ -225,11 +236,8 @@ export default class Project {
     this.toBeShown = project.toBeShown;
     this.order = project.order;
     this.user_id = project.user_id;
-    return this;
-  }
-
-  putId: (id?: string) => Project = (id) => {
-    this.id = id ?? null;
+    // relatedLink
+    this.txnDetails = project.txnDetails;
     return this;
   }
 
@@ -254,15 +262,5 @@ export default class Project {
       order: this.order,
       user_id: this.user_id
     }
-  }
-
-  initCategoryBudgets: (categories: Category[]) => void = (categories) => {
-    const oldKeys: string[] = Object.keys(this.typeBudgets);
-    const newKeys: string[] = categories.map((item) => item.id!);
-    const newTypeBudgets: { [key: string]: number } = {};
-    for (const key of newKeys) {
-      newTypeBudgets[key] = oldKeys.includes(key) ? this.typeBudgets[key] : 0;
-    }
-    this.typeBudgets = newTypeBudgets;
   }
 }

@@ -10,24 +10,8 @@ export default class ModalData {
     actions?: ActionItem[];
 
     onItemSelected: (item: ChoiceItem) => void = (_) => { };
+    onNullItemSelected?: () => void;
     onModalClose?: () => void;
-
-    filteredItems: () => ChoiceItem[] = () => {
-        // items為空陣列時，不進行搜尋
-        if (this.items === undefined || this.items.length === 0)
-            return [];
-
-        // searches為空字串時，不進行搜尋
-        if (this.searches === '')
-            return this.items;
-
-        // 將searches字串以空白分隔，並轉為小寫
-        // 搜尋items中的text及value，任一個有符合所有搜尋字串，即回傳true
-        const searchList = this.searches.split(' ').map((search) => search.toLowerCase());
-        return this.items.filter((item) =>
-            [item.text?.toLowerCase() ?? '', item.value?.toLowerCase() ?? ''].some((value) => searchList.every((search) => value.includes(search)))
-        );
-    }
 
     withIcon: (icon?: string[]) => ModalData = (icon) => {
         this.icon = icon;
@@ -61,6 +45,11 @@ export default class ModalData {
 
     withOnItemSelected: (onItemSelected: (item: ChoiceItem) => void) => ModalData = (onItemSelected) => {
         this.onItemSelected = onItemSelected;
+        return this;
+    }
+
+    withOnNullItemSelected: (onNullItemSelected: () => void) => ModalData = (onNullItemSelected) => {
+        this.onNullItemSelected = onNullItemSelected;
         return this;
     }
 

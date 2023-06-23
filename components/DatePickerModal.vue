@@ -1,9 +1,10 @@
 <template>
   <PickerModalTemplate
-  :cancel="cancel"
-  :confirm="() => data.submit?.(data)"
-  :special-action="specialAction"
-  :special-action-text="t('title.project.set_to_now')">
+    :cancel="cancel"
+    :confirm="() => data.submit?.(data)"
+    :special-action="specialAction"
+    :special-action-text="t('title.project.set_to_now')"
+  >
     <div class="row flex-nowrap">
       <div class="col p-0 mx-2">
         <PickerWheel
@@ -32,14 +33,14 @@
   
 <script lang="ts" setup>
 import ChoiceItem from "~/models/choice_item";
-import DatePickerInterface from "~/models/date_picker_interface";
+import DatePickerData from "~/models/date_picker_data";
 
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 
 const props = withDefaults(
   defineProps<{
-    data: DatePickerInterface; // month = 0 ~ 11
+    data: DatePickerData; // month = 0 ~ 11
     cancel: () => void;
   }>(),
   {}
@@ -48,9 +49,10 @@ const props = withDefaults(
 // 特殊邏輯
 const specialAction: () => void = () => {
   const today = new Date();
-  props.data.year = today.getFullYear();
-  props.data.month = today.getMonth();
-  props.data.day = today.getDate();
+  props.data
+    .withYear(today.getFullYear())
+    .withMonth(today.getMonth())
+    .withDay(today.getDate());
 };
 
 // PickerWheel的選項

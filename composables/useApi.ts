@@ -10,7 +10,7 @@ export default function () {
         data: [],
     }
 
-    const handleResult = (data: any, error: any) => {
+    const handleResult: (data: any, error: any) => any = (data, error) => {
         if (!error.value) {
             const apiData = data.value as ApiData;
             if (apiData.code === 200) {
@@ -32,7 +32,7 @@ export default function () {
         }
     }
 
-    const useApiPost = async (url: string, payload: any): Promise<any> => {
+    const useApiPost: (url: string, payload: any) => Promise<any> = async (url, payload) => {
         const { data, error } = await useFetch(`${config.public.API_BASE}${url}`, {
             method: "POST",
             headers: {
@@ -46,7 +46,20 @@ export default function () {
         return handleResult(data, error)
     }
 
+    const useExRate: (fromCurrency: string, toCurrency: string) => Promise<number> = async (fromCurrency, toCurrency) => {
+        if (fromCurrency === toCurrency) return 1;
+
+        const result = await useApiPost("/getExRate", {});
+        if (!result.message) {
+            const exRate = result.data;
+            return 1 / exRate[`USD${fromCurrency}`]['Exrate'] * exRate[`USD${toCurrency}`]['Exrate'];
+        } else {
+            return 1
+        }
+    }
+
     return {
-        useApiPost
+        useApiPost,
+        useExRate
     }
 }

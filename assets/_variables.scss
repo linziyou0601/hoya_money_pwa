@@ -78,6 +78,10 @@ $color-theme: (
         calendar-fg-active: #FFFFFF,
         calendar-bg-today: #143E5A,
         calendar-bg-selected: #c81e4e,
+
+        fg-amount-blue: #0a5ff1,
+        fg-amount-red: #de123e,
+        fg-amount-green: #087d48,
     ),
 
     // Dark Mode
@@ -116,5 +120,9 @@ $color-theme: (
         calendar-fg-active: #FFFFFF,
         calendar-bg-today: #2DA8CF,
         calendar-bg-selected: #e1406d,
+
+        fg-amount-blue: #267ff4,
+        fg-amount-red: #d32e52,
+        fg-amount-green: #0e935e,
     )
 );

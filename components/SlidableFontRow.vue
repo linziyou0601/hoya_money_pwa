@@ -22,7 +22,6 @@ const props = withDefaults(
       width: 100%;
       height: 100%;
       display: flex;
-      border-radius: 0.75rem;
       background-color: transparent;
 
       & input {

@@ -27,14 +27,14 @@
           <div class="col-auto p-0 my-0 ms-2 me-0">
             <SlidableFontRow
               :text-style="'text-primary fs-h7 lh-6 fw-500 cursor-pointer p-0'"
-              :content="`${project.getCurrencyWithSumCategoriesBudget()}`"
+              :content="`${ project.getCurrencyWithRestBudget(selectedDate) }`"
             />
           </div>
         </div>
       </div>
       <div class="col-auto mx-2 text-end">
         <DynamicFontDiv class="text-primary df-h5 lh-5 fw-700 text-nowrap">
-          {{ project.getCurrencyWithRestBudget() }}
+          {{ project.getCurrencyWithRestBudget(selectedDate) }}
         </DynamicFontDiv>
       </div>
     </div>
@@ -56,13 +56,9 @@ const props = withDefaults(
   {}
 );
 
-const spcDate = computed(() => {
-  return props.selectedDate ? props.selectedDate : new Date();
-});
-
 const projectPeriodText = computed(() => {
-  const startYYYYMMDD = Utils.yyyyMMddTextFilter(props.project.getProjectPeriod(spcDate.value).start);
-  const endYYYYMMDD = Utils.yyyyMMddTextFilter(props.project.getProjectPeriod(spcDate.value).end);
+  const startYYYYMMDD = Utils.yyyyMMddTextFilter(props.project.getProjectPeriod(props.selectedDate).start);
+  const endYYYYMMDD = Utils.yyyyMMddTextFilter(props.project.getProjectPeriod(props.selectedDate).end);
   return `${startYYYYMMDD} ~ ${endYYYYMMDD}`;
 });
 </script>

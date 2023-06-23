@@ -29,10 +29,10 @@
         ],
         "anonymous": false
     },
-    "home": {
-        "i18n": "navlink.home",
-        "path": "/home",
-        "routeName": "home",
+    "record": {
+        "i18n": "navlink.record",
+        "path": "/record",
+        "routeName": "record",
         "icon": [
             "fas",
             "feather-pointed"

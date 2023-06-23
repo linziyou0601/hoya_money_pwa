@@ -2,8 +2,11 @@ import JsonDataBundle from '~/models/json_data_bundle';
 import UserData from '~/models/user_data';
 import Account from '~/models/account';
 import Category from '~/models/category';
+import SubCategory from '~/models/sub_category';
 import Project from '~/models/project';
 import TxnHeader from '~/models/txn_header';
+import TxnDetail from '~/models/txn_detail';
+import Periodic from '~/models/periodic';
 
 interface GroupedAccounts {
     amount: number;
@@ -18,12 +21,15 @@ export default class AppDataBundle {
     categories: Category[] = reactive([]);
     projects: Project[] = reactive([]);
     txnHeaders: TxnHeader[] = reactive([]);
+    periodics: Periodic[] = reactive([]);
 
     constructor() {
         this.userData = new UserData();
         this.accounts.length = 0;
         this.categories.length = 0;
         this.projects.length = 0;
+        this.txnHeaders.length = 0;
+        this.periodics.length = 0;
     }
 
     /* -------------------- All -------------------- */
@@ -41,11 +47,60 @@ export default class AppDataBundle {
         this.putCategoryFromDb(json.categories);
         this.putProjectFromDb(json.projects);
         this.putTxnHeaderFromDb(json.txnHeaders);
+        this.putPeriodicFromDb(json.periodics);
+
         // 重新計算類別預算
         const expenseCategories = this.getGroupedCategories()['支出'];
         this.projects.forEach((item) => item.initCategoryBudgets(expenseCategories));
+
+        // 建立temp map
+        const accountMap = this.accounts.reduce((acc: { [key: string]: Account }, item: Account) => {
+            acc[item.id!] = item;
+            return acc;
+        }, {});
+        const categoryMap = this.categories.reduce((acc: { [key: string]: Category }, item: Category) => {
+            acc[item.id!] = item;
+            return acc;
+        }, {});
+        const subCategoryMap = this.categories.reduce((acc: { [key: string]:SubCategory }, item: Category) => {
+            item.subCategories.forEach((subItem) => {
+                acc[subItem.id!] = subItem;
+            });
+            return acc;
+        }, {});
+        const projectMap = this.projects.reduce((acc: { [key: string]: Project }, item: Project) => {
+            acc[item.id!] = item;
+            return acc;
+        }, {});
+        const periodicMap = this.periodics.reduce((acc: { [key: string]: Periodic }, item: Periodic) => {
+            acc[item.id!] = item;
+            return acc;
+        }, {});
+        const txnDetails = this.txnHeaders.reduce((acc: TxnDetail[], item: TxnHeader) => {
+            acc.push(...item.txnDetails);
+            return acc;
+        }, []);
+
         // 將Account、Category、SubCategory、Project放入TxnDetails
-        // 將TxnDetails放入Account、Category、SubCategory、Project
+        this.txnHeaders.forEach((item) => {
+            item.txnDetails.forEach((detail) => {
+                if (detail.in_account_id) detail.setInAccount(accountMap[detail.in_account_id]);
+                if (detail.out_account_id) detail.setOutAccount(accountMap[detail.out_account_id]);
+                if (detail.category_id) detail.setCategory(categoryMap[detail.category_id]);
+                if (detail.sub_category_id) detail.setSubCategory(subCategoryMap[detail.sub_category_id]);
+                if (detail.project_id) detail.setProject(projectMap[detail.project_id]);
+            });
+        });
+        // 將TxnDetails放入Account、Category、Project
+        this.accounts.forEach((item) => item.setTxnDetails(txnDetails));
+        this.categories.forEach((item) => item.setTxnDetails(txnDetails));
+        this.projects.forEach((item) => item.setTxnDetails(txnDetails));
+        // 將Periodic放入TxnHeaders
+        this.txnHeaders.forEach((item) => {
+            if (item.periodic_id) item.setPeriodic(periodicMap[item.periodic_id]);
+        });
+        // 將TxnHeaders放入Periodic
+        this.periodics.forEach((item) => item.setTxnHeaders(this.txnHeaders));
     }
 
     /* -------------------- User -------------------- */
@@ -182,5 +237,12 @@ export default class AppDataBundle {
         if (json === undefined || json.length === 0) return;
         this.txnHeaders.length = 0;
         this.txnHeaders.push(...json.map((item: any) => TxnHeader.fromJson(item)));
+    }
+
+    /* -------------------- TxnRecord -------------------- */
+    putPeriodicFromDb: (json: any) => void = (json) => {
+        if (json === undefined || json.length === 0) return;
+        this.periodics.length = 0;
+        this.periodics.push(...json.map((item: any) => Periodic.fromJson(item)));
     }
 }

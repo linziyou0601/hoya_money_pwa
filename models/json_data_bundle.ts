@@ -31,6 +31,10 @@ const toBeCountedList: ChoiceItem[] = [
     { text: "segmented_option.total_included", value: true },
     { text: "segmented_option.total_excluded", value: false },
 ]
+const toBeBudgetedList: ChoiceItem[] = [
+    { text: "segmented_option.budget_included", value: true },
+    { text: "segmented_option.budget_excluded", value: false },
+]
 const toBeShownList: ChoiceItem[] = [
     { text: "segmented_option.show", value: true },
     { text: "segmented_option.archive", value: false },
@@ -73,6 +77,7 @@ export default {
     colorableIconItems,
     dayList,
     toBeCountedList,
+    toBeBudgetedList,
     toBeShownList,
     projectPeriodicList,
     dailyBudgetList,

@@ -1,5 +1,5 @@
 <template>
-  <div id="account-icon" :style="`background-color: ${backgroundColor}; width: ${size ?? defaultSize}; height: ${size ?? defaultSize}`">
+  <div id="colorable-icon" :style="`background-color: ${backgroundColor} !important; width: ${size ?? defaultSize}; height: ${size ?? defaultSize}`">
     <img
       :src="JsonDataBundle.imageMap[iconPath]"
       alt="icon_image"
@@ -11,24 +11,29 @@
 import JsonDataBundle from "~/models/json_data_bundle";
 
 const props = withDefaults(defineProps<{
-  backgroundColor: string,
+  backgroundColor?: string,
   iconPath: string,
   size?: string
 }>(), {
-  backgroundColor: "bg-primary",
+  backgroundColor: "",
   iconPath: "",
 });
 const defaultSize = '90px'
 </script>
 
 <style lang="scss" scoped>
-#account-icon {
-  display: flex;
-  margin: 0 auto;
-  border-radius: 50%;
+@each $mode, $colors in $color-theme {
+  .#{$mode}-mode {
+    #colorable-icon {
+      display: flex;
+      margin: 0 auto;
+      border-radius: 50%;
+      background-color: map-get($colors, bg-neutral) !important;
 
-  img {
-    border-radius: 50%;
+      img {
+        border-radius: 50%;
+      }
+    }
   }
 }
 </style>

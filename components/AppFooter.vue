@@ -3,29 +3,30 @@
     <div id="bottom-nav" class="row flex-nowrap">
       <div class="col-auto px-0" v-for="(page, key) in pages" :key="key">
         <NuxtLink
-          v-if="page.type==='normal'"
+          v-if="page.type === 'normal'"
           :to="page.path"
           class="bottom-nav-icon-wrapper d-flex justify-content-center"
           :class="classByRouteName(page.routeName)"
           aria-current="page"
         >
-          <div class="bottom-nav-icon d-flex align-items-center justify-content-center">
+          <div
+            class="bottom-nav-icon d-flex align-items-center justify-content-center"
+          >
             <client-only>
               <font-awesome-icon :icon="page.icon" />
             </client-only>
           </div>
         </NuxtLink>
-        <NuxtLink
-          v-if="page.type==='main'"
-          :to="page.path"
+        <div
+          v-if="page.type === 'main'"
           class="bottom-nav-main-icon d-flex align-items-center justify-content-center"
           :class="classByRouteName(page.routeName)"
-          aria-current="page"
+          @click="() => clickHandler(page.routeName, page.path)"
         >
-            <client-only>
-              <font-awesome-icon :icon="iconOfHomeRoute(page.routeName)" />
-            </client-only>
-        </NuxtLink>
+          <client-only>
+            <font-awesome-icon :icon="iconOfRecordRoute(page.routeName)" />
+          </client-only>
+        </div>
       </div>
     </div>
   </footer>
@@ -38,11 +39,27 @@ const route = useRoute();
 const classByRouteName = (routeName: string) => {
   return route.name === routeName ? "active" : "";
 };
-const iconOfHomeRoute = (routeName: string) => {
-  return route.name === routeName ? ["fas", "plus"] : ["fas", "feather-pointed"];
+const iconOfRecordRoute = (routeName: string) => {
+  return route.name === routeName
+    ? ["fas", "plus"]
+    : ["fas", "feather-pointed"];
+};
+const clickHandler = (routeName: string, defaultPath: string) => {
+  if (route.name !== routeName) {
+    navigateTo(defaultPath);
+  } else {
+    props.onClickMain?.();
+  }
 };
 
 const pages = ref(JsonDataBundle.bottomMenus);
+
+const props = withDefaults(
+  defineProps<{
+    onClickMain?: () => void;
+  }>(),
+  {}
+);
 </script>
 
 <style lang="scss" scoped>

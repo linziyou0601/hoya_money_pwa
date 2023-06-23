@@ -76,7 +76,6 @@ export default class Account {
   }
 
   getCurrencyWithTotalAmount: (spcDate?: Date) => string = (spcDate) => {
-    const until: Date = spcDate ?? new Date();
     return `${JsonDataBundle.currencyItemMap[this.currency]?.symbol_native} ${Utils.thousandTextFilter(this.getAtMomentBalance(spcDate))}`
   }
 
@@ -123,11 +122,9 @@ export default class Account {
     this.toBeShown = account.toBeShown;
     this.order = account.order;
     this.user_id = account.user_id;
-    return this;
-  }
-
-  putId: (id?: string) => Account = (id) => {
-    this.id = id ?? null;
+    // relatedLink
+    this.txnOutDetails = account.txnOutDetails;
+    this.txnInDetails = account.txnInDetails;
     return this;
   }
 

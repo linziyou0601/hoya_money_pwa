@@ -95,7 +95,6 @@ const { t } = useI18n();
 import ModalData from "~/models/modal_data";
 import Category from "~/models/category";
 import SubCategory from "~/models/sub_category";
-import ChoiceItem from "~/models/choice_item";
 
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 
@@ -110,17 +109,16 @@ const props = withDefaults(
 // iconPath
 const choiceIconModalData = reactive(new ModalData());
 const showChooseIconModal = ref(false);
-const onIconSelected = (item: ChoiceItem) => {
-  props.category.iconPath = item.value ?? props.category.iconPath;
-  showChooseIconModal.value = false;
-};
 
 // -------------------- Open Choose Modal --------------------
 const openChooseIconModal = () => {
   choiceIconModalData
   .withIcon(["fas", "marker"])
   .withTitle(t("dialog_title.choose_icon"))
-  .withOnItemSelected(onIconSelected)
+  .withOnItemSelected((item) => {
+    props.category.iconPath = item.value ?? props.category.iconPath;
+    showChooseIconModal.value = false;
+  })
   .withOnModalClose(() => showChooseIconModal.value = false)
   showChooseIconModal.value = true;
 };
@@ -128,9 +126,6 @@ const openChooseIconModal = () => {
 // -------------------- SubCategory --------------------
 const currentSubCategory = reactive(new SubCategory());
 const showEditableSubCategoryModal = ref(false);
-const closeEditableSubCategoryModal = () => {
-  showEditableSubCategoryModal.value = false;
-};
 const openCreateSubCategoryModal = () => {
   currentSubCategory.cloneFrom(new SubCategory());
   showEditableSubCategoryModal.value = true;
@@ -181,7 +176,7 @@ const subCategoryEditableModalData = reactive(
   {
     text: t("title.cancel"),
     style: "action-btn-primary",
-    onClick: closeEditableSubCategoryModal,
+    onClick: () => showEditableSubCategoryModal.value = false,
   },
   {
     text: t("title.confirm"),
@@ -199,7 +194,7 @@ const subCategoryEditableModalData = reactive(
   // 左測 = (100% - Icon.width) / 2 = Icon的最左側
 }
 #sub-category-panel {
-  max-height: 30dvh;
+  max-height: calc(100dvh - 330px);
   overflow-y: auto;
 }
 </style>

@@ -14,7 +14,7 @@
           <!-- Header -->
           <div class="row">
             <!-- Avatar Icon -->
-            <div v-if="modalData.icon" class="avatar-icon dialog-icon-style">
+            <div v-if="modalData.icon" class="dialog-icon-style">
               <client-only>
                 <font-awesome-icon class="mx-auto" :icon="modalData.icon" />
               </client-only>
@@ -41,7 +41,7 @@
 
           <!-- Modal body -->
           <div id="items-panel" class="row">
-            <slot :modal-data="modalData" />
+            <slot />
           </div>
 
           <!-- Actions Button -->
@@ -57,8 +57,18 @@
             </div>
           </div>
 
+          <!-- Null Select Button -->
+          <div v-if="modalData.onNullItemSelected" class="row mb-2">
+            <div
+              class="cursor-pointer mt-3 dialog-btn-no-select"
+              @click="modalData.onNullItemSelected"
+            >
+              {{ '不選擇' }}
+            </div>
+          </div>
+
           <!-- Close Button -->
-          <div v-if="modalData.onModalClose" class="row">
+          <div v-if="modalData.onModalClose" class="row mb-2">
             <div
               class="cursor-pointer mt-3 dialog-btn-close"
               @click="modalData.onModalClose"
@@ -99,7 +109,7 @@ const props = withDefaults(
 );
 </script>
   
-  <style lang="scss" scoped>
+<style lang="scss" scoped>
 #items-panel {
   max-height: 50dvh;
   overflow-y: auto;

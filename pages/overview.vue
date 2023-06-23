@@ -22,7 +22,7 @@
             </div>
           </div>
           <draggable
-            class="row mx-0 mb-1 g-1"
+            class="row mx-0 mb-1 g-1 g-md-2"
             v-model="accountValue.data"
             delay="200"
             @change="doMoveAccountOrder"
@@ -57,8 +57,8 @@
       "
       :deleteBtn="!!currentAccount.id"
       @submit="doSubmitAccount"
-      @delete="openConfirmDeleteAccountModal"
-      @close-modal="closeEditiableAccountModal"
+      @delete="() => showConfirmDeleteAccountModal = true"
+      @close-modal="() => showEditiableAccountModal = false"
     >
       <EditableAccountSlot :account="currentAccount" />
     </EditableModal>
@@ -127,17 +127,9 @@ const accountGroupItems: AccountGroupItem[] = Object.values(
   JsonDataBundle.accountGroupItemMap
 ).map((item) => item.withLocale(locale.value));
 
-// -------------------- Text Formatter --------------------
-const accountGroupTextFilter: (value: string) => string = (value: string) => {
-  return Utils.accountGroupTextFilter(accountGroupItems, value);
-};
-
 // -------------------- 建立/編輯帳戶 --------------------
 const currentAccount = reactive<Account>(new Account());
 const showEditiableAccountModal = ref(false);
-const closeEditiableAccountModal = () => {
-  showEditiableAccountModal.value = false;
-};
 const openCreateAccountModal = () => {
   currentAccount.cloneFrom(new Account());
   showEditiableAccountModal.value = true;
@@ -163,12 +155,6 @@ const doSubmitAccount = async () => {
 
 // -------------------- 確認刪除帳戶視窗 --------------------
 const showConfirmDeleteAccountModal = ref(false);
-const closeConfirmDeleteAccountModal = () => {
-  showConfirmDeleteAccountModal.value = false;
-};
-const openConfirmDeleteAccountModal = () => {
-  showConfirmDeleteAccountModal.value = true;
-};
 const doDeleteAccount = async () => {
   // 刪除帳戶
   showLoadingModal!.value = true;
@@ -189,7 +175,7 @@ const confirmDeleteAccountModalData = computed(() =>
       {
         text: t("title.cancel"),
         style: "action-btn-primary",
-        onClick: closeConfirmDeleteAccountModal,
+        onClick: () => showConfirmDeleteAccountModal.value = false,
       },
       {
         text: t("title.confirm"),
@@ -210,6 +196,11 @@ const headerButtonList: HeaderIcon[] = [
     onClick: doGetAllData,
   },
 ];
+
+// -------------------- Text Formatter --------------------
+const accountGroupTextFilter: (value: string) => string = (value: string) => {
+  return Utils.accountGroupTextFilter(accountGroupItems, value);
+};
 </script>
 
 <style lang="scss" scoped>

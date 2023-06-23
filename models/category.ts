@@ -18,13 +18,13 @@ export default class Category {
     iconColor: string;
     order: number;
     user_id: string | null;
-  
+
     // subLink
     subCategories: SubCategory[] = reactive([]);
-    // relatedLink
-    txnDetails: TxnDetail[] = reactive([]);
     // temp
     deleteSubCategories: SubCategory[] = reactive([]);
+    // relatedLink
+    txnDetails: TxnDetail[] = reactive([]);
   
     constructor() {
       this.id = null;
@@ -52,11 +52,12 @@ export default class Category {
     setSubCategoriesFromJson: (json: any) => void = (json) => {
       this.subCategories.length = 0;
       this.subCategories.push(...[...json.map((item: any) => SubCategory.fromJson(item))].sort((a, b) => a.order - b.order));
+      this.subCategories.forEach((item) => item.category_id = this.id);
     }
   
     setTxnDetails: (txnDetails: TxnDetail[]) => void = (txnDetails) => {
       this.txnDetails.length = 0;
-      this.txnDetails.push(...txnDetails);
+      this.txnDetails.push(...txnDetails.filter((item) => item.category_id === this.id));
     }
 
     // -------------------- 必要方法 [讀入、複製、寫入id、寫入uid、輸出] --------------------
@@ -92,13 +93,12 @@ export default class Category {
       this.iconColor = category.iconColor;
       this.order = category.order;
       this.user_id = category.user_id;
-      this.subCategories.length = 0;
-      this.subCategories.push(...category.subCategories);
-    }
-  
-    putId: (id?: string) => Category = (id) => {
-      this.id = id ?? null;
-      return this;
+      // subLink
+      this.subCategories = category.subCategories;
+      // temp
+      this.deleteSubCategories = category.deleteSubCategories;
+      // relatedLink
+      this.txnDetails = category.txnDetails;
     }
   
     putUid: (uid?: string) => Category = (uid) => {

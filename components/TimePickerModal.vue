@@ -42,7 +42,7 @@
   
   <script lang="ts" setup>
 import ChoiceItem from "~/models/choice_item";
-import TimePickerInterface from "~/models/time_picker_interface";
+import TimePickerInterface from "~/models/time_picker_data";
 
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();

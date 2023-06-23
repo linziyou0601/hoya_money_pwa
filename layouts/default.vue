@@ -65,9 +65,11 @@ provide("showLoadingModal", showLoadingModal);
 
 <style lang="scss">
 body {
-  font-family: SweiGothicCJKtc, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue",
-    sans-serif;
+  &, & * {
+    font-family: SweiGothicCJKtc, system-ui, -apple-system, BlinkMacSystemFont,
+      "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans",
+      "Helvetica Neue", sans-serif !important;
+  }
   word-break: break-all;
   overscroll-behavior-y: contain;
 }
@@ -168,9 +170,10 @@ body {
 // Color Scheme
 @each $mode, $colors in $color-theme {
   .#{$mode}-mode {
-    // ------------------ Color ------------------
+    // ------------------ Scrollbar ------------------
     ::-webkit-scrollbar {
       width: 5px;
+      height: 5px;
     }
 
     /* Track */
@@ -207,6 +210,29 @@ body {
       }
     }
 
+    // ------------------ Amount Color ------------------
+    .text-amount-blue {
+      color: map-get($colors, fg-amount-blue) !important;
+    }
+    .text-amount-red {
+      color: map-get($colors, fg-amount-red) !important;
+    }
+    .text-amount-green {
+      color: map-get($colors, fg-amount-green) !important;
+      // background-image: map-get($colors, grad-fg-amount-green);
+      // background-clip: text;
+      // -webkit-background-clip: text;
+      // -moz-background-clip: text;
+      // -webkit-text-fill-color: transparent;
+      // -moz-text-fill-color: transparent;
+    }
+    .bg-transp-amount-red {
+        background-color: rgba(map-get($colors, fg-amount-red), 20%) !important;
+    }
+    .bg-transp-amount-green {
+        background-color: rgba(map-get($colors, fg-amount-green), 20%) !important;
+    }
+
     // ------------------ Color ------------------
     .text-primary {
       color: map-get($colors, fg-primary) !important;
@@ -229,7 +255,6 @@ body {
     .text-gray {
       color: map-get($colors, fg-gray) !important;
     }
-
     // ------------------ Background ------------------
     .bg-primary {
       background-color: map-get($colors, bg-primary) !important;
@@ -240,6 +265,9 @@ body {
     .bg-neutral {
       background-color: map-get($colors, bg-neutral) !important;
     }
+    .bg-card {
+      background-color: map-get($colors, card-bg) !important;
+    }
     .bg-shadow {
       box-shadow: 2px 2px 5px map-get($colors, bg-shadow) !important;
     }
@@ -249,6 +277,30 @@ body {
       position: fixed;
       width: 100%;
       bottom: 0;
+    }
+
+    .floating-main {
+      position: fixed;
+      right: 1.5rem;
+      bottom: 1.5rem;
+      cursor: pointer;
+
+      & .icon {
+        height: 3.5rem;
+        width: 3.5rem;
+        font-size: 1.5rem;
+        border-radius: 50%;
+        background-color: map-get($colors, nav-fg-selected) !important;
+        color: map-get($colors, nav-fg-main) !important;
+        box-shadow: 0px 0px 15px map-get($colors, nav-shadow) !important;
+
+        &:hover {
+          background-color: lighten(
+            map-get($colors, nav-fg-selected),
+            5%
+          ) !important;
+        }
+      }
     }
 
     // ------------------ Sidebar Nav ------------------
@@ -280,6 +332,19 @@ body {
       &:hover {
         background-color: darken(map-get($colors, bg-secondary), 5%) !important;
       }
+    }
+
+    .dialog-btn-no-select {
+      width: auto;
+      height: 2rem;
+      border-radius: 1rem;
+      border: 1px solid map-get($colors, fg-gray) !important;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0 1.5rem;
+      margin: 0 auto;
+      color: map-get($colors, fg-gray);
     }
 
     .dialog-btn-close {

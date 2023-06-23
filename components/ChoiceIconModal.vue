@@ -4,7 +4,7 @@
       class="grid-container"
       :style="`grid-template-columns: repeat(auto-fill, ${size});`"
     >
-      <div v-for="(item, index) in modalData.items" :key="index" class="">
+      <div v-for="(item, index) in modalData.items" :key="index">
         <ColorableIcon
           class="cursor-pointer"
           :iconPath="item.value"

@@ -70,7 +70,7 @@ const offsetPadding: ComputedRef<number> = computed(() => {
       background-color: map-get($colors, card-bg) !important;
 
       .common-sliding-segmented-control-item {
-        height: 30px;
+        height: 27px;
         width: 100%;
         display: flex;
         border-radius: 1.25rem;
@@ -101,7 +101,7 @@ const offsetPadding: ComputedRef<number> = computed(() => {
 
       .common-sliding-segmented-control-thumb {
         position: absolute;
-        height: 30px;
+        height: 28px;
         padding: 0;
         border-radius: 1.25rem;
         background-color: map-get($colors, fg-primary) !important;

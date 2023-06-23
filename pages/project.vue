@@ -20,7 +20,7 @@
             </div>
           </div>
           <draggable
-            class="row mx-0 mb-1 g-1"
+            class="row mx-0 mb-1 g-1 g-md-2"
             :list="projectList"
             delay="200"
             @change="doMoveProjectOrder"
@@ -55,8 +55,8 @@
       "
       :deleteBtn="!!currentProject.id"
       @submit="doSubmitProject"
-      @delete="openConfirmDeleteProjectModal"
-      @close-modal="closeEditiableProjectModal"
+      @delete="() => showConfirmDeleteProjectModal = true"
+      @close-modal="() => showEditiableProjectModal = false"
     >
       <EditableProjectSlot :project="currentProject" />
     </EditableModal>
@@ -125,17 +125,9 @@ const projectGroupItems: GroupItem[] = Object.values(
   JsonDataBundle.projectGroupItemMap
 ).map((item) => item.withLocale(locale.value));
 
-// -------------------- Text Formatter --------------------
-const projectGroupTextFilter: (value: string) => string = (value: string) => {
-  return Utils.projectGroupTextFilter(projectGroupItems, value);
-};
-
 // -------------------- 建立/編輯專案 --------------------
 const currentProject = reactive<Project>(new Project());
 const showEditiableProjectModal = ref(false);
-const closeEditiableProjectModal = () => {
-  showEditiableProjectModal.value = false;
-};
 const openCreateProjectModal = () => {
   currentProject.cloneFrom(new Project());
   showEditiableProjectModal.value = true;
@@ -161,12 +153,6 @@ const doSubmitProject = async () => {
 
 // -------------------- 確認刪除專案視窗 --------------------
 const showConfirmDeleteProjectModal = ref(false);
-const closeConfirmDeleteProjectModal = () => {
-  showConfirmDeleteProjectModal.value = false;
-};
-const openConfirmDeleteProjectModal = () => {
-  showConfirmDeleteProjectModal.value = true;
-};
 const doDeleteProject = async () => {
   // 刪除專案
   showLoadingModal!.value = true;
@@ -187,7 +173,7 @@ const confirmDeleteProjectModalData = computed(() =>
       {
         text: t("title.cancel"),
         style: "action-btn-primary",
-        onClick: closeConfirmDeleteProjectModal,
+        onClick: () => showConfirmDeleteProjectModal.value = false,
       },
       {
         text: t("title.confirm"),
@@ -208,6 +194,11 @@ const headerButtonList: HeaderIcon[] = [
     onClick: doGetAllData,
   },
 ];
+
+// -------------------- Text Formatter --------------------
+const projectGroupTextFilter: (value: string) => string = (value: string) => {
+  return Utils.projectGroupTextFilter(projectGroupItems, value);
+};
 </script>
 
 <style lang="scss" scoped>

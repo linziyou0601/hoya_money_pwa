@@ -1,14 +1,13 @@
 <template>
   <div
     class="modal fade show"
-    :class="keyboardData.keybaordModalOffsetClass"
-    style="display: block;"
+    style="display: block"
     tabindex="-1"
     role="dialog"
   >
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
       <div class="modal-content bg-primary">
-        <div class="modal-body">
+        <div class="modal-body" :class="keyboardData.keybaordModalOffsetClass">
           <!-- Modal Header -->
           <div class="row justify-content-center align-items-center mb-3">
             <!-- left toolbar -->
@@ -26,7 +25,9 @@
 
             <!-- center title -->
             <div class="col-auto p-0 m-0">
-              <h5 class="modal-title text-center fw-700 text-title fs-h3">{{ title }}</h5>
+              <h5 class="modal-title text-center fw-700 text-title fs-h3">
+                {{ title }}
+              </h5>
             </div>
 
             <!-- right toolbar -->
@@ -68,12 +69,15 @@ import KeyboardData from "~/models/keyboard_data";
 const { useKeyboardData } = useStates();
 const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
 
-const props = withDefaults(defineProps<{
-  title: string,
-  deleteBtn: boolean,
-}>(), {
-  deleteBtn: false,
-});
+const props = withDefaults(
+  defineProps<{
+    title: string;
+    deleteBtn: boolean;
+  }>(),
+  {
+    deleteBtn: false,
+  }
+);
 
 const emit = defineEmits(["close-modal", "submit", "delete"]);
 
@@ -87,3 +91,9 @@ const onClose = () => {
   emit("close-modal");
 };
 </script>
+
+<style lang="scss" scoped>
+:deep .modal-fullscreen-sm-down .modal-body .modal-dialog .modal-body {
+  overflow-y: visible;
+}
+</style>

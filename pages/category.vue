@@ -25,7 +25,7 @@
         <div class="row mx-0 px-1 list-view">
           <div class="col-12 p-0 m-0">
             <draggable
-              class="row mx-0 g-1"
+              class="row mx-0 g-1 g-md-2"
               v-model="appDataBundle.getGroupedCategories()[categoryGroup]"
               handle=".handle"
               @change="doMoveCategoryOrder"
@@ -60,8 +60,8 @@
       "
       :deleteBtn="!!currentCategory.id"
       @submit="doSubmitCategory"
-      @delete="openConfirmDeleteCategoryModal"
-      @close-modal="closeEditiableCategoryModal"
+      @delete="() => showConfirmDeleteCategoryModal = true"
+      @close-modal="() => showEditiableCategoryModal = false"
     >
       <EditableCategorySlot :category="currentCategory" />
     </EditableModal>
@@ -102,7 +102,7 @@ import AppDataBundle from "~/models/app_data_bundle";
 import ModalData from "~/models/modal_data";
 import HeaderIcon from "~/models/header_icon";
 import Category from "~/models/category";
-import CategoryGroupItem from "~/models/group_item";
+import GroupItem from "~/models/group_item";
 import DefaultCategoryItem from "~/models/default_category_item";
 
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
@@ -135,21 +135,13 @@ const doMoveCategoryOrder = async (event: any) => {
 
 // -------------------- Segmented Data List --------------------
 const categoryGroup: Ref<string> = ref("支出");
-const categoryGroupItems: CategoryGroupItem[] = Object.values(
+const categoryGroupItems: GroupItem[] = Object.values(
   JsonDataBundle.categoryGroupItemMap
 ).map((item) => item.withLocale(locale.value));
-
-// -------------------- Text Formatter --------------------
-const categoryGroupTextFilter: (value: string) => string = (value: string) => {
-  return Utils.categoryGroupTextFilter(categoryGroupItems, value);
-};
 
 // -------------------- 建立/編輯類別 --------------------
 const currentCategory = reactive<Category>(new Category());
 const showEditiableCategoryModal = ref(false);
-const closeEditiableCategoryModal = () => {
-  showEditiableCategoryModal.value = false;
-};
 const openCreateCategoryModal = () => {
   currentCategory.cloneFrom(new Category());
   showEditiableCategoryModal.value = true;
@@ -191,12 +183,6 @@ const doSubmitCategory = async () => {
 
 // -------------------- 確認刪除帳戶視窗 --------------------
 const showConfirmDeleteCategoryModal = ref(false);
-const closeConfirmDeleteCategoryModal = () => {
-  showConfirmDeleteCategoryModal.value = false;
-};
-const openConfirmDeleteCategoryModal = () => {
-  showConfirmDeleteCategoryModal.value = true;
-};
 const doDeleteCategory = async () => {
   // 刪除類別
   showLoadingModal!.value = true;
@@ -217,7 +203,7 @@ const confirmDeleteCategoryModalData = computed(() =>
       {
         text: t("title.cancel"),
         style: "action-btn-primary",
-        onClick: closeConfirmDeleteCategoryModal,
+        onClick: () => showConfirmDeleteCategoryModal.value = false,
       },
       {
         text: t("title.confirm"),
@@ -232,12 +218,6 @@ const defaultCategoryItemList: DefaultCategoryItem[] = Object.values(
   JsonDataBundle.defaultCategoryItemList
 ).map((item) => item.withLocale(locale.value));
 const showConfirmImportCategoryModal = ref(false);
-const closeConfirmImportCategoryModal = () => {
-  showConfirmImportCategoryModal.value = false;
-};
-const openConfirmImportCategoryModal = () => {
-  showConfirmImportCategoryModal.value = true;
-};
 const doConfirmImportCategory = async () => {
   // 匯入類別
   const defaultCategories: Category[] = defaultCategoryItemList.map((item) =>
@@ -260,7 +240,7 @@ const confirmImportCategoryModalData = computed(() =>
       {
         text: t("title.cancel"),
         style: "action-btn-primary",
-        onClick: closeConfirmImportCategoryModal,
+        onClick: () => showConfirmImportCategoryModal.value = false,
       },
       {
         text: t("title.confirm"),
@@ -275,7 +255,7 @@ onMounted(() => {
     appDataBundle.value.categories.length > 0
   )
     return;
-  openConfirmImportCategoryModal();
+  showConfirmImportCategoryModal.value = true;
 });
 
 // -------------------- Header List --------------------
@@ -289,6 +269,11 @@ const headerButtonList: HeaderIcon[] = [
     onClick: doGetAllData,
   },
 ];
+
+// -------------------- Text Formatter --------------------
+const categoryGroupTextFilter: (value: string) => string = (value: string) => {
+  return Utils.categoryGroupTextFilter(categoryGroupItems, value);
+};
 </script>
 
 <style lang="scss" scoped>

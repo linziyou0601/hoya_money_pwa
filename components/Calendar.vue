@@ -11,7 +11,7 @@
           />
         </client-only>
       </div>
-      <div class="col fs-h5 fw-700 text-content text-center">
+      <div class="col fs-h5 fw-700 text-content text-center cursor-pointer">
         <div @click="openDatePickerModal">
           {{ Utils.yyyyMMddTextFilter(currentDateOfMonth) }}
         </div>
@@ -63,7 +63,7 @@
     <DatePickerModal
       v-if="showDatePickerModal"
       :data="datePickerData"
-      :cancel="closeDatePickerModal"
+      :cancel="() => showDatePickerModal = false"
     />
   </div>
 </template>
@@ -75,7 +75,7 @@ import type { UseSwipeDirection } from "@vueuse/core";
 import Utils from "~/models/utils";
 
 import { useI18n } from "vue-i18n";
-import DatePickerInterface from "~/models/date_picker_interface";
+import DatePickerData from "~/models/date_picker_data";
 const { t } = useI18n();
 
 interface DateOfMonth {
@@ -86,14 +86,15 @@ interface DateOfMonth {
 
 const props = withDefaults(
   defineProps<{
+    initDate?: Date;
     onSelected?: (date: Date) => void;
   }>(),
   {}
 );
 
 const biWeek = ref(false);
-const currentDateOfMonth = ref(new Date());
-const selectedDate = ref(new Date());
+const currentDateOfMonth = ref(props.initDate ?? new Date());
+const selectedDate = ref(props.initDate ?? new Date());
 
 // -------------------- Date Data --------------------
 const daysOfWeek: number[] = [0, 1, 2, 3, 4, 5, 6];
@@ -229,25 +230,19 @@ useSwipe(calendarEl, {
 
 // -------------------- Picker Modal --------------------
 const showDatePickerModal = ref(false);
-const datePickerData: DatePickerInterface = reactive({
-  year: 1970,
-  month: 0,
-  day: 1,
-});
-const closeDatePickerModal = () => {
-  showDatePickerModal.value = false;
-};
+const datePickerData: DatePickerData = reactive(new DatePickerData(1970, 0, 1));
 
 // -------------------- Open Picker Modal --------------------
 const openDatePickerModal = () => {
   const date: Date = currentDateOfMonth.value ?? new Date();
-  datePickerData.year = date.getFullYear();
-  datePickerData.month = date.getMonth();
-  datePickerData.day = date.getDate();
-  datePickerData.submit = (value: DatePickerInterface) => {
-    onSelectedDate(new Date(value.year, value.month, value.day));
-    showDatePickerModal.value = false;
-  };
+  datePickerData
+    .withYear(date.getFullYear())
+    .withMonth(date.getMonth())
+    .withDay(date.getDate())
+    .withSubmit((value: DatePickerData) => {
+      onSelectedDate(new Date(value.year, value.month, value.day));
+      showDatePickerModal.value = false;
+    });
   showDatePickerModal.value = true;
 };
 </script>

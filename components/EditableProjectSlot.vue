@@ -161,7 +161,7 @@
             <div>
               <SlidableFontRow
                 class="col-12 mb-1"
-                :text-style="'fs-h6 lh-5 fw-500 text-gray'"
+                :text-style="'text-gray fs-h6 lh-5 fw-500'"
                 :content="`${t(
                   'title.project.total_budget'
                 )} ${project.getCurrencyWithTotalBudget()}`"
@@ -170,7 +170,7 @@
             <div>
               <SlidableFontRow
                 class="col-12 mb-1"
-                :text-style="'fs-h6 lh-5 fw-500 text-gray'"
+                :text-style="'text-gray fs-h6 lh-5 fw-500'"
                 :content="`${t(
                   'title.project.sum_of_category_budget'
                 )} ${project.getCurrencyWithSumCategoriesBudget()}`"
@@ -181,9 +181,7 @@
 
         <!-- ListView - CategoryBudgets -->
         <div class="row mx-0">
-          <div
-            class="col fs-h6 fw-500 text-secondary text-center text p-0 mb-2"
-          >
+          <div class="col text-center text-secondary fs-h6 fw-500 p-0 mb-2">
             {{ t("title.project.rest_budgets_of_category") }}
           </div>
           <div class="col-12 p-0 m-0 h-100">
@@ -224,7 +222,7 @@
     <DatePickerModal
       v-if="showDatePickerModal"
       :data="datePickerData"
-      :cancel="closeDatePickerModal"
+      :cancel="() => showDatePickerModal = false"
     />
 
     <!-- SubCategoryInputModal -->
@@ -279,7 +277,7 @@ import ModalData from "~/models/modal_data";
 import Project from "~/models/project";
 import ChoiceItem from "~/models/choice_item";
 import CurrencyItem from "~/models/currency_item";
-import DatePickerInterface from "~/models/date_picker_interface";
+import DatePickerData from "~/models/date_picker_data";
 
 import KeyboardData from "~/models/keyboard_data";
 const { useKeyboardData } = useStates();
@@ -429,11 +427,6 @@ const dayItems: ChoiceItem[] = JsonDataBundle.dayList.map((item) => {
   return { value: item, text: item };
 });
 
-// -------------------- Text Formatter --------------------
-const currencyTextFilter: (value: string) => string = (value: string) => {
-  return Utils.currencyTextFilter(currencyItems, value);
-};
-
 // -------------------- Choose Modal --------------------
 //  ----- iconPath -----
 const choiceIconModalData = reactive(new ModalData());
@@ -494,54 +487,55 @@ const openChooseStartDayModal = () => {
 
 // -------------------- Picker Modal --------------------
 const showDatePickerModal = ref(false);
-const datePickerData: DatePickerInterface = reactive({
-  year: 1970,
-  month: 0,
-  day: 1,
-});
-const closeDatePickerModal = () => {
-  showDatePickerModal.value = false;
-};
+const datePickerData: DatePickerData = reactive(new DatePickerData(1970, 0, 1));
+
 // -------------------- Open Picker Modal --------------------
 const openStartDatePickerModal = () => {
   const date: Date = props.project.periodic.start ?? new Date();
-  datePickerData.year = date.getFullYear();
-  datePickerData.month = date.getMonth();
-  datePickerData.day = date.getDate();
-  datePickerData.submit = (value: DatePickerInterface) => {
-    props.project.periodic.start = Utils.getStartOfDate(
-      new Date(value.year, value.month, value.day)
-    );
-    if (
-      Utils.isAfter(props.project.periodic.start!, props.project.periodic.end!)
-    ) {
-      props.project.periodic.end = Utils.getEndOfDate(
-        props.project.periodic.start!
+  datePickerData
+    .withYear(date.getFullYear())
+    .withMonth(date.getMonth())
+    .withDay(date.getDate())
+    .withSubmit((value: DatePickerData) => {
+      props.project.periodic.start = Utils.getStartOfDate(
+        new Date(value.year, value.month, value.day)
       );
-    }
-    showDatePickerModal.value = false;
-  };
+      if (
+        Utils.isAfter(props.project.periodic.start!, props.project.periodic.end!)
+      ) {
+        props.project.periodic.end = Utils.getEndOfDate(
+          props.project.periodic.start!
+        );
+      }
+      showDatePickerModal.value = false;
+    });
   showDatePickerModal.value = true;
 };
 const openEndDatePickerModal = () => {
   const date: Date = props.project.periodic.end ?? new Date();
-  datePickerData.year = date.getFullYear();
-  datePickerData.month = date.getMonth();
-  datePickerData.day = date.getDate();
-  datePickerData.submit = (value: DatePickerInterface) => {
-    props.project.periodic.end = Utils.getEndOfDate(
-      new Date(value.year, value.month, value.day)
-    );
-    if (
-      Utils.isBefore(props.project.periodic.end!, props.project.periodic.start!)
-    ) {
-      props.project.periodic.start = Utils.getStartOfDate(
-        props.project.periodic.end!
+  datePickerData
+    .withYear(date.getFullYear())
+    .withMonth(date.getMonth())
+    .withDay(date.getDate())
+    .withSubmit((value: DatePickerData) => {
+      props.project.periodic.end = Utils.getEndOfDate(
+        new Date(value.year, value.month, value.day)
       );
-    }
-    showDatePickerModal.value = false;
-  };
+      if (
+        Utils.isBefore(props.project.periodic.end!, props.project.periodic.start!)
+      ) {
+        props.project.periodic.start = Utils.getStartOfDate(
+          props.project.periodic.end!
+        );
+      }
+      showDatePickerModal.value = false;
+    });
   showDatePickerModal.value = true;
+};
+
+// -------------------- Text Formatter --------------------
+const currencyTextFilter: (value: string) => string = (value: string) => {
+  return Utils.currencyTextFilter(currencyItems, value);
 };
 </script>
 
@@ -553,7 +547,7 @@ const openEndDatePickerModal = () => {
   // 左測 = (100% - Icon.width) / 2 = Icon的最左側
 }
 .list-view {
-  max-height: calc(90dvh - 150px);
+  max-height: calc(100dvh - 150px);
   overflow-y: auto;
 }
 </style>

@@ -17,9 +17,9 @@
         ],
         "type": "normal"
     },
-    "home": {
-        "path": "/home",
-        "routeName": "home",
+    "record": {
+        "path": "/record",
+        "routeName": "record",
         "icon": [
             "fas",
             "feather-pointed"

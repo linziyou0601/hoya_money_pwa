@@ -23,7 +23,7 @@
       </div>
       <div class="col-auto mx-2 text-end">
         <DynamicFontDiv class="text-primary df-h5 lh-5 fw-700 text-nowrap">
-          {{ account.getCurrencyWithTotalAmount() }}
+          {{ account.getCurrencyWithTotalAmount(selectedDate) }}
         </DynamicFontDiv>
       </div>
     </div>
@@ -33,12 +33,10 @@
 <script lang="ts" setup>
 import Account from "~/models/account";
 
-import { useI18n } from "vue-i18n";
-const { locale, t } = useI18n();
-
 const props = withDefaults(
   defineProps<{
     account: Account;
+    selectedDate?: Date;
   }>(),
   {}
 );

@@ -55,7 +55,7 @@
         <!-- Input - Group -->
         <InputWithTagRow class="mb-2" :tag="t('title.account.group')">
           <SlidableFontRow
-            :text-style="'fw-h5 cursor-pointer'"
+            :text-style="'cursor-pointer'"
             :content="accountGroupTextFilter(account.group)"
             @click="openChooseAccountGroupModal"
           />
@@ -136,6 +136,7 @@
       </div>
     </div>
 
+    <!-- ------------------------------ Modal Area ------------------------------ -->
     <!-- ChooseIconModal -->
     <ChoiceIconModal
       v-if="showChooseIconModal"
@@ -174,7 +175,7 @@ const props = withDefaults(
   {}
 );
 
-// 定義textarea適應高度
+// -------------------- textarea適應高度 --------------------
 const commentInputEl = ref();
 const adjustHeight = () => {
   const el = commentInputEl.value;
@@ -183,15 +184,11 @@ const adjustHeight = () => {
 };
 
 // -------------------- 鍵盤送出後 --------------------
-const onSubmitInitialBalance = (amount: number) => {
-  props.account.initialBalance = amount;
-  forceUpdate.value++;
-};
 const bindingKeyboardModalInitialBalance = () => {
-  keyboardData.value.initialize(
-    props.account.initialBalance,
-    onSubmitInitialBalance
-  );
+  keyboardData.value.initialize(props.account.initialBalance,(amount) => {
+    props.account.initialBalance = amount;
+    forceUpdate.value++;
+  });
   keyboardData.value.switchShowKeyboardModal();
 };
 
@@ -220,44 +217,14 @@ const dayItems: ChoiceItem[] = JsonDataBundle.dayList.map((item) => {
   return { value: item, text: item };
 });
 
-// -------------------- Text Formatter --------------------
-const accountGroupTextFilter: (value: string) => string = (value: string) => {
-  return Utils.accountGroupTextFilter(accountGroupItems, value);
-};
-const currencyTextFilter: (value: string) => string = (value: string) => {
-  return Utils.currencyTextFilter(currencyItems, value);
-};
-
 // -------------------- Choose Modal --------------------
 //  ----- iconPath -----
 const choiceIconModalData = reactive(new ModalData());
 const showChooseIconModal = ref(false);
-const onIconSelected = (item: ChoiceItem) => {
-  props.account.iconPath = item.value ?? props.account.iconPath;
-  showChooseIconModal.value = false;
-};
 // ----- others -----
 const choiceModalData = reactive(new ModalData());
 const showChooseModal = ref(false);
 const closeChooseModal = () => {
-  showChooseModal.value = false;
-};
-const onAccountGroupSelected = (item: ChoiceItem) => {
-  props.account.group = item.value ?? props.account.group;
-  showChooseModal.value = false;
-};
-const onCurrencySelected = (item: ChoiceItem) => {
-  props.account.currency = item.value ?? props.account.currency;
-  showChooseModal.value = false;
-};
-const onBillClosingDaySelected = (item: ChoiceItem) => {
-  props.account.billClosingDay =
-    parseInt(item.value) ?? props.account.billClosingDay;
-  showChooseModal.value = false;
-};
-const onPaymentDueDaySelected = (item: ChoiceItem) => {
-  props.account.paymentDueDay =
-    parseInt(item.value) ?? props.account.paymentDueDay;
   showChooseModal.value = false;
 };
 
@@ -267,7 +234,10 @@ const openChooseIconModal = () => {
   choiceIconModalData
     .withIcon(["fas", "marker"])
     .withTitle(t("dialog_title.choose_icon"))
-    .withOnItemSelected(onIconSelected)
+    .withOnItemSelected((item) => {
+      props.account.iconPath = item.value ?? props.account.iconPath;
+      showChooseIconModal.value = false;
+    })
     .withOnModalClose(() => (showChooseIconModal.value = false));
   showChooseIconModal.value = true;
 };
@@ -277,7 +247,10 @@ const openChooseAccountGroupModal = () => {
     .withIcon(["fas", "layer-group"])
     .withTitle(t("dialog_title.choose_group"))
     .withItems(accountGroupItems)
-    .withOnItemSelected(onAccountGroupSelected)
+    .withOnItemSelected((item) => {
+      props.account.group = item.value ?? props.account.group;
+      showChooseModal.value = false;
+    })
     .withOnModalClose(closeChooseModal)
     .withSearches("")
     .withShowSearch(true);
@@ -288,7 +261,10 @@ const openChooseCurrencyModal = () => {
     .withIcon(["fas", "dollar-sign"])
     .withTitle(t("dialog_title.choose_currency"))
     .withItems(currencyItems)
-    .withOnItemSelected(onCurrencySelected)
+    .withOnItemSelected((item: ChoiceItem) => {
+      props.account.currency = item.value ?? props.account.currency;
+      showChooseModal.value = false;
+    })
     .withOnModalClose(closeChooseModal)
     .withSearches("")
     .withShowSearch(true);
@@ -299,7 +275,11 @@ const openChooseBillClosingDayModal = () => {
     .withIcon(["fas", "calendar-check"])
     .withTitle(t("dialog_title.choose_bill_closing_day"))
     .withItems(dayItems)
-    .withOnItemSelected(onBillClosingDaySelected)
+    .withOnItemSelected((item: ChoiceItem) => {
+      props.account.billClosingDay =
+        parseInt(item.value) ?? props.account.billClosingDay;
+      showChooseModal.value = false;
+    })
     .withOnModalClose(closeChooseModal)
     .withSearches("")
     .withShowSearch(true);
@@ -310,11 +290,23 @@ const openChoosePaymentDueDayModal = () => {
     .withIcon(["fas", "calendar-check"])
     .withTitle(t("dialog_title.choose_payment_due_day"))
     .withItems(dayItems)
-    .withOnItemSelected(onPaymentDueDaySelected)
+    .withOnItemSelected((item: ChoiceItem) => {
+      props.account.paymentDueDay =
+        parseInt(item.value) ?? props.account.paymentDueDay;
+      showChooseModal.value = false;
+    })
     .withOnModalClose(closeChooseModal)
     .withSearches("")
     .withShowSearch(true);
   showChooseModal.value = true;
+};
+
+// -------------------- Text Formatter --------------------
+const accountGroupTextFilter: (value: string) => string = (value: string) => {
+  return Utils.accountGroupTextFilter(accountGroupItems, value);
+};
+const currencyTextFilter: (value: string) => string = (value: string) => {
+  return Utils.currencyTextFilter(currencyItems, value);
 };
 </script>
 

@@ -35,6 +35,21 @@ const yyyyMMddTextFilter: (date?: Date | null) => string = (date) => {
     const dd = dateObj.getDate().toString().padStart(2, "0");
     return `${yyyy}/${MM}/${dd}`;
 };
+const HHmmssTextFilter: (date?: Date | null) => string = (date) => {
+    const dateObj = date ?? new Date();
+    const HH = dateObj.getHours().toString().padStart(2, "0");
+    const mm = dateObj.getMinutes().toString().padStart(2, "0");
+    const ss = dateObj.getSeconds().toString().padStart(2, "0");
+    return `${HH}:${mm}:${ss}`;
+};
+
+// ---------------------------------------- Style ----------------------------------------
+const getAmountColorByAmount: (value: number) => string = (value) => {
+    return (value > 0) ? "text-amount-green" : (value < 0) ? "text-amount-red" : "text-amount-blue";
+}
+const getAmountColorByGroup: (group: string) => string = (group) => {
+    return (group === '收入') ? "text-amount-green" : (group === '支出') ? "text-amount-red" : "text-amount-blue";
+}
 
 // ---------------------------------------- Function ----------------------------------------
 const getValidEndDayWithinDate: (endDay: number, date?: Date) => number = (endDay, date) => {
@@ -78,23 +93,9 @@ const isBefore: (date1?: Date, date2?: Date) => boolean = (date1, date2) => {
     return date1 < date2;
 }
 
-const isBeforeDate: (date1?: Date, date2?: Date) => boolean = (date1, date2) => {
-    if (!date1 || !date2) return false;
-    return date1.getFullYear() < date2.getFullYear() ||
-        (date1.getFullYear() === date2.getFullYear() && date1.getMonth() < date2.getMonth()) ||
-        (date1.getFullYear() === date2.getFullYear() && date1.getMonth() === date2.getMonth() && date1.getDate() < date2.getDate());
-}
-
 const isAfter: (date1?: Date, date2?: Date) => boolean = (date1, date2) => {
     if (!date1 || !date2) return false;
     return date1 > date2;
-}
-
-const isAfterDate: (date1?: Date, date2?: Date) => boolean = (date1, date2) => {
-    if (!date1 || !date2) return false;
-    return date1.getFullYear() > date2.getFullYear() ||
-        (date1.getFullYear() === date2.getFullYear() && date1.getMonth() > date2.getMonth()) ||
-        (date1.getFullYear() === date2.getFullYear() && date1.getMonth() === date2.getMonth() && date1.getDate() > date2.getDate());
 }
 
 const isSameDate: (date1?: Date, date2?: Date) => boolean = (date1, date2) => {
@@ -110,6 +111,18 @@ const isSameMonth: (date1?: Date, date2?: Date) => boolean = (date1, date2) => {
         date1.getMonth() === date2.getMonth();
 }
 
+const getDateWithoutTZ: (date?: Date) => Date = (date) => {
+    // 將 Date 轉換成 UTC 時間，並且去除時區資訊
+    date ??= new Date();
+    return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes(), date.getSeconds(), date.getMilliseconds()));
+}
+
+const getDateWithLocalTZ: (date?: Date) => Date = (date) => {
+    // 將 Date 以 UTC 時間建立，並且附加上時區資訊作為本地時間
+    date ??= new Date();
+    return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds(), date.getUTCMilliseconds());
+}
+
 export default {
     // Text Filter
     accountGroupTextFilter,
@@ -118,7 +131,11 @@ export default {
     currencyTextFilter,
     percentageTextFilter,
     yyyyMMddTextFilter,
+    HHmmssTextFilter,
     thousandTextFilter,
+    // Style
+    getAmountColorByAmount,
+    getAmountColorByGroup,
     // Function
     getValidEndDayWithinDate,
     getDateByEndDayWithinDate,
@@ -127,9 +144,9 @@ export default {
     getStartOfDate,
     getEndOfDate,
     isBefore,
-    // isBeforeDate,
     isAfter,
-    // isAfterDate,
     isSameDate,
     isSameMonth,
+    getDateWithoutTZ,
+    getDateWithLocalTZ
 }

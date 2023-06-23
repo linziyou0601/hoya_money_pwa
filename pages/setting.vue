@@ -128,14 +128,6 @@ const showChooseModal = ref(false);
 const closeChooseModal = () => {
   showChooseModal.value = false;
 };
-const onLanguageSelected = (item: ChoiceItem) => {
-  locale.value = (item as LocaleItem).localeValue;
-  showChooseModal.value = false;
-};
-const onThemeSelected = (item: ChoiceItem) => {
-  colorMode.preference = item.value ?? "system";
-  showChooseModal.value = false;
-};
 
 // -------------------- Open Choose Modal --------------------
 const openChooseLanguageModal = () => {
@@ -143,7 +135,10 @@ const openChooseLanguageModal = () => {
     .withIcon(["fas", "language"])
     .withTitle(t("dialog_title.choose_language"))
     .withItems(localeItems)
-    .withOnItemSelected(onLanguageSelected)
+    .withOnItemSelected((item) => {
+      locale.value = (item as LocaleItem).localeValue;
+      showChooseModal.value = false;
+    })
     .withOnModalClose(closeChooseModal)
     .withSearches("")
     .withShowSearch(true);
@@ -154,7 +149,10 @@ const openChooseThemeModal = () => {
     .withIcon(["fas", "palette"])
     .withTitle(t("dialog_title.choose_theme"))
     .withItems(themeItems)
-    .withOnItemSelected(onThemeSelected)
+    .withOnItemSelected((item) => {
+      colorMode.preference = item.value ?? "system";
+      showChooseModal.value = false;
+    })
     .withOnModalClose(closeChooseModal)
     .withSearches("")
     .withShowSearch(true);

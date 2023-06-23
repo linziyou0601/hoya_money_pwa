@@ -1,8 +1,10 @@
+import Utils from "./utils";
+import JsonDataBundle from "~/models/json_data_bundle";
 import Category from "~/models/category";
 import SubCategory from "~/models/sub_category";
 import Project from "~/models/project";
 import Account from "~/models/account";
-import TxnHeader from "./txn_header";
+import TxnHeader from "~/models/txn_header";
 
 export default class TxnDetail {
 
@@ -12,21 +14,21 @@ export default class TxnDetail {
   exRateIn: number;
   exRateOut: number;
   toBeCounted: boolean;
+  user_id: string | null;
+  // FK
   category_id: string | null;
   sub_category_id: string | null;
   project_id: string | null;
   in_account_id: string | null;
   out_account_id: string | null;
   txn_header_id: string | null;
-  user_id: string | null;
 
-  // subLink
+  // relatedLink
   category: Category | null = null;
   subCategory: SubCategory | null = null;
   project: Project | null = null;
   inAccount: Account | null = null;
   outAccount: Account | null = null;
-  // backLink
   txnHeader: TxnHeader | null = null;
 
   constructor() {
@@ -36,13 +38,17 @@ export default class TxnDetail {
     this.exRateIn = 1;
     this.exRateOut = 1;
     this.toBeCounted = true;
+    this.user_id = null;
     this.category_id = null;
     this.sub_category_id = null;
     this.project_id = null;
     this.in_account_id = null;
     this.out_account_id = null;
     this.txn_header_id = null;
-    this.user_id = null;
+  }
+
+  getCurrencyWithAmount: () => string = () => {
+    return `${JsonDataBundle.currencyItemMap[this.currency]?.symbol_native} ${Utils.thousandTextFilter(this.amount)}`
   }
 
   // -------------------- 設定連結 --------------------
@@ -77,7 +83,7 @@ export default class TxnDetail {
   }
 
   // -------------------- 必要方法 [讀入、複製、寫入id、寫入uid、輸出] --------------------
-  static fromJson(json: any, txnHeader?: TxnHeader): TxnDetail {
+  static fromJson(json: any): TxnDetail {
     const txnDetail = new TxnDetail();
     txnDetail.id = json._id;
     txnDetail.amount = json.amount;
@@ -92,9 +98,6 @@ export default class TxnDetail {
     txnDetail.out_account_id = json.out_account_id;
     txnDetail.txn_header_id = json.txn_header_id;
     txnDetail.user_id = json.user_id;
-    if (txnHeader) {
-      txnDetail.setTxnHeader(txnHeader);
-    }
     return txnDetail;
   }
 
@@ -105,13 +108,20 @@ export default class TxnDetail {
     this.exRateIn = txnDetail.exRateIn;
     this.exRateOut = txnDetail.exRateOut;
     this.toBeCounted = txnDetail.toBeCounted;
+    this.user_id = txnDetail.user_id;
     this.category_id = txnDetail.category_id;
     this.sub_category_id = txnDetail.sub_category_id;
     this.project_id = txnDetail.project_id;
     this.in_account_id = txnDetail.in_account_id;
     this.out_account_id = txnDetail.out_account_id;
     this.txn_header_id = txnDetail.txn_header_id;
-    this.user_id = txnDetail.user_id;
+    // relatedLink
+    this.category = txnDetail.category;
+    this.subCategory = txnDetail.subCategory;
+    this.project = txnDetail.project;
+    this.inAccount = txnDetail.inAccount;
+    this.outAccount = txnDetail.outAccount;
+    this.txnHeader = txnDetail.txnHeader;
     return this;
   }
 
@@ -133,13 +143,13 @@ export default class TxnDetail {
       exRateIn: this.exRateIn,
       exRateOut: this.exRateOut,
       toBeCounted: this.toBeCounted,
+      user_id: this.user_id,
       category_id: this.category_id,
       sub_category_id: this.sub_category_id,
       project_id: this.project_id,
       in_account_id: this.in_account_id,
       out_account_id: this.out_account_id,
       txn_header_id: this.txn_header_id,
-      user_id: this.user_id,
     }
   }
 }

@@ -19,6 +19,7 @@
         <!-- preview area -->
         <div class="col p-0 m-0">
           <SlidableFontRow
+            id="preview-area"
             class="bg-secondary px-3"
             :text-style="'text-primary py-2 fs-h3 fw-500 text-end'"
             :content="calculateAmountText"
@@ -183,7 +184,7 @@ onKeyStroke(
     "Enter",
     "Backspace",
     "Escape",
-    "Delete"
+    "Delete",
   ],
   (e) => {
     e.preventDefault();
@@ -222,6 +223,10 @@ onKeyStroke(
       bottom: 0;
       padding: 0;
       background-color: transparent !important;
+    }
+
+    #preview-area {
+      border-radius: 0.75rem;
     }
 
     #keyboard-content {

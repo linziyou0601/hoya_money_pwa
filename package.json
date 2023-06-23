@@ -26,6 +26,7 @@
     "@fortawesome/free-solid-svg-icons": "^6.4.0",
     "@fortawesome/vue-fontawesome": "^3.0.3",
     "firebase": "^9.22.1",
+    "rrule": "^2.7.2",
     "uuid": "^9.0.0",
     "vuedraggable": "^4.1.0"
   }

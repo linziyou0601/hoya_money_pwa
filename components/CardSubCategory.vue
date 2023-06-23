@@ -3,7 +3,7 @@
     <div class="card-slot-layout py-2 px-2">
       <div class="col mx-1">
         <SlidableFontRow
-          :text-style="`fs-h5 lh-4 cursor-pointer text-content`"
+          :text-style="`text-content fs-h5 lh-4 cursor-pointer`"
           :content="name"
         />
       </div>
