@@ -8,6 +8,28 @@
     <!-- Content -->
     <div class="row flex-grow-1 m-0 px-2 py-3 list-view">
       <div class="col-12 p-0 m-0">
+        <!-- Balance -->
+        <div
+          class="row flex-nowrap mx-0 mb-3 align-items-center justify-content-center"
+        >
+          <div class="col-auto px-1">
+            <div class="text-content fs-h7 lh-5 fw-500">
+              {{ t("title.account.balance") }}
+            </div>
+            <div
+              class="text-content fs-h5 lh-5 fw-700 cursor-pointer"
+              @click="openChooseCurrencyModal"
+            >
+              {{ userCurrency }}
+            </div>
+          </div>
+          <div class="col-auto px-1">
+            <DynamicFontDiv class="df-h2 lh-2 fw-900">
+              {{ Utils.metricPrefixFilter(totalNetAmount) }}
+            </DynamicFontDiv>
+          </div>
+        </div>
+
         <div
           v-for="[accountGroup, accountValue] in Object.entries(
             appDataBundle.getGroupedAccounts()
@@ -16,9 +38,15 @@
         >
           <div class="row mx-3 mb-1">
             <div class="col fs-h6 fw-500 text-secondary p-0">
-              {{ accountGroupTextFilter(accountGroup) }} ({{
-                accountValue.amount
-              }})
+              {{ accountGroupTextFilter(accountGroup) }}
+            </div>
+            <div class="col text-end fs-h6 fw-500 text-secondary p-0">
+              {{
+                Utils.currencyWithAmountTextFilter(
+                  userCurrency,
+                  accountValue.amount
+                )
+              }}
             </div>
           </div>
           <draggable
@@ -49,6 +77,9 @@
     </div>
 
     <!-- ------------------------------ Modal Area ------------------------------ -->
+    <!-- ChooseModal -->
+    <ChoiceModal v-if="showChooseModal" :modal-data="choiceModalData" />
+
     <!-- EditiableAccountModal -->
     <EditableModal
       v-if="showEditiableAccountModal"
@@ -57,18 +88,11 @@
       "
       :deleteBtn="!!currentAccount.id"
       @submit="doSubmitAccount"
-      @delete="() => showConfirmDeleteAccountModal = true"
-      @close-modal="() => showEditiableAccountModal = false"
+      @delete="onConfirmDeleteAccount"
+      @close-modal="() => (showEditiableAccountModal = false)"
     >
       <EditableAccountSlot :account="currentAccount" />
     </EditableModal>
-
-    <!-- ConfirmDeleteAccountModal -->
-    <MessageModal
-      v-if="showConfirmDeleteAccountModal"
-      :message="t('message.confirm_delete_account')"
-      :modal-data="confirmDeleteAccountModalData"
-    />
   </div>
 </template>
 
@@ -83,26 +107,45 @@ import draggable from "vuedraggable";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useApiPost } = useApi();
+const { useApiPost, useExRate } = useApi();
 const { useFirebaseUser, useAppDataBundle } = useStates();
 const firebaseUser = useFirebaseUser();
 const appDataBundle = useAppDataBundle();
 
 import AppDataBundle from "~/models/app_data_bundle";
-import ModalData from "~/models/modal_data";
 import HeaderIcon from "~/models/header_icon";
 import Account from "~/models/account";
 import AccountGroupItem from "~/models/account_group_item";
+import CurrencyItem from "~/models/currency_item";
+import ModalData from "~/models/modal_data";
 
-const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
+const upsertUserData = inject<() => void>("upsertUserData");
+const confirmMessageText = inject<Ref<string>>("confirmMessageText");
+const onShowConfirmToDoModal = inject<
+  (title: string, confirmAction: () => void) => void
+>("onShowConfirmToDoModal");
 
 // -------------------- 取得所有資料 --------------------
 const doGetAllData = async () => {
-  appDataBundle.value.getAllDataFromDb(
-    useApiPost(AppDataBundle.API_GET_ALL_DATA, {})
+  await appDataBundle.value.getAllDataFromDb(
+    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
+    useExRate()
   );
 };
+
+// -------------------- 帳戶總覽資料 --------------------
+const userCurrency: Ref<string> = ref(appDataBundle.value.userData.currency ?? "TWD");
+watch(appDataBundle.value, (newValue, oldValue) => {
+  userCurrency.value = appDataBundle.value.userData.currency ?? "TWD";
+});
+const totalNetAmount: ComputedRef<number> = computed(() =>{
+  const _ = userCurrency.value;
+  return Object.values(appDataBundle.value.getGroupedAccounts()).reduce(
+    (total, accountValue) => total + accountValue.amount,
+    0
+  )
+});
 
 // -------------------- 拖動排序 --------------------
 const doMoveAccountOrder = async (event: any) => {
@@ -123,9 +166,40 @@ const doMoveAccountOrder = async (event: any) => {
 };
 
 // -------------------- Choose Data List --------------------
-const accountGroupItems: AccountGroupItem[] = Object.values(
-  JsonDataBundle.accountGroupItemMap
-).map((item) => item.withLocale(locale.value));
+const currencyItems: ComputedRef<CurrencyItem[]> = computed(() =>
+  Object.values(JsonDataBundle.currencyItemMap).map((item) =>
+    item.withLocale(locale.value)
+  )
+);
+const accountGroupItems: ComputedRef<AccountGroupItem[]> = computed(() =>
+  Object.values(JsonDataBundle.accountGroupItemMap).map((item) =>
+    item.withLocale(locale.value)
+  )
+);
+
+// -------------------- Choose Modal --------------------
+const choiceModalData = reactive(new ModalData());
+const showChooseModal = ref(false);
+const closeChooseModal = () => {
+  showChooseModal.value = false;
+};
+
+// -------------------- Open Choose Modal --------------------
+const openChooseCurrencyModal = () => {
+  choiceModalData
+    .withIcon(["fas", "dollar-sign"])
+    .withTitle(t("dialog_title.choose_currency"))
+    .withItems(currencyItems.value)
+    .withOnItemSelected((item) => {
+      appDataBundle.value.userData.currency = item.value ?? "TWD";
+      showChooseModal.value = false;
+      upsertUserData?.();
+    })
+    .withOnModalClose(closeChooseModal)
+    .withSearches("")
+    .withShowSearch(true);
+  showChooseModal.value = true;
+};
 
 // -------------------- 建立/編輯帳戶 --------------------
 const currentAccount = reactive<Account>(new Account());
@@ -154,7 +228,6 @@ const doSubmitAccount = async () => {
 };
 
 // -------------------- 確認刪除帳戶視窗 --------------------
-const showConfirmDeleteAccountModal = ref(false);
 const doDeleteAccount = async () => {
   // 刪除帳戶
   showLoadingModal!.value = true;
@@ -165,25 +238,13 @@ const doDeleteAccount = async () => {
   doGetAllData();
   showLoadingModal!.value = false;
   showEditiableAccountModal.value = false;
-  showConfirmDeleteAccountModal.value = false;
 };
-const confirmDeleteAccountModalData = computed(() =>
-  new ModalData()
-    .withTitle(t("title.confirm"))
-    .withIcon(["fas", "exclamation-triangle"])
-    .withActions([
-      {
-        text: t("title.cancel"),
-        style: "action-btn-primary",
-        onClick: () => showConfirmDeleteAccountModal.value = false,
-      },
-      {
-        text: t("title.confirm"),
-        style: "action-btn-accent",
-        onClick: doDeleteAccount,
-      },
-    ])
-);
+const onConfirmDeleteAccount: () => void = () => {
+  onShowConfirmToDoModal?.(
+    t("message.confirm_delete_account"),
+    doDeleteAccount
+  );
+};
 
 // -------------------- Header List --------------------
 const headerButtonList: HeaderIcon[] = [
@@ -199,7 +260,7 @@ const headerButtonList: HeaderIcon[] = [
 
 // -------------------- Text Formatter --------------------
 const accountGroupTextFilter: (value: string) => string = (value: string) => {
-  return Utils.accountGroupTextFilter(accountGroupItems, value);
+  return Utils.accountGroupTextFilter(accountGroupItems.value, value);
 };
 </script>
 

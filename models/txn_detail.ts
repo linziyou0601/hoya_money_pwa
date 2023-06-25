@@ -1,12 +1,16 @@
+
+import { ComposerTranslation } from "vue-i18n";
+
 import Utils from "./utils";
 import JsonDataBundle from "~/models/json_data_bundle";
+import TxnInfoInterface from "~/models/txn_info_interface";
+import TxnHeader from "~/models/txn_header";
 import Category from "~/models/category";
 import SubCategory from "~/models/sub_category";
 import Project from "~/models/project";
 import Account from "~/models/account";
-import TxnHeader from "~/models/txn_header";
 
-export default class TxnDetail {
+export default class TxnDetail implements TxnInfoInterface {
 
   id: string | null;
   amount: number;
@@ -47,10 +51,6 @@ export default class TxnDetail {
     this.txn_header_id = null;
   }
 
-  getCurrencyWithAmount: () => string = () => {
-    return `${JsonDataBundle.currencyItemMap[this.currency]?.symbol_native} ${Utils.thousandTextFilter(this.amount)}`
-  }
-
   // -------------------- 設定連結 --------------------
   setCategory: (category: Category) => void = (category) => {
     this.category = category;
@@ -80,6 +80,67 @@ export default class TxnDetail {
   setTxnHeader: (txnHeader: TxnHeader) => void = (txnHeader) => {
     this.txnHeader = txnHeader;
     this.txn_header_id = txnHeader.id;
+  }
+
+  // -------------------- TxnInfoInterface --------------------
+  /**
+   * @implements {TxnInfoInterface}
+   */
+  getIconPath: () => string = () => {
+    return this.category?.iconPath ?? this.txnHeader?.iconPath ?? 'assets/accounts/coins.png';
+  }
+
+  /**
+   * @implements {TxnInfoInterface}
+   */
+  getIconColor: () => string = () => {
+    return this.category?.iconColor ?? this.txnHeader?.iconColor ?? '#00aec4';
+  }
+
+  /**
+   * 取得類別全稱 (單一類別-單一子類別)
+   * @implements {TxnInfoInterface}
+   */
+  getFullCategoryOrNameText: (t: ComposerTranslation) => string = (t) => {
+    const noCtgText = t('title.record.no_category');
+    const noSubCtgText = t('title.record.no_sub_category');
+    return `${this.category?.name ?? noCtgText} - ${this.subCategory?.name ?? noSubCtgText}`;
+  }
+
+  /**
+   * @implements {TxnInfoInterface}
+   */
+  getComment: () => string = () => {
+    return this.txnHeader?.comment ?? '';
+  }
+
+  /**
+   * 取得無正負號金額 (符號 千分位金額)
+   * @implements {TxnInfoInterface}
+   */
+  getCurrencyWithAmount: () => string = () => {
+    return Utils.currencyWithAmountTextFilter(this.currency, this.amount);
+  }
+
+  /**
+   * @implements {TxnInfoInterface}
+   */
+  getAmountColor: () => string = () => {
+    return Utils.getAmountColorByGroup(this.category?.group ?? '轉移');
+  }
+
+  /**
+   * @implements {TxnInfoInterface}
+   */
+  getProjectNameList: () => string[] = () => {
+    return (this.project === null) ? [] : [this.project.name];
+  }
+
+  /**
+   * @implements {TxnInfoInterface}
+   */
+  getAccountNameList: () => string[] = () => {
+    return [this.inAccount, this.outAccount].filter((item) => item !== null).map((item) => item!.name);
   }
 
   // -------------------- 必要方法 [讀入、複製、寫入id、寫入uid、輸出] --------------------
@@ -115,12 +176,13 @@ export default class TxnDetail {
     this.in_account_id = txnDetail.in_account_id;
     this.out_account_id = txnDetail.out_account_id;
     this.txn_header_id = txnDetail.txn_header_id;
-    // relatedLink
-    this.category = txnDetail.category;
-    this.subCategory = txnDetail.subCategory;
-    this.project = txnDetail.project;
-    this.inAccount = txnDetail.inAccount;
-    this.outAccount = txnDetail.outAccount;
+    // relatedLink [editable]
+    this.category = txnDetail.category === null ? null : new Category().cloneFrom(txnDetail.category);
+    this.subCategory = txnDetail.subCategory === null ? null : new SubCategory().cloneFrom(txnDetail.subCategory);
+    this.project = txnDetail.project === null ? null : new Project().cloneFrom(txnDetail.project);
+    this.inAccount = txnDetail.inAccount === null ? null : new Account().cloneFrom(txnDetail.inAccount);
+    this.outAccount = txnDetail.outAccount === null ? null : new Account().cloneFrom(txnDetail.outAccount);
+    // relatedLink [readonly]
     this.txnHeader = txnDetail.txnHeader;
     return this;
   }

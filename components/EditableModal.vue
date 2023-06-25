@@ -25,7 +25,7 @@
 
             <!-- center title -->
             <div class="col-auto p-0 m-0">
-              <h5 class="modal-title text-center fw-700 text-title fs-h3">
+              <h5 class="modal-title text-content text-center fw-700 fs-h4">
                 {{ title }}
               </h5>
             </div>

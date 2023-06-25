@@ -5,7 +5,6 @@ import TxnDetail from "~/models/txn_detail";
 
 export default class Account {
 
-  static API_GET_ALL = '/account/get_all';
   static API_UPSERT = '/account/upsert';
   static API_DELETE = '/account/delete';
   static API_UPDATE_ORDER = '/account/update_order';
@@ -46,13 +45,6 @@ export default class Account {
     this.user_id = null;
   }
 
-  validate: (t: ComposerTranslation) => string = (t) => {
-    if (!this.name) {
-      return t('message.name_is_required');
-    }
-    return ''
-  }
-
   getGroup: () => string = () => {
     return !this.toBeShown ? "封存" : !this.toBeCounted ? "不計入總額" : this.group;
   }
@@ -76,7 +68,7 @@ export default class Account {
   }
 
   getCurrencyWithTotalAmount: (spcDate?: Date) => string = (spcDate) => {
-    return `${JsonDataBundle.currencyItemMap[this.currency]?.symbol_native} ${Utils.thousandTextFilter(this.getAtMomentBalance(spcDate))}`
+    return Utils.currencyWithAmountTextFilter(this.currency, this.getAtMomentBalance(spcDate));
   }
 
   // -------------------- 設定連結 --------------------
@@ -85,6 +77,14 @@ export default class Account {
     this.txnOutDetails.length = 0;
     this.txnInDetails.push(...txnDetails.filter((item) => item.in_account_id === this.id));
     this.txnOutDetails.push(...txnDetails.filter((item) => item.out_account_id === this.id));
+  }
+
+  // -------------------- Model基本方法 --------------------
+  validate: (t: ComposerTranslation) => string = (t) => {
+    if (!this.name) {
+      return t('message.name_is_required');
+    }
+    return ''
   }
 
   // -------------------- 必要方法 [讀入、複製、寫入id、寫入uid、輸出] --------------------
@@ -122,7 +122,7 @@ export default class Account {
     this.toBeShown = account.toBeShown;
     this.order = account.order;
     this.user_id = account.user_id;
-    // relatedLink
+    // relatedLink [readonly]
     this.txnOutDetails.length = 0;
     this.txnOutDetails.push(...account.txnOutDetails);
     this.txnInDetails.length = 0;

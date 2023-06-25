@@ -55,18 +55,11 @@
       "
       :deleteBtn="!!currentProject.id"
       @submit="doSubmitProject"
-      @delete="() => showConfirmDeleteProjectModal = true"
-      @close-modal="() => showEditiableProjectModal = false"
+      @delete="onConfirmDeleteProject"
+      @close-modal="() => (showEditiableProjectModal = false)"
     >
       <EditableProjectSlot :project="currentProject" />
     </EditableModal>
-
-    <!-- ConfirmDeleteProjectModal -->
-    <MessageModal
-      v-if="showConfirmDeleteProjectModal"
-      :message="t('message.confirm_delete_project')"
-      :modal-data="confirmDeleteProjectModalData"
-    />
   </div>
 </template>
 
@@ -81,24 +74,27 @@ import draggable from "vuedraggable";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useApiPost } = useApi();
+const { useApiPost, useExRate } = useApi();
 const { useFirebaseUser, useAppDataBundle } = useStates();
 const firebaseUser = useFirebaseUser();
 const appDataBundle = useAppDataBundle();
 
 import AppDataBundle from "~/models/app_data_bundle";
-import ModalData from "~/models/modal_data";
 import HeaderIcon from "~/models/header_icon";
 import Project from "~/models/project";
 import GroupItem from "~/models/group_item";
 
-const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
+const confirmMessageText = inject<Ref<string>>("confirmMessageText");
+const onShowConfirmToDoModal = inject<
+  (title: string, confirmAction: () => void) => void
+>("onShowConfirmToDoModal");
 
 // -------------------- 取得所有資料 --------------------
 const doGetAllData = async () => {
   appDataBundle.value.getAllDataFromDb(
-    useApiPost(AppDataBundle.API_GET_ALL_DATA, {})
+    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
+    useExRate()
   );
 };
 
@@ -121,9 +117,11 @@ const doMoveProjectOrder = async (event: any) => {
 };
 
 // -------------------- Choose Data List --------------------
-const projectGroupItems: GroupItem[] = Object.values(
-  JsonDataBundle.projectGroupItemMap
-).map((item) => item.withLocale(locale.value));
+const projectGroupItems: ComputedRef<GroupItem[]> = computed(() =>
+  Object.values(JsonDataBundle.projectGroupItemMap).map((item) =>
+    item.withLocale(locale.value)
+  )
+);
 
 // -------------------- 建立/編輯專案 --------------------
 const currentProject = reactive<Project>(new Project());
@@ -152,7 +150,6 @@ const doSubmitProject = async () => {
 };
 
 // -------------------- 確認刪除專案視窗 --------------------
-const showConfirmDeleteProjectModal = ref(false);
 const doDeleteProject = async () => {
   // 刪除專案
   showLoadingModal!.value = true;
@@ -163,25 +160,13 @@ const doDeleteProject = async () => {
   doGetAllData();
   showLoadingModal!.value = false;
   showEditiableProjectModal.value = false;
-  showConfirmDeleteProjectModal.value = false;
 };
-const confirmDeleteProjectModalData = computed(() =>
-  new ModalData()
-    .withTitle(t("title.confirm"))
-    .withIcon(["fas", "exclamation-triangle"])
-    .withActions([
-      {
-        text: t("title.cancel"),
-        style: "action-btn-primary",
-        onClick: () => showConfirmDeleteProjectModal.value = false,
-      },
-      {
-        text: t("title.confirm"),
-        style: "action-btn-accent",
-        onClick: doDeleteProject,
-      },
-    ])
-);
+const onConfirmDeleteProject: () => void = () => {
+  onShowConfirmToDoModal?.(
+    t("message.confirm_delete_project"),
+    doDeleteProject
+  );
+};
 
 // -------------------- Header List --------------------
 const headerButtonList: HeaderIcon[] = [
@@ -197,7 +182,7 @@ const headerButtonList: HeaderIcon[] = [
 
 // -------------------- Text Formatter --------------------
 const projectGroupTextFilter: (value: string) => string = (value: string) => {
-  return Utils.projectGroupTextFilter(projectGroupItems, value);
+  return Utils.projectGroupTextFilter(projectGroupItems.value, value);
 };
 </script>
 

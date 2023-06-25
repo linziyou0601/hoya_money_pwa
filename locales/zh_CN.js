@@ -122,12 +122,25 @@ export default {
             input_comment_here: "#在此输入备注",
             ongoing_project: "进行中项目",
             periodic_event: "周期事件",
+            record_of_the_day: "当日纪录",
+            info_view: {
+                amount: "金额",
+                date: "日期",
+                time: "时间",
+                project: "项目",
+                periodic: "周期",
+                account: "帐户",
+                comment: "备注",
+                multiple_projects: "{count}個项目",
+                multiple_accounts: "{count}个帐户",
+            }
         },
         setting: {
             function: "功能",
             category: "类别",
             periodic_event: "周期事件",
             preference: "首选项",
+            currency: "主要货币 ({currency})",
             language: "语言 ({language})",
             theme: "主题 ({theme})",
         }

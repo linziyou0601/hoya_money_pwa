@@ -24,16 +24,14 @@
       <!-- 類別名稱 -->
       <div class="col-12 pt-1">
         <SlidableFontRow
-          :text-style="'fs-h7 lh-7 fw-500 text-content text-center'"
+          :text-style="'text-content fs-h7 lh-7 fw-500 text-center'"
           :content="txnHeader.name || t('title.record.no_category')"
         />
       </div>
       <!-- 金額 -->
       <div class="col-12 pt-1">
         <SlidableFontRow
-          :text-style="`fs-h7 lh-7 fw-700 text-center ${Utils.getAmountColorByAmount(
-            txnHeader.getTotalBalance()
-          )}`"
+          :text-style="`fs-h7 lh-7 fw-700 text-center ${txnHeader.getAmountColor()}`"
           :content="txnHeader.getCurrencyWithAmount()"
         />
       </div>
@@ -101,7 +99,7 @@
           <div class="col-12 pt-1">
             <SlidableFontRow
               v-if="item.id !== 'new'"
-              :text-style="'fs-h7 lh-7 fw-500 text-content text-center'"
+              :text-style="'text-content fs-h7 lh-7 fw-500 text-center'"
               :content="item.category?.name ?? t('title.record.no_category')"
             />
           </div>
@@ -109,9 +107,7 @@
           <div class="col-12 pt-1">
             <SlidableFontRow
               v-if="item.id !== 'new'"
-              :text-style="`fs-h7 lh-7 fw-700 text-center ${Utils.getAmountColorByGroup(
-                item.category?.group ?? '轉移'
-              )}`"
+              :text-style="`fs-h7 lh-7 fw-700 text-center ${item.getAmountColor()}`"
               :content="item.getCurrencyWithAmount()"
             />
           </div>

@@ -1,3 +1,4 @@
+import JsonDataBundle from "~/models/json_data_bundle";
 import AccountGroupItem from "~/models/account_group_item";
 import GroupItem from "~/models/group_item";
 import CurrencyItem from "~/models/currency_item";
@@ -19,12 +20,25 @@ const currencyTextFilter: (currencyItems: CurrencyItem[], value: string) => stri
     const found = currencyItems.find((item) => item.value === value);
     return `${found?.emoji ?? ""} ${found?.value ?? ""}`;
 }
-const _amountTextFilter: (value: number) => number = (value: number) => {
+const _amountTextFilter: (value: number | string) => number = (value) => {
+    if (typeof value === "string") value = parseFloat(value);
     return parseFloat(value.toFixed(2));
 };
-const thousandTextFilter: (value: number) => string = (value: number) => {
+const thousandTextFilter: (value: number | string) => string = (value) => {
     return _amountTextFilter(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 };
+const metricPrefixFilter: (value: number) => string = (value) => {
+    if (value === 0) return '0';
+    if (value < 100000) return thousandTextFilter(value);
+
+    const exp = Math.floor(Math.log(Math.abs(value)) / Math.log(1000));
+    const prefixes = ['', 'K', 'M', 'B'];
+    if (exp <= 3) return thousandTextFilter(value / Math.pow(1000, exp)) + prefixes[exp];
+    else return thousandTextFilter(value / 1000000000000) + 'T';
+};
+const currencyWithAmountTextFilter: (currency: string, value: number | string) => string = (currency, value) => {
+    return `${JsonDataBundle.currencyItemMap[currency]?.symbol_native} ${thousandTextFilter(value)}`
+}
 const percentageTextFilter: (value: number) => string = (value: number) => {
     return `${parseFloat((value * 100).toFixed(2))}`;
 };
@@ -42,6 +56,9 @@ const HHmmssTextFilter: (date?: Date | null) => string = (date) => {
     const ss = dateObj.getSeconds().toString().padStart(2, "0");
     return `${HH}:${mm}:${ss}`;
 };
+const periodKeyTextFilter: (start: Date, end: Date) => string = (start, end) => {
+    return `${yyyyMMddTextFilter(start)}-${yyyyMMddTextFilter(end)}`;
+}
 
 // ---------------------------------------- Style ----------------------------------------
 const getAmountColorByAmount: (value: number) => string = (value) => {
@@ -111,6 +128,16 @@ const isSameMonth: (date1?: Date, date2?: Date) => boolean = (date1, date2) => {
         date1.getMonth() === date2.getMonth();
 }
 
+const daysBetween: (from: Date, to: Date) => number = (from, to) => {
+    const fromDate = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+    const toDate = new Date(to.getFullYear(), to.getMonth(), to.getDate());
+    return Math.floor(Math.abs((toDate.getTime() - fromDate.getTime()) / (1000 * 60 * 60 * 24)));
+}
+
+const daysBetweenContains: (from: Date, to: Date) => number = (from, to) => {
+    return daysBetween(from, to) + 1;
+}
+
 const getDateWithoutTZ: (date?: Date) => Date = (date) => {
     // 將 Date 轉換成 UTC 時間，並且去除時區資訊
     date ??= new Date();
@@ -123,16 +150,30 @@ const getDateWithLocalTZ: (date?: Date) => Date = (date) => {
     return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds(), date.getUTCMilliseconds());
 }
 
+const getRate: (exRateMap: { [key: string]: any }, from: string, to: string) => number = (exRateMap, from, to) => {
+    if (from === to) return 1;
+    const USD_FROM = exRateMap[`USD${from}`]?.['Exrate'] ?? 1;
+    const USD_TO = exRateMap[`USD${to}`]?.['Exrate'] ?? 1;
+    try {
+        return 1 / USD_FROM * USD_TO;
+    } catch (error) {
+        return 1;
+    }
+}
+
 export default {
     // Text Filter
     accountGroupTextFilter,
     categoryGroupTextFilter,
     projectGroupTextFilter,
     currencyTextFilter,
+    thousandTextFilter,
+    metricPrefixFilter,
+    currencyWithAmountTextFilter,
     percentageTextFilter,
     yyyyMMddTextFilter,
     HHmmssTextFilter,
-    thousandTextFilter,
+    periodKeyTextFilter,
     // Style
     getAmountColorByAmount,
     getAmountColorByGroup,
@@ -147,6 +188,9 @@ export default {
     isAfter,
     isSameDate,
     isSameMonth,
+    daysBetween,
+    daysBetweenContains,
     getDateWithoutTZ,
-    getDateWithLocalTZ
+    getDateWithLocalTZ,
+    getRate
 }

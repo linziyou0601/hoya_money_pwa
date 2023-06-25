@@ -5,7 +5,6 @@ import TxnHeader from "~/models/txn_header";
 
 export default class Periodic {
 
-  static API_GET_ALL = '/periodic/get_all';
   static API_UPSERT = '/periodic/upsert';
   static API_DELETE = '/periodic/delete';
 
@@ -95,9 +94,9 @@ export default class Periodic {
     this.id = periodic.id;
     this.rrule = periodic.rrule;
     this.startDate = periodic.startDate;
-    this.savedTxnHeader = periodic.savedTxnHeader;
+    this.savedTxnHeader = Object.assign({}, periodic.savedTxnHeader);
     this.user_id = periodic.user_id;
-    // relatedLink
+    // relatedLink [readonly]
     this.txnHeaders.length = 0;
     this.txnHeaders.push(...periodic.txnHeaders);
     return this;

@@ -1,6 +1,7 @@
 import { ComposerTranslation } from "vue-i18n";
 import Utils from "~/models/utils";
 import JsonDataBundle from "~/models/json_data_bundle";
+import ProjectInfoInterface from "~/models/project_info_interface";
 import Category from "~/models/category";
 import TxnDetail from "~/models/txn_detail";
 
@@ -21,7 +22,6 @@ interface ProjectCashFlow {
 
 export default class Project {
 
-  static API_GET_ALL = '/project/get_all';
   static API_UPSERT = '/project/upsert';
   static API_DELETE = '/project/delete';
   static API_UPDATE_ORDER = '/project/update_order';
@@ -40,6 +40,8 @@ export default class Project {
   order: number;
   user_id: string | null;
 
+  // temp
+  cacheRateMap: { [key: string]: number } = {};
   // relatedLink
   txnDetails: TxnDetail[] = reactive([]);
 
@@ -57,23 +59,6 @@ export default class Project {
     this.toBeShown = true;
     this.order = -1;
     this.user_id = null;
-  }
-
-  validate: (t: ComposerTranslation) => string = (t) => {
-    if (!this.name) {
-      return t('message.name_is_required');
-    }
-    return ''
-  }
-
-  initCategoryBudgets: (categories: Category[]) => void = (categories) => {
-    const oldKeys: string[] = Object.keys(this.typeBudgets);
-    const newKeys: string[] = categories.map((item) => item.id!);
-    const newTypeBudgets: { [key: string]: number } = {};
-    for (const key of newKeys) {
-      newTypeBudgets[key] = oldKeys.includes(key) ? this.typeBudgets[key] : 0;
-    }
-    this.typeBudgets = newTypeBudgets;
   }
 
   getGroup: (spcDate?: Date) => string = (spcDate) => {
@@ -119,13 +104,13 @@ export default class Project {
   }
 
   getCashFlow: () => ProjectCashFlow = () => {
-    const cacheRateMap: { [key: string]: number } = {};
+    const tempRateMap: { [key: string]: number } = {};
     const result: ProjectCashFlow = {};
 
     for (const txnDetail of this.txnDetails) {
       const txnDatetime = txnDetail.txnHeader!.datetime;
       const projectPeriod = this.getProjectPeriod(txnDatetime);
-      const periodKey = `${Utils.yyyyMMddTextFilter(projectPeriod.start)}-${Utils.yyyyMMddTextFilter(projectPeriod.end)}`;
+      const periodKey = Utils.periodKeyTextFilter(projectPeriod.start, projectPeriod.end);
       const dateKey = Utils.yyyyMMddTextFilter(txnDatetime);
       const categoryKey = txnDetail.category_id!;
 
@@ -148,22 +133,80 @@ export default class Project {
       if (txnDetail.inAccount) {
         const inAccount = txnDetail.inAccount;
         const rateAccProjKey = `${inAccount.currency}${this.currency}`;
-        cacheRateMap[rateAccProjKey] ??= 1;
+        tempRateMap[rateAccProjKey] ??= Utils.getRate(this.cacheRateMap, inAccount.currency, this.currency);
         // 先exRate[txnD->account]再exRate[account->project]
-        const amount = txnDetail.amount * txnDetail.exRateIn * cacheRateMap[rateAccProjKey];
+        const amount = txnDetail.amount * txnDetail.exRateIn * tempRateMap[rateAccProjKey];
         result[periodKey][dateKey][categoryKey] = (result[periodKey][dateKey][categoryKey] ?? 0) + amount;
       }
       // 若有out的資料，減到該筆專案的類別下（單純餘額加總，不管轉出轉入）
       if (txnDetail.outAccount) {
         const outAccount = txnDetail.outAccount;
         const rateAccProjKey = `${outAccount.currency}${this.currency}`;
-        cacheRateMap[rateAccProjKey] ??= 1;
+        tempRateMap[rateAccProjKey] ??= Utils.getRate(this.cacheRateMap, outAccount.currency, this.currency);
         // 先exRate[txnD->account]再exRate[account->project]
-        const amount = txnDetail.amount * txnDetail.exRateOut * cacheRateMap[rateAccProjKey];
+        const amount = txnDetail.amount * txnDetail.exRateOut * tempRateMap[rateAccProjKey];
         result[periodKey][dateKey][categoryKey] = (result[periodKey][dateKey][categoryKey] ?? 0) - amount;
       }
     }
     return result;
+  }
+
+  getProjectInfo: (spcDate?: Date) => ProjectInfoInterface = (spcDate) => {
+    const today: Date = spcDate ?? new Date();
+    const cashFlow = this.getCashFlow();
+    // ---------- period ----------
+    const projectPeriod = this.getProjectPeriod(today);
+    const periodKey = Utils.periodKeyTextFilter(projectPeriod.start, projectPeriod.end);
+    const dateKey = Utils.yyyyMMddTextFilter(today);
+    // ---------- spent ----------
+    let spent: number = 0;                           // 花費總計（只加總到當日[dateKey]）
+    const dateSpent: { [key: string]: number } = {}; // 日花費總計（會將cashFlow結果正負號倒置）
+    const typeSpent: { [key: string]: number } = {}; // 日類別花費總計（會將cashFlow結果正負號倒置）
+    for (const dKey of Object.keys(cashFlow[periodKey] ?? {})) {
+      if (dKey <= dateKey) {
+        for (const typeKey of Object.keys(cashFlow[periodKey][dKey])) {
+          const amount = cashFlow[periodKey][dKey][typeKey] * -1;
+          // 花費總計
+          spent += amount;
+          // 日花費總計
+          dateSpent[dKey] ??= 0;
+          dateSpent[dKey] = dateSpent[dKey]! + amount;
+          // 日類別花費總計
+          typeSpent[typeKey] ??= 0;
+          typeSpent[typeKey] = typeSpent[typeKey]! + amount;
+        }
+      }
+    }
+    // ---------- balance ----------
+    const balance = this.totalBudget - spent;
+    // ---------- average per day ----------
+    let avgPerDay: number;
+    if (Utils.isAfter(today, projectPeriod.end)) {
+      avgPerDay = 0;
+    } else if (this.avgPerDay === "剩餘比例") {
+      const _total = balance + (dateSpent[dateKey] ?? 0);                // 全部(餘額 + 當日已花)
+      const _days = Utils.daysBetweenContains(today, projectPeriod.end); // 到期末天數(含當日)
+      const _dateSpent = dateSpent[dateKey] ?? 0;                        // 當日已花
+      // 當日平均可花[全部(餘額 + 當日已花) / 到期末天數(含當日)] - 當日已花 = 當日平均之剩餘可花
+      avgPerDay = (_total / _days) - _dateSpent;
+    } else {
+      const _total = this.totalBudget;                                                 // 全部(總額)
+      const _days = Utils.daysBetweenContains(projectPeriod.start, projectPeriod.end); // 期間天數(含當日)
+      const _dateSpent = dateSpent[dateKey] ?? 0;                                      // 當日已花
+      // 當日平均可花[全部(總額) / 期間天數(含當日)] - 當日已花 = 當日平均之剩餘可花
+      avgPerDay = (_total / _days) - _dateSpent;
+    }
+
+    return {
+      start: projectPeriod.start,
+      end: projectPeriod.end,
+      periodKey: periodKey,
+      lowerBoundBalance: this.totalBudget * this.threshold,
+      balance: balance,
+      spent: spent,
+      typeSpent: typeSpent,
+      avgPerDay: avgPerDay,
+    };
   }
 
   _getTotalBudget: () => string = () => {
@@ -171,16 +214,7 @@ export default class Project {
   }
 
   getCurrencyWithTotalBudget: () => string = () => {
-    return `${JsonDataBundle.currencyItemMap[this.currency]?.symbol_native} ${this._getTotalBudget()}`
-  }
-
-  _getRestBudget: (spcDate?: Date) => string = (spcDate) => {
-    const until: Date = spcDate ?? new Date();
-    return Utils.thousandTextFilter(this.totalBudget)
-  }
-
-  getCurrencyWithRestBudget: (spcDate?: Date) => string = (spcDate) => {
-    return `${JsonDataBundle.currencyItemMap[this.currency]?.symbol_native} ${this._getRestBudget(spcDate)}`
+    return Utils.currencyWithAmountTextFilter(this.currency, this._getTotalBudget());
   }
 
   _getSumCategoriesBudget: () => string = () => {
@@ -189,13 +223,38 @@ export default class Project {
   }
 
   getCurrencyWithSumCategoriesBudget: () => string = () => {
-    return `${JsonDataBundle.currencyItemMap[this.currency]?.symbol_native} ${this._getSumCategoriesBudget()}`
+    return Utils.currencyWithAmountTextFilter(this.currency, this._getSumCategoriesBudget());
   }
 
   // -------------------- 設定連結 --------------------
+  setCacheRateMap: (cacheRateMap: { [key: string]: number }) => void = (cacheRateMap) => {
+    for (let key in this.cacheRateMap) {
+      delete this.cacheRateMap[key];
+    }
+    Object.assign(this.cacheRateMap, cacheRateMap);
+  }
+
   setTxnDetails: (txnDetails: TxnDetail[]) => void = (txnDetails) => {
     this.txnDetails.length = 0;
     this.txnDetails.push(...txnDetails.filter((item) => item.project_id === this.id));
+  }
+
+  // -------------------- Model基本方法 --------------------
+  validate: (t: ComposerTranslation) => string = (t) => {
+    if (!this.name) {
+      return t('message.name_is_required');
+    }
+    return ''
+  }
+
+  initCategoryBudgets: (categories: Category[]) => void = (categories) => {
+    const oldKeys: string[] = Object.keys(this.typeBudgets);
+    const newKeys: string[] = categories.map((item) => item.id!);
+    const newTypeBudgets: { [key: string]: number } = {};
+    for (const key of newKeys) {
+      newTypeBudgets[key] = oldKeys.includes(key) ? this.typeBudgets[key] : 0;
+    }
+    this.typeBudgets = newTypeBudgets;
   }
 
   // -------------------- 必要方法 [讀入、複製、寫入id、寫入uid、輸出] --------------------
@@ -230,13 +289,13 @@ export default class Project {
     this.iconColor = project.iconColor;
     this.periodic = project.periodic;
     this.totalBudget = project.totalBudget;
-    this.typeBudgets = project.typeBudgets;
+    this.typeBudgets = Object.assign({}, project.typeBudgets);
     this.threshold = project.threshold;
     this.avgPerDay = project.avgPerDay;
     this.toBeShown = project.toBeShown;
     this.order = project.order;
     this.user_id = project.user_id;
-    // relatedLink
+    // relatedLink [readonly]
     this.txnDetails.length = 0;
     this.txnDetails.push(...project.txnDetails);
     return this;

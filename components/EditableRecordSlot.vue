@@ -13,7 +13,7 @@
           :txn-header="txnHeader"
           :txn-detail-index="txnDetailIndex"
           :on-touch-txn-detail="onTouchTxnDetail"
-          :on-remove-txn-detail="openConfirmDeleteTxnDetailModal"
+          :on-remove-txn-detail="onConfirmDeleteTxnDetail"
           :on-touch-txn-header="onOpenTxnHeaderModal"
         />
       </div>
@@ -206,13 +206,6 @@
       </div>
     </TemplateModal>
 
-    <!-- ConfirmDeleteTxnModal -->
-    <MessageModal
-      v-if="showConfirmDeleteTxnDetailModal"
-      :message="t('message.confirm_delete_record_detail')"
-      :modal-data="confirmDeleteTxnDetailModalData"
-    />
-
     <!-- ModelModal - Proejct -->
     <ChoiceProjectModal
       v-if="showChooseProjectModal"
@@ -245,8 +238,8 @@ import JsonDataBundle from "~/models/json_data_bundle";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useExRate } = useApi();
 const { useAppDataBundle } = useStates();
+const appDataBundle = useAppDataBundle();
 
 import ModalData from "~/models/modal_data";
 import TxnHeader from "~/models/txn_header";
@@ -263,6 +256,11 @@ import TimePickerDate from "~/models/time_picker_data";
 import KeyboardData from "~/models/keyboard_data";
 const { useKeyboardData } = useStates();
 const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
+
+const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
+const onShowConfirmToDoModal = inject<
+  (title: string, confirmAction: () => void) => void
+>("onShowConfirmToDoModal");
 
 const forceUpdate = ref(0);
 const props = withDefaults(
@@ -283,14 +281,16 @@ if (props.txnHeader.txnDetails.length === 0) {
 
 // -------------------- 匯率 --------------------
 const exRateCache: { [key: string]: number } = reactive({});
-const getCachedExRate: (from: string, to: string) => Promise<number> = async (
-  from,
-  to
-) => {
+const getCachedExRate: (from: string, to: string) => number = (from, to) => {
   if (from === to) {
     return 1;
   }
-  exRateCache[`${from}${to}`] ??= await useExRate(from, to);
+
+  exRateCache[`${from}${to}`] ??= Utils.getRate(
+    appDataBundle.value.cacheRateMap,
+    from,
+    to
+  );
   return exRateCache[`${from}${to}`];
 };
 const updateCachedExRate: (from: string, to: string, amount: number) => void = (
@@ -401,9 +401,11 @@ const onCategorySelected: (val: Category) => void = (val) => {
 };
 
 // -------------------- Choose Data List --------------------
-const currencyItems: CurrencyItem[] = Object.values(
-  JsonDataBundle.currencyItemMap
-).map((item) => item.withLocale(locale.value));
+const currencyItems: ComputedRef<CurrencyItem[]> = computed(() =>
+  Object.values(JsonDataBundle.currencyItemMap).map((item) =>
+    item.withLocale(locale.value)
+  )
+);
 const subCategoryItems: ComputedRef<ChoiceItem[]> = computed(() => {
   const subCategoryItem: ChoiceItem[] =
     currentTxnDetail.value.category?.subCategories.map((item) => {
@@ -435,7 +437,7 @@ const openChooseCurrencyModal: () => void = () => {
   choiceModalData
     .withIcon(["fas", "dollar-sign"])
     .withTitle(t("dialog_title.choose_currency"))
-    .withItems(currencyItems)
+    .withItems(currencyItems.value)
     .withOnItemSelected(onCurrencyChanged)
     .withOnModalClose(closeChooseModal)
     .withSearches("")
@@ -505,9 +507,10 @@ const onSubmitRRule: (rruleString: string | null) => void = (rruleString) => {
   // Periodic狀態 => New: 新增/無連結； Edit: 修改/新增/無連結
   if (rruleString !== null) {
     const periodic = props.txnHeader.periodic ?? new Periodic();
-    periodic.rrule = rruleString;
-    periodic.startDate = props.txnHeader.datetime;
-    props.txnHeader.setPeriodic(periodic);
+    const editablePeriodic = new Periodic().cloneFrom(periodic);
+    editablePeriodic.rrule = rruleString;
+    editablePeriodic.startDate = props.txnHeader.datetime;
+    props.txnHeader.setPeriodic(editablePeriodic);
   } else {
     props.txnHeader.setPeriodic(null);
   }
@@ -529,6 +532,7 @@ const onOpenTxnHeaderModal: () => void = () => {
   showTxnHeaderModal.value = true;
 };
 const onSubmitTxnHeader: (txnH: TxnHeader) => void = (txnH) => {
+  showLoadingModal!.value = true;
   if (
     props.txnHeader.iconColor !== txnH.iconColor ||
     props.txnHeader.iconPath !== txnH.iconPath ||
@@ -544,9 +548,10 @@ const onSubmitTxnHeader: (txnH: TxnHeader) => void = (txnH) => {
     props.txnHeader.exRateMap[key] = value;
   });
   showTxnHeaderModal.value = false;
-  forceUpdate.value++;
   _setupTxnDetailAttr(); // 有修改到部分exRate
   _setupTxnHeaderAttr();
+  showLoadingModal!.value = false;
+  forceUpdate.value++;
 };
 
 // -------------------- Picker Modal --------------------
@@ -628,29 +633,8 @@ const editableCommentModalData = reactive(
 );
 
 // -------------------- 確認刪除明細視窗 --------------------
-const showConfirmDeleteTxnDetailModal = ref(false);
-const closeConfirmDeleteTxnDetailModal: () => void = () => {
-  showConfirmDeleteTxnDetailModal.value = false;
-};
-const confirmDeleteTxnDetailModalData = reactive(
-  new ModalData()
-    .withTitle(t("title.confirm"))
-    .withIcon(["fas", "exclamation-triangle"])
-    .withActions([
-      {
-        text: t("title.cancel"),
-        style: "action-btn-primary",
-        onClick: closeConfirmDeleteTxnDetailModal,
-      },
-      {
-        text: t("title.confirm"),
-        style: "action-btn-accent",
-        onClick: () => {},
-      },
-    ])
-);
-const openConfirmDeleteTxnDetailModal: (index: number) => void = (index) => {
-  confirmDeleteTxnDetailModalData.actions![1].onClick = () => {
+const onConfirmDeleteTxnDetail: (index: number) => void = (index) => {
+  onShowConfirmToDoModal?.(t("message.confirm_delete_record_detail"), () => {
     // 刪除明細
     const deleteTxnDetail = props.txnHeader.txnDetails.splice(index, 1)[0];
     if (deleteTxnDetail.id !== null) {
@@ -660,17 +644,13 @@ const openConfirmDeleteTxnDetailModal: (index: number) => void = (index) => {
     if (txnDetailIndex.value >= props.txnHeader.txnDetails.length) {
       txnDetailIndex.value = props.txnHeader.txnDetails.length - 1;
     }
-    // 關閉視窗
-    confirmDeleteTxnDetailModalData.actions![1].onClick = () => {};
-    showConfirmDeleteTxnDetailModal.value = false;
     _setupTxnHeaderAttr();
-  };
-  showConfirmDeleteTxnDetailModal.value = true;
+  });
 };
 
 // -------------------- Text Formatter --------------------
 const currencyTextFilter: (value: string) => string = (value: string) => {
-  return Utils.currencyTextFilter(currencyItems, value);
+  return Utils.currencyTextFilter(currencyItems.value, value);
 };
 
 // -------------------- SetupTxnDetailAttr --------------------
@@ -680,12 +660,12 @@ const currencyTextFilter: (value: string) => string = (value: string) => {
  * onCategoryGroupChanged -> 切換群組時會清空特定帳戶
  * onCurrencyChanged (onAccountSelected) -> 切換貨幣、帳戶時會更新匯率
  */
-const _setupTxnDetailAttr: () => void = async () => {
+const _setupTxnDetailAttr: () => void = () => {
   // 更新outAccount的匯率
   let exRateOut;
   if (currentTxnDetail.value.outAccount !== null) {
     const outAccount = currentTxnDetail.value.outAccount;
-    exRateOut = await getCachedExRate(
+    exRateOut = getCachedExRate(
       currentTxnDetail.value.currency,
       outAccount.currency
     );
@@ -697,7 +677,7 @@ const _setupTxnDetailAttr: () => void = async () => {
   let exRateIn;
   if (currentTxnDetail.value.inAccount !== null) {
     const inAccount = currentTxnDetail.value.inAccount;
-    exRateIn = await getCachedExRate(
+    exRateIn = getCachedExRate(
       currentTxnDetail.value.currency,
       inAccount.currency
     );
@@ -720,7 +700,7 @@ const _setupTxnDetailAttr: () => void = async () => {
  * onCategorySelected -> 以類別計算txnHeader的類別和圖示
  * onCurrencyChanged (onAccountSelected) -> 同步更新貨幣及匯率
  */
-const _setupTxnHeaderAttr: () => void = async () => {
+const _setupTxnHeaderAttr: () => void = () => {
   // 設定名稱、圖示
   props.txnHeader.setMetaAttr(t, isTxnHeaderAttrChanged.value);
 
@@ -738,7 +718,7 @@ const _setupTxnHeaderAttr: () => void = async () => {
   const tempExRateMap: Record<string, number> = {};
   for (const txnD of props.txnHeader.txnDetails) {
     const exRateKey = `${txnD.currency}${props.txnHeader.settlementCurrency}`;
-    const exRate = await getCachedExRate(
+    const exRate = getCachedExRate(
       txnD.currency,
       props.txnHeader.settlementCurrency
     );

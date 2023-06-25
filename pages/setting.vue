@@ -49,12 +49,16 @@ import JsonDataBundle from "~/models/json_data_bundle";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const colorMode = useColorMode();
+const { useAppDataBundle } = useStates();
+const appDataBundle = useAppDataBundle();
 
 import ModalData from "~/models/modal_data";
 import ActionItem from "~/models/action_item";
+import CurrencyItem from "~/models/currency_item";
 import LocaleItem from "~/models/locale_item";
 import ChoiceItem from "~/models/choice_item";
+
+const upsertUserData = inject<() => void>("upsertUserData");
 
 const localeMap: { [k: string]: string } = JsonDataBundle.localeList.reduce(
   (map: { [key: string]: string }, item: LocaleItem) => {
@@ -79,33 +83,36 @@ const settingItems: ComputedRef<{ [k: string]: ActionItem[] }> = computed(
     return {
       "title.setting.function": [
         {
-          text: t("title.setting.category", {
-            language: localeMap[locale.value],
-          }),
-          style: "text-primary fw-700",
+          text: t("title.setting.category"),
+          style: "text-content fw-700",
           onClick: () => navigateTo("/category"),
         },
         {
-          text: t("title.setting.periodic_event", {
-            language: localeMap[locale.value],
-          }),
-          style: "text-primary fw-700",
+          text: t("title.setting.periodic_event"),
+          style: "text-content fw-700",
           onClick: () => navigateTo("/periodic_event"),
         },
       ],
       "title.setting.preference": [
         {
-          text: t("title.setting.language", {
-            language: localeMap[locale.value],
+          text: t("title.setting.currency", {
+            currency: appDataBundle.value.userData.currency,
           }),
-          style: "text-primary fw-700",
+          style: "text-content fw-700",
+          onClick: () => openChooseCurrencyModal(),
+        },
+        {
+          text: t("title.setting.language", {
+            language: localeMap[appDataBundle.value.userData.language],
+          }),
+          style: "text-content fw-700",
           onClick: () => openChooseLanguageModal(),
         },
         {
           text: t("title.setting.theme", {
-            theme: themeMap.value[colorMode.preference],
+            theme: themeMap.value[appDataBundle.value.userData.theme],
           }),
-          style: "text-primary fw-700",
+          style: "text-content fw-700",
           onClick: () => openChooseThemeModal(),
         },
       ],
@@ -114,6 +121,11 @@ const settingItems: ComputedRef<{ [k: string]: ActionItem[] }> = computed(
 );
 
 // -------------------- Choose Data List --------------------
+const currencyItems: ComputedRef<CurrencyItem[]> = computed(() =>
+  Object.values(JsonDataBundle.currencyItemMap).map((item) =>
+    item.withLocale(locale.value)
+  )
+);
 const localeItems: LocaleItem[] = JsonDataBundle.localeList;
 const themeItems: ChoiceItem[] = JsonDataBundle.themeList.map((theme) => {
   return {
@@ -130,14 +142,30 @@ const closeChooseModal = () => {
 };
 
 // -------------------- Open Choose Modal --------------------
+const openChooseCurrencyModal = () => {
+  choiceModalData
+    .withIcon(["fas", "dollar-sign"])
+    .withTitle(t("dialog_title.choose_currency"))
+    .withItems(currencyItems.value)
+    .withOnItemSelected((item) => {
+      appDataBundle.value.userData.currency = item.value ?? "TWD";
+      showChooseModal.value = false;
+      upsertUserData?.();
+    })
+    .withOnModalClose(closeChooseModal)
+    .withSearches("")
+    .withShowSearch(true);
+  showChooseModal.value = true;
+};
 const openChooseLanguageModal = () => {
   choiceModalData
     .withIcon(["fas", "language"])
     .withTitle(t("dialog_title.choose_language"))
     .withItems(localeItems)
     .withOnItemSelected((item) => {
-      locale.value = (item as LocaleItem).localeValue;
+      appDataBundle.value.userData.language = ((item as LocaleItem).localeValue);
       showChooseModal.value = false;
+      upsertUserData?.();
     })
     .withOnModalClose(closeChooseModal)
     .withSearches("")
@@ -150,8 +178,9 @@ const openChooseThemeModal = () => {
     .withTitle(t("dialog_title.choose_theme"))
     .withItems(themeItems)
     .withOnItemSelected((item) => {
-      colorMode.preference = item.value ?? "system";
+      appDataBundle.value.userData.theme = item.value ?? "system";
       showChooseModal.value = false;
+      upsertUserData?.();
     })
     .withOnModalClose(closeChooseModal)
     .withSearches("")

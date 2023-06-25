@@ -1,12 +1,12 @@
 import { ComposerTranslation } from "vue-i18n";
 import Utils from "./utils";
 import JsonDataBundle from "~/models/json_data_bundle";
+import TxnInfoInterface from "~/models/txn_info_interface";
 import TxnDetail from "~/models/txn_detail";
 import Periodic from "~/models/periodic";
 
-export default class TxnHeader {
+export default class TxnHeader implements TxnInfoInterface {
 
-  static API_GET_ALL = '/txn/get_all';
   static API_UPSERT = '/txn/upsert';
   static API_DELETE = '/txn/delete';
 
@@ -42,75 +42,65 @@ export default class TxnHeader {
     this.periodic_id = null;
   }
 
-  validate: (t: ComposerTranslation) => string = (t) => {
-    if (this.txnDetails.some((d) => d.category === null)) {
-      return t('message.category_is_required');
-    } else if (this.txnDetails.some((d) => d.exRateIn===0 || d.exRateOut===0)) {
-      return t('message.ex_rate_cannot_be_zero');
-    } else if (this.txnDetails.some((d) => d.inAccount === null && d.category!.group !== '支出')) {
-      return t('message.in_account_is_required');
-    } else if (this.txnDetails.some((d) => d.outAccount === null && d.category!.group !== '收入')) {
-      return t('message.out_account_is_required');
-    }
-    // amount == 0暫時不擋
-    return ''
-  }
-
-  // Group Related
+  // -------------------- Group Related --------------------
   _getGroupList: () => string[] = () => {
     const list = this.txnDetails.filter((item) => item.category !== null).map((item) => item.category!.group);
     return [...new Set(list)];
   }
 
-  getGroup: () => string = () => {
+  _getGroup: () => string = () => {
     const groupList = this._getGroupList();
     return groupList.length === 0 ? '轉移' : groupList.length === 1 ? groupList[0] : '多類別';
   }
 
-  // Category Related
-  getCategoryIconPathList: () => string[] = () => {
+  // -------------------- Category Related --------------------
+  _getCategoryIconPathList: () => string[] = () => {
     const list = this.txnDetails.filter((item) => item.category !== null).map((item) => item.category!.iconPath);
     return [...new Set(list)];
   }
 
-  getCategoryIconColorList: () => string[] = () => {
+  _getCategoryIconColorList: () => string[] = () => {
     const list = this.txnDetails.filter((item) => item.category !== null).map((item) => item.category!.iconColor);
     return [...new Set(list)];
   }
 
-  getCategoryNameList: () => string[] = () => {
+  _getCategoryNameList: () => string[] = () => {
     const list = this.txnDetails.filter((item) => item.category !== null).map((item) => item.category!.name);
     return [...new Set(list)];
   }
 
-  // SubCategory Related
-  getSubCategoryNameList: () => string[] = () => {
+  getCategoryNameList: () => string[] = () => {
+    return this._getCategoryNameList();
+  }
+
+  // -------------------- SubCategory Related --------------------
+  _getSubCategoryNameList: () => string[] = () => {
     const list = this.txnDetails.filter((item) => item.subCategory !== null).map((item) => item.subCategory!.name);
     return [...new Set(list)];
   }
 
-  // Project Related
-  getProjectNameList: () => string[] = () => {
+  // -------------------- Project Related --------------------
+  _getProjectNameList: () => string[] = () => {
     const list = this.txnDetails.filter((item) => item.project !== null).map((item) => item.project!.name);
     return [...new Set(list)];
   }
 
-  // Account Related
-  getInAccountNameList: () => string[] = () => {
+  // -------------------- Account Related --------------------
+  _getInAccountNameList: () => string[] = () => {
     const list = this.txnDetails.filter((item) => item.inAccount !== null).map((item) => item.inAccount!.name);
     return [...new Set(list)];
   }
 
-  getOutAccountNameList: () => string[] = () => {
+  _getOutAccountNameList: () => string[] = () => {
     const list = this.txnDetails.filter((item) => item.outAccount !== null).map((item) => item.outAccount!.name);
     return [...new Set(list)];
   }
 
-  getAccountNameList: () => string[] = () => {
-    return [...new Set([...this.getInAccountNameList(), ...this.getOutAccountNameList()])];
+  _getAccountNameList: () => string[] = () => {
+    return [...new Set([...this._getInAccountNameList(), ...this._getOutAccountNameList()])];
   }
 
-  // Currency Related
+  // -------------------- Currency Related --------------------
   getCurrencyList: () => string[] = () => {
     const inAccountList = this.txnDetails.filter((item) => item.inAccount !== null).map((item) => item.inAccount!.currency);
     const outAccountList = this.txnDetails.filter((item) => item.outAccount !== null).map((item) => item.outAccount!.currency);
@@ -118,8 +108,8 @@ export default class TxnHeader {
     return [...new Set([...inAccountList, ...outAccountList, ...list])];
   }
 
-  getShowingAmountAbs: () => number = () => {
-    const group = this.getGroup();
+  getTotalAmountAbs: () => number = () => {
+    const group = this._getGroup();
     return Math.abs(this.txnDetails.reduce((acc, item) => {
       const settledAmount = item.amount * (this.exRateMap[`${item.currency}${this.settlementCurrency}`] ?? 1);
       let result = acc
@@ -137,11 +127,7 @@ export default class TxnHeader {
     }, 0));
   }
 
-  getCurrencyWithAmount: () => string = () => {
-    return `${JsonDataBundle.currencyItemMap[this.settlementCurrency]?.symbol_native} ${Utils.thousandTextFilter(this.getShowingAmountAbs())}`
-  }
-
-  getTotalBalance: () => number = () => {
+  getTotalAmount: () => number = () => {
     return this.txnDetails.reduce((acc, item) => {
       const settledAmount = item.amount * (this.exRateMap[`${item.currency}${this.settlementCurrency}`] ?? 1);
       let result = acc
@@ -159,20 +145,20 @@ export default class TxnHeader {
 
   // -------------------- 格式化 --------------------
   setMetaAttr: (t: ComposerTranslation, customNamed?: boolean) => void = (t, customIconOrName) => {
-    const groupName = this.getGroup();
+    const groupName = this._getGroup();
     const groupNameMap: { [key: string]: string } = {
       '支出': t('title.record.category_name.expense'),
       '收入': t('title.record.category_name.revenue'),
       '轉移': t('title.record.category_name.transfer'),
       '多類別': t('title.record.category_name.multi'),
     }
-    const categoryNameList = this.getCategoryNameList();
+    const categoryNameList = this._getCategoryNameList();
     // 設定名稱、圖示
     if (categoryNameList.length <= 1) {
       // 單紀錄或單類別
       this.name = categoryNameList[0] ?? '';
-      this.iconPath = this.getCategoryIconPathList()[0] ?? 'assets/colorables/buying.png';
-      this.iconColor = this.getCategoryIconColorList()[0] ?? '#b3cfe5';
+      this.iconPath = this._getCategoryIconPathList()[0] ?? 'assets/colorables/buying.png';
+      this.iconColor = this._getCategoryIconColorList()[0] ?? '#b3cfe5';
     } else if (!customIconOrName) {
       // 多類別 但 未自己命名
       this.name = groupNameMap[groupName];
@@ -183,14 +169,14 @@ export default class TxnHeader {
 
   // For Editing 檢查是否改過name、icon
   isTxnHeaderAttrChanged: (t: ComposerTranslation) => boolean = (t) => {
-    const groupName = this.getGroup();
+    const groupName = this._getGroup();
     const groupNameMap: { [key: string]: string } = {
       '支出': t('title.record.category_name.expense'),
       '收入': t('title.record.category_name.revenue'),
       '轉移': t('title.record.category_name.transfer'),
       '多類別': t('title.record.category_name.multi'),
     }
-    if (this.getCategoryNameList().length <= 1)
+    if (this._getCategoryNameList().length <= 1)
       return false;
     if (this.name !== groupNameMap[groupName])
       return true;
@@ -221,6 +207,90 @@ export default class TxnHeader {
     }
   }
 
+  // -------------------- TxnInfoInterface --------------------
+  /**
+   * @implements {TxnInfoInterface}
+   */
+  getIconPath: () => string = () => {
+    return this.iconPath;
+  }
+
+  /**
+   * @implements {TxnInfoInterface}
+   */
+  getIconColor: () => string = () => {
+    return this.iconColor;
+  }
+
+  /**
+   * 取得類別全稱 (單一類別-多子類別、單一類別-單一子類別) 或名稱 (多類別)
+   * @implements {TxnInfoInterface}
+   */
+  getFullCategoryOrNameText: (t: ComposerTranslation) => string = (t) => {
+    const noCtgText = t('title.record.no_category');
+    const noSubCtgText = t('title.record.no_sub_category');
+    if (this._getCategoryNameList().length <= 1) {
+      if (this._getSubCategoryNameList().length <= 1) {
+        return `${this._getCategoryNameList()[0] ?? noCtgText} - ${this._getSubCategoryNameList()[0] ?? noSubCtgText}`;
+      } else {
+        return `${this._getCategoryNameList()[0] ?? noCtgText}`;
+      }
+    } else {
+      return this.name;
+    }
+  }
+
+  /**
+   * @implements {TxnInfoInterface}
+   */
+  getComment: () => string = () => {
+    return this.comment;
+  }
+
+  /** 
+   * 取得無正負號金額 (符號 千分位金額)
+   * @implements {TxnInfoInterface}
+   */
+  getCurrencyWithAmount: () => string = () => {
+    return Utils.currencyWithAmountTextFilter(this.settlementCurrency, this.getTotalAmountAbs());
+  }
+
+  /**
+   * @implements {TxnInfoInterface}
+   */
+  getAmountColor: () => string = () => {
+    return Utils.getAmountColorByAmount(this.getTotalAmount());
+  }
+
+  /**
+   * @implements {TxnInfoInterface}
+   */
+  getProjectNameList: () => string[] = () => {
+    return this._getProjectNameList();
+  }
+
+  /**
+   * @implements {TxnInfoInterface}
+   */
+  getAccountNameList: () => string[] = () => {
+    return this._getAccountNameList();
+  }
+
+  // -------------------- Model基本方法 --------------------
+  validate: (t: ComposerTranslation) => string = (t) => {
+    if (this.txnDetails.some((d) => d.category === null)) {
+      return t('message.category_is_required');
+    } else if (this.txnDetails.some((d) => d.exRateIn===0 || d.exRateOut===0)) {
+      return t('message.ex_rate_cannot_be_zero');
+    } else if (this.txnDetails.some((d) => d.inAccount === null && d.category!.group !== '支出')) {
+      return t('message.in_account_is_required');
+    } else if (this.txnDetails.some((d) => d.outAccount === null && d.category!.group !== '收入')) {
+      return t('message.out_account_is_required');
+    }
+    // amount == 0暫時不擋
+    return ''
+  }
+
   // -------------------- 必要方法 [讀入、複製、寫入id、寫入uid、輸出] --------------------
   static fromJson(json: any): TxnHeader {
     const txnHeader = new TxnHeader();
@@ -246,17 +316,17 @@ export default class TxnHeader {
     this.datetime = txnHeader.datetime;
     this.comment = txnHeader.comment;
     this.settlementCurrency = txnHeader.settlementCurrency;
-    this.exRateMap = txnHeader.exRateMap;
+    this.exRateMap = Object.assign({}, txnHeader.exRateMap);
     this.user_id = txnHeader.user_id;
     this.periodic_id = txnHeader.periodic_id;
     // subLink
     this.txnDetails.length = 0;
-    this.txnDetails.push(...txnHeader.txnDetails);
+    this.txnDetails.push(...txnHeader.txnDetails.map((item) => new TxnDetail().cloneFrom(item)));
     // temp
     this.deleteTxnDetails.length = 0;
-    this.deleteTxnDetails.push(...txnHeader.deleteTxnDetails);
-    // relatedLink
-    this.periodic = txnHeader.periodic;
+    this.deleteTxnDetails.push(...txnHeader.deleteTxnDetails.map((item) => new TxnDetail().cloneFrom(item)));
+    // relatedLink [editable]
+    this.periodic = txnHeader.periodic === null ? null : new Periodic().cloneFrom(txnHeader.periodic);
     return this;
   }
 

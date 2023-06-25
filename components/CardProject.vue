@@ -1,5 +1,5 @@
 <template>
-  <div class="card-layout ">
+  <div class="card-layout">
     <div class="card-slot-layout">
       <div class="col-auto mx-2">
         <ColorableIcon
@@ -15,7 +15,7 @@
           :content="project.name"
         />
         <SlidableFontRow
-          :text-style="'text-gray fs-h7 lh-6 cursor-pointer px-0'"
+          :text-style="'text-gray fs-h7 lh-5 cursor-pointer px-0'"
           :content="projectPeriodText"
         />
         <div class="row flex-nowrap px-0 pt-0 pb-1 m-0">
@@ -27,14 +27,14 @@
           <div class="col-auto p-0 my-0 ms-2 me-0">
             <SlidableFontRow
               :text-style="'text-primary fs-h7 lh-6 fw-500 cursor-pointer p-0'"
-              :content="`${ project.getCurrencyWithRestBudget(selectedDate) }`"
+              :content="`${ Utils.currencyWithAmountTextFilter(project.currency, projectInfo.avgPerDay) }`"
             />
           </div>
         </div>
       </div>
       <div class="col-auto mx-2 text-end">
         <DynamicFontDiv class="text-primary df-h5 lh-5 fw-700 text-nowrap">
-          {{ project.getCurrencyWithRestBudget(selectedDate) }}
+          {{ Utils.currencyWithAmountTextFilter(project.currency, projectInfo.balance) }}
         </DynamicFontDiv>
       </div>
     </div>
@@ -43,10 +43,12 @@
 
 <script lang="ts" setup>
 import Utils from "~/models/utils";
-import Project from "~/models/project";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
+
+import ProjectInfoInterface from "~/models/project_info_interface";
+import Project from "~/models/project";
 
 const props = withDefaults(
   defineProps<{
@@ -55,6 +57,10 @@ const props = withDefaults(
   }>(),
   {}
 );
+
+const projectInfo: ComputedRef<ProjectInfoInterface> = computed(() => {
+  return props.project.getProjectInfo(props.selectedDate);
+});
 
 const projectPeriodText = computed(() => {
   const startYYYYMMDD = Utils.yyyyMMddTextFilter(props.project.getProjectPeriod(props.selectedDate).start);

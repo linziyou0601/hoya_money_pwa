@@ -56,9 +56,11 @@ const props = withDefaults(
 );
 
 // -------------------- Segmented Data List --------------------
-const categoryGroupItems: GroupItem[] = Object.values(
-  JsonDataBundle.categoryGroupItemMap
-).map((item) => item.withLocale(locale.value));
+const categoryGroupItems: ComputedRef<GroupItem[]> = computed(() =>
+  Object.values(JsonDataBundle.categoryGroupItemMap).map((item) =>
+    item.withLocale(locale.value)
+  )
+);
 
 // -------------------- Choose Data List --------------------
 const groupCategoryList = computed(() => {

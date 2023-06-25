@@ -11,7 +11,7 @@
       </div>
       <div class="col mx-1">
         <SlidableFontRow
-          :text-style="'text-primary fs-h5 lh-4 fw-700 cursor-pointer'"
+          :text-style="'text-content fs-h5 lh-4 fw-700 cursor-pointer'"
           :content="category.name"
         />
       </div>

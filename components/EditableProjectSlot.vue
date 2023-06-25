@@ -156,7 +156,7 @@
               {{ t("title.project.rest_budget") }}
             </div>
             <DynamicFontDiv class="df-h2 fw-900 text-primary text-nowrap mb-1">
-              {{ project.getCurrencyWithRestBudget() }}
+              {{ Utils.currencyWithAmountTextFilter(project.currency, projectInfo.balance) }}
             </DynamicFontDiv>
             <div>
               <SlidableFontRow
@@ -222,7 +222,7 @@
     <DatePickerModal
       v-if="showDatePickerModal"
       :data="datePickerData"
-      :cancel="() => showDatePickerModal = false"
+      :cancel="() => (showDatePickerModal = false)"
     />
 
     <!-- SubCategoryInputModal -->
@@ -274,6 +274,7 @@ const { useAppDataBundle } = useStates();
 const appDataBundle = useAppDataBundle();
 
 import ModalData from "~/models/modal_data";
+import ProjectInfoInterface from "~/models/project_info_interface";
 import Project from "~/models/project";
 import ChoiceItem from "~/models/choice_item";
 import CurrencyItem from "~/models/currency_item";
@@ -290,6 +291,10 @@ const props = withDefaults(
   }>(),
   {}
 );
+
+const projectInfo: ComputedRef<ProjectInfoInterface> = computed(() => {
+  return props.project.getProjectInfo(new Date());
+});
 
 // -------------------- CategoryBudgetEdit --------------------
 const categoryBudgetId = ref<string | null>(null);
@@ -420,9 +425,11 @@ const onPeriodicChanged = (value: any) => {
 };
 
 // -------------------- Choose Data List --------------------
-const currencyItems: CurrencyItem[] = Object.values(
-  JsonDataBundle.currencyItemMap
-).map((item) => item.withLocale(locale.value));
+const currencyItems: ComputedRef<CurrencyItem[]> = computed(() =>
+  Object.values(JsonDataBundle.currencyItemMap).map((item) =>
+    item.withLocale(locale.value)
+  )
+);
 const dayItems: ChoiceItem[] = JsonDataBundle.dayList.map((item) => {
   return { value: item, text: item };
 });
@@ -466,7 +473,7 @@ const openChooseCurrencyModal = () => {
   choiceModalData
     .withIcon(["fas", "dollar-sign"])
     .withTitle(t("dialog_title.choose_currency"))
-    .withItems(currencyItems)
+    .withItems(currencyItems.value)
     .withOnItemSelected(onCurrencySelected)
     .withOnModalClose(closeChooseModal)
     .withSearches("")
@@ -501,7 +508,10 @@ const openStartDatePickerModal = () => {
         new Date(value.year, value.month, value.day)
       );
       if (
-        Utils.isAfter(props.project.periodic.start!, props.project.periodic.end!)
+        Utils.isAfter(
+          props.project.periodic.start!,
+          props.project.periodic.end!
+        )
       ) {
         props.project.periodic.end = Utils.getEndOfDate(
           props.project.periodic.start!
@@ -522,7 +532,10 @@ const openEndDatePickerModal = () => {
         new Date(value.year, value.month, value.day)
       );
       if (
-        Utils.isBefore(props.project.periodic.end!, props.project.periodic.start!)
+        Utils.isBefore(
+          props.project.periodic.end!,
+          props.project.periodic.start!
+        )
       ) {
         props.project.periodic.start = Utils.getStartOfDate(
           props.project.periodic.end!
@@ -535,7 +548,7 @@ const openEndDatePickerModal = () => {
 
 // -------------------- Text Formatter --------------------
 const currencyTextFilter: (value: string) => string = (value: string) => {
-  return Utils.currencyTextFilter(currencyItems, value);
+  return Utils.currencyTextFilter(currencyItems.value, value);
 };
 </script>
 

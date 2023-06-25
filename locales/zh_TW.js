@@ -122,12 +122,25 @@ export default {
             input_comment_here: "#在此輸入備註",
             ongoing_project: "進行中專案",
             periodic_event: "待實現 - 週期事件",
+            record_of_the_day: "當日紀錄",
+            info_view: {
+                amount: "金額",
+                date: "日期",
+                time: "時間",
+                project: "專案",
+                periodic: "週期",
+                account: "帳戶",
+                comment: "備註",
+                multiple_projects: "{count}個專案",
+                multiple_accounts: "{count}個帳戶",
+            }
         },
         setting: {
             function: "功能",
             category: "類別",
             periodic_event: "週期事件",
             preference: "偏好設定",
+            currency: "主要貨幣 ({currency})",
             language: "語言 ({language})",
             theme: "主題 ({theme})",
         }

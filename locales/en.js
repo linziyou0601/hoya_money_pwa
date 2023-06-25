@@ -122,12 +122,25 @@ export default {
             input_comment_here: "#Input comment here",
             ongoing_project: "Ongoing Project",
             periodic_event: "Periodic Event (Unrealized)",
+            record_of_the_day: "Record of The Day",
+            info_view: {
+                amount: "Amount",
+                date: "Date",
+                time: "Time",
+                project: "Project",
+                periodic: "Periodic",
+                account: "Account",
+                comment: "Comment",
+                multiple_projects: "{count} Projects",
+                multiple_accounts: "{count} Accounts",
+            }
         },
         setting: {
             function: "Function",
             category: "Category",
             periodic_event: "Periodic Event",
             preference: "Preference",
+            currency: "Main Currency ({currency})",
             language: "Language ({language})",
             theme: "Theme ({theme})",
         }

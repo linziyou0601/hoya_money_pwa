@@ -1,7 +1,7 @@
 <template>
   <div ref="calendarEl" class="container-fluid">
     <!-- Header -->
-    <div class="row justify-content-center align-items-center my-2 mx-0">
+    <div class="row justify-content-center align-items-center mb-1 mx-0">
       <div class="col-auto text-start">
         <client-only>
           <font-awesome-icon
@@ -45,17 +45,24 @@
         v-for="(dateOfMonth, index) in datesOfMonth"
         :key="index"
         class="date"
-        :class="dateStyle(dateOfMonth)"
+        :class="{
+          today: Utils.isSameDate(new Date(), dateOfMonth.date),
+          selected: Utils.isSameDate(props.selectedDate, dateOfMonth.date),
+          notThisMonth: !dateOfMonth.isMonth,
+        }"
         @click="() => onSelectedDate(dateOfMonth.date)"
       >
-        {{ dateOfMonth.date.getDate() }}
+        <div class="fs-h6 lh-5">{{ dateOfMonth.date.getDate() }}</div>
+        <div class="event-count">
+          <div v-for="i in Math.min(5, dateOfMonth.eventCount)" :key="i" class="event-count-indocator" ></div>
+        </div>
       </div>
     </div>
 
     <!-- BiWeek -->
     <div class="row">
       <div class="col-12 text-center">
-        <div class="rounded-bar" @click="biWeek = !biWeek" />
+        <div class="rounded-bar" @click="onBiWeekChanged?.(!biWeek)" />
       </div>
     </div>
 
@@ -75,26 +82,32 @@ import type { UseSwipeDirection } from "@vueuse/core";
 import Utils from "~/models/utils";
 
 import { useI18n } from "vue-i18n";
-import DatePickerData from "~/models/date_picker_data";
 const { t } = useI18n();
+const { useAppDataBundle } = useStates();
+const appDataBundle = useAppDataBundle();
+
+import TxnHeader from "~/models/txn_header";
+import DatePickerData from "~/models/date_picker_data";
 
 interface DateOfMonth {
   date: Date;
   isMonth: boolean;
   isToday: boolean;
+  eventCount: number;
 }
 
 const props = withDefaults(
   defineProps<{
-    initDate?: Date;
-    onSelected?: (date: Date) => void;
+    biWeek?: boolean;
+    selectedDate?: Date;
+    onBiWeekChanged?: (biWeek: boolean) => void;
+    onSelectedDateChanged?: (date: Date) => void;
   }>(),
   {}
 );
 
-const biWeek = ref(false);
-const currentDateOfMonth = ref(props.initDate ?? new Date());
-const selectedDate = ref(props.initDate ?? new Date());
+const txnHeadersByDate: { [key: string]: TxnHeader[] } = appDataBundle.value.txnHeadersByDate;
+const currentDateOfMonth = ref(props.selectedDate ?? new Date());
 
 // -------------------- Date Data --------------------
 const daysOfWeek: number[] = [0, 1, 2, 3, 4, 5, 6];
@@ -107,7 +120,7 @@ const datesOfMonth = computed(() => {
   const days: DateOfMonth[] = [];
 
   // 雙週
-  if (biWeek.value) {
+  if (props.biWeek) {
     const dayOfWeekOfCurrentDate = currentDateOfMonth.value.getDay();
     // 0: -7, 1: -8, 2: -9, 3: -10, 4: -11, 5: -12, 6: -13
     firstDay = Utils.getDateAddDays(
@@ -123,49 +136,30 @@ const datesOfMonth = computed(() => {
 
   // 前一個月
   if (firstDay.getDay() !== 0) {
-    for (let i = 0; i < firstDay.getDay(); i++) {
-      const d = Utils.getDateAddDays(firstDay, -(i + 1));
-      days.unshift({
-        date: d,
-        isMonth: Utils.isSameMonth(currentDateOfMonth.value, d),
-        isToday: Utils.isSameDate(today, d),
-      });
-    }
+    firstDay = Utils.getDateAddDays(firstDay, -firstDay.getDay());
   }
-  // 這個月
+
+  // 下一個月
+  if (lastDay.getDay() !== 6) {
+    lastDay = Utils.getDateAddDays(lastDay, 6 - lastDay.getDay());
+  }
+
+  // 填入日期
   for (let d = firstDay; d <= lastDay; d = Utils.getDateAddDays(d, 1)) {
     days.push({
       date: d,
       isMonth: Utils.isSameMonth(currentDateOfMonth.value, d),
       isToday: Utils.isSameDate(today, d),
+      eventCount: txnHeadersByDate[Utils.yyyyMMddTextFilter(d)]?.length ?? 0,
     });
-  }
-  // 下一個月
-  if (lastDay.getDay() !== 6) {
-    for (let i = 0; i < 6 - lastDay.getDay(); i++) {
-      const d = Utils.getDateAddDays(lastDay, i + 1);
-      days.push({
-        date: Utils.getDateAddDays(lastDay, i + 1),
-        isMonth: Utils.isSameMonth(currentDateOfMonth.value, d),
-        isToday: Utils.isSameDate(today, d),
-      });
-    }
   }
 
   return days;
 });
 
 // -------------------- Function --------------------
-const dateStyle: (item: DateOfMonth) => any = (item) => {
-  return {
-    today: Utils.isSameDate(new Date(), item.date),
-    selected: Utils.isSameDate(selectedDate.value, item.date),
-    notThisMonth: !item.isMonth,
-  };
-};
-
 const previousMonth: () => void = () => {
-  if (biWeek.value) {
+  if (props.biWeek) {
     currentDateOfMonth.value = new Date(
       currentDateOfMonth.value.getFullYear(),
       currentDateOfMonth.value.getMonth(),
@@ -181,7 +175,7 @@ const previousMonth: () => void = () => {
 };
 
 const nextMonth: () => void = () => {
-  if (biWeek.value) {
+  if (props.biWeek) {
     currentDateOfMonth.value = new Date(
       currentDateOfMonth.value.getFullYear(),
       currentDateOfMonth.value.getMonth(),
@@ -197,9 +191,8 @@ const nextMonth: () => void = () => {
 };
 
 const onSelectedDate = (date: Date) => {
-  selectedDate.value = date;
   currentDateOfMonth.value = date;
-  props.onSelected?.(Utils.isSameDate(new Date(), date) ? new Date() : date);
+  props.onSelectedDateChanged?.(Utils.isSameDate(new Date(), date) ? new Date() : date);
 };
 
 // -------------------- Swiper --------------------
@@ -213,9 +206,9 @@ const onSwipeCalendar = (e: any, direction: UseSwipeDirection) => {
   } else if (direction === "right") {
     previousMonth();
   } else if (direction === "up") {
-    biWeek.value = true;
+    props.onBiWeekChanged?.(true);
   } else if (direction === "down") {
-    biWeek.value = false;
+    props.onBiWeekChanged?.(false);
   }
   setTimeout(() => {
     swipeEventStart.value = false;
@@ -281,20 +274,45 @@ const openDatePickerModal = () => {
       color: map-get($colors, fg-content) !important;
       cursor: pointer;
 
-      &.notThisMonth {
-        color: map-get($colors, fg-gray) !important;
+      .event-count {
+        display: flex;
+        flex-direction: row;
+        width: 100%;
+        height: 5px;
+        justify-content: center;
+        align-items: center;
+
+        .event-count-indocator {
+          width: 4px;
+          height: 4px;
+          border-radius: 50%;
+          background-color: map-get($colors, fg-primary) !important;
+          margin: 0 0.5px;
+        }
       }
 
-      &.selected {
-        border-radius: 1rem;
-        background-color: map-get($colors, calendar-bg-selected) !important;
-        color: map-get($colors, calendar-fg-active) !important;
+      &.notThisMonth {
+        color: map-get($colors, fg-gray) !important;
       }
 
       &.today {
         border-radius: 1rem;
         background-color: map-get($colors, calendar-bg-today) !important;
         color: map-get($colors, calendar-fg-active) !important;
+
+        .event-count-indocator {
+          background-color: map-get($colors, fg-warning) !important;
+        }
+      }
+
+      &.selected {
+        border-radius: 1rem;
+        background-color: map-get($colors, calendar-bg-selected) !important;
+        color: map-get($colors, calendar-fg-active) !important;
+
+        .event-count-indocator {
+          background-color: map-get($colors, calendar-fg-active) !important;
+        }
       }
     }
 
@@ -304,6 +322,7 @@ const openDatePickerModal = () => {
       border-radius: 0.125rem;
       background-color: map-get($colors, fg-gray) !important;
       margin: 0.2rem auto;
+      cursor: pointer;
     }
   }
 }

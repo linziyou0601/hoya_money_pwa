@@ -34,6 +34,7 @@ export default defineNuxtConfig({
   modules: [
     '@nuxtjs/color-mode',
     '@vueuse/nuxt',
+    'nuxt-swiper',
   ],
   vite: {
     css: {

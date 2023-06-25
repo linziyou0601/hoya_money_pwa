@@ -18,7 +18,7 @@
                   class="cursor-pointer"
                   :iconPath="iconPath"
                   :backgroundColor="iconColor"
-                  @click="() => (canChangeIcon) ? openChooseIconModal() : {}"
+                  @click="() => (canChangeIcon ? openChooseIconModal() : {})"
                 />
                 <div v-if="canChangeIcon" class="icon-color-picker">
                   <input type="color" v-model="iconColor" />
@@ -67,7 +67,10 @@
               </div>
 
               <!-- Input - ExRate -->
-              <div v-if="settlement == txnHeader.settlementCurrency" class="list-view">
+              <div
+                v-if="settlement == txnHeader.settlementCurrency"
+                class="list-view"
+              >
                 <InputWithTagRow
                   v-for="(key, index) in exRateExcludeSameKeys"
                   :key="index"
@@ -160,11 +163,11 @@ const exRateExcludeSameKeys = computed(() => {
 
 // -------------------- Choose Data List --------------------
 const currencyList = props.txnHeader.getCurrencyList();
-const currencyItems: CurrencyItem[] = Object.values(
-  JsonDataBundle.currencyItemMap
-)
-  .map((item) => item.withLocale(locale.value))
-  .filter((item) => currencyList.includes(item.value));
+const currencyItems: ComputedRef<CurrencyItem[]> = computed(() => {
+  return Object.values(JsonDataBundle.currencyItemMap)
+    .map((item) => item.withLocale(locale.value))
+    .filter((item) => currencyList.includes(item.value));
+});
 
 // -------------------- Choose Modal --------------------
 //  ----- iconPath -----
@@ -192,12 +195,12 @@ const openChooseCurrencyModal = () => {
   choiceModalData
     .withIcon(["fas", "dollar-sign"])
     .withTitle(t("dialog_title.choose_currency"))
-    .withItems(currencyItems)
+    .withItems(currencyItems.value)
     .withOnItemSelected((item: ChoiceItem) => {
       settlement.value = item.value ?? settlement.value;
       showChooseModal.value = false;
     })
-    .withOnModalClose(() => showChooseModal.value = false)
+    .withOnModalClose(() => (showChooseModal.value = false))
     .withSearches("")
     .withShowSearch(true);
   showChooseModal.value = true;
@@ -230,7 +233,7 @@ const actions = reactive([
 
 // -------------------- Text Formatter --------------------
 const currencyTextFilter: (value: string) => string = (value: string) => {
-  return Utils.currencyTextFilter(currencyItems, value);
+  return Utils.currencyTextFilter(currencyItems.value, value);
 };
 const getTagOfExRateKey: (value: string) => string = (value: string) => {
   return `${value.slice(0, 3)} to ${value.slice(3)}`;

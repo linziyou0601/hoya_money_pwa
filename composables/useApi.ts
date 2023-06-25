@@ -46,15 +46,12 @@ export default function () {
         return handleResult(data, error)
     }
 
-    const useExRate: (fromCurrency: string, toCurrency: string) => Promise<number> = async (fromCurrency, toCurrency) => {
-        if (fromCurrency === toCurrency) return 1;
-
+    const useExRate: () => Promise<number> = async () => {
         const result = await useApiPost("/getExRate", {});
         if (!result.message) {
-            const exRate = result.data;
-            return 1 / exRate[`USD${fromCurrency}`]['Exrate'] * exRate[`USD${toCurrency}`]['Exrate'];
+            return result.data;
         } else {
-            return 1
+            return {}
         }
     }
 

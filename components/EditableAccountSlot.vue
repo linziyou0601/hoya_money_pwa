@@ -22,19 +22,19 @@
           class="row flex-nowrap mx-0 mb-3 align-items-center justify-content-center"
         >
           <div class="col-auto px-1">
-            <div class="fs-h7 lh-5 fw-500">
+            <div class="text-content fs-h7 lh-5 fw-500">
               {{ t("title.account.balance") }}
             </div>
             <div
-              class="fs-h5 lh-5 fw-700 cursor-pointer"
+              class="text-content fs-h5 lh-5 fw-700 cursor-pointer"
               @click="openChooseCurrencyModal"
             >
               {{ account.currency }}
             </div>
           </div>
           <div class="col-auto px-1">
-            <DynamicFontDiv class="df-h2 lh-2 fw-700">
-              {{ account.getCurrencyWithTotalAmount() }}
+            <DynamicFontDiv class="df-h2 lh-2 fw-900">
+              {{ Utils.metricPrefixFilter(account.getAtMomentBalance()) }}
             </DynamicFontDiv>
           </div>
         </div>
@@ -185,7 +185,7 @@ const adjustHeight = () => {
 
 // -------------------- 鍵盤送出後 --------------------
 const bindingKeyboardModalInitialBalance = () => {
-  keyboardData.value.initialize(props.account.initialBalance,(amount) => {
+  keyboardData.value.initialize(props.account.initialBalance, (amount) => {
     props.account.initialBalance = amount;
     forceUpdate.value++;
   });
@@ -205,14 +205,16 @@ const toBeShownItems: ChoiceItem[] = JsonDataBundle.toBeShownList.map(
 );
 
 // -------------------- Choose Data List --------------------
-const accountGroupItems: AccountGroupItem[] = Object.values(
-  JsonDataBundle.accountGroupItemMap
-)
-  .map((item) => item.withLocale(locale.value))
-  .filter((item) => !item.sysType);
-const currencyItems: CurrencyItem[] = Object.values(
-  JsonDataBundle.currencyItemMap
-).map((item) => item.withLocale(locale.value));
+const accountGroupItems: ComputedRef<AccountGroupItem[]> = computed(() => {
+  return Object.values(JsonDataBundle.accountGroupItemMap)
+    .map((item) => item.withLocale(locale.value))
+    .filter((item) => !item.sysType);
+});
+const currencyItems: ComputedRef<CurrencyItem[]> = computed(() =>
+  Object.values(JsonDataBundle.currencyItemMap).map((item) =>
+    item.withLocale(locale.value)
+  )
+);
 const dayItems: ChoiceItem[] = JsonDataBundle.dayList.map((item) => {
   return { value: item, text: item };
 });
@@ -246,7 +248,7 @@ const openChooseAccountGroupModal = () => {
   choiceModalData
     .withIcon(["fas", "layer-group"])
     .withTitle(t("dialog_title.choose_group"))
-    .withItems(accountGroupItems)
+    .withItems(accountGroupItems.value)
     .withOnItemSelected((item) => {
       props.account.group = item.value ?? props.account.group;
       showChooseModal.value = false;
@@ -260,7 +262,7 @@ const openChooseCurrencyModal = () => {
   choiceModalData
     .withIcon(["fas", "dollar-sign"])
     .withTitle(t("dialog_title.choose_currency"))
-    .withItems(currencyItems)
+    .withItems(currencyItems.value)
     .withOnItemSelected((item: ChoiceItem) => {
       props.account.currency = item.value ?? props.account.currency;
       showChooseModal.value = false;
@@ -303,10 +305,10 @@ const openChoosePaymentDueDayModal = () => {
 
 // -------------------- Text Formatter --------------------
 const accountGroupTextFilter: (value: string) => string = (value: string) => {
-  return Utils.accountGroupTextFilter(accountGroupItems, value);
+  return Utils.accountGroupTextFilter(accountGroupItems.value, value);
 };
 const currencyTextFilter: (value: string) => string = (value: string) => {
-  return Utils.currencyTextFilter(currencyItems, value);
+  return Utils.currencyTextFilter(currencyItems.value, value);
 };
 </script>
 

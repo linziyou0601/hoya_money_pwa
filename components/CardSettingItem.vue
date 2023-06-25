@@ -20,7 +20,7 @@
   </div>
 </template>
   
-  <script lang="ts" setup>
+<script lang="ts" setup>
 import ActionItem from "~/models/action_item";
 
 const props = withDefaults(

@@ -60,25 +60,11 @@
       "
       :deleteBtn="!!currentCategory.id"
       @submit="doSubmitCategory"
-      @delete="() => showConfirmDeleteCategoryModal = true"
-      @close-modal="() => showEditiableCategoryModal = false"
+      @delete="onConfirmDeleteCategory"
+      @close-modal="() => (showEditiableCategoryModal = false)"
     >
       <EditableCategorySlot :category="currentCategory" />
     </EditableModal>
-
-    <!-- ConfirmDeleteCategoryModal -->
-    <MessageModal
-      v-if="showConfirmDeleteCategoryModal"
-      :message="t('message.confirm_delete_category')"
-      :modal-data="confirmDeleteCategoryModalData"
-    />
-
-    <!-- ConfirmImportCategoryModal -->
-    <MessageModal
-      v-if="showConfirmImportCategoryModal"
-      :message="t('message.confirm_import_category')"
-      :modal-data="confirmImportCategoryModalData"
-    />
   </div>
 </template>
 
@@ -93,25 +79,31 @@ import draggable from "vuedraggable";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useApiPost } = useApi();
+const { useApiPost, useExRate } = useApi();
 const { useFirebaseUser, useAppDataBundle } = useStates();
 const firebaseUser = useFirebaseUser();
 const appDataBundle = useAppDataBundle();
 
 import AppDataBundle from "~/models/app_data_bundle";
-import ModalData from "~/models/modal_data";
 import HeaderIcon from "~/models/header_icon";
 import Category from "~/models/category";
 import GroupItem from "~/models/group_item";
 import DefaultCategoryItem from "~/models/default_category_item";
 
-const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
+const confirmMessageText = inject<Ref<string>>("confirmMessageText");
+const onShowConfirmToDoModal = inject<
+  (title: string, confirmAction: () => void) => void
+>("onShowConfirmToDoModal");
+const onShowQuestionToDoModal = inject<
+  (title: string, noAction: () => void, yesAction: () => void) => void
+>("onShowQuestionToDoModal");
 
 // -------------------- 取得所有資料 --------------------
 const doGetAllData = async () => {
   appDataBundle.value.getAllDataFromDb(
-    useApiPost(AppDataBundle.API_GET_ALL_DATA, {})
+    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
+    useExRate()
   );
 };
 
@@ -135,9 +127,11 @@ const doMoveCategoryOrder = async (event: any) => {
 
 // -------------------- Segmented Data List --------------------
 const categoryGroup: Ref<string> = ref("支出");
-const categoryGroupItems: GroupItem[] = Object.values(
-  JsonDataBundle.categoryGroupItemMap
-).map((item) => item.withLocale(locale.value));
+const categoryGroupItems: ComputedRef<GroupItem[]> = computed(() =>
+  Object.values(JsonDataBundle.categoryGroupItemMap).map((item) =>
+    item.withLocale(locale.value)
+  )
+);
 
 // -------------------- 建立/編輯類別 --------------------
 const currentCategory = reactive<Category>(new Category());
@@ -182,7 +176,6 @@ const doSubmitCategory = async () => {
 };
 
 // -------------------- 確認刪除帳戶視窗 --------------------
-const showConfirmDeleteCategoryModal = ref(false);
 const doDeleteCategory = async () => {
   // 刪除類別
   showLoadingModal!.value = true;
@@ -193,34 +186,24 @@ const doDeleteCategory = async () => {
   doGetAllData();
   showLoadingModal!.value = false;
   showEditiableCategoryModal.value = false;
-  showConfirmDeleteCategoryModal.value = false;
 };
-const confirmDeleteCategoryModalData = computed(() =>
-  new ModalData()
-    .withTitle(t("title.confirm"))
-    .withIcon(["fas", "exclamation-triangle"])
-    .withActions([
-      {
-        text: t("title.cancel"),
-        style: "action-btn-primary",
-        onClick: () => showConfirmDeleteCategoryModal.value = false,
-      },
-      {
-        text: t("title.confirm"),
-        style: "action-btn-accent",
-        onClick: doDeleteCategory,
-      },
-    ])
-);
+const onConfirmDeleteCategory: () => void = () => {
+  onShowConfirmToDoModal?.(
+    t("message.confirm_delete_category"),
+    doDeleteCategory
+  );
+};
 
 // -------------------- 是否匯入預設類別 --------------------
-const defaultCategoryItemList: DefaultCategoryItem[] = Object.values(
-  JsonDataBundle.defaultCategoryItemList
-).map((item) => item.withLocale(locale.value));
-const showConfirmImportCategoryModal = ref(false);
+const defaultCategoryItemList: ComputedRef<DefaultCategoryItem[]> = computed(
+  () =>
+    Object.values(JsonDataBundle.defaultCategoryItemList).map((item) =>
+      item.withLocale(locale.value)
+    )
+);
 const doConfirmImportCategory = async () => {
   // 匯入類別
-  const defaultCategories: Category[] = defaultCategoryItemList.map((item) =>
+  const defaultCategories: Category[] = defaultCategoryItemList.value.map((item) =>
     Category.fromDefulatCategoryItem(item).putUid(firebaseUser.value?.uid)
   );
   showLoadingModal!.value = true;
@@ -230,32 +213,23 @@ const doConfirmImportCategory = async () => {
   // 重新取得所有資料
   doGetAllData();
   showLoadingModal!.value = false;
-  showConfirmImportCategoryModal.value = false;
 };
-const confirmImportCategoryModalData = computed(() =>
-  new ModalData()
-    .withTitle(t("title.confirm"))
-    .withIcon(["fas", "question-circle"])
-    .withActions([
-      {
-        text: t("title.cancel"),
-        style: "action-btn-primary",
-        onClick: () => showConfirmImportCategoryModal.value = false,
-      },
-      {
-        text: t("title.confirm"),
-        style: "action-btn-primary",
-        onClick: doConfirmImportCategory,
-      },
-    ])
-);
+const onConfirmImportCategory: () => void = () => {
+  onShowQuestionToDoModal?.(
+    t("message.confirm_import_category"),
+    () => {},
+    doConfirmImportCategory,
+  );
+};
+
+
 onMounted(() => {
   if (
     !appDataBundle.value.userData.user_id ||
     appDataBundle.value.categories.length > 0
   )
     return;
-  showConfirmImportCategoryModal.value = true;
+  onConfirmImportCategory();
 });
 
 // -------------------- Header List --------------------
@@ -272,7 +246,7 @@ const headerButtonList: HeaderIcon[] = [
 
 // -------------------- Text Formatter --------------------
 const categoryGroupTextFilter: (value: string) => string = (value: string) => {
-  return Utils.categoryGroupTextFilter(categoryGroupItems, value);
+  return Utils.categoryGroupTextFilter(categoryGroupItems.value, value);
 };
 </script>
 

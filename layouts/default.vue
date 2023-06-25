@@ -1,11 +1,11 @@
 <template>
   <div class="container-fluid vh-100 text-primary bg-primary">
     <div class="row h-100">
-      <div class="d-none d-md-flex col-auto m-0 p-0">
+      <div class="d-none d-md-block col p-0 m-0">
         <AppSidebar />
       </div>
 
-      <div class="col m-0 p-0">
+      <div class="col-12 col-md-9 col-xl-10 p-0 m-0 h-100">
         <slot />
       </div>
     </div>
@@ -20,6 +20,13 @@
       :modal-data="confirmModalData"
     />
 
+    <!-- ConfirmToDoModal -->
+    <MessageModal
+      v-if="showConfirmToDoModal"
+      :message="confirmToDoTitle"
+      :modal-data="confirmToDoModalData"
+    />
+
     <!-- LoadingModal -->
     <LoadingModal v-if="showLoadingModal" />
   </div>
@@ -27,10 +34,18 @@
 
 <script lang="ts" setup>
 import { useI18n } from "vue-i18n";
-const { t } = useI18n();
+const { locale, t } = useI18n();
+const { useApiPost, useExRate } = useApi();
+const { useFirebaseUser, useAppDataBundle } = useStates();
+const firebaseUser = useFirebaseUser();
+const appDataBundle = useAppDataBundle();
+const colorMode = useColorMode();
+
+import AppDataBundle from "~/models/app_data_bundle";
+import UserData from "~/models/user_data";
+import ModalData from "~/models/modal_data";
 
 import KeyboardData from "~/models/keyboard_data";
-import ModalData from "~/models/modal_data";
 const { useKeyboardData } = useStates();
 const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
 
@@ -41,6 +56,27 @@ const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
 //     event.returnValue = ''
 //   })
 // })
+
+// -------------------- 載入全域資料 --------------------
+watch(firebaseUser, async (newValue, oldValue) => {
+  showLoadingModal!.value = true;
+  if (newValue !== null) {
+    await appDataBundle.value.getAllDataFromDb(
+      useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
+      useExRate()
+    );
+  }
+  showLoadingModal!.value = false;
+});
+
+// -------------------- 偏好設定 --------------------
+watch(appDataBundle.value, (newValue, oldValue) => {
+  locale.value = appDataBundle.value.userData.language ?? "zh-TW";
+  colorMode.preference = appDataBundle.value.userData.theme ?? "system";
+});
+
+// -------------------- 載入中視窗 --------------------
+const showLoadingModal = ref(false);
 
 // -------------------- 提示訊息視窗 --------------------
 const confirmMessageText = ref("");
@@ -57,15 +93,80 @@ const confirmModalData = computed(() =>
     ])
 );
 
-// -------------------- 載入中視窗 --------------------
-const showLoadingModal = ref(false);
-provide("confirmMessageText", confirmMessageText);
+// -------------------- 確認動作視窗 --------------------
+const showConfirmToDoModal = ref(false);
+const confirmToDoTitle = ref("");
+const confirmToDoModalData = reactive(
+  new ModalData()
+    .withTitle(t("title.confirm"))
+    .withIcon(["fas", "exclamation-triangle"])
+);
+const onCloseConfirmToDoModal = () => {
+  showConfirmToDoModal.value = false;
+  confirmToDoTitle.value = "";
+};
+const onShowConfirmToDoModal = (title: string, confirmAction: () => void) => {
+  confirmToDoTitle.value = title;
+  confirmToDoModalData.withIcon(["fas", "exclamation-triangle"]).withActions([
+    {
+      text: t("title.cancel"),
+      style: "action-btn-primary",
+      onClick: onCloseConfirmToDoModal,
+    },
+    {
+      text: t("title.confirm"),
+      style: "action-btn-accent",
+      onClick: () => {
+        onCloseConfirmToDoModal();
+        confirmAction();
+      },
+    },
+  ]);
+  showConfirmToDoModal.value = true;
+};
+const onShowQuestionToDoModal = (
+  title: string,
+  noAction: () => void,
+  yesAction: () => void
+) => {
+  confirmToDoTitle.value = title;
+  confirmToDoModalData.withIcon(["fas", "question-circle"]).withActions([
+    {
+      text: t("title.no"),
+      style: "action-btn-primary",
+      onClick: () => {
+        onCloseConfirmToDoModal();
+        noAction();
+      },
+    },
+    {
+      text: t("title.yes"),
+      style: "action-btn-primary",
+      onClick: () => {
+        onCloseConfirmToDoModal();
+        yesAction();
+      },
+    },
+  ]);
+  showConfirmToDoModal.value = true;
+};
+
+// -------------------- Provide至子元件 --------------------
 provide("showLoadingModal", showLoadingModal);
+provide("upsertUserData", async () => {
+  useApiPost(UserData.API_UPSERT, {
+    user: appDataBundle.value.userData.toJson(),
+  });
+});
+provide("confirmMessageText", confirmMessageText);
+provide("onShowConfirmToDoModal", onShowConfirmToDoModal);
+provide("onShowQuestionToDoModal", onShowQuestionToDoModal);
 </script>
 
 <style lang="scss">
 body {
-  &, & * {
+  &,
+  & * {
     font-family: SweiGothicCJKtc, system-ui, -apple-system, BlinkMacSystemFont,
       "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans",
       "Helvetica Neue", sans-serif !important;
@@ -219,18 +320,60 @@ body {
     }
     .text-amount-green {
       color: map-get($colors, fg-amount-green) !important;
-      // background-image: map-get($colors, grad-fg-amount-green);
-      // background-clip: text;
-      // -webkit-background-clip: text;
-      // -moz-background-clip: text;
-      // -webkit-text-fill-color: transparent;
-      // -moz-text-fill-color: transparent;
+    }
+    .text-amount-brown {
+      color: map-get($colors, fg-amount-brown) !important;
+    }
+    .text-amount-orange {
+      color: map-get($colors, fg-amount-orange) !important;
+    }
+    .bg-transp-amount-blue {
+      background-color: rgba(map-get($colors, fg-amount-blue), 20%) !important;
     }
     .bg-transp-amount-red {
-        background-color: rgba(map-get($colors, fg-amount-red), 20%) !important;
+      background-color: rgba(map-get($colors, fg-amount-red), 20%) !important;
     }
     .bg-transp-amount-green {
-        background-color: rgba(map-get($colors, fg-amount-green), 20%) !important;
+      background-color: rgba(map-get($colors, fg-amount-green), 20%) !important;
+    }
+    .bg-transp-amount-brown {
+      background-color: rgba(map-get($colors, fg-amount-brown), 20%) !important;
+    }
+    .bg-transp-amount-orange {
+      background-color: rgba(
+        map-get($colors, fg-amount-orange),
+        20%
+      ) !important;
+    }
+    .tag-blue {
+      border: 1px solid rgba(map-get($colors, fg-amount-blue), 0.5) !important;
+      background-color: rgba(map-get($colors, fg-amount-blue), 0.1) !important;
+      color: map-get($colors, fg-amount-blue) !important;
+    }
+    .tag-red {
+      border: 1px solid rgba(map-get($colors, fg-amount-red), 0.5) !important;
+      background-color: rgba(map-get($colors, fg-amount-red), 0.1) !important;
+      color: map-get($colors, fg-amount-red) !important;
+    }
+    .tag-green {
+      border: 1px solid rgba(map-get($colors, fg-amount-green), 0.5) !important;
+      background-color: rgba(map-get($colors, fg-amount-green), 0.1) !important;
+      color: map-get($colors, fg-amount-green) !important;
+    }
+    .tag-brown {
+      border: 1px solid rgba(map-get($colors, fg-amount-brown), 0.5) !important;
+      background-color: rgba(map-get($colors, fg-amount-brown), 0.1) !important;
+      color: map-get($colors, fg-amount-brown) !important;
+    }
+    .tag-orange {
+      border: 1px
+        solid
+        rgba(map-get($colors, fg-amount-orange), 0.5) !important;
+      background-color: rgba(
+        map-get($colors, fg-amount-orange),
+        0.1
+      ) !important;
+      color: map-get($colors, fg-amount-orange) !important;
     }
 
     // ------------------ Color ------------------
@@ -424,7 +567,6 @@ body {
 
       .card-slot-layout {
         display: flex;
-        flex-direction: row;
         align-items: center;
         justify-content: center;
       }

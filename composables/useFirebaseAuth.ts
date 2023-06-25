@@ -1,11 +1,8 @@
 import { getAuth, Auth, onAuthStateChanged, signInWithRedirect, getRedirectResult, GoogleAuthProvider, signOut } from "firebase/auth";
-import AppDataBundle from "~/models/app_data_bundle";
 
 export default function () {
-  const { useFirebaseUser, useAppDataBundle } = useStates();
+  const { useFirebaseUser } = useStates();
   const firebaseUser = useFirebaseUser();
-  const appDataBundle = useAppDataBundle();
-  const { useApiPost } = useApi();
 
   // Call by plugins/firebase.client.ts
   const initUser = async (): Promise<void> => {
@@ -15,9 +12,6 @@ export default function () {
       firebaseUser.value = user;
       if (user) {
         console.log(`user logged in, user = ${firebaseUser.value?.email}`)
-        appDataBundle.value.getAllDataFromDb(
-          useApiPost(AppDataBundle.API_GET_ALL_DATA, {})
-        );
         router.push("/overview");
       } else {
         console.log('user logged out, redirecting to login...')

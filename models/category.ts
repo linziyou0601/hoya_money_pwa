@@ -5,7 +5,6 @@ import TxnDetail from "~/models/txn_detail";
 
 export default class Category {
 
-    static API_GET_ALL = '/category/get_all';  
     static API_UPSERT = '/category/upsert';
     static API_DELETE = '/category/delete';
     static API_UPDATE_ORDER = '/category/update_order';
@@ -36,18 +35,6 @@ export default class Category {
       this.user_id = null;
     }
 
-    validate: (t: ComposerTranslation) => string = (t) => {
-      const subCategoryNames = this.subCategories.map((item) => item.name);
-      const subCategoryNameSet = new Set(subCategoryNames);
-
-      if (!this.name) {
-        return t('message.name_is_required');
-      } else if (subCategoryNames.length !== subCategoryNameSet.size) {
-        return t('message.sub_category_name_is_duplicated');
-      }
-      return ''
-    }
-
     // -------------------- 設定連結 --------------------
     setSubCategoriesFromJson: (json: any) => void = (json) => {
       this.subCategories.length = 0;
@@ -58,6 +45,19 @@ export default class Category {
     setTxnDetails: (txnDetails: TxnDetail[]) => void = (txnDetails) => {
       this.txnDetails.length = 0;
       this.txnDetails.push(...txnDetails.filter((item) => item.category_id === this.id));
+    }
+
+    // -------------------- Model基本方法 --------------------
+    validate: (t: ComposerTranslation) => string = (t) => {
+      const subCategoryNames = this.subCategories.map((item) => item.name);
+      const subCategoryNameSet = new Set(subCategoryNames);
+
+      if (!this.name) {
+        return t('message.name_is_required');
+      } else if (subCategoryNames.length !== subCategoryNameSet.size) {
+        return t('message.sub_category_name_is_duplicated');
+      }
+      return ''
     }
 
     // -------------------- 必要方法 [讀入、複製、寫入id、寫入uid、輸出] --------------------
@@ -85,7 +85,7 @@ export default class Category {
       return category;
     }
   
-    cloneFrom: (category: Category) => void = (category) => {
+    cloneFrom: (category: Category) => Category = (category) => {
       this.id = category.id;
       this.name = category.name;
       this.group = category.group;
@@ -95,13 +95,14 @@ export default class Category {
       this.user_id = category.user_id;
       // subLink
       this.subCategories.length = 0;
-      this.subCategories.push(...category.subCategories);
+      this.subCategories.push(...category.subCategories.map((item) => new SubCategory().cloneFrom(item)));
       // temp
       this.deleteSubCategories.length = 0;
-      this.deleteSubCategories.push(...category.deleteSubCategories);
-      // relatedLink
+      this.deleteSubCategories.push(...category.deleteSubCategories.map((item) => new SubCategory().cloneFrom(item)));
+      // relatedLink [readonly]
       this.txnDetails.length = 0;
       this.txnDetails.push(...category.txnDetails);
+      return this;
     }
   
     putUid: (uid?: string) => Category = (uid) => {

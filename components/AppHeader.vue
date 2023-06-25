@@ -14,7 +14,7 @@
               </client-only>
             </div>
           </div>
-          <div class="col-auto fs-h3 fw-700">
+          <div class="col-auto fs-h4 fw-700 text-content">
             {{ t(["navlink", $route.name].join(".")) }}
           </div>
           <div class="col text-end">
@@ -46,9 +46,11 @@ import ChoiceItem from "~/models/choice_item";
 import LocaleItem from "~/models/locale_item";
 
 import { useI18n } from "vue-i18n";
-const { locale, t } = useI18n();
+const { t } = useI18n();
+const { useAppDataBundle } = useStates();
+const appDataBundle = useAppDataBundle();
 
-const colorMode = useColorMode();
+const upsertUserData = inject<() => void>("upsertUserData");
 
 const props = withDefaults(defineProps<{
   headerIcons?: HeaderIcon[],
@@ -75,12 +77,14 @@ const closeChooseModal = () => {
   showChooseModal.value = false;
 };
 const onLanguageSelected = (item: ChoiceItem) => {
-  locale.value = (item as LocaleItem).localeValue;
+  appDataBundle.value.userData.language = ((item as LocaleItem).localeValue);
   showChooseModal.value = false;
+  upsertUserData?.();
 };
 const onThemeSelected = (item: ChoiceItem) => {
-  colorMode.preference = item.value ?? "system";
+  appDataBundle.value.userData.theme = item.value ?? "system";
   showChooseModal.value = false;
+  upsertUserData?.();
 };
 
 // -------------------- Open Choose Modal --------------------

@@ -56,7 +56,7 @@ const props = withDefaults(
 );
 
 const accountGroupKeys = Object.keys(appDataBundle.value.getGroupedAccounts());
-const accountGroup: Ref<string> = ref(accountGroupKeys[0] ?? '現金');
+const accountGroup: Ref<string> = ref(accountGroupKeys[0] ?? "現金");
 const groupedAccountList: ComputedRef<Account[]> = computed(() => {
   return (
     appDataBundle.value.getGroupedAccounts()[accountGroup.value]?.data ?? []
@@ -64,12 +64,12 @@ const groupedAccountList: ComputedRef<Account[]> = computed(() => {
 });
 
 // -------------------- Choose Data List --------------------
-const accountGroupItems: AccountGroupItem[] = Object.values(
-  JsonDataBundle.accountGroupItemMap
-)
-  .map((item) => item.withLocale(locale.value))
-  .filter((item) => !item.sysType)
-  .filter((item) => accountGroupKeys.includes(item.value));
+const accountGroupItems: ComputedRef<AccountGroupItem[]> = computed(() => {
+  return Object.values(JsonDataBundle.accountGroupItemMap)
+    .map((item) => item.withLocale(locale.value))
+    .filter((item) => !item.sysType)
+    .filter((item) => accountGroupKeys.includes(item.value));
+});
 
 // -------------------- Choose Modal --------------------
 //  ----- account -----
@@ -97,12 +97,12 @@ const openChooseAccountGroupModal = () => {
   choiceModalData
     .withIcon(["fas", "layer-group"])
     .withTitle(t("dialog_title.choose_group"))
-    .withItems(accountGroupItems)
+    .withItems(accountGroupItems.value)
     .withOnItemSelected((item) => {
       accountGroup.value = item.value ?? accountGroup.value;
       showChooseModal.value = false;
     })
-    .withOnModalClose(() => showChooseModal.value = false)
+    .withOnModalClose(() => (showChooseModal.value = false))
     .withSearches("")
     .withShowSearch(true);
   showChooseModal.value = true;
@@ -110,6 +110,6 @@ const openChooseAccountGroupModal = () => {
 
 // -------------------- Text Formatter --------------------
 const accountGroupTextFilter: (value: string) => string = (value: string) => {
-  return Utils.accountGroupTextFilter(accountGroupItems, value);
+  return Utils.accountGroupTextFilter(accountGroupItems.value, value);
 };
 </script>

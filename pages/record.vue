@@ -8,32 +8,48 @@
     <!-- Calendar -->
     <div class="row m-0">
       <div class="col-12 mt-2">
-        <Calendar :key="forceUpdate" :init-date="currentDate" :on-selected="onSelectedCalendarDate" />
+        <Calendar
+          :key="forceUpdate"
+          :bi-week="biWeek"
+          :selected-date="selectedDate"
+          :on-bi-week-changed="onBiWeekChanged"
+          :on-selected-date-changed="onSelectedDateChanged"
+        />
       </div>
     </div>
 
     <!-- Content -->
-    <div class="row flex-grow-1 m-0 px-2 py-3 h-100">
-      <div class="col-12 d-flex flex-column p-0 m-0  h-100">
+    <div class="row flex-grow-1 m-0 px-2 py-3 list-view">
+      <div class="col-12 d-flex flex-column p-0 m-0 h-100">
         <!-- Carousel Projects -->
-        <div class="row mx-3 mb-1">
+        <div v-if="carouselProjectList?.length > 0" class="row mx-3 mb-1">
           <div class="col fs-h6 fw-500 text-secondary p-0">
             {{ t("title.record.ongoing_project") }}
           </div>
         </div>
-        <CarouselRow ref="carouselProjectEl" class="mb-1">
-          <CardProject
-            v-for="(project, index) in carouselProjectList"
-            :key="index"
-            class="carousel-item cursor-pointer"
-            :class="{ active: index === carouselProjectIndex }"
-            :project="project"
-            :selected-date="currentDate"
-            @click="() => {}"
-          />
-        </CarouselRow>
 
-        <div class="row flex-nowrap justify-content-center p-0 m-0">
+        <div class="row p-0 mx-0 mb-2">
+          <div class="col p-0 m-0">
+            <Swiper
+              :slides-per-view="1"
+              :space-between="50"
+              @slideChange="(swiper) => carouselProjectIndex = swiper.realIndex"
+            >
+              <SwiperSlide
+                v-for="(project, index) in carouselProjectList"
+                :key="index"
+              >
+                <CardProject :project="project" :selected-date="selectedDate" />
+              </SwiperSlide>
+            </Swiper>
+          </div>
+        </div>
+
+        <!-- Carousel Indicator -->
+        <div
+          v-if="carouselProjectList?.length > 0"
+          class="row flex-nowrap justify-content-center p-0 mx-0 mb-2"
+        >
           <div
             v-for="(_, index) in carouselProjectList"
             :key="index"
@@ -47,16 +63,23 @@
         </div>
 
         <!-- Record List -->
+        <div class="row mx-3 mb-1">
+          <div class="col fs-h6 fw-500 text-secondary p-0">
+            {{ t("title.record.record_of_the_day") }}
+          </div>
+        </div>
         <div ref="recordPageListEl" class="row flex-grow-1 p-0 m-0">
           <div class="col-12 p-0 m-0">
-            <div
-              v-for="(txnHeader, index) in appDataBundle.txnHeaders"
+            <CardTxn
+              v-for="(txnHeader, index) in appDataBundle.txnHeadersByDate[
+                Utils.yyyyMMddTextFilter(selectedDate)
+              ]"
               :key="index"
-              class="col-12 col-md-6 col-lg-4 col-xl-3"
-              @click="() => openEditTxnModal(txnHeader)"
-            >
-              {{ txnHeader.toJson() }}
-            </div>
+              :txn-info-interface="txnHeader"
+              class="mb-2"
+              @click="() => openViewTxnModal(txnHeader)"
+              @touchend.stop="() => {}"
+            />
           </div>
         </div>
 
@@ -88,32 +111,19 @@
       v-if="showEditiableTxnModal"
       :title="t(!!currentTxn.id ? 'title.record.edit' : 'title.record.create')"
       :deleteBtn="!!currentTxn.id"
-      @submit="openConfirmUpsertTxnAndPeriodicModal"
-      @delete="() => showConfirmDeleteTxnModal = true"
-      @close-modal="() => showEditiableTxnModal = false"
+      @submit="onConfirmUpsertTxnAndPeriodic"
+      @delete="onConfirmDeleteTxn"
+      @close-modal="() => (showEditiableTxnModal = false)"
     >
       <EditableRecordSlot :txn-header="currentTxn" />
     </EditableModal>
 
-    <!-- ConfirmUpsertTxnAndPeriodicModal -->
-    <MessageModal
-      v-if="showConfirmUpsertTxnAndPeriodicModal"
-      :message="t('message.confirm_periodic_upsert_text')"
-      :modal-data="confirmUpsertTxnAndPeriodicModalData"
-    />
-
-    <!-- ConfirmDeleteTxnAndPeriodicModal -->
-    <MessageModal
-      v-if="showConfirmDeleteTxnAndPeriodicModal"
-      :message="t('message.confirm_periodic_delete_text')"
-      :modal-data="confirmDeleteTxnAndPeriodicModalData"
-    />
-
-    <!-- ConfirmDeleteTxnModal -->
-    <MessageModal
-      v-if="showConfirmDeleteTxnModal"
-      :message="t('message.confirm_delete_record')"
-      :modal-data="confirmDeleteTxnModalData"
+    <!-- ViewPanelTxnModal -->
+    <ViewPanelTxnModal
+      v-if="showViewPanelTxnModal"
+      :txn-header="currentTxn"
+      :on-close="() => (showViewPanelTxnModal = false)"
+      :on-edit="openEditTxnModal"
     />
   </div>
 </template>
@@ -124,80 +134,68 @@ definePageMeta({
 });
 
 import Utils from "~/models/utils";
-import JsonDataBundle from "~/models/json_data_bundle";
-
+import { Swiper } from "swiper/vue";
 import { usePointerSwipe, useSwipe } from "@vueuse/core";
 import type { UseSwipeDirection } from "@vueuse/core";
 
 import { useI18n } from "vue-i18n";
-const { locale, t } = useI18n();
-const { useApiPost } = useApi();
+const { t } = useI18n();
+const { useApiPost, useExRate } = useApi();
 const { useFirebaseUser, useAppDataBundle } = useStates();
 const firebaseUser = useFirebaseUser();
 const appDataBundle = useAppDataBundle();
 
 import AppDataBundle from "~/models/app_data_bundle";
-import ModalData from "~/models/modal_data";
 import HeaderIcon from "~/models/header_icon";
 import TxnHeader from "~/models/txn_header";
 
-const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
+const confirmMessageText = inject<Ref<string>>("confirmMessageText");
+const onShowConfirmToDoModal = inject<
+  (title: string, confirmAction: () => void) => void
+>("onShowConfirmToDoModal");
+const onShowQuestionToDoModal = inject<
+  (title: string, noAction: () => void, yesAction: () => void) => void
+>("onShowQuestionToDoModal");
 
 const forceUpdate = ref(0);
-const currentDate = ref(new Date());
-const onSelectedCalendarDate = (d: Date) => {
-  currentDate.value = d;
-  if (carouselProjectIndex.value >= carouselProjectList.value.length) {
-    carouselProjectIndex.value = carouselProjectList.value.length - 1;
-  }
+const biWeek = ref(true);
+const selectedDate = ref(new Date());
+const onBiWeekChanged = (b: boolean) => {
+  biWeek.value = b;
+};
+const onSelectedDateChanged = (d: Date) => {
+  selectedDate.value = d;
 };
 
 // -------------------- 取得所有資料 --------------------
 const doGetAllData = async () => {
   appDataBundle.value.getAllDataFromDb(
-    useApiPost(AppDataBundle.API_GET_ALL_DATA, {})
+    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
+    useExRate()
   );
 };
 
 // -------------------- Carousel Project --------------------
-const carouselProjectEl = ref();
 const carouselProjectIndex = ref(0);
 const carouselProjectList = computed(() => {
-  return appDataBundle.value.getGroupedProjects(currentDate.value)["進行中"];
-});
-const swipeEventStart = ref(false);
-const onSwipeCarouselProject = (e: any, direction: UseSwipeDirection) => {
-  if (swipeEventStart.value) return;
-  swipeEventStart.value = true;
-  if (direction === "left") {
-    carouselProjectIndex.value = Math.min(
-      carouselProjectIndex.value + 1,
-      carouselProjectList.value.length - 1
-    );
-  } else if (direction === "right") {
-    carouselProjectIndex.value = Math.max(carouselProjectIndex.value - 1, 0);
-  }
-  setTimeout(() => {
-    swipeEventStart.value = false;
-  }, 200);
-};
-usePointerSwipe(carouselProjectEl, {
-  onSwipeEnd: onSwipeCarouselProject,
-});
-useSwipe(carouselProjectEl, {
-  onSwipeEnd: onSwipeCarouselProject,
+  return appDataBundle.value.getGroupedProjects(selectedDate.value)["進行中"];
 });
 
 // -------------------- Record Page List --------------------
 const recordPageListEl = ref();
+const swipeEventStart = ref(false);
 const onSwipePage = (e: any, direction: UseSwipeDirection) => {
   if (swipeEventStart.value) return;
   swipeEventStart.value = true;
   if (direction === "left") {
-    currentDate.value = Utils.getStartOfDate(Utils.getDateAddDays(currentDate.value, 1));
+    onSelectedDateChanged(
+      Utils.getStartOfDate(Utils.getDateAddDays(selectedDate.value, 1))
+    );
   } else if (direction === "right") {
-    currentDate.value = Utils.getStartOfDate(Utils.getDateAddDays(currentDate.value, -1));
+    onSelectedDateChanged(
+      Utils.getStartOfDate(Utils.getDateAddDays(selectedDate.value, -1))
+    );
   }
   forceUpdate.value++;
   setTimeout(() => {
@@ -211,25 +209,30 @@ useSwipe(recordPageListEl, {
   onSwipeEnd: onSwipePage,
 });
 
-// -------------------- 建立/編輯記帳紀錄 --------------------
+// -------------------- 顯示記帳紀錄資訊視窗 --------------------
 const currentTxn = reactive<TxnHeader>(new TxnHeader());
+const showViewPanelTxnModal = ref(false);
+const openViewTxnModal = (txn: TxnHeader) => {
+  currentTxn.cloneFrom(txn);
+  showViewPanelTxnModal.value = true;
+};
+
+// -------------------- 建立/編輯記帳紀錄 --------------------
 const showEditiableTxnModal = ref(false);
 const openCreateTxnModal = () => {
-  const initialDate = Utils.isSameDate(new Date(), currentDate.value)
+  const initialDate = Utils.isSameDate(new Date(), selectedDate.value)
     ? new Date()
-    : currentDate.value;
+    : selectedDate.value;
   currentTxn.cloneFrom(new TxnHeader().putDatetime(initialDate));
   showEditiableTxnModal.value = true;
 };
-const openEditTxnModal = (txn: TxnHeader) => {
-  currentTxn.cloneFrom(txn);
+const openEditTxnModal = () => {
+  showViewPanelTxnModal.value = false;
   showEditiableTxnModal.value = true;
 };
 
 // -------------------- 確認更新記帳紀錄視窗(追加詢問是否更新未發生的週期事件) --------------------
-const showConfirmUpsertTxnAndPeriodicModal = ref(false);
 const doSubmitTxn = async (upsertPeriodic: boolean) => {
-  showConfirmUpsertTxnAndPeriodicModal.value = false;
   // 建立/編輯記帳紀錄
   showLoadingModal!.value = true;
   await useApiPost(TxnHeader.API_UPSERT, {
@@ -242,11 +245,10 @@ const doSubmitTxn = async (upsertPeriodic: boolean) => {
   });
   // 重新取得所有資料
   doGetAllData();
-  console.log(currentTxn);
   showLoadingModal!.value = false;
   showEditiableTxnModal.value = false;
 };
-const openConfirmUpsertTxnAndPeriodicModal = () => {
+const onConfirmUpsertTxnAndPeriodic: () => void = () => {
   // 檢查資料
   const message = currentTxn.validate(t);
   if (message) return (confirmMessageText!.value = message);
@@ -254,33 +256,18 @@ const openConfirmUpsertTxnAndPeriodicModal = () => {
   currentTxn.setPeriodic(currentTxn.periodic);
   // 詢問是否更新週期性事件
   if (currentTxn.periodic_id !== null && currentTxn.periodic !== null) {
-    showConfirmUpsertTxnAndPeriodicModal.value = true;
+    onShowQuestionToDoModal?.(
+      t("message.confirm_periodic_upsert_text"),
+      () => doSubmitTxn(false),
+      () => doSubmitTxn(true)
+    );
   } else {
     doSubmitTxn(false);
   }
 };
-const confirmUpsertTxnAndPeriodicModalData = computed(() =>
-  new ModalData()
-    .withTitle(t("title.confirm"))
-    .withIcon(["fas", "exclamation-triangle"])
-    .withActions([
-      {
-        text: t("title.no"),
-        style: "action-btn-primary",
-        onClick: () => doSubmitTxn(false),
-      },
-      {
-        text: t("title.yes"),
-        style: "action-btn-primary",
-        onClick: () => doSubmitTxn(true),
-      },
-    ])
-);
 
 // -------------------- 確認更新記帳紀錄視窗(追加詢問是否刪除未發生的週期事件) --------------------
-const showConfirmDeleteTxnAndPeriodicModal = ref(false);
 const doDeleteTxn = async (deletePeriodic: boolean) => {
-  showConfirmDeleteTxnAndPeriodicModal.value = false;
   // 刪除記帳紀錄
   showLoadingModal!.value = true;
   await useApiPost(TxnHeader.API_DELETE, {
@@ -289,59 +276,31 @@ const doDeleteTxn = async (deletePeriodic: boolean) => {
   });
   // 重新取得所有資料
   doGetAllData();
-  console.log(currentTxn);
   showLoadingModal!.value = false;
   showEditiableTxnModal.value = false;
-  showConfirmDeleteTxnModal.value = false;
 };
-const openConfirmDeleteTxnAndPeriodicModal = () => {
-  showConfirmDeleteTxnModal.value = false;
+const onConfirmDeleteTxnAndPeriodic: () => void = () => {
   // 更新週期事件明細
   currentTxn.setPeriodic(currentTxn.periodic);
   // 詢問是否刪除週期性事件
   if (currentTxn.periodic_id !== null && currentTxn.periodic !== null) {
-    showConfirmDeleteTxnAndPeriodicModal.value = true;
+    onShowQuestionToDoModal?.(
+      t("message.confirm_periodic_delete_text"),
+      () => doDeleteTxn(false),
+      () => doDeleteTxn(true)
+    );
   } else {
     doDeleteTxn(false);
   }
 };
-const confirmDeleteTxnAndPeriodicModalData = computed(() =>
-  new ModalData()
-    .withTitle(t("title.confirm"))
-    .withIcon(["fas", "exclamation-triangle"])
-    .withActions([
-      {
-        text: t("title.no"),
-        style: "action-btn-primary",
-        onClick: () => doDeleteTxn(false),
-      },
-      {
-        text: t("title.yes"),
-        style: "action-btn-primary",
-        onClick: () => doDeleteTxn(true),
-      },
-    ])
-);
 
 // -------------------- 確認刪除記帳紀錄視窗 --------------------
-const showConfirmDeleteTxnModal = ref(false);
-const confirmDeleteTxnModalData = computed(() =>
-  new ModalData()
-    .withTitle(t("title.confirm"))
-    .withIcon(["fas", "exclamation-triangle"])
-    .withActions([
-      {
-        text: t("title.cancel"),
-        style: "action-btn-primary",
-        onClick: () => showConfirmDeleteTxnModal.value = false,
-      },
-      {
-        text: t("title.confirm"),
-        style: "action-btn-accent",
-        onClick: openConfirmDeleteTxnAndPeriodicModal,
-      },
-    ])
-);
+const onConfirmDeleteTxn: () => void = () => {
+  onShowConfirmToDoModal?.(
+    t("message.confirm_delete_record"),
+    onConfirmDeleteTxnAndPeriodic
+  );
+};
 
 // -------------------- Header List --------------------
 const headerButtonList: HeaderIcon[] = [
@@ -354,7 +313,7 @@ const headerButtonList: HeaderIcon[] = [
 
 <style lang="scss" scoped>
 .list-view {
-  height: calc(100dvh - 150px);
+  height: calc(100dvh - 300px);
   overflow-y: auto;
 }
 @each $mode, $colors in $color-theme {

@@ -2,7 +2,6 @@
   <div
     id="sidebar"
     class="container d-flex flex-column h-100 bg-shadow"
-    style="width: 280px"
   >
     <div class="row pt-3">
       <NuxtLink

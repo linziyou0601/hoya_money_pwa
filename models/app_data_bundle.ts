@@ -1,3 +1,4 @@
+import Utils from '~/models/utils';
 import JsonDataBundle from '~/models/json_data_bundle';
 import UserData from '~/models/user_data';
 import Account from '~/models/account';
@@ -14,14 +15,18 @@ interface GroupedAccounts {
 }
 
 export default class AppDataBundle {
-    static API_GET_ALL_DATA = '/user/get_all_data';  
+    static API_GET_ALL_DATA = '/user/get_all_data';
 
-    userData: UserData;
+    userData: UserData = reactive(new UserData());
     accounts: Account[] = reactive([]);
     categories: Category[] = reactive([]);
     projects: Project[] = reactive([]);
     txnHeaders: TxnHeader[] = reactive([]);
     periodics: Periodic[] = reactive([]);
+
+    // temp
+    cacheRateMap: { [key: string]: any } = reactive({});
+    txnHeadersByDate: { [key: string]: TxnHeader[] } = reactive({});
 
     constructor() {
         this.userData = new UserData();
@@ -33,11 +38,15 @@ export default class AppDataBundle {
     }
 
     /* -------------------- All -------------------- */
-    getAllDataFromDb: (promise: Promise<any>) => Promise<void> = async (promise) => {
-        const result = await promise;
+    getAllDataFromDb: (dataPromise: Promise<any>, exRatePromise: Promise<any>) => Promise<void> = async (dataPromise, exRatePromise) => {
+        const result = await dataPromise;
+        const exRate = await exRatePromise;
         if (!result.message) {
             console.log(result.data);
+            console.log(exRate);
+            this.putExRateData(exRate);
             this.putAllDataFromDb(result.data);
+            this.calculateTempData();
         }
     }
 
@@ -51,7 +60,10 @@ export default class AppDataBundle {
 
         // 重新計算類別預算
         const expenseCategories = this.getGroupedCategories()['支出'];
-        this.projects.forEach((item) => item.initCategoryBudgets(expenseCategories));
+        this.projects.forEach((item) => {
+            item.initCategoryBudgets(expenseCategories)
+            item.setCacheRateMap(this.cacheRateMap);
+        });
 
         // 建立temp map
         const accountMap = this.accounts.reduce((acc: { [key: string]: Account }, item: Account) => {
@@ -62,7 +74,7 @@ export default class AppDataBundle {
             acc[item.id!] = item;
             return acc;
         }, {});
-        const subCategoryMap = this.categories.reduce((acc: { [key: string]:SubCategory }, item: Category) => {
+        const subCategoryMap = this.categories.reduce((acc: { [key: string]: SubCategory }, item: Category) => {
             item.subCategories.forEach((subItem) => {
                 acc[subItem.id!] = subItem;
             });
@@ -103,10 +115,30 @@ export default class AppDataBundle {
         this.periodics.forEach((item) => item.setTxnHeaders(this.txnHeaders));
     }
 
+    putExRateData: (exRate: { [key: string]: any }) => void = (exRate) => {
+        // 計算cacheRateMap
+        for (let key in this.cacheRateMap) {
+          delete this.cacheRateMap[key];
+        }
+        Object.assign(this.cacheRateMap, exRate);
+    }
+
+    calculateTempData: () => void = () => {
+        // 計算TxnHeadersByDate
+        for (let key in this.txnHeadersByDate) {
+            delete this.txnHeadersByDate[key];
+        }
+        for (const txnHeader of this.txnHeaders) {
+            const date = Utils.yyyyMMddTextFilter(txnHeader.datetime);
+            this.txnHeadersByDate[date] ??= [];
+            this.txnHeadersByDate[date].push(txnHeader);
+        }
+    }
+
     /* -------------------- User -------------------- */
     putUserDataFromDb: (json: any) => void = (json) => {
         if (json === undefined || json.length === 0) return;
-        this.userData = UserData.fromJson(json);
+        this.userData.cloneFrom(UserData.fromJson(json));
     }
 
     /* -------------------- Account -------------------- */
@@ -116,11 +148,11 @@ export default class AppDataBundle {
         this.accounts.push(...json.map((item: any) => Account.fromJson(item)));
     }
 
-    getGroupedAccounts: () => {[key: string]: GroupedAccounts} = () => {
+    getGroupedAccounts: () => { [key: string]: GroupedAccounts } = () => {
         const map = this.accounts.reduce((acc: { [key: string]: GroupedAccounts }, item: Account) => {
             const group = item?.getGroup();
             acc[group] ??= { amount: 0, data: [] };
-            acc[group].amount += item.initialBalance;
+            acc[group].amount += item.getAtMomentBalance() * Utils.getRate(this.cacheRateMap, item.currency, this.userData.currency);
             acc[group].data.push(item);
             return acc;
         }, {})
@@ -158,7 +190,7 @@ export default class AppDataBundle {
         this.categories.push(...json.map((item: any) => Category.fromJson(item)));
     }
 
-    getGroupedCategories: () => {[key: string]: Category[]} = () => {
+    getGroupedCategories: () => { [key: string]: Category[] } = () => {
         const map = this.categories.reduce((acc: { [key: string]: Category[] }, item: Category) => {
             acc[item.group] ??= [];
             acc[item.group].push(item);
@@ -197,7 +229,7 @@ export default class AppDataBundle {
         this.projects.push(...json.map((item: any) => Project.fromJson(item)));
     }
 
-    getGroupedProjects: (spcDate?: Date) => {[key: string]: Project[]} = (spcDate) => {
+    getGroupedProjects: (spcDate?: Date) => { [key: string]: Project[] } = (spcDate) => {
         const today = spcDate ?? new Date();
         const map = this.projects.reduce((acc: { [key: string]: Project[] }, item: Project) => {
             const group: string = item.getGroup(today);

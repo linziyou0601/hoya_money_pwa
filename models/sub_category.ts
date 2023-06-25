@@ -19,6 +19,7 @@ export default class SubCategory {
     this.category_id = null;
   }
 
+  // -------------------- Model基本方法 --------------------
   validate: (t: ComposerTranslation) => string = (t) => {
     if (!this.name) {
       return t('message.name_is_required');

@@ -47,6 +47,17 @@ const props = withDefaults(
         padding: 0;
       }
 
+      :deep .slidable-text {
+        text-align: center;
+        font-size: 1rem;
+        font-weight: 500;
+        line-height: 1rem;
+        border-radius: 1.25rem;
+        padding: 0.35rem 0.5rem;
+        background-color: map-get($colors, card-bg) !important;
+        color: map-get($colors, fg-content) !important;
+      }
+
       :deep input:not(.common-sliding-segmented-control input) {
         height: 100%;
         width: 100%;
@@ -57,24 +68,12 @@ const props = withDefaults(
         border-radius: 1.25rem;
         border: none;
         padding: 0.35rem 0.5rem;
-        background-color: map-get($colors, card-bg) !important;
+        background-color: transparent !important;
         color: map-get($colors, fg-content) !important;
 
         &:focus {
           outline: none;
         }
-      }
-
-      .readonly-field {
-        height: 100%;
-        width: 100%;
-        text-align: center;
-        font-size: 1rem;
-        font-weight: 500;
-        border: none;
-        padding: 0 1rem;
-        background-color: map-get($colors, card-bg) !important;
-        color: map-get($colors, fg-content) !important;
       }
 
       #tag > div {

@@ -1,6 +1,8 @@
 <template>
   <div class="slidable-font m-0 p-0">
-    <input readonly :class="textStyle" :value="content" />
+    <div class="slidable-text" :class="textStyle" >
+      {{ content }}
+      </div>
   </div>
 </template>
   
@@ -23,17 +25,18 @@ const props = withDefaults(
       height: 100%;
       display: flex;
       background-color: transparent;
+      overflow: auto;
 
-      & input {
+      & .slidable-text {
         width: 100%;
+        height: 100%;
         line-height: normal;
-        border: none;
-        background-color: transparent;
-        cursor: default;
+        white-space: nowrap;
+        word-break: keep-all;
+      }
 
-        &:focus {
-          outline: none;
-        }
+      &::-webkit-scrollbar {
+        display: none;
       }
     }
   }
