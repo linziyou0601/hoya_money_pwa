@@ -40,6 +40,7 @@ export default {
         yes: "Yes",
         no: "No",
         none: "None",
+        select_none: "Select None",
         search: "Search",
         account: {
             create: "Create Account",

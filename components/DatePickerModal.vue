@@ -49,10 +49,9 @@ const props = withDefaults(
 // 特殊邏輯
 const specialAction: () => void = () => {
   const today = new Date();
-  props.data
-    .withYear(today.getFullYear())
-    .withMonth(today.getMonth())
-    .withDay(today.getDate());
+  props.data.year = today.getFullYear();
+  props.data.month = today.getMonth();
+  props.data.day = today.getDate();
 };
 
 // PickerWheel的選項

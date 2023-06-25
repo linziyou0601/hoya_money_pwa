@@ -40,6 +40,7 @@ export default {
         yes: "是",
         no: "否",
         none: "无",
+        select_none: "不选择",
         search: "搜索",
         account: {
             create: "新增帐户",

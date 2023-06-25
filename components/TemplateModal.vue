@@ -63,7 +63,7 @@
               class="cursor-pointer mt-3 dialog-btn-no-select"
               @click="modalData.onNullItemSelected"
             >
-              {{ '不選擇' }}
+              {{ t('title.select_none') }}
             </div>
           </div>
 

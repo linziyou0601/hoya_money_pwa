@@ -31,8 +31,12 @@
         <div class="row p-0 mx-0 mb-2">
           <div class="col p-0 m-0">
             <Swiper
+              ref="carouselProjectEl"
               :slides-per-view="1"
-              :space-between="50"
+              :space-between="20"
+              :allow-touch-move="false"
+              :modules="[Controller]"
+              @swiper="(swiper) => carouselProjectController = swiper"
               @slideChange="(swiper) => carouselProjectIndex = swiper.realIndex"
             >
               <SwiperSlide
@@ -134,7 +138,7 @@ definePageMeta({
 });
 
 import Utils from "~/models/utils";
-import { Swiper } from "swiper/vue";
+import { Controller } from 'swiper';
 import { usePointerSwipe, useSwipe } from "@vueuse/core";
 import type { UseSwipeDirection } from "@vueuse/core";
 
@@ -177,14 +181,36 @@ const doGetAllData = async () => {
 };
 
 // -------------------- Carousel Project --------------------
-const carouselProjectIndex = ref(0);
 const carouselProjectList = computed(() => {
   return appDataBundle.value.getGroupedProjects(selectedDate.value)["進行中"];
 });
+const carouselProjectIndex = ref(0);
+const carouselProjectEl = ref();
+const carouselProjectController = ref();
 
-// -------------------- Record Page List --------------------
-const recordPageListEl = ref();
+// -------------------- Swipe Carousel Project --------------------
 const swipeEventStart = ref(false);
+const onSwipeProject = (e: any, direction: UseSwipeDirection) => {
+  if (swipeEventStart.value) return;
+  swipeEventStart.value = true;
+  if (direction === "left") {
+    carouselProjectController.value.slideNext();
+  } else if (direction === "right") {
+    carouselProjectController.value.slidePrev();
+  }
+  setTimeout(() => {
+    swipeEventStart.value = false;
+  }, 200);
+};
+usePointerSwipe(carouselProjectEl, {
+  onSwipeEnd: onSwipeProject,
+});
+useSwipe(carouselProjectEl, {
+  onSwipeEnd: onSwipeProject,
+});
+
+// -------------------- Swipe Record Page --------------------
+const recordPageListEl = ref();
 const onSwipePage = (e: any, direction: UseSwipeDirection) => {
   if (swipeEventStart.value) return;
   swipeEventStart.value = true;
