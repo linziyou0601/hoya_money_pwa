@@ -10,7 +10,7 @@
         <div class="modal-body p-4">
           <slot />
 
-          <div v-if="specialAction" class="row flex-nowrap mt-3">
+          <div v-if="specialAction" class="row mt-3">
             <div
               class="col mx-2 btn action-btn-default-value fw-500"
               @click="specialAction"
@@ -19,7 +19,7 @@
             </div>
           </div>
 
-          <div class="row flex-nowrap mt-3">
+          <div class="row mt-3">
             <div class="col mx-2 btn action-btn-primary fw-700" @click="cancel">
               {{ t("title.cancel") }}
             </div>

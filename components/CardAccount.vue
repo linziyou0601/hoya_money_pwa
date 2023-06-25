@@ -21,10 +21,11 @@
           :content="account.comment"
         />
       </div>
-      <div class="col-auto mx-2 text-end">
-        <DynamicFontDiv class="text-primary df-h5 lh-5 fw-700 text-nowrap">
-          {{ account.getCurrencyWithTotalAmount(selectedDate) }}
-        </DynamicFontDiv>
+      <div class="col mx-2 text-end">
+        <SlidableFontRow
+          :text-style="'text-primary text-end df-h5 lh-5 fw-700'"
+          :content="account.getCurrencyWithTotalAmount(selectedDate)"
+        />
       </div>
     </div>
   </div>

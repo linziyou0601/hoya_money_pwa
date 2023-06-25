@@ -90,7 +90,7 @@
           </div>
 
           <!-- Actions Button -->
-          <div class="row flex-nowrap mt-4">
+          <div class="row mt-4">
             <div
               v-for="(action, index) in actions"
               :key="index"

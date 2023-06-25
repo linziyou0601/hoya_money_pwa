@@ -1,5 +1,5 @@
 <template>
-  <div class="row flex-nowrap p-0 m-0 justify-content-center align-items-center">
+  <div class="row p-0 m-0 justify-content-center align-items-center">
     <div class="col-auto p-0 my-0 ms-0 me-1">
       <div
         class="direction"

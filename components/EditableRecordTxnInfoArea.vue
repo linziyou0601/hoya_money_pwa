@@ -1,7 +1,7 @@
 <template>
   <div
     id="txn-detail-info-area"
-    class="row flex-nowrap p-0 mx-0 justify-content-center align-items-center"
+    class="row p-0 mx-0 justify-content-center align-items-center"
   >
     <!-- --------- TxnHeader Info --------- -->
     <div

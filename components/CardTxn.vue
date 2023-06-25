@@ -17,16 +17,14 @@
               :content="txnInfoInterface.getFullCategoryOrNameText(t)"
             />
           </div>
-          <div class="col-auto p-0 mx-2">
-            <DynamicFontDiv
-              class="text-end df-h5 lh-3 fw-700 text-nowrap"
-              :class="txnInfoInterface.getAmountColor()"
-            >
-              {{ txnInfoInterface.getCurrencyWithAmount() }}
-            </DynamicFontDiv>
+          <div class="col p-0 mx-2">
+            <SlidableFontRow
+              :text-style="`text-end df-h5 lh-3 fw-700 ${txnInfoInterface.getAmountColor()}`"
+              :content="txnInfoInterface.getCurrencyWithAmount()"
+            />
           </div>
         </div>
-        <div class="row flex-nowrap p-0 mx-1 align-items-center">
+        <div class="row p-0 mx-1 align-items-center">
           <div class="col p-0 m-0">
             <SlidableFontRow
               :text-style="'text-gray fs-h6 lh-4 cursor-pointer'"
