@@ -10,21 +10,42 @@
         />
       </div>
       <div class="col mx-1">
-        <SlidableFontRow
-          :text-style="'text-content fs-h5 lh-4 fw-700 cursor-pointer px-0'"
-          :content="project.name"
-        />
-        <SlidableFontRow
-          :text-style="'text-gray fs-h7 lh-5 cursor-pointer px-0'"
-          :content="projectPeriodText"
-        />
-        <div class="row flex-nowrap px-0 pt-0 pb-1 m-0">
-          <div class="col-auto p-0 m-0">
+        <div class="row p-0 m-0 align-items-center">
+          <div class="col p-0 m-0">
+            <SlidableFontRow
+              :text-style="'text-content fs-h5 lh-4 fw-700 cursor-pointer px-0'"
+              :content="project.name"
+            />
+          </div>
+        </div>
+
+        <div class="row p-0 m-0 align-items-center">
+          <div class="col-7 p-0 m-0">
+            <SlidableFontRow
+              :text-style="'text-gray fs-h7 lh-5 cursor-pointer px-0'"
+              :content="projectPeriodText"
+            />
+          </div>
+          <div class="col-5 p-0 mx-0 mb-1">
+            <SlidableFontRow
+              :text-style="'text-primary text-end df-h5 lh-5 fw-700'"
+              :content="
+                Utils.currencyWithAmountTextFilter(
+                  project.currency,
+                  projectInfo.balance
+                )
+              "
+            />
+          </div>
+        </div>
+
+        <div class="row p-0 m-0 align-items-center">
+          <div class="col-auto p-0 ms-0 me-1 my-0">
             <div class="text-gray fs-h7 lh-6 cursor-pointer text-nowrap">
               {{ t("title.project.today_rest_budget") }}
             </div>
           </div>
-          <div class="col p-0 my-0 ms-2 me-0">
+          <div class="col p-0 m-0 tag-col">
             <SlidableFontRow
               :text-style="'text-primary fs-h7 lh-6 fw-500 p-0 cursor-pointer'"
               :content="`${Utils.currencyWithAmountTextFilter(
@@ -34,17 +55,6 @@
             />
           </div>
         </div>
-      </div>
-      <div class="col mx-2">
-        <SlidableFontRow
-          :text-style="'text-primary text-end df-h5 lh-5 fw-700'"
-          :content="
-            Utils.currencyWithAmountTextFilter(
-              project.currency,
-              projectInfo.balance
-            )
-          "
-        />
       </div>
     </div>
   </div>
@@ -81,3 +91,9 @@ const projectPeriodText = computed(() => {
   return `${startYYYYMMDD} ~ ${endYYYYMMDD}`;
 });
 </script>
+
+<style lang="scss" scoped>
+.size-col {
+  max-width: 66%;
+}
+</style>
