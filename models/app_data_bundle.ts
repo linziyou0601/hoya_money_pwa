@@ -325,7 +325,8 @@ export default class AppDataBundle {
             if (detail.project_id) detail.setProject(this.projectMap[detail.project_id]);
         });
         // 將Periodic放入TxnHeaders
-        savedTxnHeader.setPeriodic(periodic);
+        savedTxnHeader.periodic_id = periodic.id;
+        savedTxnHeader.periodic = periodic;
         return savedTxnHeader;
     }
 }
