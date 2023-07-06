@@ -9,7 +9,7 @@
     role="dialog"
   >
     <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content bg-primary">
+      <div class="modal-content bg-primary frosted-glass alpha-75">
         <div class="modal-body">
           <!-- Header -->
           <div class="row">
@@ -124,5 +124,10 @@ const props = withDefaults(
   &.modal-backdrop {
     z-index: 99999996;
   }
+}
+
+:deep .modal-dialog .modal-content:has(.modal-body .modal-dialog .modal-body) {
+  -webkit-backdrop-filter: unset !important;
+  backdrop-filter: unset !important;
 }
 </style>

@@ -41,8 +41,8 @@ const props = withDefaults(
       border-radius: 1.25rem;
       border: none;
       padding: 0.25rem;
-      background-color: map-get($colors, card-bg) !important;
-
+      background-color: map-get($colors, bg-secondary) !important;
+  
       :deep .common-sliding-segmented-control {
         padding: 0;
       }
@@ -56,7 +56,7 @@ const props = withDefaults(
         line-height: normal;
         border-radius: 1.25rem;
         border: none;
-        padding: 0.35rem 0.5rem;
+        padding: 0.25rem 0.5rem;
         background-color: transparent !important;
         color: map-get($colors, fg-content) !important;
 

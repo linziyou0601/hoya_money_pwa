@@ -33,7 +33,7 @@
             </div>
           </div>
           <div class="col-auto px-1">
-            <DynamicFontDiv class="df-h2 lh-2 fw-900">
+            <DynamicFontDiv class="df-h2 lh-2 fw-900" :class="Utils.getAmountBiColorByAmount(account.getAtMomentBalance())">
               {{ Utils.metricPrefixFilter(account.getAtMomentBalance()) }}
             </DynamicFontDiv>
           </div>

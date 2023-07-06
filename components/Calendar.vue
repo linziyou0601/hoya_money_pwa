@@ -121,15 +121,16 @@ const datesOfMonth = computed(() => {
 
   // 雙週
   if (props.biWeek) {
+    const startOfDate_CurrentDateOfMonth = Utils.getStartOfDate(currentDateOfMonth.value);
     const dayOfWeekOfCurrentDate = currentDateOfMonth.value.getDay();
     // 0: -7, 1: -8, 2: -9, 3: -10, 4: -11, 5: -12, 6: -13
     firstDay = Utils.getDateAddDays(
-      currentDateOfMonth.value,
+      startOfDate_CurrentDateOfMonth,
       -(dayOfWeekOfCurrentDate + 7)
     );
     // 0: +6, 1: +5, 2: +4, 3: +3, 4: +2, 5: +1, 6: +0
     lastDay = Utils.getDateAddDays(
-      currentDateOfMonth.value,
+      startOfDate_CurrentDateOfMonth,
       6 - dayOfWeekOfCurrentDate
     );
   }

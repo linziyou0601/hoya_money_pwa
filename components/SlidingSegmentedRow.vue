@@ -67,7 +67,7 @@ const offsetPadding: ComputedRef<number> = computed(() => {
       align-items: center;
       border-radius: 1.25rem;
       padding: 0.25rem;
-      background-color: map-get($colors, card-bg) !important;
+      background-color: map-get($colors, bg-secondary) !important;
 
       .common-sliding-segmented-control-item {
         height: 27px;
@@ -94,7 +94,7 @@ const offsetPadding: ComputedRef<number> = computed(() => {
         }
 
         &.active input {
-          color: map-get($colors, card-bg) !important;
+          color: map-get($colors, bg-secondary) !important;
           transition: color 0.5s ease-in-out;
         }
       }

@@ -1,11 +1,11 @@
 <template>
   <div class="container-fluid d-flex flex-column p-0 h-100">
-    <!-- Header -->
+    <!-- ---------------------------------------- Header ---------------------------------------- -->
     <div class="row m-0">
       <AppHeader :header-icons="headerButtonList" />
     </div>
 
-    <!-- Calendar -->
+    <!-- ---------------------------------------- Calendar ---------------------------------------- -->
     <div class="row m-0">
       <div class="col-12 mt-2">
         <Calendar
@@ -18,10 +18,10 @@
       </div>
     </div>
 
-    <!-- Content -->
+    <!-- ---------------------------------------- Content ---------------------------------------- -->
     <div class="row flex-grow-1 m-0 px-2 py-3 list-view">
       <div class="col-12 d-flex flex-column p-0 m-0 h-100">
-        <!-- Carousel Projects -->
+        <!-- -------------------- Carousel Projects -------------------- -->
         <div v-if="carouselProjectList?.length > 0" class="row mx-3 mb-1">
           <div class="col fs-h6 fw-500 text-secondary p-0">
             {{ t("title.record.ongoing_project") }}
@@ -36,8 +36,10 @@
               :space-between="20"
               :allow-touch-move="false"
               :modules="[Controller]"
-              @swiper="(swiper) => carouselProjectController = swiper"
-              @slideChange="(swiper) => carouselProjectIndex = swiper.realIndex"
+              @swiper="(swiper) => (carouselProjectController = swiper)"
+              @slideChange="
+                (swiper) => (carouselProjectIndex = swiper.realIndex)
+              "
             >
               <SwiperSlide
                 v-for="(project, index) in carouselProjectList"
@@ -49,10 +51,10 @@
           </div>
         </div>
 
-        <!-- Carousel Indicator -->
+        <!-- -------------------- Carousel Indicator -------------------- -->
         <div
           v-if="carouselProjectList?.length > 0"
-          class="row flex-nowrap justify-content-center p-0 mx-0 mb-2"
+          class="row flex-nowrap justify-content-center p-0 mx-0 mb-1"
         >
           <div
             v-for="(_, index) in carouselProjectList"
@@ -66,7 +68,25 @@
           </div>
         </div>
 
-        <!-- Record List -->
+        <!-- -------------------- Unrealized Record List -------------------- -->
+        <div v-if="todayUnrealizedTxnHeaders?.length > 0" class="row mx-3 mb-1">
+          <div class="col fs-h6 fw-500 text-secondary p-0">
+            {{ t("title.record.periodic_event") }}
+          </div>
+        </div>
+        <div ref="unrealizedRecordPageListEl" class="row p-0 m-0">
+          <div class="col-12 p-0 m-0">
+            <CardTxn
+              v-for="(txnHeader, index) in todayUnrealizedTxnHeaders"
+              :key="index"
+              :txn-info-interface="txnHeader"
+              class="mb-2 cursor-pointer"
+              @click="() => openViewTxnModal(txnHeader)"
+            />
+          </div>
+        </div>
+
+        <!-- -------------------- Record List -------------------- -->
         <div class="row mx-3 mb-1">
           <div class="col fs-h6 fw-500 text-secondary p-0">
             {{ t("title.record.record_of_the_day") }}
@@ -75,29 +95,24 @@
         <div ref="recordPageListEl" class="row flex-grow-1 p-0 m-0">
           <div class="col-12 p-0 m-0">
             <CardTxn
-              v-for="(txnHeader, index) in appDataBundle.txnHeadersByDate[
-                Utils.yyyyMMddTextFilter(selectedDate)
-              ]"
+              v-for="(txnHeader, index) in todayTxnHeaders"
               :key="index"
               :txn-info-interface="txnHeader"
-              class="mb-2"
+              class="mb-2 cursor-pointer"
               @click="() => openViewTxnModal(txnHeader)"
-              @touchend.stop="() => {}"
             />
           </div>
+          <CardBottomPlaceholder />
         </div>
-
-        <!-- CardBottomPlaceholder -->
-        <CardBottomPlaceholder />
       </div>
     </div>
 
-    <!-- Footer -->
+    <!-- ---------------------------------------- Footer ---------------------------------------- -->
     <div class="footer d-block d-md-none">
       <AppFooter :on-click-main="openCreateTxnModal" />
     </div>
 
-    <!-- Footer -->
+    <!-- ---------------------------------------- Footer ---------------------------------------- -->
     <div class="floating-main d-none d-md-block">
       <div
         class="icon d-flex align-items-center justify-content-center"
@@ -127,7 +142,8 @@
       v-if="showViewPanelTxnModal"
       :txn-header="currentTxn"
       :on-close="() => (showViewPanelTxnModal = false)"
-      :on-edit="openEditTxnModal"
+      :on-edit="currentTxn.id ? openEditTxnModal : undefined"
+      :on-realize="currentTxn.id ? undefined : onConfirmRealizeTxn"
     />
   </div>
 </template>
@@ -138,7 +154,7 @@ definePageMeta({
 });
 
 import Utils from "~/models/utils";
-import { Controller } from 'swiper';
+import { Controller } from "swiper";
 import { usePointerSwipe, useSwipe } from "@vueuse/core";
 import type { UseSwipeDirection } from "@vueuse/core";
 
@@ -163,14 +179,12 @@ const onShowQuestionToDoModal = inject<
 >("onShowQuestionToDoModal");
 
 const forceUpdate = ref(0);
+
+// -------------------- 日曆所需資料 --------------------
 const biWeek = ref(true);
 const selectedDate = ref(new Date());
-const onBiWeekChanged = (b: boolean) => {
-  biWeek.value = b;
-};
-const onSelectedDateChanged = (d: Date) => {
-  selectedDate.value = d;
-};
+const onBiWeekChanged = (b: boolean) => biWeek.value = b;
+const onSelectedDateChanged = (d: Date) => selectedDate.value = d;
 
 // -------------------- 取得所有資料 --------------------
 const doGetAllData = async () => {
@@ -210,6 +224,7 @@ useSwipe(carouselProjectEl, {
 });
 
 // -------------------- Swipe Record Page --------------------
+const unrealizedRecordPageListEl = ref();
 const recordPageListEl = ref();
 const onSwipePage = (e: any, direction: UseSwipeDirection) => {
   if (swipeEventStart.value) return;
@@ -228,11 +243,33 @@ const onSwipePage = (e: any, direction: UseSwipeDirection) => {
     swipeEventStart.value = false;
   }, 200);
 };
+usePointerSwipe(unrealizedRecordPageListEl, {
+  onSwipeEnd: onSwipePage,
+});
+useSwipe(unrealizedRecordPageListEl, {
+  onSwipeEnd: onSwipePage,
+});
 usePointerSwipe(recordPageListEl, {
   onSwipeEnd: onSwipePage,
 });
 useSwipe(recordPageListEl, {
   onSwipeEnd: onSwipePage,
+});
+
+// -------------------- 取得記帳紀錄 --------------------
+// 取得今天的記帳紀錄
+const todayTxnHeaders: ComputedRef<TxnHeader[]> = computed(() => {
+  return appDataBundle.value.txnHeadersByDate[
+    Utils.yyyyMMddTextFilter(selectedDate.value)
+  ];
+});
+// 取得今天未實現的週期性記帳紀錄
+const todayUnrealizedTxnHeaders: ComputedRef<TxnHeader[]> = computed(() => {
+  const unrealizedTxnHeaders = appDataBundle.value.getUnrealizedTxnHeaders(
+    Utils.getStartOfDate(selectedDate.value)
+  );
+  const periodicIds = todayTxnHeaders.value?.map((item) => item.periodic_id).filter((item) => item !== null);
+  return unrealizedTxnHeaders.filter((item) => !periodicIds?.includes(item.periodic_id));
 });
 
 // -------------------- 顯示記帳紀錄資訊視窗 --------------------
@@ -241,6 +278,21 @@ const showViewPanelTxnModal = ref(false);
 const openViewTxnModal = (txn: TxnHeader) => {
   currentTxn.cloneFrom(txn);
   showViewPanelTxnModal.value = true;
+};
+
+// -------------------- 實現記帳紀錄 --------------------
+const onConfirmRealizeTxn: () => void = () => {
+  onShowQuestionToDoModal?.(
+    t("message.confirm_periodic_realize_text"),
+    () => {},
+    () => {
+        showViewPanelTxnModal.value = false;
+        // 更新週期事件明細
+        currentTxn.datetime = selectedDate.value;
+        // 實現週期性事件
+        doSubmitTxn(false);
+    }
+  );
 };
 
 // -------------------- 建立/編輯記帳紀錄 --------------------

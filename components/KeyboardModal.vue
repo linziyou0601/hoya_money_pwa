@@ -1,6 +1,6 @@
 <template>
   <div ref="keyboardModalEl" id="keyboard-panel" role="dialog">
-    <div id="keyboard-content" class="d-flex flex-column bg-primary p-3">
+    <div id="keyboard-content" class="d-flex flex-column bg-primary frosted-glass alpha-75 p-3">
       <!-- Toolbar -->
       <div class="row justify-content-center align-items-center mb-2">
         <!-- left toolbar -->
@@ -20,7 +20,7 @@
         <div class="col p-0 m-0">
           <SlidableFontRow
             id="preview-area"
-            class="bg-secondary px-3"
+            class="bg-tertiary px-3"
             :text-style="'text-primary py-2 fs-h3 fw-500 text-end'"
             :content="calculateAmountText"
           />
@@ -252,7 +252,7 @@ onKeyStroke(
           justify-content: center;
           align-items: center;
           border-radius: 0.75rem;
-          background: map-get($colors, bg-secondary) !important;
+          background: map-get($colors, bg-tertiary) !important;
           color: map-get($colors, fg-content) !important;
           font-size: 1.25rem;
           font-weight: 700;

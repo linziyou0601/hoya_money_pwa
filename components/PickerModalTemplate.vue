@@ -6,7 +6,7 @@
     role="dialog"
   >
     <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content bg-primary">
+      <div class="modal-content bg-primary frosted-glass alpha-75">
         <div class="modal-body p-4">
           <slot />
 
@@ -56,7 +56,7 @@ const props = withDefaults(
 @each $mode, $colors in $color-theme {
   .#{$mode}-mode {
     .action-btn-default-value {
-      background-color: map-get($colors, card-bg) !important;
+      background-color: map-get($colors, bg-secondary) !important;
       color: map-get($colors, fg-primary) !important;
       border-radius: 0.75rem;
       border: none;

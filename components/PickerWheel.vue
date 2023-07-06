@@ -86,7 +86,7 @@ onMounted(() => {
       $picker-padding: 2rem;
       $picker-item-height: 1rem;
       $picker-item-padding: 0.5rem;
-      $picker-background: map-get($colors, card-bg);
+      $picker-background: map-get($colors, bg-secondary);
 
       display: grid;
       border-radius: 1rem;

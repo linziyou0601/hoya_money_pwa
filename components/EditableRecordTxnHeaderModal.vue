@@ -7,7 +7,7 @@
     role="dialog"
   >
     <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content bg-primary">
+      <div class="modal-content bg-primary frosted-glass alpha-75">
         <div class="modal-body">
           <!-- Header -->
           <div class="row mx-0">

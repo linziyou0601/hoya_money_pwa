@@ -112,6 +112,8 @@ export default {
                 text_weekly: "Every {interval} week(s)",
                 text_monthly: "Every {interval} month(s)",
                 text_yearly: "Every {interval} year(s)",
+                next: "Next {text}",
+                finished: "Finished",
             },
             settlement: "Settlement",
             rate: "Rate",
@@ -124,6 +126,8 @@ export default {
             ongoing_project: "Ongoing Project",
             periodic_event: "Periodic Event (Unrealized)",
             record_of_the_day: "Record of The Day",
+            periodic_info: "Periodic Info",
+            realize: "Realize",
             info_view: {
                 amount: "Amount",
                 date: "Date",
@@ -134,6 +138,8 @@ export default {
                 comment: "Comment",
                 multiple_projects: "{count} Projects",
                 multiple_accounts: "{count} Accounts",
+                start_date: "Start Date",
+                end_date: "End Date",
             }
         },
         setting: {
@@ -177,6 +183,7 @@ export default {
         ex_rate_cannot_be_zero: "Exchange rate cannot be zero",
         confirm_periodic_delete_text: "Do you also want to remove all un-realized periodic?",
         confirm_periodic_upsert_text: "Do you also want to update all un-realized periodic?",
+        confirm_periodic_realize_text: "Do you also want to realize the record?",
     },
     day_of_week: {
         d0: "Sun",

@@ -741,7 +741,7 @@ const _setupTxnHeaderAttr: () => void = () => {
       width: 100%;
       border-radius: 1rem;
       padding: 0.5rem 0.75rem !important;
-      background-color: map-get($colors, card-bg) !important;
+      background-color: map-get($colors, bg-secondary) !important;
       color: map-get($colors, fg-content) !important;
     }
   }

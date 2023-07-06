@@ -354,7 +354,7 @@ const modalData = reactive(
     .weekday-option {
       font-weight: 500;
       border-radius: 1rem;
-      background-color: map-get($colors, bg-secondary) !important;
+      background-color: map-get($colors, bg-tertiary) !important;
       color: map-get($colors, fg-gray) !important;
 
       padding: 0.25rem 0.5rem;
@@ -368,7 +368,7 @@ const modalData = reactive(
 
       &.active {
         font-weight: 700;
-        background-color: darken(map-get($colors, bg-secondary), 5%) !important;
+        background-color: map-get($colors, bg-secondary) !important;
         color: map-get($colors, fg-content) !important;
       }
     }

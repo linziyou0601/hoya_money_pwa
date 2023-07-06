@@ -25,6 +25,10 @@ export default class Periodic {
     this.user_id = null;
   }
 
+  getGroup: (spcDate?: Date) => string = (spcDate) => {
+    return this.getNextDate(spcDate) === null ? "已結束" : "進行中";
+  }
+
   getRRule: () => RRule = () => {
     return RRule.fromString(this.rrule);
   }
@@ -50,12 +54,33 @@ export default class Periodic {
         until: rrule.options.until,
         dtstart: Utils.getDateWithoutTZ(Utils.getStartOfDate(date))
     });
-    const nextDate = [rrule2.after(Utils.getDateWithoutTZ(Utils.getStartOfDate()), true)].map(d => Utils.getDateWithLocalTZ(d!))
+
+    // 計算下一次發生的時間，並轉換成 local （不轉local的話，無時區的時間會被當成UTC+0，因而轉出來的時間會增加時區差）
+    const startDateWithoutTZ = Utils.getDateWithoutTZ(this.startDate);
+    const endDateWithoutTZ = rrule.options.until ?? null;
+    const endDateWithLocalTZ = endDateWithoutTZ === null ? null : Utils.getDateWithLocalTZ(endDateWithoutTZ);
+
+    // 若結束日是今天，視為已結束
+    if (endDateWithLocalTZ !== null && Utils.isSameDate(endDateWithLocalTZ, date)) {
+        return null;
+    }
+
+    // 若沒有結束時間，則只取下一次發生的時間；否則取開始時間到結束時間之間的所有發生時間
+    const nextDate = endDateWithoutTZ === null
+      ? [rrule2.after(startDateWithoutTZ, true)].map(d => Utils.getDateWithLocalTZ(d!))
+      : rrule2.between(startDateWithoutTZ, endDateWithoutTZ, true).map(d => Utils.getDateWithLocalTZ(d!))
+
+    // 如果沒有下一次發生的時間，回傳 null
     if (nextDate.length === 0) {
         return null;
     } else {
         return nextDate[0];
     }
+  }
+
+  getNextDateText: (spcDate?: Date) => string | null = (spcDate) => {
+    const nextDate = this.getNextDate(spcDate);
+    return nextDate === null ? null : Utils.yyyyMMddTextFilter(nextDate);
   }
 
   getText: (t: ComposerTranslation) => string = (t) => {

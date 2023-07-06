@@ -6,7 +6,7 @@
     role="dialog"
   >
     <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
-      <div class="modal-content bg-primary">
+      <div class="modal-content bg-primary frosted-glass alpha-75">
         <div class="modal-body" :class="keyboardData.keybaordModalOffsetClass">
           <!-- Modal Header -->
           <div class="row justify-content-center align-items-center mb-3">

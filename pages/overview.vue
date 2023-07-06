@@ -24,7 +24,7 @@
             </div>
           </div>
           <div class="col-auto px-1">
-            <DynamicFontDiv class="df-h2 lh-2 fw-900">
+            <DynamicFontDiv class="df-h2 lh-2 fw-900" :class="Utils.getAmountBiColorByAmount(totalNetAmount)">
               {{ Utils.metricPrefixFilter(totalNetAmount) }}
             </DynamicFontDiv>
           </div>
@@ -40,7 +40,7 @@
             <div class="col fs-h6 fw-500 text-secondary p-0">
               {{ accountGroupTextFilter(accountGroup) }}
             </div>
-            <div class="col text-end fs-h6 fw-500 text-secondary p-0">
+            <div class="col text-end fs-h6 fw-500 p-0" :class="Utils.getAmountBiColorByAmount(accountValue.amount)">
               {{
                 Utils.currencyWithAmountTextFilter(
                   userCurrency,
@@ -141,10 +141,7 @@ watch(appDataBundle.value, (newValue, oldValue) => {
 });
 const totalNetAmount: ComputedRef<number> = computed(() =>{
   const _ = userCurrency.value;
-  return Object.values(appDataBundle.value.getGroupedAccounts()).reduce(
-    (total, accountValue) => total + accountValue.amount,
-    0
-  )
+  return appDataBundle.value.getAccountsNetAmount();
 });
 
 // -------------------- 拖動排序 --------------------

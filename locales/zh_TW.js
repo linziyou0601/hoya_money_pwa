@@ -112,6 +112,8 @@ export default {
                 text_weekly: "每{interval}週",
                 text_monthly: "每{interval}月",
                 text_yearly: "每{interval}年",
+                next: "下次 {text}",
+                finished: "已結束",
             },
             settlement: "結算貨幣",
             rate: "匯率",
@@ -124,6 +126,8 @@ export default {
             ongoing_project: "進行中專案",
             periodic_event: "待實現 - 週期事件",
             record_of_the_day: "當日紀錄",
+            periodic_info: "週期資訊",
+            realize: "實現",
             info_view: {
                 amount: "金額",
                 date: "日期",
@@ -134,6 +138,8 @@ export default {
                 comment: "備註",
                 multiple_projects: "{count}個專案",
                 multiple_accounts: "{count}個帳戶",
+                start_date: "開始日期",
+                end_date: "結束日期",
             }
         },
         setting: {
@@ -177,6 +183,7 @@ export default {
         ex_rate_cannot_be_zero: "匯率不可為零",
         confirm_periodic_delete_text: "是否要刪除未發生的週期事件？",
         confirm_periodic_upsert_text: "是否要更新未發生的週期事件？",
+        confirm_periodic_realize_text: "是否要實現記帳紀錄？",
     },
     day_of_week: {
         d0: "週日",

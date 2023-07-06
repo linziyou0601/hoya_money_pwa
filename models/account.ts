@@ -67,10 +67,6 @@ export default class Account {
     return this.initialBalance + this.getCashFlow(until);
   }
 
-  getCurrencyWithTotalAmount: (spcDate?: Date) => string = (spcDate) => {
-    return Utils.currencyWithAmountTextFilter(this.currency, this.getAtMomentBalance(spcDate));
-  }
-
   // -------------------- 設定連結 --------------------
   setTxnDetails: (txnDetails: TxnDetail[]) => void = (txnDetails) => {
     this.txnInDetails.length = 0;

@@ -32,7 +32,7 @@
             />
           </div>
           <div class="col-auto p-0 m-0 tag-col">
-            <SlidableTagRow :tags="tags" />
+            <SlidableTagRow :tags="tags"/>
           </div>
         </div>
       </div>

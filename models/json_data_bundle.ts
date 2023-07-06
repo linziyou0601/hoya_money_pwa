@@ -16,6 +16,7 @@ import currencyMap from "~/assets/currencies.json";
 import categoryGroupMap from "~/assets/category_groups.json";
 import defaultCategoryList from "~/assets/default_categories.json";
 import projectGroupMap from "~/assets/project_groups.json";
+import periodicGroupMap from "~/assets/periodic_groups.json";
 
 const accountIconItems: ChoiceItem[] = accountIcons.map((icon) => {
     return { text: icon, value: icon };
@@ -66,6 +67,9 @@ const defaultCategoryItemList: DefaultCategoryItem[] = defaultCategoryList.map((
 const projectGroupItemMap: { [k: string]: GroupItem } = Object.fromEntries(Object.entries(projectGroupMap)
     .map(([key, value]) => [key, new GroupItem(key, value)])
 );
+const periodicGroupItemMap: { [k: string]: GroupItem } = Object.fromEntries(Object.entries(periodicGroupMap)
+    .map(([key, value]) => [key, new GroupItem(key, value)])
+);
 
 export default {
     sideMenus,
@@ -87,4 +91,5 @@ export default {
     categoryGroupItemMap,
     defaultCategoryItemList,
     projectGroupItemMap,
+    periodicGroupItemMap,
 }

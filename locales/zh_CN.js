@@ -112,6 +112,8 @@ export default {
                 text_weekly: "每{interval}周",
                 text_monthly: "每{interval}月",
                 text_yearly: "每{interval}年",
+                next: "下次 {text}",
+                finished: "已结束",
             },
             settlement: "结算货币",
             rate: "汇率",
@@ -124,6 +126,8 @@ export default {
             ongoing_project: "进行中项目",
             periodic_event: "周期事件",
             record_of_the_day: "当日纪录",
+            periodic_info: "周期资讯",
+            realize: "实现",
             info_view: {
                 amount: "金额",
                 date: "日期",
@@ -134,6 +138,8 @@ export default {
                 comment: "备注",
                 multiple_projects: "{count}個项目",
                 multiple_accounts: "{count}个帐户",
+                start_date: "开始日期",
+                end_date: "结束日期",
             }
         },
         setting: {
@@ -177,6 +183,7 @@ export default {
         ex_rate_cannot_be_zero: "汇率不可为零",
         confirm_periodic_delete_text: "是否要删除未发生的周期事件？",
         confirm_periodic_upsert_text: "是否要更新未发生的周期事件？",
+        confirm_periodic_realize_text: "是否要实现记帐纪录？",
     },
     day_of_week: {
         d0: "周日",

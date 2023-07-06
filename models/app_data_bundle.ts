@@ -24,6 +24,14 @@ export default class AppDataBundle {
     txnHeaders: TxnHeader[] = reactive([]);
     periodics: Periodic[] = reactive([]);
 
+    // tempModelMap
+    accountMap: { [key: string]: Account } = reactive({});
+    categoryMap: { [key: string]: Category } = reactive({});
+    subCategoryMap: { [key: string]: SubCategory } = reactive({});
+    projectMap: { [key: string]: Project } = reactive({});
+    periodicMap: { [key: string]: Periodic } = reactive({});
+    txnDetails: TxnDetail[] = reactive([]);
+
     // temp
     cacheRateMap: { [key: string]: any } = reactive({});
     txnHeadersByDate: { [key: string]: TxnHeader[] } = reactive({});
@@ -65,51 +73,51 @@ export default class AppDataBundle {
             item.setCacheRateMap(this.cacheRateMap);
         });
 
+        // 清空temp map
+        for (let key in this.accountMap) {
+            delete this.accountMap[key];
+        }
+        for (let key in this.categoryMap) {
+            delete this.categoryMap[key];
+        }
+        for (let key in this.subCategoryMap) {
+            delete this.subCategoryMap[key];
+        }
+        for (let key in this.projectMap) {
+            delete this.projectMap[key];
+        }
+        for (let key in this.periodicMap) {
+            delete this.periodicMap[key];
+        }
+        this.txnDetails.length = 0;
+
         // 建立temp map
-        const accountMap = this.accounts.reduce((acc: { [key: string]: Account }, item: Account) => {
-            acc[item.id!] = item;
-            return acc;
-        }, {});
-        const categoryMap = this.categories.reduce((acc: { [key: string]: Category }, item: Category) => {
-            acc[item.id!] = item;
-            return acc;
-        }, {});
-        const subCategoryMap = this.categories.reduce((acc: { [key: string]: SubCategory }, item: Category) => {
-            item.subCategories.forEach((subItem) => {
-                acc[subItem.id!] = subItem;
-            });
-            return acc;
-        }, {});
-        const projectMap = this.projects.reduce((acc: { [key: string]: Project }, item: Project) => {
-            acc[item.id!] = item;
-            return acc;
-        }, {});
-        const periodicMap = this.periodics.reduce((acc: { [key: string]: Periodic }, item: Periodic) => {
-            acc[item.id!] = item;
-            return acc;
-        }, {});
-        const txnDetails = this.txnHeaders.reduce((acc: TxnDetail[], item: TxnHeader) => {
-            acc.push(...item.txnDetails);
-            return acc;
-        }, []);
+        this.accounts.forEach((item) => this.accountMap[item.id!] = item);
+        this.categories.forEach((item) => this.categoryMap[item.id!] = item);
+        this.categories.forEach((item) => {
+            item.subCategories.forEach((subItem) => this.subCategoryMap[subItem.id!] = subItem);
+        });
+        this.projects.forEach((item) => this.projectMap[item.id!] = item);
+        this.periodics.forEach((item) => this.periodicMap[item.id!] = item);
+        this.txnHeaders.forEach((item) => this.txnDetails.push(...item.txnDetails));
 
         // 將Account、Category、SubCategory、Project放入TxnDetails
         this.txnHeaders.forEach((item) => {
             item.txnDetails.forEach((detail) => {
-                if (detail.in_account_id) detail.setInAccount(accountMap[detail.in_account_id]);
-                if (detail.out_account_id) detail.setOutAccount(accountMap[detail.out_account_id]);
-                if (detail.category_id) detail.setCategory(categoryMap[detail.category_id]);
-                if (detail.sub_category_id) detail.setSubCategory(subCategoryMap[detail.sub_category_id]);
-                if (detail.project_id) detail.setProject(projectMap[detail.project_id]);
+                if (detail.in_account_id) detail.setInAccount(this.accountMap[detail.in_account_id]);
+                if (detail.out_account_id) detail.setOutAccount(this.accountMap[detail.out_account_id]);
+                if (detail.category_id) detail.setCategory(this.categoryMap[detail.category_id]);
+                if (detail.sub_category_id) detail.setSubCategory(this.subCategoryMap[detail.sub_category_id]);
+                if (detail.project_id) detail.setProject(this.projectMap[detail.project_id]);
             });
         });
         // 將TxnDetails放入Account、Category、Project
-        this.accounts.forEach((item) => item.setTxnDetails(txnDetails));
-        this.categories.forEach((item) => item.setTxnDetails(txnDetails));
-        this.projects.forEach((item) => item.setTxnDetails(txnDetails));
+        this.accounts.forEach((item) => item.setTxnDetails(this.txnDetails));
+        this.categories.forEach((item) => item.setTxnDetails(this.txnDetails));
+        this.projects.forEach((item) => item.setTxnDetails(this.txnDetails));
         // 將Periodic放入TxnHeaders
         this.txnHeaders.forEach((item) => {
-            if (item.periodic_id) item.setPeriodic(periodicMap[item.periodic_id]);
+            if (item.periodic_id) item.setPeriodic(this.periodicMap[item.periodic_id]);
         });
         // 將TxnHeaders放入Periodic
         this.periodics.forEach((item) => item.setTxnHeaders(this.txnHeaders));
@@ -118,7 +126,7 @@ export default class AppDataBundle {
     putExRateData: (exRate: { [key: string]: any }) => void = (exRate) => {
         // 計算cacheRateMap
         for (let key in this.cacheRateMap) {
-          delete this.cacheRateMap[key];
+            delete this.cacheRateMap[key];
         }
         Object.assign(this.cacheRateMap, exRate);
     }
@@ -148,11 +156,12 @@ export default class AppDataBundle {
         this.accounts.push(...json.map((item: any) => Account.fromJson(item)));
     }
 
-    getGroupedAccounts: () => { [key: string]: GroupedAccounts } = () => {
+    getGroupedAccounts: (spcDate?: Date) => { [key: string]: GroupedAccounts } = (spcDate) => {
+        const until: Date = spcDate ?? new Date();
         const map = this.accounts.reduce((acc: { [key: string]: GroupedAccounts }, item: Account) => {
             const group = item?.getGroup();
             acc[group] ??= { amount: 0, data: [] };
-            acc[group].amount += item.getAtMomentBalance() * Utils.getRate(this.cacheRateMap, item.currency, this.userData.currency);
+            acc[group].amount += item.getAtMomentBalance(until) * Utils.getRate(this.cacheRateMap, item.currency, this.userData.currency);
             acc[group].data.push(item);
             return acc;
         }, {})
@@ -164,6 +173,13 @@ export default class AppDataBundle {
             return acc;
         }, {});
     };
+
+    getAccountsNetAmount: (spcDate?: Date) => number = (spcDate) => {
+        const until: Date = spcDate ?? new Date();
+        return this.accounts
+            .filter((item) => item.toBeCounted)
+            .reduce((acc, item) => acc + item.getAtMomentBalance(until) * Utils.getRate(this.cacheRateMap, item.currency, this.userData.currency), 0);
+    }
 
     updateGroupedAccountOrder: (id: string, oldIndex: number, newIndex: number) => void = (id, oldIndex, newIndex) => {
         const foundAccount: Account | undefined = this.accounts.find((item) => item.id === id);
@@ -276,5 +292,40 @@ export default class AppDataBundle {
         if (json === undefined || json.length === 0) return;
         this.periodics.length = 0;
         this.periodics.push(...json.map((item: any) => Periodic.fromJson(item)));
+    }
+
+    getUnrealizedTxnHeaders: (spcDate?: Date) => TxnHeader[] = (spcDate) => {
+        const today = spcDate ?? new Date();
+        return this.periodics.filter((periodic) => {
+            const nextDate = periodic.getNextDate(today);
+            return nextDate !== null && nextDate <= today;
+        }).map((periodic) => {
+            return this.getSavedTxnHeaderFromPeriodic(periodic);
+        });
+    }
+
+    getGroupedPeriodics: (spcDate?: Date) => { [key: string]: Periodic[] } = (spcDate) => {
+        const today = spcDate ?? new Date();
+        return this.periodics.reduce((acc: { [key: string]: Periodic[] }, item: Periodic) => {
+            const group: string = item.getGroup(today);
+            acc[group] ??= [];
+            acc[group].push(item);
+            return acc;
+        }, {});
+    };
+
+    getSavedTxnHeaderFromPeriodic: (periodic: Periodic) => TxnHeader = (periodic) => {
+        const savedTxnHeader = TxnHeader.fromJson(periodic.savedTxnHeader);
+        // 將Account、Category、SubCategory、Project放入TxnDetails
+        savedTxnHeader.txnDetails.forEach((detail) => {
+            if (detail.in_account_id) detail.setInAccount(this.accountMap[detail.in_account_id]);
+            if (detail.out_account_id) detail.setOutAccount(this.accountMap[detail.out_account_id]);
+            if (detail.category_id) detail.setCategory(this.categoryMap[detail.category_id]);
+            if (detail.sub_category_id) detail.setSubCategory(this.subCategoryMap[detail.sub_category_id]);
+            if (detail.project_id) detail.setProject(this.projectMap[detail.project_id]);
+        });
+        // 將Periodic放入TxnHeaders
+        savedTxnHeader.setPeriodic(periodic);
+        return savedTxnHeader;
     }
 }

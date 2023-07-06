@@ -145,7 +145,7 @@ const placeholderTxnDetail = new TxnDetail().putId("new");
   .#{$mode}-mode {
     #txn-detail-info-area {
       border-radius: 1.25rem;
-      background-color: rgba(map-get($colors, card-bg), 0.4) !important;
+      background-color: rgba(map-get($colors, bg-secondary), 0.4) !important;
     }
     #txn-header-col {
       width: 80px;

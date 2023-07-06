@@ -389,9 +389,6 @@ body {
     .text-warning {
       color: map-get($colors, fg-warning) !important;
     }
-    .text-info {
-      color: map-get($colors, fg-info) !important;
-    }
     .text-content {
       color: map-get($colors, fg-content) !important;
     }
@@ -399,20 +396,24 @@ body {
       color: map-get($colors, fg-gray) !important;
     }
     // ------------------ Background ------------------
-    .bg-primary {
-      background-color: map-get($colors, bg-primary) !important;
-    }
-    .bg-secondary {
-      background-color: map-get($colors, bg-secondary) !important;
-    }
-    .bg-neutral {
-      background-color: map-get($colors, bg-neutral) !important;
-    }
-    .bg-card {
-      background-color: map-get($colors, card-bg) !important;
+    @each $color in (primary, secondary, tertiary, neutral) {
+      .bg-#{$color} {
+        background-color: map-get($colors, bg-#{$color}) !important;
+
+        &.alpha-50 {
+          background-color: rgba(map-get($colors, bg-#{$color}), 0.5) !important;
+        }
+        &.alpha-75 {
+          background-color: rgba(map-get($colors, bg-#{$color}), 0.75) !important;
+        }
+      }
     }
     .bg-shadow {
       box-shadow: 2px 2px 5px map-get($colors, bg-shadow) !important;
+    }
+    .frosted-glass {
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
     }
 
     // ------------------ Bottom Nav ------------------
@@ -467,13 +468,13 @@ body {
     }
 
     .dialog-btn-primary {
-      background-color: map-get($colors, bg-secondary) !important;
-      color: map-get($colors, fg-primary) !important;
       border-radius: 0.75rem;
       border: none;
+      background-color: map-get($colors, bg-secondary) !important;
+      color: map-get($colors, fg-primary) !important;
 
       &:hover {
-        background-color: darken(map-get($colors, bg-secondary), 5%) !important;
+        background-color: darken(map-get($colors, bg-secondary), 1%) !important;
       }
     }
 
@@ -505,7 +506,6 @@ body {
     .modal-content {
       border: none;
       border-radius: 1.5rem;
-      box-shadow: 0 0.5rem 1rem #00000026;
     }
 
     .keyboard-screen-offset {
@@ -549,7 +549,7 @@ body {
       text-align: center;
       font-size: 1rem;
       font-weight: 500;
-      background-color: map-get($colors, card-bg) !important;
+      background-color: map-get($colors, bg-secondary) !important;
       color: map-get($colors, fg-gray) !important;
 
       &:focus {
@@ -562,8 +562,15 @@ body {
       width: 100%;
       border-radius: 1.25rem;
       padding: 0.5rem;
-      background-color: map-get($colors, card-bg) !important;
+      background-color: map-get($colors, bg-secondary) !important;
       color: map-get($colors, fg-content) !important;
+
+      &.alpha-50 {
+        background-color: rgba(map-get($colors, bg-secondary), 0.5) !important;
+      }
+      &.alpha-75 {
+        background-color: rgba(map-get($colors, bg-secondary), 0.75) !important;
+      }
 
       .card-slot-layout {
         display: flex;

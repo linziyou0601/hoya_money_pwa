@@ -6,7 +6,7 @@
     role="dialog"
   >
     <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content bg-primary">
+      <div class="modal-content bg-primary frosted-glass alpha-75">
         <div class="modal-body py-5">
             <div class="loading-spinner">
                 <div class="spinner"></div>

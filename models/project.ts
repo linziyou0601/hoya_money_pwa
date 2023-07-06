@@ -1,7 +1,7 @@
 import { ComposerTranslation } from "vue-i18n";
 import Utils from "~/models/utils";
-import JsonDataBundle from "~/models/json_data_bundle";
 import ProjectInfoInterface from "~/models/project_info_interface";
+import Account from "~/models/account";
 import Category from "~/models/category";
 import TxnDetail from "~/models/txn_detail";
 
@@ -18,6 +18,11 @@ interface ProjectCashFlow {
       [categoryKey: string]: number
     }
   }
+}
+
+interface TxnDetailBalance {
+  txnDetail: TxnDetail,
+  balance: number,
 }
 
 export default class Project {
@@ -103,6 +108,13 @@ export default class Project {
     }
   }
 
+  _getAmountByExRate(tempRateMap: { [key: string]: number }, amount: number, txnAccRate: number, accCurrency: string): number {
+    const rateAccProjKey = `${accCurrency}${this.currency}`;
+    tempRateMap[rateAccProjKey] ??= Utils.getRate(this.cacheRateMap, accCurrency, this.currency);
+    // 先exRate[txnD->account]再exRate[account->project]
+    return amount * txnAccRate * tempRateMap[rateAccProjKey];
+  }
+
   getCashFlow: () => ProjectCashFlow = () => {
     const tempRateMap: { [key: string]: number } = {};
     const result: ProjectCashFlow = {};
@@ -130,30 +142,21 @@ export default class Project {
         continue;
       }
       // 若有in的資料，加到該筆專案的類別下（單純餘額加總，不管轉出轉入）
-      if (txnDetail.inAccount) {
-        const inAccount = txnDetail.inAccount;
-        const rateAccProjKey = `${inAccount.currency}${this.currency}`;
-        tempRateMap[rateAccProjKey] ??= Utils.getRate(this.cacheRateMap, inAccount.currency, this.currency);
-        // 先exRate[txnD->account]再exRate[account->project]
-        const amount = txnDetail.amount * txnDetail.exRateIn * tempRateMap[rateAccProjKey];
+      if (txnDetail.inAccount !== null) {
+        const amount = this._getAmountByExRate(tempRateMap, txnDetail.amount, txnDetail.exRateIn, txnDetail.inAccount.currency);
         result[periodKey][dateKey][categoryKey] = (result[periodKey][dateKey][categoryKey] ?? 0) + amount;
       }
       // 若有out的資料，減到該筆專案的類別下（單純餘額加總，不管轉出轉入）
-      if (txnDetail.outAccount) {
-        const outAccount = txnDetail.outAccount;
-        const rateAccProjKey = `${outAccount.currency}${this.currency}`;
-        tempRateMap[rateAccProjKey] ??= Utils.getRate(this.cacheRateMap, outAccount.currency, this.currency);
-        // 先exRate[txnD->account]再exRate[account->project]
-        const amount = txnDetail.amount * txnDetail.exRateOut * tempRateMap[rateAccProjKey];
+      if (txnDetail.outAccount !== null) {
+        const amount = this._getAmountByExRate(tempRateMap, txnDetail.amount, txnDetail.exRateOut, txnDetail.outAccount.currency);
         result[periodKey][dateKey][categoryKey] = (result[periodKey][dateKey][categoryKey] ?? 0) - amount;
       }
     }
     return result;
   }
 
-  getProjectInfo: (spcDate?: Date) => ProjectInfoInterface = (spcDate) => {
+  getProjectInfoWithCashFlow: (cashFlow: ProjectCashFlow, spcDate?: Date) => ProjectInfoInterface = (cashFlow, spcDate) => {
     const today: Date = spcDate ?? new Date();
-    const cashFlow = this.getCashFlow();
     // ---------- period ----------
     const projectPeriod = this.getProjectPeriod(today);
     const periodKey = Utils.periodKeyTextFilter(projectPeriod.start, projectPeriod.end);
@@ -209,6 +212,12 @@ export default class Project {
     };
   }
 
+  getProjectInfo: (spcDate?: Date) => ProjectInfoInterface = (spcDate) => {
+    const today: Date = spcDate ?? new Date();
+    const cashFlow = this.getCashFlow();
+    return this.getProjectInfoWithCashFlow(cashFlow, today);
+  }
+
   _getTotalBudget: () => string = () => {
     return Utils.thousandTextFilter(this.totalBudget)
   }
@@ -237,6 +246,67 @@ export default class Project {
   setTxnDetails: (txnDetails: TxnDetail[]) => void = (txnDetails) => {
     this.txnDetails.length = 0;
     this.txnDetails.push(...txnDetails.filter((item) => item.project_id === this.id));
+  }
+
+  // -------------------- TxnDetailGroupInterface --------------------
+  /**
+   * @implements {}
+   */
+  getTxnDetailsByDate: (start?: Date, end?: Date) => TxnDetailBalance[] = (start, end) => {
+    // 依照日期倒序排序
+    const txnDetails = [...this.txnDetails].sort((a, b) =>
+      Utils.isBefore(a.txnHeader?.datetime, b.txnHeader?.datetime) ? 1 : -1
+    );
+    // cashFlow
+    const tempRateMap: { [key: string]: number } = {};
+    const cashFlow = this.getCashFlow();
+    // 若有傳入日期，則依照日期篩選
+    let result: TxnDetailBalance[] = [];
+    let prevTxnDetail: TxnDetail | null = null;
+    let prevPeriodKey: string = '';
+    let prevBalance: number = 0;
+    for (const txnDetail of txnDetails) {
+      const meta: ProjectInfoInterface = this.getProjectInfoWithCashFlow(cashFlow, txnDetail.txnHeader?.datetime);
+
+      let balance = prevBalance;
+      if (prevTxnDetail === null || prevPeriodKey === '' || meta.periodKey !== prevPeriodKey) {
+        balance = meta.balance;
+      } else if (prevTxnDetail.toBeCounted) {
+        // 單純餘額加總，不管轉出轉入
+        if (prevTxnDetail.inAccount !== null) {
+          const amount = this._getAmountByExRate(
+            tempRateMap, 
+            prevTxnDetail.amount, 
+            prevTxnDetail.exRateIn, 
+            prevTxnDetail.inAccount.currency
+          );
+          balance -= amount; // 因為是倒序，所以in要減
+        }
+        if (prevTxnDetail.outAccount !== null) {
+          const amount = this._getAmountByExRate(
+            tempRateMap, 
+            prevTxnDetail.amount, 
+            prevTxnDetail.exRateOut, 
+            prevTxnDetail.outAccount.currency)
+          ;
+          balance += amount; // 因為是倒序，所以out要加
+        }
+      }
+      // 紀錄前一筆資料
+      prevTxnDetail = txnDetail;
+      prevPeriodKey = meta.periodKey;
+      prevBalance = balance;
+      // 加入結果
+      const txnDetailBalance: TxnDetailBalance = { txnDetail: txnDetail, balance: balance };
+      if (end && Utils.isAfter(txnDetail.txnHeader?.datetime, end)) {
+        continue;
+      } else if (start && Utils.isBefore(txnDetail.txnHeader?.datetime, start)) {
+        break;
+      } else {
+        result.push(txnDetailBalance);
+      }
+    }
+    return result;
   }
 
   // -------------------- Model基本方法 --------------------
@@ -295,6 +365,8 @@ export default class Project {
     this.toBeShown = project.toBeShown;
     this.order = project.order;
     this.user_id = project.user_id;
+    // temp
+    this.cacheRateMap = Object.assign({}, project.cacheRateMap);
     // relatedLink [readonly]
     this.txnDetails.length = 0;
     this.txnDetails.push(...project.txnDetails);

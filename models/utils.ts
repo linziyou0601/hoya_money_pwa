@@ -16,6 +16,10 @@ const projectGroupTextFilter: (projectGroupItems: GroupItem[], value: string) =>
     const found = projectGroupItems.find((item) => item.value === value);
     return found?.text ?? "";
 };
+const periodicGroupTextFilter: (periodicGroupItems: GroupItem[], value: string) => string = (periodicGroupItems, value) => {
+    const found = periodicGroupItems.find((item) => item.value === value);
+    return found?.text ?? "";
+};
 const currencyTextFilter: (currencyItems: CurrencyItem[], value: string) => string = (currencyItems, value) => {
     const found = currencyItems.find((item) => item.value === value);
     return `${found?.emoji ?? ""} ${found?.value ?? ""}`;
@@ -61,6 +65,9 @@ const periodKeyTextFilter: (start: Date, end: Date) => string = (start, end) => 
 }
 
 // ---------------------------------------- Style ----------------------------------------
+const getAmountBiColorByAmount: (value: number) => string = (value) => {
+    return (value >= 0) ? "text-amount-blue" : "text-amount-red";
+}
 const getAmountColorByAmount: (value: number) => string = (value) => {
     return (value > 0) ? "text-amount-green" : (value < 0) ? "text-amount-red" : "text-amount-blue";
 }
@@ -166,6 +173,7 @@ export default {
     accountGroupTextFilter,
     categoryGroupTextFilter,
     projectGroupTextFilter,
+    periodicGroupTextFilter,
     currencyTextFilter,
     thousandTextFilter,
     metricPrefixFilter,
@@ -175,6 +183,7 @@ export default {
     HHmmssTextFilter,
     periodKeyTextFilter,
     // Style
+    getAmountBiColorByAmount,
     getAmountColorByAmount,
     getAmountColorByGroup,
     // Function

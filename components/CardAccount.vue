@@ -23,8 +23,8 @@
       </div>
       <div class="col mx-2 text-end">
         <SlidableFontRow
-          :text-style="'text-primary text-end df-h5 lh-5 fw-700'"
-          :content="account.getCurrencyWithTotalAmount(selectedDate)"
+          :text-style="`text-end df-h5 lh-5 fw-700 ${Utils.getAmountBiColorByAmount(amount)}`"
+          :content="Utils.currencyWithAmountTextFilter(account.currency, amount)"
         />
       </div>
     </div>
@@ -32,6 +32,7 @@
 </template>
 
 <script lang="ts" setup>
+import Utils from "~/models/utils";
 import Account from "~/models/account";
 
 const props = withDefaults(
@@ -41,4 +42,8 @@ const props = withDefaults(
   }>(),
   {}
 );
+
+const amount = computed(() => {
+  return props.account.getAtMomentBalance(props.selectedDate);
+});
 </script>

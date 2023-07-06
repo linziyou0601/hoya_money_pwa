@@ -151,7 +151,7 @@
       <div class="col-12 p-0 m-0 justify-content-center align-items-center">
         <!-- Card - Budget Card -->
         <div class="row mx-0 mb-3">
-          <div class="col-12 card-layout p-3">
+          <div class="col-12 card-layout p-3 frosted-glass alpha-50">
             <div class="fs-h6 fw-500 text-primary">
               {{ t("title.project.rest_budget") }}
             </div>
@@ -190,7 +190,7 @@
                 '支出'
               ]"
               :key="index"
-              class="cursor-pointer mb-2"
+              class="cursor-pointer mb-2 frosted-glass alpha-50"
               :category="element"
               :budget-total="project.typeBudgets[element.id ?? ''] ?? 0"
               :budget-used="0"
