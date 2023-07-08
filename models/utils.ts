@@ -25,7 +25,7 @@ const currencyTextFilter: (currencyItems: CurrencyItem[], value: string) => stri
     return `${found?.emoji ?? ""} ${found?.value ?? ""}`;
 }
 const _amountTextFilter: (value: number | string) => number = (value) => {
-    if (typeof value === "string") value = parseFloat(value);
+    if (typeof value === "string") value = parseFloat(value.replace(/,/g, ''));
     return parseFloat(value.toFixed(2));
 };
 const thousandTextFilter: (value: number | string) => string = (value) => {

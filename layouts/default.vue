@@ -422,6 +422,7 @@ body {
       -webkit-backdrop-filter: blur(4px);
       backdrop-filter: blur(4px);
       z-index: -1;
+      border-radius: 1.5rem;
     }
 
     // ------------------ Bottom Nav ------------------
