@@ -25,6 +25,7 @@ export default {
         config_periodic: "Config Periodic",
         choose_frequency: "Choose Frequency",
         choose_monthly_day: "Choose Monthly Day",
+        merging_to: "Merging To",
     },
     theme: {
         system: "System",
@@ -168,9 +169,9 @@ export default {
         rest_ratio: "Rest Ratio",
     },
     message: {
-        confirm_delete_account: "Are you sure you want to delete this account?",
+        confirm_delete_account: "Deleting an account will \"delete all records related to this account\", are you sure you want to delete this account?",
         confirm_delete_project: "Are you sure you want to delete this project?",
-        confirm_delete_category: "Are you sure you want to delete this category?",
+        confirm_delete_category: "Deleting a category will \"delete all records related to this category\", are you sure you want to delete this category?",
         confirm_delete_record: "Are you sure you want to delete this record?",
         confirm_delete_record_detail: "Are you sure you want to delete this record detail?",
         name_is_required: "Name is required",
@@ -184,6 +185,8 @@ export default {
         confirm_periodic_delete_text: "Do you also want to remove all un-realized periodic?",
         confirm_periodic_upsert_text: "Do you also want to update all un-realized periodic?",
         confirm_periodic_realize_text: "Do you also want to realize the record?",
+        confirm_merge_category: "Are you sure you want to merge category?",
+        account_has_records_cannot_change_currency: "Account has records, cannot change currency",
     },
     day_of_week: {
         d0: "Sun",

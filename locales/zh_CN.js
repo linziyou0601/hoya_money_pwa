@@ -25,6 +25,7 @@ export default {
         config_periodic: "设置周期",
         choose_frequency: "选择频率",
         choose_monthly_day: "选择每月日期",
+        merging_to: "合并至",
     },
     theme: {
         system: "系统预设",
@@ -168,9 +169,9 @@ export default {
         rest_ratio: "剩余比例",
     },
     message: {
-        confirm_delete_account: "确定要删除此帐户吗？",
+        confirm_delete_account: "删除帐户会「删除所有与此帐户相关的纪录」，确定要删除此帐户吗？",
         confirm_delete_project: "确定要删除此项目吗？",
-        confirm_delete_category: "确定要删除此类别吗？",
+        confirm_delete_category: "删除类别会「删除所有与此类别相关的纪录」，确定要删除此类别吗？",
         confirm_delete_record: "确定要删除此纪录吗？",
         confirm_delete_record_detail: "确定要删除此纪录明细吗？",
         name_is_required: "名称为必填项",
@@ -184,6 +185,8 @@ export default {
         confirm_periodic_delete_text: "是否要删除未发生的周期事件？",
         confirm_periodic_upsert_text: "是否要更新未发生的周期事件？",
         confirm_periodic_realize_text: "是否要实现记帐纪录？",
+        confirm_merge_category: "确定要合并类别吗？",
+        account_has_records_cannot_change_currency: "帐户有记帐纪录，无法更改货币",
     },
     day_of_week: {
         d0: "周日",

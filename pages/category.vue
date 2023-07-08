@@ -36,6 +36,7 @@
                   <CardCategory
                     class="mb-1 cursor-pointer"
                     :category="element"
+                    :on-merge="onMergeCategory"
                     @click="() => openEditCategoryModal(element)"
                   />
                 </div>
@@ -47,6 +48,9 @@
     </div>
 
     <!-- ------------------------------ Modal Area ------------------------------ -->
+    <!-- ChooseModal -->
+    <ChoiceModal v-if="showChooseModal" :modal-data="choiceModalData" />
+
     <!-- EditiableCategoryModal -->
     <EditableModal
       v-if="showEditiableCategoryModal"
@@ -84,9 +88,11 @@ const { useFirebaseUser, useAppDataBundle } = useStates();
 const firebaseUser = useFirebaseUser();
 const appDataBundle = useAppDataBundle();
 
-import AppDataBundle from "~/models/app_data_bundle";
+import AppDataBundle from "~/models/db/app_data_bundle";
 import HeaderIcon from "~/models/header_icon";
-import Category from "~/models/category";
+import Category from "~/models/db/category";
+import ModalData from "~/models/modal_data";
+import ChoiceItem from "~/models/choice_item";
 import GroupItem from "~/models/group_item";
 import DefaultCategoryItem from "~/models/default_category_item";
 
@@ -103,7 +109,8 @@ const onShowQuestionToDoModal = inject<
 const doGetAllData = async () => {
   appDataBundle.value.getAllDataFromDb(
     useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
-    useExRate()
+    useExRate(),
+    t
   );
 };
 
@@ -194,6 +201,49 @@ const onConfirmDeleteCategory: () => void = () => {
   );
 };
 
+// -------------------- 確認合併類別 --------------------
+const doMergeCategory: (from: string, to: string) => void = async (from, to) => {
+  // 合併類別
+  showLoadingModal!.value = true;
+  await useApiPost(Category.API_MERGE, {
+    fromId: from,
+    toId: to,
+  });
+  // 重新取得所有資料
+  doGetAllData();
+  showLoadingModal!.value = false;
+  showChooseModal.value = false;
+};
+const onConfirmMergeCategory: (from: string, to: string) => void = (from, to) => {
+  onShowConfirmToDoModal?.(
+    t("message.confirm_merge_category"),
+    () => doMergeCategory(from, to)
+  );
+}
+const choiceModalData = reactive(new ModalData());
+const showChooseModal = ref(false);
+const closeChooseModal: () => void = () => {
+  showChooseModal.value = false;
+};
+const onMergeCategory = (category: Category) => {
+  if (!!!category.id) return;
+  const categoryItems: ChoiceItem[] = appDataBundle.value.getGroupedCategories()[categoryGroup.value]
+    .filter((item) => item.id !== category.id)
+    .map((item) => {
+      return {
+        value: item.id,
+        text: item.name,
+      };
+    });
+  choiceModalData
+    .withIcon(["fas", "down-left-and-up-right-to-center"])
+    .withTitle(t("dialog_title.merging_to"))
+    .withItems(categoryItems)
+    .withOnItemSelected((item) => onConfirmMergeCategory(category.id!, item.value))
+    .withOnModalClose(closeChooseModal)
+  showChooseModal.value = true;
+};
+
 // -------------------- 是否匯入預設類別 --------------------
 const defaultCategoryItemList: ComputedRef<DefaultCategoryItem[]> = computed(
   () =>
@@ -203,8 +253,9 @@ const defaultCategoryItemList: ComputedRef<DefaultCategoryItem[]> = computed(
 );
 const doConfirmImportCategory = async () => {
   // 匯入類別
-  const defaultCategories: Category[] = defaultCategoryItemList.value.map((item) =>
-    Category.fromDefulatCategoryItem(item).putUid(firebaseUser.value?.uid)
+  const defaultCategories: Category[] = defaultCategoryItemList.value.map(
+    (item) =>
+      Category.fromDefulatCategoryItem(item).putUid(firebaseUser.value?.uid)
   );
   showLoadingModal!.value = true;
   await useApiPost(Category.API_IMPORT_DEFAULT, {
@@ -218,10 +269,9 @@ const onConfirmImportCategory: () => void = () => {
   onShowQuestionToDoModal?.(
     t("message.confirm_import_category"),
     () => {},
-    doConfirmImportCategory,
+    doConfirmImportCategory
   );
 };
-
 
 onMounted(() => {
   if (

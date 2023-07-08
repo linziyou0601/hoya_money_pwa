@@ -1,4 +1,4 @@
-import ChoiceItem from "./choice_item";
+import ChoiceItem from "~/models/choice_item";
 
 export default class LocaleItem implements ChoiceItem {
   text: string = '';

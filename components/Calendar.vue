@@ -67,7 +67,7 @@
     </div>
 
     <!-- PickerModal - DatePicker-->
-    <DatePickerModal
+    <PickerDateModal
       v-if="showDatePickerModal"
       :data="datePickerData"
       :cancel="() => showDatePickerModal = false"
@@ -86,7 +86,7 @@ const { t } = useI18n();
 const { useAppDataBundle } = useStates();
 const appDataBundle = useAppDataBundle();
 
-import TxnHeader from "~/models/txn_header";
+import TxnHeader from "~/models/db/txn_header";
 import DatePickerData from "~/models/date_picker_data";
 
 interface DateOfMonth {

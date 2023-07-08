@@ -165,9 +165,9 @@ const { useFirebaseUser, useAppDataBundle } = useStates();
 const firebaseUser = useFirebaseUser();
 const appDataBundle = useAppDataBundle();
 
-import AppDataBundle from "~/models/app_data_bundle";
+import AppDataBundle from "~/models/db/app_data_bundle";
 import HeaderIcon from "~/models/header_icon";
-import TxnHeader from "~/models/txn_header";
+import TxnHeader from "~/models/db/txn_header";
 
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
@@ -190,7 +190,8 @@ const onSelectedDateChanged = (d: Date) => selectedDate.value = d;
 const doGetAllData = async () => {
   appDataBundle.value.getAllDataFromDb(
     useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
-    useExRate()
+    useExRate(),
+    t
   );
 };
 
@@ -266,7 +267,8 @@ const todayTxnHeaders: ComputedRef<TxnHeader[]> = computed(() => {
 // 取得今天未實現的週期性記帳紀錄
 const todayUnrealizedTxnHeaders: ComputedRef<TxnHeader[]> = computed(() => {
   const unrealizedTxnHeaders = appDataBundle.value.getUnrealizedTxnHeaders(
-    Utils.getStartOfDate(selectedDate.value)
+    Utils.getStartOfDate(selectedDate.value),
+    t
   );
   const periodicIds = todayTxnHeaders.value?.map((item) => item.periodic_id).filter((item) => item !== null);
   return unrealizedTxnHeaders.filter((item) => !periodicIds?.includes(item.periodic_id));
@@ -313,6 +315,11 @@ const openEditTxnModal = () => {
 const doSubmitTxn = async (upsertPeriodic: boolean) => {
   // 建立/編輯記帳紀錄
   showLoadingModal!.value = true;
+  // 更新週期事件明細
+  if (currentTxn.periodic) {
+    currentTxn.periodic.savedTxnHeader = currentTxn.toJsonForPeriodic();
+  }
+  // 發送請求
   await useApiPost(TxnHeader.API_UPSERT, {
     txnHeader: currentTxn.putUid(firebaseUser.value?.uid).toJson(),
     deleteTxnDetailIds: currentTxn.deleteTxnDetails.map((item) => item.id),
@@ -330,8 +337,6 @@ const onConfirmUpsertTxnAndPeriodic: () => void = () => {
   // 檢查資料
   const message = currentTxn.validate(t);
   if (message) return (confirmMessageText!.value = message);
-  // 更新週期事件明細
-  currentTxn.setPeriodic(currentTxn.periodic);
   // 詢問是否更新週期性事件
   if (currentTxn.periodic_id !== null && currentTxn.periodic !== null) {
     onShowQuestionToDoModal?.(

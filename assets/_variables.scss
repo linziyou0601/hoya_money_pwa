@@ -54,7 +54,7 @@ $color-theme: (
         fg-content: #143E5A,
         fg-gray: #7E7E7E,
 
-        bg-primary: #E2E7ED,
+        bg-primary: #eaeef2,
         bg-secondary: #fbfdff,
         bg-tertiary: #D3D9E2,
         bg-neutral: #c2e0f2,
@@ -62,10 +62,11 @@ $color-theme: (
 
         nav-fg: #CCCCCC,
         nav-bg: #FFFFFF,
-        nav-fg-main: #FFFFFF,
         nav-fg-selected: #1B4F71,
         nav-bg-selected: #1B4F7140,
         nav-shadow: #7E7E7EAA,
+
+        action-fg: #FFFFFF,
 
         dialog-icon-fg: #FFFFFF,
         dialog-icon-bg: #143E5A,
@@ -98,18 +99,18 @@ $color-theme: (
         fg-gray: #7E7E7E,
 
         bg-primary: #151B23,
-        bg-secondary: #1c222d,
+        bg-secondary: #222937,
         bg-tertiary: #10151C,
         bg-neutral: #293743,
         bg-shadow: #1F374799,
 
         nav-fg: #CCCCCC,
         nav-bg: #151B23,
-        nav-fg-main: #FFFFFF,
         nav-fg-selected: #2DA8CF,
         nav-bg-selected: #2DA8CF40,
         nav-shadow: #030405c0,
 
+        action-fg: #FFFFFF,
         dialog-icon-fg: #FFFFFF,
         dialog-icon-bg: #143E5A,
 

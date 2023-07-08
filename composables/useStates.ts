@@ -1,6 +1,6 @@
 import { User } from "firebase/auth";
 import KeyboardData from "~/models/keyboard_data";
-import AppDataBundle from "~/models/app_data_bundle";
+import AppDataBundle from "~/models/db/app_data_bundle";
 
 export default function () {
     return {

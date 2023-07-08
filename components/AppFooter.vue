@@ -83,7 +83,7 @@ const props = withDefaults(
         margin-right: 0.5rem;
         border-radius: 50%;
         background-color: map-get($colors, nav-fg-selected) !important;
-        color: map-get($colors, nav-fg-main) !important;
+        color: map-get($colors, action-fg) !important;
       }
 
       .bottom-nav-selected {

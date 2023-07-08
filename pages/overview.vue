@@ -112,9 +112,9 @@ const { useFirebaseUser, useAppDataBundle } = useStates();
 const firebaseUser = useFirebaseUser();
 const appDataBundle = useAppDataBundle();
 
-import AppDataBundle from "~/models/app_data_bundle";
+import AppDataBundle from "~/models/db/app_data_bundle";
 import HeaderIcon from "~/models/header_icon";
-import Account from "~/models/account";
+import Account from "~/models/db/account";
 import AccountGroupItem from "~/models/account_group_item";
 import CurrencyItem from "~/models/currency_item";
 import ModalData from "~/models/modal_data";
@@ -130,7 +130,8 @@ const onShowConfirmToDoModal = inject<
 const doGetAllData = async () => {
   await appDataBundle.value.getAllDataFromDb(
     useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
-    useExRate()
+    useExRate(),
+    t
   );
 };
 

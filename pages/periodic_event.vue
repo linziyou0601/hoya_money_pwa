@@ -84,17 +84,18 @@ const { useApiPost, useExRate } = useApi();
 const { useAppDataBundle } = useStates();
 const appDataBundle = useAppDataBundle();
 
-import AppDataBundle from "~/models/app_data_bundle";
+import AppDataBundle from "~/models/db/app_data_bundle";
 import HeaderIcon from "~/models/header_icon";
-import TxnHeader from "~/models/txn_header";
-import Periodic from "~/models/periodic";
+import TxnHeader from "~/models/db/txn_header";
+import Periodic from "~/models/db/periodic";
 import GroupItem from "~/models/group_item";
 
 // -------------------- 取得所有資料 --------------------
 const doGetAllData = async () => {
   appDataBundle.value.getAllDataFromDb(
     useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
-    useExRate()
+    useExRate(),
+    t
   );
 };
 

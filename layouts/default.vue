@@ -41,8 +41,8 @@ const firebaseUser = useFirebaseUser();
 const appDataBundle = useAppDataBundle();
 const colorMode = useColorMode();
 
-import AppDataBundle from "~/models/app_data_bundle";
-import UserData from "~/models/user_data";
+import AppDataBundle from "~/models/db/app_data_bundle";
+import UserData from "~/models/db/user_data";
 import ModalData from "~/models/modal_data";
 
 import KeyboardData from "~/models/keyboard_data";
@@ -63,7 +63,8 @@ watch(firebaseUser, async (newValue, oldValue) => {
   if (newValue !== null) {
     await appDataBundle.value.getAllDataFromDb(
       useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
-      useExRate()
+      useExRate(),
+    t
     );
   }
   showLoadingModal!.value = false;
@@ -292,7 +293,7 @@ body {
     // ------------------ Dialog Btn ------------------
     .action-btn-primary {
       background-color: map-get($colors, fg-primary) !important;
-      color: map-get($colors, bg-primary) !important;
+      color: map-get($colors, action-fg) !important;
       border-radius: 0.75rem;
       border: none;
 
@@ -302,7 +303,7 @@ body {
     }
     .action-btn-accent {
       background-color: map-get($colors, fg-accent) !important;
-      color: map-get($colors, bg-primary) !important;
+      color: map-get($colors, action-fg) !important;
       border-radius: 0.75rem;
       border: none;
 
@@ -411,9 +412,16 @@ body {
     .bg-shadow {
       box-shadow: 2px 2px 5px map-get($colors, bg-shadow) !important;
     }
-    .frosted-glass {
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
+    .frosted-glass::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+      z-index: -1;
     }
 
     // ------------------ Bottom Nav ------------------
@@ -435,7 +443,7 @@ body {
         font-size: 1.5rem;
         border-radius: 50%;
         background-color: map-get($colors, nav-fg-selected) !important;
-        color: map-get($colors, nav-fg-main) !important;
+        color: map-get($colors, action-fg) !important;
         box-shadow: 0px 0px 15px map-get($colors, nav-shadow) !important;
 
         &:hover {

@@ -1,4 +1,4 @@
-import I18nItem from "./i18n_item";
+import I18nItem from "~/models/i18n_item";
 import DefaultSubCategoryItem from "~/models/default_sub_category_item";
 
 export default class DefaultCategoryItem implements I18nItem {

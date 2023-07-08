@@ -125,9 +125,4 @@ const props = withDefaults(
     z-index: 99999996;
   }
 }
-
-:deep .modal-dialog .modal-content:has(.modal-body .modal-dialog .modal-body) {
-  -webkit-backdrop-filter: unset !important;
-  backdrop-filter: unset !important;
-}
 </style>

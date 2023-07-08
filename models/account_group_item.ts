@@ -1,5 +1,5 @@
-import ChoiceItem from "./choice_item";
-import I18nItem from "./i18n_item";
+import ChoiceItem from "~/models/choice_item";
+import I18nItem from "~/models/i18n_item";
 
 export default class AccountGroupItem implements ChoiceItem, I18nItem {
   text: string = '';

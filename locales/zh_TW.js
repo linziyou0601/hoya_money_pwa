@@ -25,6 +25,7 @@ export default {
         config_periodic: "設定週期",
         choose_frequency: "選擇頻率",
         choose_monthly_day: "選擇每月日期",
+        merging_to: "合併至",
     },
     theme: {
         system: "系統預設",
@@ -168,9 +169,9 @@ export default {
         rest_ratio: "剩餘比例",
     },
     message: {
-        confirm_delete_account: "確定要刪除此帳戶嗎？",
+        confirm_delete_account: "刪除帳戶會「刪除所有與此帳戶相關的紀錄」，確定要刪除此帳戶嗎？",
         confirm_delete_project: "確定要刪除此專案嗎？",
-        confirm_delete_category: "確定要刪除此類別嗎？",
+        confirm_delete_category: "刪除類別會「刪除所有與此類別相關的紀錄」，確定要刪除此類別嗎？",
         confirm_delete_record: "確定要刪除此紀錄嗎？",
         confirm_delete_record_detail: "確定要刪除此紀錄明細嗎？",
         name_is_required: "名稱為必填欄位",
@@ -184,6 +185,8 @@ export default {
         confirm_periodic_delete_text: "是否要刪除未發生的週期事件？",
         confirm_periodic_upsert_text: "是否要更新未發生的週期事件？",
         confirm_periodic_realize_text: "是否要實現記帳紀錄？",
+        confirm_merge_category: "確定要合併類別嗎？",
+        account_has_records_cannot_change_currency: "帳戶有記帳紀錄，無法更改貨幣",
     },
     day_of_week: {
         d0: "週日",

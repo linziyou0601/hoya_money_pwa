@@ -1,4 +1,4 @@
-import I18nItem from "./i18n_item";
+import I18nItem from "~/models/i18n_item";
 
 export default class DefaultSubCategoryItem implements I18nItem {
   text: string = '';

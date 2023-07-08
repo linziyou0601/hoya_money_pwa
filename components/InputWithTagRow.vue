@@ -43,11 +43,11 @@ const props = withDefaults(
       padding: 0.25rem;
       background-color: map-get($colors, bg-secondary) !important;
   
-      :deep .common-sliding-segmented-control {
+      :deep(.common-sliding-segmented-control) {
         padding: 0;
       }
 
-      :deep input:not(.common-sliding-segmented-control input) {
+      :deep(input:not(.common-sliding-segmented-control input)) {
         height: 100%;
         width: 100%;
         text-align: center;
