@@ -18,7 +18,7 @@
       <div class="col-auto ms-3 me-2">
         <client-only>
           <font-awesome-icon
-            class="handle mx-auto cursor-pointer text-secondary"
+            class="mx-auto cursor-pointer text-secondary"
             :icon="['fas', 'down-left-and-up-right-to-center']"
             @click.stop="onMerge(category)"
           />
