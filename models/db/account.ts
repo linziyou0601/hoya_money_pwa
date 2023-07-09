@@ -1,9 +1,10 @@
 import { ComposerTranslation } from "vue-i18n";
 import Utils from "~/models/utils";
-import JsonDataBundle from "~/models/json_data_bundle";
+import RangedTxnInfoInterface from "~/models/db/ranged_txn_info_interface";
+import TxnDetailBalance from "~/models/db/txn_detail_balance";
 import TxnDetail from "~/models/db/txn_detail";
 
-export default class Account {
+export default class Account implements RangedTxnInfoInterface {
 
   static API_UPSERT = '/account/upsert';
   static API_DELETE = '/account/delete';
@@ -73,6 +74,89 @@ export default class Account {
     this.txnOutDetails.length = 0;
     this.txnInDetails.push(...txnDetails.filter((item) => item.in_account_id === this.id));
     this.txnOutDetails.push(...txnDetails.filter((item) => item.out_account_id === this.id));
+  }
+
+  // -------------------- RangedTxnInfoInterface --------------------
+  /**
+   * @implements {RangedTxnInfoInterface}
+   */
+  getName: () => string = () => {
+    return this.name;
+  }
+
+  /**
+   * @implements {RangedTxnInfoInterface}
+   */
+  getPeriod: () => { start: Date, end: Date } = () => {
+    const startDateOfMonth = Utils.getStartDateOfMonth();
+    const endDateOfMonth = Utils.getEndDateOfMonth();
+    return { start: startDateOfMonth, end: endDateOfMonth };
+  }
+
+  /**
+   * @implements {RangedTxnInfoInterface}
+   */
+  getPrevPeriod: (currentStart: Date) => { start: Date, end: Date } = (currentStart) => {
+    const start = Utils.getDateAddDays(currentStart, -1);
+    const startDateOfMonth = Utils.getStartDateOfMonth(start);
+    const endDateOfMonth = Utils.getEndDateOfMonth(start);
+    return { start: startDateOfMonth, end: endDateOfMonth };
+  }
+
+  /**
+   * @implements {RangedTxnInfoInterface}
+   */
+  getNextPeriod: (currentEnd: Date) => { start: Date, end: Date } = (currentEnd) => {
+    const end = Utils.getDateAddDays(currentEnd, 1);
+    const startDateOfMonth = Utils.getStartDateOfMonth(end);
+    const endDateOfMonth = Utils.getEndDateOfMonth(end);
+    return { start: startDateOfMonth, end: endDateOfMonth };
+  }
+
+  /**
+   * @implements {RangedTxnInfoInterface}
+   */
+  getTxnDetailsByDate: (locale: string, start?: Date, end?: Date) => TxnDetailBalance[] = (locale, start, end) => {
+      // 依照日期倒序排序
+      const txnDetails = [...this.txnOutDetails, ...this.txnInDetails].sort((a, b) =>
+        Utils.isBefore(a.txnHeader?.datetime, b.txnHeader?.datetime) ? 1 : -1
+      );
+      // 若有傳入日期，則依照日期篩選
+      let result: TxnDetailBalance[] = [];
+      let prevTxnDetail: TxnDetail | null = null;
+      let balance: number = this.getAtMomentBalance(end);
+      for (const txnDetail of txnDetails) {  
+        // 排除超過日期的資料
+        if (end && Utils.isAfter(txnDetail.txnHeader?.datetime, end)) {
+          continue;
+        } else if (start && Utils.isBefore(txnDetail.txnHeader?.datetime, start)) {
+          break;
+        }
+
+        // 計算餘額
+        if (prevTxnDetail && prevTxnDetail && prevTxnDetail.toBeCounted) {
+          // 單純餘額加總，不管轉出轉入
+          if (prevTxnDetail.in_account_id === this.id) {
+            const amount = prevTxnDetail.amount * prevTxnDetail.exRateIn; // exRate[txnD->account]
+            balance -= amount; // 因為是倒序，所以in要減
+          }
+          if (prevTxnDetail.out_account_id === this.id) {
+            const amount = prevTxnDetail.amount * prevTxnDetail.exRateOut; // exRate[txnD->account]
+            balance += amount; // 因為是倒序，所以out要加
+          }
+        }
+        // 紀錄前一筆資料
+        prevTxnDetail = txnDetail;
+        // 加入結果
+        const txnDetailBalance: TxnDetailBalance = {
+          txnDetails: [txnDetail],
+          balance: balance,
+          currencyWithBalance: Utils.currencyWithAmountTextFilter(this.currency, balance),
+          dateText: Utils.yyyyMMddEEEEHHmmTextFilter(locale, txnDetail.txnHeader?.datetime)
+        };
+        result.push(txnDetailBalance);
+      }
+      return result;
   }
 
   // -------------------- Model基本方法 --------------------

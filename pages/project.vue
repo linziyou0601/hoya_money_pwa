@@ -31,7 +31,7 @@
                 <CardProject
                   class="mb-1 cursor-pointer"
                   :project="element"
-                  @click="() => openEditProjectModal(element)"
+                  @click="() => openViewPanelProjectModal(element)"
                 />
               </div>
             </template>
@@ -53,13 +53,21 @@
       :title="
         t(!!currentProject.id ? 'title.project.edit' : 'title.project.create')
       "
-      :deleteBtn="!!currentProject.id"
-      @submit="doSubmitProject"
-      @delete="onConfirmDeleteProject"
-      @close-modal="() => (showEditiableProjectModal = false)"
+      :on-submit="doSubmitProject"
+      :on-delete="!!currentProject.id ? () => onConfirmDeleteProject() : undefined"
+      :on-close-modal="() => (showEditiableProjectModal = false)"
     >
       <EditableProjectSlot :project="currentProject" />
     </EditableModal>
+
+    <!-- ViewPanelTxnDetailBalanceModal -->
+    <ViewPanelTxnDetailBalanceModal
+      v-if="showViewPanelProjectModal"
+      :ranged-txn-info-interface="currentProject"
+      :on-edit="!!currentProject.id ? openEditProjectModal : undefined"
+      :on-txn-change="onTxnChange"
+      :on-close-modal="() => (showViewPanelProjectModal = false)"
+    />
   </div>
 </template>
 
@@ -74,30 +82,22 @@ import draggable from "vuedraggable";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useApiPost, useExRate } = useApi();
+const { useApiPost } = useApi();
 const { useFirebaseUser, useAppDataBundle } = useStates();
 const firebaseUser = useFirebaseUser();
 const appDataBundle = useAppDataBundle();
 
-import AppDataBundle from "~/models/db/app_data_bundle";
 import HeaderIcon from "~/models/header_icon";
 import Project from "~/models/db/project";
 import GroupItem from "~/models/group_item";
+import TxnDetailBalance from "~/models/db/txn_detail_balance";
 
+const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const onShowConfirmToDoModal = inject<
   (title: string, confirmAction: () => void) => void
 >("onShowConfirmToDoModal");
-
-// -------------------- 取得所有資料 --------------------
-const doGetAllData = async () => {
-  appDataBundle.value.getAllDataFromDb(
-    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
-    useExRate(),
-    t
-  );
-};
 
 // -------------------- 拖動排序 --------------------
 const doMoveProjectOrder = async (event: any) => {
@@ -124,15 +124,29 @@ const projectGroupItems: ComputedRef<GroupItem[]> = computed(() =>
   )
 );
 
-// -------------------- 建立/編輯專案 --------------------
+// -------------------- 顯示專案資訊視窗 --------------------
 const currentProject = reactive<Project>(new Project());
+const showViewPanelProjectModal = ref(false);
+const openViewPanelProjectModal = (project: Project) => {
+  currentProject.cloneFrom(project);
+  showViewPanelProjectModal.value = true;
+};
+const onTxnChange = async () => {
+  doGetAllData!(() => {
+    const project: Project | undefined = currentProject.id ? appDataBundle.value.projectMap[currentProject.id] : undefined;
+    if (project) {
+      currentProject.cloneFrom(project);
+    }
+  });
+};
+
+// -------------------- 建立/編輯專案 --------------------
 const showEditiableProjectModal = ref(false);
 const openCreateProjectModal = () => {
   currentProject.cloneFrom(new Project());
   showEditiableProjectModal.value = true;
 };
-const openEditProjectModal = (project: Project) => {
-  currentProject.cloneFrom(project);
+const openEditProjectModal = () => {
   showEditiableProjectModal.value = true;
 };
 const doSubmitProject = async () => {
@@ -145,8 +159,9 @@ const doSubmitProject = async () => {
     project: currentProject.putUid(firebaseUser.value?.uid).toJson(),
   });
   // 重新取得所有資料
-  doGetAllData();
+  doGetAllData!();
   showLoadingModal!.value = false;
+  showViewPanelProjectModal.value = false;
   showEditiableProjectModal.value = false;
 };
 
@@ -158,8 +173,9 @@ const doDeleteProject = async () => {
     project: currentProject.putUid(firebaseUser.value?.uid).toJson(),
   });
   // 重新取得所有資料
-  doGetAllData();
+  doGetAllData!();
   showLoadingModal!.value = false;
+  showViewPanelProjectModal.value = false;
   showEditiableProjectModal.value = false;
 };
 const onConfirmDeleteProject: () => void = () => {
@@ -177,7 +193,7 @@ const headerButtonList: HeaderIcon[] = [
   },
   {
     icon: ["fas", "arrows-rotate"],
-    onClick: doGetAllData,
+    onClick: doGetAllData!,
   },
 ];
 

@@ -66,7 +66,7 @@ import Utils from "~/models/utils";
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
 
-import ProjectInfoInterface from "~/models/project_info_interface";
+import ProjectInfoInterface from "~/models/db/project_info_interface";
 import Project from "~/models/db/project";
 
 const props = withDefaults(

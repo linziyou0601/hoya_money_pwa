@@ -49,6 +49,15 @@
                   />
                 </client-only>
               </div>
+              <div v-if="onCopy" class="d-inline fs-h5 ms-2 me-2">
+                <client-only>
+                  <font-awesome-icon
+                    class="mx-auto cursor-pointer"
+                    :icon="['fas', 'copy']"
+                    @click="onCopy"
+                  />
+                </client-only>
+              </div>
             </div>
           </div>
 
@@ -184,6 +193,7 @@ const props = withDefaults(
     txnDetails?: TxnDetail[];
     onClose: () => void;
     onEdit?: () => void;
+    onCopy?: () => void;
     onTxnHeaderClick?: (txnHeader: TxnHeader) => void;
     actions?: ActionItem[];
   }>(),

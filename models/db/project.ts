@@ -1,7 +1,8 @@
 import { ComposerTranslation } from "vue-i18n";
 import Utils from "~/models/utils";
-import ProjectInfoInterface from "~/models/project_info_interface";
-import Account from "~/models/db/account";
+import RangedTxnInfoInterface from "~/models/db/ranged_txn_info_interface";
+import ProjectInfoInterface from "~/models/db/project_info_interface";
+import TxnDetailBalance from "~/models/db/txn_detail_balance";
 import Category from "~/models/db/category";
 import TxnDetail from "~/models/db/txn_detail";
 
@@ -20,12 +21,7 @@ interface ProjectCashFlow {
   }
 }
 
-interface TxnDetailBalance {
-  txnDetail: TxnDetail,
-  balance: number,
-}
-
-export default class Project {
+export default class Project implements RangedTxnInfoInterface {
 
   static API_UPSERT = '/project/upsert';
   static API_DELETE = '/project/delete';
@@ -248,11 +244,44 @@ export default class Project {
     this.txnDetails.push(...txnDetails.filter((item) => item.project_id === this.id));
   }
 
-  // -------------------- TxnDetailGroupInterface --------------------
+  // -------------------- RangedTxnInfoInterface --------------------
   /**
-   * @implements {}
+   * @implements {RangedTxnInfoInterface}
    */
-  getTxnDetailsByDate: (start?: Date, end?: Date) => TxnDetailBalance[] = (start, end) => {
+  getName: () => string = () => {
+    return this.name;
+  }
+
+  /**
+   * @implements {RangedTxnInfoInterface}
+   */
+  getPeriod: () => { start: Date, end: Date } = () => {
+    const projectPeriod = this.getProjectPeriod();
+    return { start: projectPeriod.start, end: projectPeriod.end };
+  }
+
+  /**
+   * @implements {RangedTxnInfoInterface}
+   */
+  getPrevPeriod: (currentStart: Date) => { start: Date, end: Date } = (currentStart) => {
+    const start = Utils.getDateAddDays(currentStart, -1);
+    const newProjectPeriod = this.getProjectPeriod(start);
+    return { start: newProjectPeriod.start, end: newProjectPeriod.end };
+  }
+
+  /**
+   * @implements {RangedTxnInfoInterface}
+   */
+  getNextPeriod: (currentEnd: Date) => { start: Date, end: Date } = (currentEnd) => {
+    const end = Utils.getDateAddDays(currentEnd, 1);
+    const newProjectPeriod = this.getProjectPeriod(end);
+    return { start: newProjectPeriod.start, end: newProjectPeriod.end };
+  }
+
+  /**
+   * @implements {RangedTxnInfoInterface}
+   */
+  getTxnDetailsByDate: (locale: string, start?: Date, end?: Date) => TxnDetailBalance[] = (locale, start, end) => {
     // 依照日期倒序排序
     const txnDetails = [...this.txnDetails].sort((a, b) =>
       Utils.isBefore(a.txnHeader?.datetime, b.txnHeader?.datetime) ? 1 : -1
@@ -266,10 +295,19 @@ export default class Project {
     let prevPeriodKey: string = '';
     let prevBalance: number = 0;
     for (const txnDetail of txnDetails) {
-      const meta: ProjectInfoInterface = this.getProjectInfoWithCashFlow(cashFlow, txnDetail.txnHeader?.datetime);
+      // 排除超過日期的資料
+      if (end && Utils.isAfter(txnDetail.txnHeader?.datetime, end)) {
+        continue;
+      } else if (start && Utils.isBefore(txnDetail.txnHeader?.datetime, start)) {
+        break;
+      }
 
+      // 計算餘額
+      const meta: ProjectInfoInterface = this.getProjectInfoWithCashFlow(cashFlow, txnDetail.txnHeader?.datetime);
       let balance = prevBalance;
       if (prevTxnDetail === null || prevPeriodKey === '' || meta.periodKey !== prevPeriodKey) {
+        // 若前一筆資料不存在，或是前一筆資料的週期與當前資料的週期不同，則直接取得當前資料的餘額
+        // 表示當前資料為該週期的第一筆資料（但資料是倒敘排序，所以代表是該週期的最後一筆記帳記完之後的餘額）
         balance = meta.balance;
       } else if (prevTxnDetail.toBeCounted) {
         // 單純餘額加總，不管轉出轉入
@@ -297,14 +335,13 @@ export default class Project {
       prevPeriodKey = meta.periodKey;
       prevBalance = balance;
       // 加入結果
-      const txnDetailBalance: TxnDetailBalance = { txnDetail: txnDetail, balance: balance };
-      if (end && Utils.isAfter(txnDetail.txnHeader?.datetime, end)) {
-        continue;
-      } else if (start && Utils.isBefore(txnDetail.txnHeader?.datetime, start)) {
-        break;
-      } else {
-        result.push(txnDetailBalance);
-      }
+      const txnDetailBalance: TxnDetailBalance = {
+        txnDetails: [txnDetail],
+        balance: balance,
+        currencyWithBalance: Utils.currencyWithAmountTextFilter(this.currency, balance),
+        dateText: Utils.yyyyMMddEEEEHHmmTextFilter(locale, txnDetail.txnHeader?.datetime)
+      };
+      result.push(txnDetailBalance);
     }
     return result;
   }

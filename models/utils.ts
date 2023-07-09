@@ -46,6 +46,24 @@ const currencyWithAmountTextFilter: (currency: string, value: number | string) =
 const percentageTextFilter: (value: number) => string = (value: number) => {
     return `${parseFloat((value * 100).toFixed(2))}`;
 };
+const yyyyMMddEEEETextFilter: (locale: string , date?: Date | null) => string = (locale, date) => {
+    const dateObj = date ?? new Date();
+    const yyyy = dateObj.getFullYear().toString().padStart(4, "0");
+    const MM = (dateObj.getMonth() + 1).toString().padStart(2, "0");
+    const dd = dateObj.getDate().toString().padStart(2, "0");
+    const EEEE = dateObj.toLocaleString(locale, {weekday: 'long'});
+    return `${yyyy}/${MM}/${dd} ${EEEE}`;
+};
+const yyyyMMddEEEEHHmmTextFilter: (locale: string , date?: Date | null) => string = (locale, date) => {
+    const dateObj = date ?? new Date();
+    const yyyy = dateObj.getFullYear().toString().padStart(4, "0");
+    const MM = (dateObj.getMonth() + 1).toString().padStart(2, "0");
+    const dd = dateObj.getDate().toString().padStart(2, "0");
+    const EEEE = dateObj.toLocaleString(locale, {weekday: 'long'});
+    const HH = dateObj.getHours().toString().padStart(2, "0");
+    const mm = dateObj.getMinutes().toString().padStart(2, "0");
+    return `${yyyy}/${MM}/${dd} ${EEEE} ${HH}:${mm}`;
+};
 const yyyyMMddTextFilter: (date?: Date | null) => string = (date) => {
     const dateObj = date ?? new Date();
     const yyyy = dateObj.getFullYear().toString().padStart(4, "0");
@@ -100,6 +118,12 @@ const getDateAddDays: (date: Date, days: number) => Date = (date, days) => {
     return newDate;
 }
 
+const getDateAddMonths: (date: Date, months: number) => Date = (date, months) => {
+    const endDay = date.getDate();
+    const startDateOfMonth = new Date(date.getFullYear(), date.getMonth() + months, 1);
+    return getDateByEndDayWithinDate(endDay, startDateOfMonth);
+}
+
 const getStartOfDate: (date?: Date) => Date = (date) => {
     date ??= new Date();
     const newDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -110,6 +134,16 @@ const getEndOfDate: (date?: Date) => Date = (date) => {
     date ??= new Date();
     const newDate = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
     return getDateAddMillis(newDate, -1);
+}
+
+const getStartDateOfMonth: (date?: Date) => Date = (date) => {
+    date ??= new Date();
+    return new Date(date.getFullYear(), date.getMonth(), 1);
+}
+
+const getEndDateOfMonth: (date?: Date) => Date = (date) => {
+    date ??= new Date();
+    return getEndOfDate(new Date(date.getFullYear(), date.getMonth() + 1, 0));
 }
 
 const isBefore: (date1?: Date, date2?: Date) => boolean = (date1, date2) => {
@@ -179,6 +213,8 @@ export default {
     metricPrefixFilter,
     currencyWithAmountTextFilter,
     percentageTextFilter,
+    yyyyMMddEEEETextFilter,
+    yyyyMMddEEEEHHmmTextFilter,
     yyyyMMddTextFilter,
     HHmmssTextFilter,
     periodKeyTextFilter,
@@ -191,8 +227,11 @@ export default {
     getDateByEndDayWithinDate,
     getDateAddMillis,
     getDateAddDays,
+    getDateAddMonths,
     getStartOfDate,
     getEndOfDate,
+    getStartDateOfMonth,
+    getEndDateOfMonth,
     isBefore,
     isAfter,
     isSameDate,

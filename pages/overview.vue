@@ -61,7 +61,7 @@
                 <CardAccount
                   class="mb-1 cursor-pointer"
                   :account="element"
-                  @click="() => openEditAccountModal(element)"
+                  @click="() => openViewPanelAccountModal(element)"
                 />
               </div>
             </template>
@@ -86,13 +86,21 @@
       :title="
         t(!!currentAccount.id ? 'title.account.edit' : 'title.account.create')
       "
-      :deleteBtn="!!currentAccount.id"
-      @submit="doSubmitAccount"
-      @delete="onConfirmDeleteAccount"
-      @close-modal="() => (showEditiableAccountModal = false)"
+      :on-submit="doSubmitAccount"
+      :on-delete="!!currentAccount.id ? () => onConfirmDeleteAccount() : undefined"
+      :on-close-modal="() => (showEditiableAccountModal = false)"
     >
       <EditableAccountSlot :account="currentAccount" />
     </EditableModal>
+
+    <!-- ViewPanelTxnDetailBalanceModal -->
+    <ViewPanelTxnDetailBalanceModal
+      v-if="showViewPanelAccountModal"
+      :ranged-txn-info-interface="currentAccount"
+      :on-edit="!!currentAccount.id ? openEditAccountModal : undefined"
+      :on-txn-change="onTxnChange"
+      :on-close-modal="() => (showViewPanelAccountModal = false)"
+    />
   </div>
 </template>
 
@@ -119,21 +127,13 @@ import AccountGroupItem from "~/models/account_group_item";
 import CurrencyItem from "~/models/currency_item";
 import ModalData from "~/models/modal_data";
 
+const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
 const upsertUserData = inject<() => void>("upsertUserData");
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const onShowConfirmToDoModal = inject<
   (title: string, confirmAction: () => void) => void
 >("onShowConfirmToDoModal");
-
-// -------------------- 取得所有資料 --------------------
-const doGetAllData = async () => {
-  await appDataBundle.value.getAllDataFromDb(
-    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
-    useExRate(),
-    t
-  );
-};
 
 // -------------------- 帳戶總覽資料 --------------------
 const userCurrency: Ref<string> = ref(appDataBundle.value.userData.currency ?? "TWD");
@@ -199,15 +199,29 @@ const openChooseCurrencyModal = () => {
   showChooseModal.value = true;
 };
 
-// -------------------- 建立/編輯帳戶 --------------------
+// -------------------- 顯示帳戶資訊視窗 --------------------
 const currentAccount = reactive<Account>(new Account());
+const showViewPanelAccountModal = ref(false);
+const openViewPanelAccountModal = (account: Account) => {
+  currentAccount.cloneFrom(account);
+  showViewPanelAccountModal.value = true;
+};
+const onTxnChange = async () => {
+  doGetAllData!(() => {
+    const account: Account | undefined = currentAccount.id ? appDataBundle.value.accountMap[currentAccount.id] : undefined;
+    if (account) {
+      currentAccount.cloneFrom(account);
+    }
+  });
+};
+
+// -------------------- 建立/編輯帳戶 --------------------
 const showEditiableAccountModal = ref(false);
 const openCreateAccountModal = () => {
   currentAccount.cloneFrom(new Account());
   showEditiableAccountModal.value = true;
 };
-const openEditAccountModal = (account: Account) => {
-  currentAccount.cloneFrom(account);
+const openEditAccountModal = () => {
   showEditiableAccountModal.value = true;
 };
 const doSubmitAccount = async () => {
@@ -220,8 +234,9 @@ const doSubmitAccount = async () => {
     account: currentAccount.putUid(firebaseUser.value?.uid).toJson(),
   });
   // 重新取得所有資料
-  doGetAllData();
+  doGetAllData!();
   showLoadingModal!.value = false;
+  showViewPanelAccountModal.value = false;
   showEditiableAccountModal.value = false;
 };
 
@@ -233,8 +248,9 @@ const doDeleteAccount = async () => {
     account: currentAccount.putUid(firebaseUser.value?.uid).toJson(),
   });
   // 重新取得所有資料
-  doGetAllData();
+  doGetAllData!();
   showLoadingModal!.value = false;
+  showViewPanelAccountModal.value = false;
   showEditiableAccountModal.value = false;
 };
 const onConfirmDeleteAccount: () => void = () => {
@@ -252,7 +268,7 @@ const headerButtonList: HeaderIcon[] = [
   },
   {
     icon: ["fas", "arrows-rotate"],
-    onClick: doGetAllData,
+    onClick: doGetAllData!,
   },
 ];
 

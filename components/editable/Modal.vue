@@ -1,6 +1,6 @@
 <template>
   <div
-    class="modal fade show"
+    class="middle-modal modal fade show"
     style="display: block"
     tabindex="-1"
     role="dialog"
@@ -17,7 +17,7 @@
                   <font-awesome-icon
                     class="mx-auto cursor-pointer"
                     :icon="['fas', 'arrow-left']"
-                    @click="onClose"
+                    @click="onCloseModal"
                   />
                 </client-only>
               </div>
@@ -32,7 +32,7 @@
 
             <!-- right toolbar -->
             <div class="col p-0 m-0 text-end">
-              <div v-if="deleteBtn" class="d-inline fs-h4 ms-2 me-3">
+              <div v-if="onDelete" class="d-inline fs-h4 ms-2 me-3">
                 <client-only>
                   <font-awesome-icon
                     class="mx-auto cursor-pointer"
@@ -61,7 +61,7 @@
       </div>
     </div>
   </div>
-  <div class="modal-backdrop fade show"></div>
+  <div class="middle-modal modal-backdrop fade show"></div>
 </template>
 
 <script lang="ts" setup>
@@ -72,27 +72,24 @@ const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
 const props = withDefaults(
   defineProps<{
     title: string;
-    deleteBtn: boolean;
+    onSubmit: () => void;
+    onDelete?: () => void;
+    onCloseModal: () => void;
   }>(),
-  {
-    deleteBtn: false,
-  }
+  {}
 );
-
-const emit = defineEmits(["close-modal", "submit", "delete"]);
-
-const onSubmit = () => {
-  emit("submit");
-};
-const onDelete = () => {
-  emit("delete");
-};
-const onClose = () => {
-  emit("close-modal");
-};
 </script>
 
 <style lang="scss" scoped>
+.middle-modal {
+  &.modal {
+    z-index: 99999991;
+  }
+  &.modal-backdrop {
+    z-index: 99999990;
+  }
+}
+
 :deep(.modal-fullscreen-sm-down .modal-body .modal-dialog .modal-body) {
   overflow-y: visible;
 }

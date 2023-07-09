@@ -31,6 +31,7 @@ export default class AppDataBundle {
     subCategoryMap: { [key: string]: SubCategory } = reactive({});
     projectMap: { [key: string]: Project } = reactive({});
     periodicMap: { [key: string]: Periodic } = reactive({});
+    txnHeaderMap: { [key: string]: TxnHeader } = reactive({});
     txnDetails: TxnDetail[] = reactive([]);
 
     // temp
@@ -91,6 +92,9 @@ export default class AppDataBundle {
         for (let key in this.periodicMap) {
             delete this.periodicMap[key];
         }
+        for (let key in this.txnHeaderMap) {
+            delete this.txnHeaderMap[key];
+        }
         this.txnDetails.length = 0;
 
         // 建立temp map
@@ -101,6 +105,7 @@ export default class AppDataBundle {
         });
         this.projects.forEach((item) => this.projectMap[item.id!] = item);
         this.periodics.forEach((item) => this.periodicMap[item.id!] = item);
+        this.txnHeaders.forEach((item) => this.txnHeaderMap[item.id!] = item);
         this.txnHeaders.forEach((item) => this.txnDetails.push(...item.txnDetails));
 
         // 將Account、Category、SubCategory、Project放入TxnDetails

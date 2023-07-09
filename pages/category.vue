@@ -62,10 +62,9 @@
           { category: categoryGroupTextFilter(categoryGroup) }
         )
       "
-      :deleteBtn="!!currentCategory.id"
-      @submit="doSubmitCategory"
-      @delete="onConfirmDeleteCategory"
-      @close-modal="() => (showEditiableCategoryModal = false)"
+      :on-submit="doSubmitCategory"
+      :on-delete="!!currentCategory.id ? () => onConfirmDeleteCategory : undefined"
+      :on-close-modal="() => (showEditiableCategoryModal = false)"
     >
       <EditableCategorySlot :category="currentCategory" />
     </EditableModal>
@@ -96,6 +95,7 @@ import ChoiceItem from "~/models/choice_item";
 import GroupItem from "~/models/group_item";
 import DefaultCategoryItem from "~/models/default_category_item";
 
+const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const onShowConfirmToDoModal = inject<
@@ -104,15 +104,6 @@ const onShowConfirmToDoModal = inject<
 const onShowQuestionToDoModal = inject<
   (title: string, noAction: () => void, yesAction: () => void) => void
 >("onShowQuestionToDoModal");
-
-// -------------------- 取得所有資料 --------------------
-const doGetAllData = async () => {
-  appDataBundle.value.getAllDataFromDb(
-    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
-    useExRate(),
-    t
-  );
-};
 
 // -------------------- 拖動排序 --------------------
 const doMoveCategoryOrder = async (event: any) => {
@@ -177,7 +168,7 @@ const doSubmitCategory = async () => {
     ),
   });
   // 重新取得所有資料
-  doGetAllData();
+  doGetAllData!();
   showLoadingModal!.value = false;
   showEditiableCategoryModal.value = false;
 };
@@ -190,7 +181,7 @@ const doDeleteCategory = async () => {
     category: currentCategory.putUid(firebaseUser.value?.uid).toJson(),
   });
   // 重新取得所有資料
-  doGetAllData();
+  doGetAllData!();
   showLoadingModal!.value = false;
   showEditiableCategoryModal.value = false;
 };
@@ -210,7 +201,7 @@ const doMergeCategory: (from: string, to: string) => void = async (from, to) => 
     toId: to,
   });
   // 重新取得所有資料
-  doGetAllData();
+  doGetAllData!();
   showLoadingModal!.value = false;
   showChooseModal.value = false;
 };
@@ -262,7 +253,7 @@ const doConfirmImportCategory = async () => {
     categories: defaultCategories.map((item) => item.toJsonWithChildren()),
   });
   // 重新取得所有資料
-  doGetAllData();
+  doGetAllData!();
   showLoadingModal!.value = false;
 };
 const onConfirmImportCategory: () => void = () => {
@@ -290,7 +281,7 @@ const headerButtonList: HeaderIcon[] = [
   },
   {
     icon: ["fas", "arrows-rotate"],
-    onClick: doGetAllData,
+    onClick: doGetAllData!,
   },
 ];
 

@@ -57,15 +57,21 @@ const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
 //   })
 // })
 
+// -------------------- 取得所有資料 --------------------
+const doGetAllData = async (callback?: () => void) => {
+  await appDataBundle.value.getAllDataFromDb(
+    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
+    useExRate(),
+    t
+  );
+  callback?.();
+};
+
 // -------------------- 載入全域資料 --------------------
 watch(firebaseUser, async (newValue, oldValue) => {
   showLoadingModal!.value = true;
   if (newValue !== null) {
-    await appDataBundle.value.getAllDataFromDb(
-      useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
-      useExRate(),
-    t
-    );
+    doGetAllData();
   }
   showLoadingModal!.value = false;
 });
@@ -153,6 +159,7 @@ const onShowQuestionToDoModal = (
 };
 
 // -------------------- Provide至子元件 --------------------
+provide("doGetAllData", doGetAllData);
 provide("showLoadingModal", showLoadingModal);
 provide("upsertUserData", async () => {
   useApiPost(UserData.API_UPSERT, {

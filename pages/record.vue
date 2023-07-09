@@ -81,7 +81,7 @@
               :key="index"
               :txn-info-interface="txnHeader"
               class="mb-2 cursor-pointer"
-              @click="() => openViewTxnModal(txnHeader)"
+              @click="() => openViewPanelTxnEditableModal(txnHeader)"
             />
           </div>
         </div>
@@ -99,7 +99,7 @@
               :key="index"
               :txn-info-interface="txnHeader"
               class="mb-2 cursor-pointer"
-              @click="() => openViewTxnModal(txnHeader)"
+              @click="() => openViewPanelTxnEditableModal(txnHeader)"
             />
           </div>
           <CardBottomPlaceholder />
@@ -128,22 +128,20 @@
     <!-- EditiableTxnModal -->
     <EditableModal
       v-if="showEditiableTxnModal"
-      :title="t(!!currentTxn.id ? 'title.record.edit' : 'title.record.create')"
-      :deleteBtn="!!currentTxn.id"
-      @submit="onConfirmUpsertTxnAndPeriodic"
-      @delete="onConfirmDeleteTxn"
-      @close-modal="() => (showEditiableTxnModal = false)"
+      :title="t('title.record.create')"
+      :on-submit="doSubmitInsertTxn"
+      :on-close-modal="() => (showEditiableTxnModal = false)"
     >
       <EditableRecordSlot :txn-header="currentTxn" />
     </EditableModal>
 
-    <!-- ViewPanelTxnModal -->
-    <ViewPanelTxnModal
-      v-if="showViewPanelTxnModal"
+    <!-- ViewPanelTxnEditableModal -->
+    <ViewPanelTxnEditableModal
+      v-if="showViewPanelTxnEditableModal"
       :txn-header="currentTxn"
-      :on-close="() => (showViewPanelTxnModal = false)"
-      :on-edit="currentTxn.id ? openEditTxnModal : undefined"
-      :on-realize="currentTxn.id ? undefined : onConfirmRealizeTxn"
+      :on-close="() => (showViewPanelTxnEditableModal = false)"
+      :on-after-change="!!currentTxn.id ? doGetAllData : undefined"
+      :on-realize="!!currentTxn.id ? undefined : onConfirmRealizeTxn"
     />
   </div>
 </template>
@@ -160,20 +158,17 @@ import type { UseSwipeDirection } from "@vueuse/core";
 
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
-const { useApiPost, useExRate } = useApi();
+const { useApiPost } = useApi();
 const { useFirebaseUser, useAppDataBundle } = useStates();
 const firebaseUser = useFirebaseUser();
 const appDataBundle = useAppDataBundle();
 
-import AppDataBundle from "~/models/db/app_data_bundle";
 import HeaderIcon from "~/models/header_icon";
 import TxnHeader from "~/models/db/txn_header";
 
+const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
-const onShowConfirmToDoModal = inject<
-  (title: string, confirmAction: () => void) => void
->("onShowConfirmToDoModal");
 const onShowQuestionToDoModal = inject<
   (title: string, noAction: () => void, yesAction: () => void) => void
 >("onShowQuestionToDoModal");
@@ -185,15 +180,6 @@ const biWeek = ref(true);
 const selectedDate = ref(new Date());
 const onBiWeekChanged = (b: boolean) => biWeek.value = b;
 const onSelectedDateChanged = (d: Date) => selectedDate.value = d;
-
-// -------------------- 取得所有資料 --------------------
-const doGetAllData = async () => {
-  appDataBundle.value.getAllDataFromDb(
-    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
-    useExRate(),
-    t
-  );
-};
 
 // -------------------- Carousel Project --------------------
 const carouselProjectList = computed(() => {
@@ -276,28 +262,13 @@ const todayUnrealizedTxnHeaders: ComputedRef<TxnHeader[]> = computed(() => {
 
 // -------------------- 顯示記帳紀錄資訊視窗 --------------------
 const currentTxn = reactive<TxnHeader>(new TxnHeader());
-const showViewPanelTxnModal = ref(false);
-const openViewTxnModal = (txn: TxnHeader) => {
+const showViewPanelTxnEditableModal = ref(false);
+const openViewPanelTxnEditableModal = (txn: TxnHeader) => {
   currentTxn.cloneFrom(txn);
-  showViewPanelTxnModal.value = true;
+  showViewPanelTxnEditableModal.value = true;
 };
 
-// -------------------- 實現記帳紀錄 --------------------
-const onConfirmRealizeTxn: () => void = () => {
-  onShowQuestionToDoModal?.(
-    t("message.confirm_periodic_realize_text"),
-    () => {},
-    () => {
-        showViewPanelTxnModal.value = false;
-        // 更新週期事件明細
-        currentTxn.datetime = selectedDate.value;
-        // 實現週期性事件
-        doSubmitTxn(false);
-    }
-  );
-};
-
-// -------------------- 建立/編輯記帳紀錄 --------------------
+// -------------------- 建立記帳紀錄 --------------------
 const showEditiableTxnModal = ref(false);
 const openCreateTxnModal = () => {
   const initialDate = Utils.isSameDate(new Date(), selectedDate.value)
@@ -306,14 +277,14 @@ const openCreateTxnModal = () => {
   currentTxn.cloneFrom(new TxnHeader().putDatetime(initialDate));
   showEditiableTxnModal.value = true;
 };
-const openEditTxnModal = () => {
-  showViewPanelTxnModal.value = false;
-  showEditiableTxnModal.value = true;
-};
 
-// -------------------- 確認更新記帳紀錄視窗(追加詢問是否更新未發生的週期事件) --------------------
-const doSubmitTxn = async (upsertPeriodic: boolean) => {
-  // 建立/編輯記帳紀錄
+// -------------------- 確認建立記帳紀錄視窗 --------------------
+const doSubmitInsertTxn = async () => {
+  // 檢查資料
+  const message = currentTxn.validate(t);
+  if (message) return (confirmMessageText!.value = message);
+
+  // 建立記帳紀錄
   showLoadingModal!.value = true;
   // 更新週期事件明細
   if (currentTxn.periodic) {
@@ -326,62 +297,26 @@ const doSubmitTxn = async (upsertPeriodic: boolean) => {
     upsertTxnDetails: currentTxn.txnDetails.map((item) => item.toJson()),
     periodic:
       currentTxn.periodic === null ? undefined : currentTxn.periodic.toJson(),
-    upsertPeriodic: upsertPeriodic,
+    upsertPeriodic: false,
   });
   // 重新取得所有資料
-  doGetAllData();
+  doGetAllData!();
   showLoadingModal!.value = false;
   showEditiableTxnModal.value = false;
 };
-const onConfirmUpsertTxnAndPeriodic: () => void = () => {
-  // 檢查資料
-  const message = currentTxn.validate(t);
-  if (message) return (confirmMessageText!.value = message);
-  // 詢問是否更新週期性事件
-  if (currentTxn.periodic_id !== null && currentTxn.periodic !== null) {
-    onShowQuestionToDoModal?.(
-      t("message.confirm_periodic_upsert_text"),
-      () => doSubmitTxn(false),
-      () => doSubmitTxn(true)
-    );
-  } else {
-    doSubmitTxn(false);
-  }
-};
 
-// -------------------- 確認更新記帳紀錄視窗(追加詢問是否刪除未發生的週期事件) --------------------
-const doDeleteTxn = async (deletePeriodic: boolean) => {
-  // 刪除記帳紀錄
-  showLoadingModal!.value = true;
-  await useApiPost(TxnHeader.API_DELETE, {
-    txnHeader: currentTxn.putUid(firebaseUser.value?.uid).toJson(),
-    deletePeriodic: deletePeriodic,
-  });
-  // 重新取得所有資料
-  doGetAllData();
-  showLoadingModal!.value = false;
-  showEditiableTxnModal.value = false;
-};
-const onConfirmDeleteTxnAndPeriodic: () => void = () => {
-  // 更新週期事件明細
-  currentTxn.setPeriodic(currentTxn.periodic);
-  // 詢問是否刪除週期性事件
-  if (currentTxn.periodic_id !== null && currentTxn.periodic !== null) {
-    onShowQuestionToDoModal?.(
-      t("message.confirm_periodic_delete_text"),
-      () => doDeleteTxn(false),
-      () => doDeleteTxn(true)
-    );
-  } else {
-    doDeleteTxn(false);
-  }
-};
-
-// -------------------- 確認刪除記帳紀錄視窗 --------------------
-const onConfirmDeleteTxn: () => void = () => {
-  onShowConfirmToDoModal?.(
-    t("message.confirm_delete_record"),
-    onConfirmDeleteTxnAndPeriodic
+// -------------------- 實現記帳紀錄 --------------------
+const onConfirmRealizeTxn: () => void = () => {
+  onShowQuestionToDoModal?.(
+    t("message.confirm_periodic_realize_text"),
+    () => {},
+    () => {
+        showViewPanelTxnEditableModal.value = false;
+        // 更新週期事件明細
+        currentTxn.datetime = selectedDate.value;
+        // 實現週期性事件
+        doSubmitInsertTxn();
+    }
   );
 };
 
@@ -389,7 +324,7 @@ const onConfirmDeleteTxn: () => void = () => {
 const headerButtonList: HeaderIcon[] = [
   {
     icon: ["fas", "arrows-rotate"],
-    onClick: doGetAllData,
+    onClick: doGetAllData!,
   },
 ];
 </script>

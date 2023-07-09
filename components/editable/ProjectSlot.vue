@@ -274,7 +274,7 @@ const { useAppDataBundle } = useStates();
 const appDataBundle = useAppDataBundle();
 
 import ModalData from "~/models/modal_data";
-import ProjectInfoInterface from "~/models/project_info_interface";
+import ProjectInfoInterface from "~/models/db/project_info_interface";
 import Project from "~/models/db/project";
 import ChoiceItem from "~/models/choice_item";
 import CurrencyItem from "~/models/currency_item";

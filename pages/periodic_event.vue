@@ -45,27 +45,27 @@
     </div>
 
     <!-- ------------------------------ Modal Area ------------------------------ -->
-    <!-- ViewPanelTxnModal -->
+    <!-- ViewPanelPeriodicHisModal -->
     <ViewPanelPeriodicHisModal
       v-if="showViewPanelPeriodicHisModal"
       :periodic="currentPeriodic"
       :on-close="() => (showViewPanelPeriodicHisModal = false)"
-      :on-txn-header-click="openViewTxnModal"
+      :on-txn-header-click="openViewPanelTxnEditableModal"
       :on-periodic-click="openViewPeriodicModal"
     />
 
-    <!-- ViewPanelTxnModal -->
+    <!-- ViewPanelPeriodicModal -->
     <ViewPanelPeriodicModal
       v-if="showViewPanelPeriodicModal"
       :periodic="currentPeriodic"
       :on-close="() => (showViewPanelPeriodicModal = false)"
     />
 
-    <!-- ViewPanelTxnModal -->
-    <ViewPanelTxnModal
-      v-if="showViewPanelTxnModal"
+    <!-- ViewPanelTxnEditableModal -->
+    <ViewPanelTxnEditableModal
+      v-if="showViewPanelTxnEditableModal"
       :txn-header="currentTxn"
-      :on-close="() => (showViewPanelTxnModal = false)"
+      :on-close="() => (showViewPanelTxnEditableModal = false)"
     />
   </div>
 </template>
@@ -75,29 +75,19 @@ definePageMeta({
   middleware: ["auth"],
 });
 
-import Utils from "~/models/utils";
 import JsonDataBundle from "~/models/json_data_bundle";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useApiPost, useExRate } = useApi();
 const { useAppDataBundle } = useStates();
 const appDataBundle = useAppDataBundle();
 
-import AppDataBundle from "~/models/db/app_data_bundle";
 import HeaderIcon from "~/models/header_icon";
 import TxnHeader from "~/models/db/txn_header";
 import Periodic from "~/models/db/periodic";
 import GroupItem from "~/models/group_item";
 
-// -------------------- 取得所有資料 --------------------
-const doGetAllData = async () => {
-  appDataBundle.value.getAllDataFromDb(
-    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
-    useExRate(),
-    t
-  );
-};
+const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
 
 // -------------------- Segmented Data List --------------------
 const periodicGroup: Ref<string> = ref("進行中");
@@ -123,17 +113,17 @@ const openViewPeriodicModal = () => {
 
 // -------------------- 顯示記帳紀錄資訊視窗 --------------------
 const currentTxn = reactive<TxnHeader>(new TxnHeader());
-const showViewPanelTxnModal = ref(false);
-const openViewTxnModal = (txn: TxnHeader) => {
+const showViewPanelTxnEditableModal = ref(false);
+const openViewPanelTxnEditableModal = (txn: TxnHeader) => {
   currentTxn.cloneFrom(txn);
-  showViewPanelTxnModal.value = true;
+  showViewPanelTxnEditableModal.value = true;
 };
 
 // -------------------- Header List --------------------
 const headerButtonList: HeaderIcon[] = [
   {
     icon: ["fas", "arrows-rotate"],
-    onClick: doGetAllData,
+    onClick: doGetAllData!,
   },
 ];
 </script>
