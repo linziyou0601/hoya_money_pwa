@@ -38,9 +38,9 @@
             </div>
           </div>
           <div class="col-auto px-1">
-            <DynamicFontDiv class="df-h6 lh-6 fw-900" :class="Utils.getAmountBiColorByAmount(withLastDelta)">
+            <div class="fs-h5 lh-6 fw-900" :class="Utils.getAmountBiColorByAmount(withLastDelta)">
               {{ Utils.metricPrefixFilter(withLastDelta) }}
-            </DynamicFontDiv>
+            </div>
           </div>
         </div>
 

@@ -89,7 +89,7 @@ const chartWidth = computed(() => {
   return Math.min(Math.max(props.data.labels.length * (props.eachWidth ?? 50), fullWidth.value), 10000);
 });
 onMounted(() => {
-  fullWidth.value = chartContainerEl.value.clientWidth;
+  fullWidth.value = chartContainerEl.value.clientWidth - 10;
 });
 
 const cssvar: (name: string) => string = (name) => {

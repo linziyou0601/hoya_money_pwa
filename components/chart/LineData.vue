@@ -88,7 +88,7 @@ const chartWidth = computed(() => {
 });
 
 onMounted(() => {
-  fullWidth.value = chartContainerEl.value.clientWidth;
+  fullWidth.value = chartContainerEl.value.clientWidth - 10;
 });
 
 const cssvar: (name: string) => string = (name) => {
