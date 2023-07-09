@@ -159,6 +159,10 @@ export default {
             transfer: "轉移",
             transferIn: "轉入",
             transferOut: "轉出",
+            day: "日",
+            month: "月",
+            year: "年",
+            with_last_delta: "較前一{delta}",
         }
     },
     segmented_option: {

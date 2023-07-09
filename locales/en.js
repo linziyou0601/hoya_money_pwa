@@ -159,6 +159,10 @@ export default {
             transfer: "Transfer",
             transferIn: "Trans.In",
             transferOut: "Trans.Out",
+            day: "DAY",
+            month: "MONTH",
+            year: "YEAR",
+            with_last_delta: "With Last {delta}",
         }
     },
     segmented_option: {

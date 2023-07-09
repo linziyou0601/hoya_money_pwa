@@ -89,73 +89,10 @@
           </div>
 
           <!-- 圖表區 -->
-          <div ref="carouselChartEl" class="row p-0 m-0 mb-3 chart-view">
-            <!-- ---------- Chart ---------- -->
-            <div class="col-12 p-0 m-0">
-              <Swiper
-                :slides-per-view="1"
-                :space-between="20"
-                :allow-touch-move="false"
-                :modules="[Controller]"
-                @swiper="(swiper) => (carouselChartController = swiper)"
-                @slideChange="
-                  (swiper) => (carouselChartIndex = swiper.realIndex)
-                "
-              >
-                <SwiperSlide
-                  v-for="(type, index) in ['balance', 'flow']"
-                  :key="index"
-                >
-                  <ChartLineData
-                    v-if="type === 'balance'"
-                    :data="getChartDataByType(type)"
-                    @touchend.stop="() => {}"
-                  />
-                  <ChartBarData
-                    v-else-if="type === 'flow'"
-                    :data="getChartDataByType(type)"
-                    @touchend.stop="() => {}"
-                  />
-                </SwiperSlide>
-              </Swiper>
-            </div>
-
-            <!-- ---------- Text ---------- -->
-            <div class="row p-0 mx-0 mt-1 justify-content-center">
-              <IndicatorText
-                v-if="carouselChartIndex === 0"
-                :text="`${t('title.chart.balance')} ${totalBalance}`"
-                :text-style="`text-content fs-h7`"
-                :indicator-style="`bg-amount-blue`"
-              />
-              <IndicatorText
-                v-if="carouselChartIndex === 1"
-                :text="`${t('title.chart.revenue')} ${totalRevenue}`"
-                :text-style="`text-content fs-h7`"
-                :indicator-style="`bg-amount-green`"
-              />
-              <IndicatorText
-                v-if="carouselChartIndex === 1"
-                :text="`${t('title.chart.expense')} ${totalExpense}`"
-                :text-style="`text-content fs-h7`"
-                :indicator-style="`bg-amount-red`"
-              />
-            </div>
-
-            <!-- ---------- Indicator ---------- -->
-            <div class="row flex-nowrap p-0 mx-0 my-1 justify-content-center">
-              <div
-                v-for="(_, index) in ['balance', 'flow']"
-                :key="index"
-                class="col-auto text-center p-0 my-0"
-              >
-                <div
-                  class="carousel-project-indicator"
-                  :class="{ active: index === carouselChartIndex }"
-                />
-              </div>
-            </div>
-          </div>
+          <ChartBalanceFlowCarousel
+            class="chart-view mb-3"
+            :balance-flow-chart-data="balanceFlowChartData"
+          />
 
           <!-- Modal body -->
           <div class="row p-0 m-0 list-view">
@@ -226,9 +163,6 @@
     
 <script lang="ts" setup>
 import Utils from "~/models/utils";
-import { Controller } from "swiper";
-import { usePointerSwipe, useSwipe } from "@vueuse/core";
-import type { UseSwipeDirection } from "@vueuse/core";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
@@ -296,32 +230,6 @@ const openEndDatePickerModal = () => {
   showDatePickerModal.value = true;
 };
 
-// -------------------- Carousel Chart --------------------
-const carouselChartIndex = ref(0);
-const carouselChartEl = ref();
-const carouselChartController = ref();
-
-// -------------------- Swipe Carousel Project --------------------
-const swipeEventStart = ref(false);
-const onSwipeProject = (e: any, direction: UseSwipeDirection) => {
-  if (swipeEventStart.value) return;
-  swipeEventStart.value = true;
-  if (direction === "left") {
-    carouselChartController.value.slideNext();
-  } else if (direction === "right") {
-    carouselChartController.value.slidePrev();
-  }
-  setTimeout(() => {
-    swipeEventStart.value = false;
-  }, 200);
-};
-usePointerSwipe(carouselChartEl, {
-  onSwipeEnd: onSwipeProject,
-});
-useSwipe(carouselChartEl, {
-  onSwipeEnd: onSwipeProject,
-});
-
 // -------------------- 餘額圖表 --------------------
 // 顯示記帳紀錄
 const txnDetailBalanceList: ComputedRef<TxnDetailBalance[]> = computed(() => {
@@ -333,7 +241,7 @@ const txnDetailBalanceList: ComputedRef<TxnDetailBalance[]> = computed(() => {
 });
 
 // 顯示記帳紀錄餘額圖表
-const txnDetailBalanceLineChartData: ComputedRef<ChartDataInterface> = computed(
+const balanceFlowChartData: ComputedRef<ChartDataInterface> = computed(
   () => {
     return props.rangedTxnInfoInterface.getTxnDetailBalanceChartData(
       locale.value,
@@ -342,46 +250,6 @@ const txnDetailBalanceLineChartData: ComputedRef<ChartDataInterface> = computed(
     );
   }
 );
-
-// 收支總計
-const totalBalance: ComputedRef<string> = computed(() => {
-  return Utils.thousandTextFilter(txnDetailBalanceList.value[0]?.balance ?? 0)
-});
-const totalExpense: ComputedRef<string> = computed(() => {
-  return Utils.thousandTextFilter(txnDetailBalanceList.value.reduce((acc, cur) => {
-    return acc + cur.expense;
-  }, 0));
-});
-const totalRevenue: ComputedRef<string> = computed(() => {
-  return Utils.thousandTextFilter(txnDetailBalanceList.value.reduce((acc, cur) => {
-    return acc + cur.revenue;
-  }, 0));
-});
-
-// 取得圖表資料
-const getChartDataByType: (type: string) => any = (type: string) => {
-  if (type === "balance") {
-    return {
-      labels: txnDetailBalanceLineChartData.value.labels,
-      values: txnDetailBalanceLineChartData.value.datas.balance,
-      color: "--amount-blue",
-    };
-  } else if (type === "flow") {
-    return {
-      labels: txnDetailBalanceLineChartData.value.labels,
-      bars: [
-        {
-          values: txnDetailBalanceLineChartData.value.datas.expense,
-          color: "--amount-red",
-        },
-        {
-          values: txnDetailBalanceLineChartData.value.datas.revenue,
-          color: "--amount-green",
-        },
-      ],
-    };
-  }
-};
 
 // -------------------- 顯示記帳紀錄資訊視窗 --------------------
 const currentTxn = reactive<TxnHeader>(new TxnHeader());
@@ -405,28 +273,7 @@ const openViewPanelTxnEditableModal = (txn?: TxnHeader | null) => {
       padding: 0.5rem 1rem 0.5rem 1rem !important;
       border-radius: 1rem;
       background-color: map-get($colors, bg-tertiary) !important;
-
-      .circle {
-        width: 10px;
-        height: 10px;
-        margin: 0 5px;
-        border-radius: 50%;
-        background-color: map-get($colors, fg-primary) !important;
-      }
-
-      .carousel-project-indicator {
-        width: 5px;
-        height: 5px;
-        margin: 0 2px;
-        border-radius: 0.25rem;
-        background-color: rgba(map-get($colors, fg-gray), 40%) !important;
-
-        &.active {
-          background-color: map-get($colors, fg-gray) !important;
-        }
-      }
     }
   }
 }
 </style>
-  

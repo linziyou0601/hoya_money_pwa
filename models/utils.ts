@@ -52,6 +52,10 @@ const currencyWithAmountTextFilter: (currency: string, value: number | string) =
 const percentageTextFilter: (value: number) => string = (value: number) => {
     return `${parseFloat((value * 100).toFixed(2))}`;
 };
+const yyyyTextFilter: (date?: Date | null) => string = (date) => {
+    const dateObj = date ?? new Date();
+    return dateObj.getFullYear().toString().padStart(4, "0");
+};
 const yyyyMMddEEEETextFilter: (locale: string , date?: Date | null) => string = (locale, date) => {
     const dateObj = date ?? new Date();
     const yyyy = dateObj.getFullYear().toString().padStart(4, "0");
@@ -82,6 +86,11 @@ const yyyyMMTextFilter: (date?: Date | null) => string = (date) => {
     const yyyy = dateObj.getFullYear().toString().padStart(4, "0");
     const MM = (dateObj.getMonth() + 1).toString().padStart(2, "0");
     return `${yyyy}/${MM}`;
+};
+const MMTextFilter: (date?: Date | null) => string = (date) => {
+    const dateObj = date ?? new Date();
+    const MM = (dateObj.getMonth() + 1).toString().padStart(2, "0");
+    return `${MM}`;
 };
 const MMddTextFilter: (date?: Date | null) => string = (date) => {
     const dateObj = date ?? new Date();
@@ -164,6 +173,11 @@ const getEndDateOfMonth: (date?: Date) => Date = (date) => {
     return getEndOfDate(new Date(date.getFullYear(), date.getMonth() + 1, 0));
 }
 
+const getEndDateOfYear: (date?: Date) => Date = (date) => {
+    date ??= new Date();
+    return getEndOfDate(new Date(date.getFullYear(), 11, 31));
+}
+
 const isBefore: (date1?: Date, date2?: Date) => boolean = (date1, date2) => {
     if (!date1 || !date2) return false;
     return date1 < date2;
@@ -233,10 +247,12 @@ export default {
     currencySymbolTextFilter,
     currencyWithAmountTextFilter,
     percentageTextFilter,
+    yyyyTextFilter,
     yyyyMMddEEEETextFilter,
     yyyyMMddEEEEHHmmTextFilter,
     yyyyMMddTextFilter,
     yyyyMMTextFilter,
+    MMTextFilter,
     MMddTextFilter,
     HHmmssTextFilter,
     periodKeyTextFilter,
@@ -254,6 +270,7 @@ export default {
     getEndOfDate,
     getStartDateOfMonth,
     getEndDateOfMonth,
+    getEndDateOfYear,
     isBefore,
     isAfter,
     isSameDate,

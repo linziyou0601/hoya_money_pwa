@@ -138,23 +138,22 @@ export default class Account implements RangedTxnInfoInterface {
         let expense = 0;
         let transferIn = 0;
         let transferOut = 0;
-        if (txnDetail?.toBeCounted) {
-          // 計算紀錄匯率金額
-          const inAmount = txnDetail.in_account_id === this.id
-              ? txnDetail.amount * txnDetail.exRateIn // exRate[txnD->account]
-              : 0;
-          const outAmount = txnDetail.out_account_id === this.id
-              ? txnDetail.amount * txnDetail.exRateOut // exRate[txnD->account]
-              : 0;
-          // 計算各類型金額
-          if (txnDetail.inAccount !== null && txnDetail.outAccount !== null) {
-            transferIn += inAmount;
-            transferOut += outAmount;
-          } else if (txnDetail.inAccount !== null) {
-            revenue += inAmount;
-          } else if (txnDetail.outAccount !== null) {
-            expense += outAmount;
-          }
+
+        // 計算紀錄匯率金額
+        const inAmount = txnDetail.in_account_id === this.id
+            ? txnDetail.amount * txnDetail.exRateIn // exRate[txnD->account]
+            : 0;
+        const outAmount = txnDetail.out_account_id === this.id
+            ? txnDetail.amount * txnDetail.exRateOut // exRate[txnD->account]
+            : 0;
+        // 計算各類型金額
+        if (txnDetail.inAccount !== null && txnDetail.outAccount !== null) {
+          transferIn += inAmount;
+          transferOut += outAmount;
+        } else if (txnDetail.inAccount !== null) {
+          revenue += inAmount;
+        } else if (txnDetail.outAccount !== null) {
+          expense += outAmount;
         }
 
         // 加入結果
@@ -194,7 +193,7 @@ export default class Account implements RangedTxnInfoInterface {
     for (let iDate = new Date(chartStartDate); iDate <= chartEndDate; iDate.setDate(iDate.getDate() + 1)) {
       const key = Utils.yyyyMMddTextFilter(iDate);
       keys.push(key)
-      keyDateMap[key] = new Date(iDate);
+      keyDateMap[key] = Utils.getEndOfDate(iDate); // 後續計算AtMomentBalance用
       datas[key] = {
         balance: null,
         expense: 0,
@@ -211,9 +210,9 @@ export default class Account implements RangedTxnInfoInterface {
     }
 
     // 填充資料
-    const getAtMomentBalance = this.getAtMomentBalance(chartEndDate);
     for (const key of keys) {
       if (!datas[key].balance) {
+        const getAtMomentBalance = this.getAtMomentBalance(keyDateMap[key]);
         datas[key].balance = getAtMomentBalance;
       }
     }

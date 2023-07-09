@@ -330,6 +330,7 @@ body {
       --amount-green: #{map-get($colors, fg-amount-green)};
       --amount-brown: #{map-get($colors, fg-amount-brown)};
       --amount-orange: #{map-get($colors, fg-amount-orange)};
+      --transp-gray: #{rgba(map-get($colors, fg-gray), 10%)};
     }
     .text-amount-blue {
       color: map-get($colors, fg-amount-blue) !important;

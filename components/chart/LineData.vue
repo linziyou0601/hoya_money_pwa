@@ -1,5 +1,5 @@
 <template>
-    <div class="chart-container">
+    <div ref="chartContainerEl" class="chart-container">
         <LineChart
           class="chart-container-body"
           :style="`width: ${chartWidth}px; height : ${height ?? 140}px;`"
@@ -24,6 +24,7 @@ const props = withDefaults(
       color: string;
     };
     height?: number;
+    eachWidth?: number;
   }>(),
   {}
 );
@@ -57,10 +58,18 @@ const chartOptions = computed(() => {
   return {
     maintainAspectRatio: false,
     scales: {
+      x: {
+        grid: {
+          color: cssvar('--transp-gray'),
+        },
+      },
       y: {
         beginAtZero: true,
         max: (maxY === minY) ? undefined : maxY,
         min: (maxY === minY) ? undefined : minY,
+        grid: {
+          color: cssvar('--transp-gray'),
+        },
       }
     },
     plugins: {
@@ -71,8 +80,15 @@ const chartOptions = computed(() => {
   };
 });
 
+// 圖表寬度
+const chartContainerEl = ref();
+const fullWidth: Ref<number> = ref(window.innerWidth);
 const chartWidth = computed(() => {
-  return Math.min(Math.max(props.data.labels.length * 50, window.outerWidth), 10000);
+  return Math.min(Math.max(props.data.labels.length * (props.eachWidth ?? 50), fullWidth.value), 10000);
+});
+
+onMounted(() => {
+  fullWidth.value = chartContainerEl.value.clientWidth;
 });
 
 const cssvar: (name: string) => string = (name) => {

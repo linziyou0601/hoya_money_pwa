@@ -30,6 +30,38 @@
           </div>
         </div>
 
+        <!-- 較上一日/月/年的差異 -->
+        <div class="row flex-nowrap mx-0 mb-3 align-items-center justify-content-center">
+          <div class="col-auto px-1">
+            <div class="text-gray fs-h6 lh-6 fw-500">
+              {{ t("title.chart.with_last_delta", { delta: chartScaleGroupTextFilter(chartScaleGroup) }) }}
+            </div>
+          </div>
+          <div class="col-auto px-1">
+            <DynamicFontDiv class="df-h6 lh-6 fw-900" :class="Utils.getAmountBiColorByAmount(withLastDelta)">
+              {{ Utils.metricPrefixFilter(withLastDelta) }}
+            </DynamicFontDiv>
+          </div>
+        </div>
+
+        <!-- 圖表區 -->
+        <div class="row p-0 mx-0 mb-3 chart-view-area">
+          <SlidingSegmentedRow
+            class="bg-tertiary"
+            :current-value="chartScaleGroup"
+            :children="chartScaleGroupItems"
+            :on-value-changed="
+              (val) => (chartScaleGroup = val ?? chartScaleGroup)
+            "
+          />
+          <ChartBalanceFlowCarousel
+            class="chart-view mb-0"
+            :balance-flow-chart-data="allAccountBalanceFlowChartData"
+            :each-width="0"
+          />
+        </div>
+
+        <!-- 帳戶區 -->
         <div
           v-for="[accountGroup, accountValue] in Object.entries(
             appDataBundle.getGroupedAccounts()
@@ -120,12 +152,14 @@ const { useFirebaseUser, useAppDataBundle } = useStates();
 const firebaseUser = useFirebaseUser();
 const appDataBundle = useAppDataBundle();
 
+import ChartDataInterface from "~/models/chart_data_interface";
 import AppDataBundle from "~/models/db/app_data_bundle";
 import HeaderIcon from "~/models/header_icon";
 import Account from "~/models/db/account";
 import AccountGroupItem from "~/models/account_group_item";
 import CurrencyItem from "~/models/currency_item";
 import ModalData from "~/models/modal_data";
+import ChoiceItem from "~/models/choice_item";
 
 // -------------------- 頁面全域 --------------------
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
@@ -281,9 +315,111 @@ const headerButtonList: HeaderIcon[] = [
   },
 ];
 
+// -------------------- Segmented Data List --------------------
+const chartScaleGroupItems: ComputedRef<ChoiceItem[]> = computed(() => [
+  {
+    text: t('title.chart.day'),
+    value: '日',
+  },
+  {
+    text: t('title.chart.month'),
+    value: '月'
+  },
+  {
+    text: t('title.chart.year'),
+    value: '年'
+  },
+]);
+
+// -------------------- 帳戶圖表資料 --------------------
+// 圖表時間跨度
+const chartScaleGroup: Ref<string> = ref("月");
+
+// 圖表資料
+const allAccountBalanceFlowChartData: ComputedRef<ChartDataInterface> = computed(() => {
+  // 計算時間跨度
+  const endDate = Utils.getEndOfDate(new Date());
+  const startDate = chartScaleGroup.value === '日'
+    ? Utils.getDateAddDays(endDate, -6)
+    : chartScaleGroup.value === '月'
+      ? Utils.getStartOfDate(new Date(endDate.getFullYear(), endDate.getMonth() - 6, 1))
+      : Utils.getStartOfDate(new Date(endDate.getFullYear() - 6, 0, 1));
+
+  // 初始化資料
+  const keys: string[] = [];
+  const keyDateMap: { [key: string]: Date } = {};
+  const keyFunc = chartScaleGroup.value === '日'
+    ? Utils.yyyyMMddTextFilter
+    : chartScaleGroup.value === '月'
+      ? Utils.yyyyMMTextFilter : Utils.yyyyTextFilter;
+  const atMomentBalanceDateFunc = chartScaleGroup.value === '日'
+    ? Utils.getEndOfDate
+    : chartScaleGroup.value === '月'
+      ? Utils.getEndDateOfMonth : Utils.getEndDateOfYear;
+  const datas: { [key: string]: { [key: string]: number | null } } = {};
+  for (let iDate = new Date(startDate); iDate <= endDate; iDate.setDate(iDate.getDate() + 1)) {
+    const key = keyFunc(iDate);
+    if (keys.includes(key)) continue;
+    keys.push(key)
+    keyDateMap[key] = atMomentBalanceDateFunc(iDate); // 後續計算AtMomentBalance用
+    datas[key] = {
+      balance: 0,
+      expense: 0,
+      revenue: 0
+    };
+  }
+
+  // 計算資料
+  const rateFunc = (accountCurrency: string) => {
+    return Utils.getRate(appDataBundle.value.cacheRateMap, accountCurrency, userCurrency.value)
+  }
+  for (const account of appDataBundle.value.accounts) {
+    if (!account.toBeCounted) continue;
+    const txnDetailBalanceList = account.getTxnDetailBalanceList(locale.value, startDate, endDate);
+    for (const txnDetailBalance of txnDetailBalanceList) {
+      const key = keyFunc(txnDetailBalance.datetime);
+      datas[key].expense = (datas[key].expense ?? 0) + txnDetailBalance.expense * rateFunc(account.currency);
+      datas[key].revenue = (datas[key].revenue ?? 0) + txnDetailBalance.revenue * rateFunc(account.currency);
+    }
+  }
+
+  // 填充資料
+  for (const key of keys) {
+    for (const account of appDataBundle.value.accounts) {
+      if (!account.toBeCounted) continue;
+      datas[key].balance = (datas[key].balance ?? 0) + account.getAtMomentBalance(keyDateMap[key]) * rateFunc(account.currency);
+    }
+  }
+
+  // 回傳資料
+  const labelFilterFunc = chartScaleGroup.value === '日'
+    ? Utils.MMddTextFilter
+    : chartScaleGroup.value === '月'
+      ? Utils.MMTextFilter : Utils.yyyyTextFilter;
+  return {
+    labels: keys.map((key) => labelFilterFunc(keyDateMap[key])),
+    datas: {
+      balance: keys.map((key) => datas[key].balance as number),
+      expense: keys.map((key) => datas[key].expense as number),
+      revenue: keys.map((key) => datas[key].revenue as number),
+    }
+  };
+});
+
+// 較上一日/月/年的差異
+const withLastDelta: ComputedRef<number> = computed(() => {
+  const length = allAccountBalanceFlowChartData.value.datas.balance.length;
+  const lastBalance = allAccountBalanceFlowChartData.value.datas.balance[length - 1];
+  const lastSecondBalance = allAccountBalanceFlowChartData.value.datas.balance[length - 2];
+  return lastBalance - lastSecondBalance;
+});
+
 // -------------------- Text Formatter --------------------
 const accountGroupTextFilter: (value: string) => string = (value: string) => {
   return Utils.accountGroupTextFilter(accountGroupItems.value, value);
+};
+const chartScaleGroupTextFilter: (value: string) => string = (value: string) => {
+  return chartScaleGroupItems.value.find((item) => item.value === value)?.text ?? "";
 };
 </script>
 
@@ -291,5 +427,19 @@ const accountGroupTextFilter: (value: string) => string = (value: string) => {
 .list-view {
   height: calc(100dvh - 150px);
   overflow-y: auto;
+}
+
+@each $mode, $colors in $color-theme {
+  .#{$mode}-mode {
+    .chart-view-area {
+        padding: 0.5rem !important;
+        border-radius: 1rem;
+        background-color: map-get($colors, bg-tertiary) !important;
+
+      .chart-view {
+        padding: 0 0.5rem 0 0.5rem !important;
+      }
+    }
+  }
 }
 </style>

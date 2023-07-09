@@ -67,7 +67,7 @@ const offsetPadding: ComputedRef<number> = computed(() => {
       align-items: center;
       border-radius: 1.25rem;
       padding: 0.25rem;
-      background-color: map-get($colors, bg-secondary) !important;
+      background-color: map-get($colors, bg-secondary);
 
       .common-sliding-segmented-control-item {
         height: 27px;
