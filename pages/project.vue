@@ -60,8 +60,8 @@
       <EditableProjectSlot :project="currentProject" />
     </EditableModal>
 
-    <!-- ViewPanelTxnDetailBalanceModal -->
-    <ViewPanelTxnDetailBalanceModal
+    <!-- ViewPanelRangedTxnInfoModal -->
+    <ViewPanelRangedTxnInfoModal
       v-if="showViewPanelProjectModal"
       :ranged-txn-info-interface="currentProject"
       :on-edit="!!currentProject.id ? openEditProjectModal : undefined"
@@ -82,22 +82,32 @@ import draggable from "vuedraggable";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useApiPost } = useApi();
+const { useApiPost, useExRate } = useApi();
 const { useFirebaseUser, useAppDataBundle } = useStates();
 const firebaseUser = useFirebaseUser();
 const appDataBundle = useAppDataBundle();
 
+import AppDataBundle from "~/models/db/app_data_bundle";
 import HeaderIcon from "~/models/header_icon";
 import Project from "~/models/db/project";
 import GroupItem from "~/models/group_item";
-import TxnDetailBalance from "~/models/db/txn_detail_balance";
 
-const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
+// -------------------- 頁面全域 --------------------
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const onShowConfirmToDoModal = inject<
   (title: string, confirmAction: () => void) => void
 >("onShowConfirmToDoModal");
+
+const doGetAllData = async () => {
+  showLoadingModal!.value = true;
+  await appDataBundle.value.getAllDataFromDb(
+    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
+    useExRate(),
+    t
+  );
+  showLoadingModal!.value = false;
+};
 
 // -------------------- 拖動排序 --------------------
 const doMoveProjectOrder = async (event: any) => {
@@ -132,12 +142,11 @@ const openViewPanelProjectModal = (project: Project) => {
   showViewPanelProjectModal.value = true;
 };
 const onTxnChange = async () => {
-  doGetAllData!(() => {
-    const project: Project | undefined = currentProject.id ? appDataBundle.value.projectMap[currentProject.id] : undefined;
-    if (project) {
-      currentProject.cloneFrom(project);
-    }
-  });
+  await doGetAllData();
+  const project: Project | undefined = currentProject.id ? appDataBundle.value.projectMap[currentProject.id] : undefined;
+  if (project) {
+    currentProject.cloneFrom(project);
+  }
 };
 
 // -------------------- 建立/編輯專案 --------------------
@@ -159,10 +168,10 @@ const doSubmitProject = async () => {
     project: currentProject.putUid(firebaseUser.value?.uid).toJson(),
   });
   // 重新取得所有資料
-  doGetAllData!();
   showLoadingModal!.value = false;
   showViewPanelProjectModal.value = false;
   showEditiableProjectModal.value = false;
+  doGetAllData();
 };
 
 // -------------------- 確認刪除專案視窗 --------------------
@@ -173,10 +182,10 @@ const doDeleteProject = async () => {
     project: currentProject.putUid(firebaseUser.value?.uid).toJson(),
   });
   // 重新取得所有資料
-  doGetAllData!();
   showLoadingModal!.value = false;
   showViewPanelProjectModal.value = false;
   showEditiableProjectModal.value = false;
+  doGetAllData();
 };
 const onConfirmDeleteProject: () => void = () => {
   onShowConfirmToDoModal?.(
@@ -193,7 +202,7 @@ const headerButtonList: HeaderIcon[] = [
   },
   {
     icon: ["fas", "arrows-rotate"],
-    onClick: doGetAllData!,
+    onClick: doGetAllData,
   },
 ];
 

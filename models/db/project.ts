@@ -1,5 +1,6 @@
 import { ComposerTranslation } from "vue-i18n";
 import Utils from "~/models/utils";
+import ChartDataInterface from "~/models/chart_data_interface";
 import RangedTxnInfoInterface from "~/models/db/ranged_txn_info_interface";
 import ProjectInfoInterface from "~/models/db/project_info_interface";
 import TxnDetailBalance from "~/models/db/txn_detail_balance";
@@ -281,7 +282,7 @@ export default class Project implements RangedTxnInfoInterface {
   /**
    * @implements {RangedTxnInfoInterface}
    */
-  getTxnDetailsByDate: (locale: string, start?: Date, end?: Date) => TxnDetailBalance[] = (locale, start, end) => {
+  getTxnDetailBalanceList: (locale: string, start?: Date, end?: Date) => TxnDetailBalance[] = (locale, start, end) => {
     // 依照日期倒序排序
     const txnDetails = [...this.txnDetails].sort((a, b) =>
       Utils.isBefore(a.txnHeader?.datetime, b.txnHeader?.datetime) ? 1 : -1
@@ -291,9 +292,6 @@ export default class Project implements RangedTxnInfoInterface {
     const cashFlow = this.getCashFlow();
     // 若有傳入日期，則依照日期篩選
     let result: TxnDetailBalance[] = [];
-    let prevTxnDetail: TxnDetail | null = null;
-    let prevPeriodKey: string = '';
-    let prevBalance: number = 0;
     for (const txnDetail of txnDetails) {
       // 排除超過日期的資料
       if (end && Utils.isAfter(txnDetail.txnHeader?.datetime, end)) {
@@ -304,46 +302,100 @@ export default class Project implements RangedTxnInfoInterface {
 
       // 計算餘額
       const meta: ProjectInfoInterface = this.getProjectInfoWithCashFlow(cashFlow, txnDetail.txnHeader?.datetime);
-      let balance = prevBalance;
-      if (prevTxnDetail === null || prevPeriodKey === '' || meta.periodKey !== prevPeriodKey) {
-        // 若前一筆資料不存在，或是前一筆資料的週期與當前資料的週期不同，則直接取得當前資料的餘額
-        // 表示當前資料為該週期的第一筆資料（但資料是倒敘排序，所以代表是該週期的最後一筆記帳記完之後的餘額）
-        balance = meta.balance;
-      } else if (prevTxnDetail.toBeCounted) {
-        // 單純餘額加總，不管轉出轉入
-        if (prevTxnDetail.inAccount !== null) {
-          const amount = this._getAmountByExRate(
-            tempRateMap, 
-            prevTxnDetail.amount, 
-            prevTxnDetail.exRateIn, 
-            prevTxnDetail.inAccount.currency
-          );
-          balance -= amount; // 因為是倒序，所以in要減
-        }
-        if (prevTxnDetail.outAccount !== null) {
-          const amount = this._getAmountByExRate(
-            tempRateMap, 
-            prevTxnDetail.amount, 
-            prevTxnDetail.exRateOut, 
-            prevTxnDetail.outAccount.currency)
-          ;
-          balance += amount; // 因為是倒序，所以out要加
+      let balance = meta.balance;
+      let revenue = 0;
+      let expense = 0;
+      let transferIn = 0;
+      let transferOut = 0;
+      if (txnDetail?.toBeCounted) {
+        // 計算紀錄匯率金額
+        const inAmount = txnDetail.inAccount !== null
+            ? this._getAmountByExRate(tempRateMap, txnDetail.amount, txnDetail.exRateIn, txnDetail.inAccount.currency)
+            : 0;
+        const outAmount = txnDetail.outAccount !== null
+            ? this._getAmountByExRate(tempRateMap, txnDetail.amount, txnDetail.exRateOut, txnDetail.outAccount.currency)
+            : 0;
+        // 計算各類型金額
+        if (txnDetail.inAccount !== null && txnDetail.outAccount !== null) {
+          transferIn += inAmount;
+          transferOut += outAmount;
+        } else if (txnDetail.inAccount !== null) {
+          revenue += inAmount;
+        } else if (txnDetail.outAccount !== null) {
+          expense += outAmount;
         }
       }
-      // 紀錄前一筆資料
-      prevTxnDetail = txnDetail;
-      prevPeriodKey = meta.periodKey;
-      prevBalance = balance;
+
       // 加入結果
       const txnDetailBalance: TxnDetailBalance = {
-        txnDetails: [txnDetail],
+        txnDetail: txnDetail,
+        datetime: txnDetail.txnHeader?.datetime!,
         balance: balance,
-        currencyWithBalance: Utils.currencyWithAmountTextFilter(this.currency, balance),
+        revenue: revenue,
+        expense: expense,
+        transferIn: transferIn,
+        transferOut: transferOut,
+        currencySymbol: Utils.currencySymbolTextFilter(this.currency),
         dateText: Utils.yyyyMMddEEEEHHmmTextFilter(locale, txnDetail.txnHeader?.datetime)
       };
       result.push(txnDetailBalance);
     }
     return result;
+  }
+
+  /**
+   * @implements {RangedTxnInfoInterface}
+   */
+  getTxnDetailBalanceChartData: (locale: string, start?: Date, end?: Date) => ChartDataInterface = (locale, start, end) => {
+    const keys: string[] = [];
+    const keyDateMap: { [key: string]: Date } = {};
+    const txnDetailBalanceList = this.getTxnDetailBalanceList(locale, start, end);
+
+    // 計算日期範圍
+    const chartEndDate = end ?? txnDetailBalanceList[0]?.datetime ?? new Date();
+    const chartStartDate = start ?? txnDetailBalanceList[txnDetailBalanceList.length - 1]?.datetime ?? chartEndDate;
+
+    // 初始化資料
+    const keyFilterFunc = (this.periodic.type === '每年') ? Utils.yyyyMMTextFilter : Utils.yyyyMMddTextFilter;
+    const datas: { [key: string]: { [key: string]: number | null } } = {};
+    for (let iDate = new Date(chartStartDate); iDate <= chartEndDate; iDate.setDate(iDate.getDate() + 1)) {
+      const key = keyFilterFunc(iDate);
+      if (keys.includes(key)) continue;
+      keys.push(key)
+      keyDateMap[key] = new Date(iDate);
+      datas[key] = {
+        balance: null,
+        expense: 0,
+        revenue: 0
+      };
+    }
+
+    // 計算資料
+    for (const txnDetailBalance of txnDetailBalanceList) {
+      const key = keyFilterFunc(txnDetailBalance.datetime);
+      if (!datas[key].balance) datas[key].balance = txnDetailBalance.balance;
+      datas[key].expense = (datas[key].expense ?? 0) + txnDetailBalance.expense;
+      datas[key].revenue = (datas[key].revenue ?? 0) + txnDetailBalance.revenue;
+    }
+
+    // 填充資料
+    const cashFlow = this.getCashFlow();
+    for (const key of keys) {
+      if (!datas[key].balance) {
+        const meta = this.getProjectInfoWithCashFlow(cashFlow, keyDateMap[key]);
+        datas[key].balance = meta.balance;
+      }
+    }
+
+    const labelFilterFunc = (this.periodic.type === '每年') ? Utils.yyyyMMTextFilter : Utils.MMddTextFilter;
+    return {
+      labels: keys.map((key) => labelFilterFunc(keyDateMap[key])),
+      datas: {
+        balance: keys.map((key) => datas[key].balance as number),
+        expense: keys.map((key) => datas[key].expense as number),
+        revenue: keys.map((key) => datas[key].revenue as number),
+      }
+    }
   }
 
   // -------------------- Model基本方法 --------------------

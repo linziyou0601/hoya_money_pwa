@@ -1,6 +1,6 @@
 <template>
   <div class="input-group">
-    <div v-if="tag" id="tag" class="col-auto">
+    <div v-if="tag" id="tag" class="col-auto" :class="onTagClick ? 'cursor-pointer' : ''">
       <div :class="tagStyle" @click="() => onTagClick?.() ?? {}">{{ tag }}</div>
     </div>
     <div class="col">

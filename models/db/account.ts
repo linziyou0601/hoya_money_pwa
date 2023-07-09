@@ -1,5 +1,6 @@
 import { ComposerTranslation } from "vue-i18n";
 import Utils from "~/models/utils";
+import ChartDataInterface from "~/models/chart_data_interface";
 import RangedTxnInfoInterface from "~/models/db/ranged_txn_info_interface";
 import TxnDetailBalance from "~/models/db/txn_detail_balance";
 import TxnDetail from "~/models/db/txn_detail";
@@ -116,14 +117,13 @@ export default class Account implements RangedTxnInfoInterface {
   /**
    * @implements {RangedTxnInfoInterface}
    */
-  getTxnDetailsByDate: (locale: string, start?: Date, end?: Date) => TxnDetailBalance[] = (locale, start, end) => {
+  getTxnDetailBalanceList: (locale: string, start?: Date, end?: Date) => TxnDetailBalance[] = (locale, start, end) => {
       // 依照日期倒序排序
       const txnDetails = [...this.txnOutDetails, ...this.txnInDetails].sort((a, b) =>
         Utils.isBefore(a.txnHeader?.datetime, b.txnHeader?.datetime) ? 1 : -1
       );
       // 若有傳入日期，則依照日期篩選
       let result: TxnDetailBalance[] = [];
-      let prevTxnDetail: TxnDetail | null = null;
       let balance: number = this.getAtMomentBalance(end);
       for (const txnDetail of txnDetails) {  
         // 排除超過日期的資料
@@ -134,29 +134,98 @@ export default class Account implements RangedTxnInfoInterface {
         }
 
         // 計算餘額
-        if (prevTxnDetail && prevTxnDetail && prevTxnDetail.toBeCounted) {
-          // 單純餘額加總，不管轉出轉入
-          if (prevTxnDetail.in_account_id === this.id) {
-            const amount = prevTxnDetail.amount * prevTxnDetail.exRateIn; // exRate[txnD->account]
-            balance -= amount; // 因為是倒序，所以in要減
-          }
-          if (prevTxnDetail.out_account_id === this.id) {
-            const amount = prevTxnDetail.amount * prevTxnDetail.exRateOut; // exRate[txnD->account]
-            balance += amount; // 因為是倒序，所以out要加
+        let revenue = 0;
+        let expense = 0;
+        let transferIn = 0;
+        let transferOut = 0;
+        if (txnDetail?.toBeCounted) {
+          // 計算紀錄匯率金額
+          const inAmount = txnDetail.in_account_id === this.id
+              ? txnDetail.amount * txnDetail.exRateIn // exRate[txnD->account]
+              : 0;
+          const outAmount = txnDetail.out_account_id === this.id
+              ? txnDetail.amount * txnDetail.exRateOut // exRate[txnD->account]
+              : 0;
+          // 計算各類型金額
+          if (txnDetail.inAccount !== null && txnDetail.outAccount !== null) {
+            transferIn += inAmount;
+            transferOut += outAmount;
+          } else if (txnDetail.inAccount !== null) {
+            revenue += inAmount;
+          } else if (txnDetail.outAccount !== null) {
+            expense += outAmount;
           }
         }
-        // 紀錄前一筆資料
-        prevTxnDetail = txnDetail;
+
         // 加入結果
         const txnDetailBalance: TxnDetailBalance = {
-          txnDetails: [txnDetail],
+          txnDetail: txnDetail,
+          datetime: txnDetail.txnHeader?.datetime!,
           balance: balance,
-          currencyWithBalance: Utils.currencyWithAmountTextFilter(this.currency, balance),
+          revenue: revenue,
+          expense: expense,
+          transferIn: transferIn,
+          transferOut: transferOut,
+          currencySymbol: Utils.currencySymbolTextFilter(this.currency),
           dateText: Utils.yyyyMMddEEEEHHmmTextFilter(locale, txnDetail.txnHeader?.datetime)
         };
         result.push(txnDetailBalance);
+
+        // 計算給下一筆資料用的餘額
+        balance = balance - revenue + expense - transferIn + transferOut;
       }
       return result;
+  }
+
+  /**
+   * @implements {RangedTxnInfoInterface}
+   */
+  getTxnDetailBalanceChartData: (locale: string, start?: Date, end?: Date) => ChartDataInterface = (locale, start, end) => {
+    const keys = [];
+    const keyDateMap: { [key: string]: Date } = {};
+    const txnDetailBalanceList = this.getTxnDetailBalanceList(locale, start, end);
+
+    // 計算日期範圍
+    const chartEndDate = end ?? txnDetailBalanceList[0]?.datetime ?? new Date();
+    const chartStartDate = start ?? txnDetailBalanceList[txnDetailBalanceList.length - 1]?.datetime ?? chartEndDate;
+
+    // 初始化資料
+    const datas: { [key: string]: { [key: string]: number | null } } = {};
+    for (let iDate = new Date(chartStartDate); iDate <= chartEndDate; iDate.setDate(iDate.getDate() + 1)) {
+      const key = Utils.yyyyMMddTextFilter(iDate);
+      keys.push(key)
+      keyDateMap[key] = new Date(iDate);
+      datas[key] = {
+        balance: null,
+        expense: 0,
+        revenue: 0
+      };
+    }
+
+    // 計算資料
+    for (const txnDetailBalance of txnDetailBalanceList) {
+      const key = Utils.yyyyMMddTextFilter(txnDetailBalance.datetime);
+      if (!datas[key].balance) datas[key].balance = txnDetailBalance.balance;
+      datas[key].expense = (datas[key].expense ?? 0) + txnDetailBalance.expense;
+      datas[key].revenue = (datas[key].revenue ?? 0) + txnDetailBalance.revenue;
+    }
+
+    // 填充資料
+    const getAtMomentBalance = this.getAtMomentBalance(chartEndDate);
+    for (const key of keys) {
+      if (!datas[key].balance) {
+        datas[key].balance = getAtMomentBalance;
+      }
+    }
+
+    return {
+      labels: keys.map((key) => Utils.MMddTextFilter(keyDateMap[key])),
+      datas: {
+        balance: keys.map((key) => datas[key].balance as number),
+        expense: keys.map((key) => datas[key].expense as number),
+        revenue: keys.map((key) => datas[key].revenue as number),
+      }
+    }
   }
 
   // -------------------- Model基本方法 --------------------

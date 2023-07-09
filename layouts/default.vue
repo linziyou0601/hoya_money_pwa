@@ -58,22 +58,21 @@ const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
 // })
 
 // -------------------- 取得所有資料 --------------------
-const doGetAllData = async (callback?: () => void) => {
+const doGetAllData = async () => {
+  showLoadingModal!.value = true;
   await appDataBundle.value.getAllDataFromDb(
     useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
     useExRate(),
     t
   );
-  callback?.();
+  showLoadingModal!.value = false;
 };
 
 // -------------------- 載入全域資料 --------------------
 watch(firebaseUser, async (newValue, oldValue) => {
-  showLoadingModal!.value = true;
   if (newValue !== null) {
     doGetAllData();
   }
-  showLoadingModal!.value = false;
 });
 
 // -------------------- 偏好設定 --------------------
@@ -114,21 +113,24 @@ const onCloseConfirmToDoModal = () => {
 };
 const onShowConfirmToDoModal = (title: string, confirmAction: () => void) => {
   confirmToDoTitle.value = title;
-  confirmToDoModalData.withIcon(["fas", "exclamation-triangle"]).withActions([
-    {
-      text: t("title.cancel"),
-      style: "action-btn-primary",
-      onClick: onCloseConfirmToDoModal,
-    },
-    {
-      text: t("title.confirm"),
-      style: "action-btn-accent",
-      onClick: () => {
-        onCloseConfirmToDoModal();
-        confirmAction();
+  confirmToDoModalData
+    .withTitle(t("title.confirm"))
+    .withIcon(["fas", "exclamation-triangle"])
+    .withActions([
+      {
+        text: t("title.cancel"),
+        style: "action-btn-primary",
+        onClick: onCloseConfirmToDoModal,
       },
-    },
-  ]);
+      {
+        text: t("title.confirm"),
+        style: "action-btn-accent",
+        onClick: () => {
+          onCloseConfirmToDoModal();
+          confirmAction();
+        },
+      },
+    ]);
   showConfirmToDoModal.value = true;
 };
 const onShowQuestionToDoModal = (
@@ -137,29 +139,31 @@ const onShowQuestionToDoModal = (
   yesAction: () => void
 ) => {
   confirmToDoTitle.value = title;
-  confirmToDoModalData.withIcon(["fas", "question-circle"]).withActions([
-    {
-      text: t("title.no"),
-      style: "action-btn-primary",
-      onClick: () => {
-        onCloseConfirmToDoModal();
-        noAction();
+  confirmToDoModalData
+    .withTitle(t("title.confirm"))
+    .withIcon(["fas", "question-circle"])
+    .withActions([
+      {
+        text: t("title.no"),
+        style: "action-btn-primary",
+        onClick: () => {
+          onCloseConfirmToDoModal();
+          noAction();
+        },
       },
-    },
-    {
-      text: t("title.yes"),
-      style: "action-btn-primary",
-      onClick: () => {
-        onCloseConfirmToDoModal();
-        yesAction();
+      {
+        text: t("title.yes"),
+        style: "action-btn-primary",
+        onClick: () => {
+          onCloseConfirmToDoModal();
+          yesAction();
+        },
       },
-    },
-  ]);
+    ]);
   showConfirmToDoModal.value = true;
 };
 
 // -------------------- Provide至子元件 --------------------
-provide("doGetAllData", doGetAllData);
 provide("showLoadingModal", showLoadingModal);
 provide("upsertUserData", async () => {
   useApiPost(UserData.API_UPSERT, {
@@ -320,6 +324,13 @@ body {
     }
 
     // ------------------ Amount Color ------------------
+    * {
+      --amount-blue: #{map-get($colors, fg-amount-blue)};
+      --amount-red: #{map-get($colors, fg-amount-red)};
+      --amount-green: #{map-get($colors, fg-amount-green)};
+      --amount-brown: #{map-get($colors, fg-amount-brown)};
+      --amount-orange: #{map-get($colors, fg-amount-orange)};
+    }
     .text-amount-blue {
       color: map-get($colors, fg-amount-blue) !important;
     }
@@ -334,6 +345,21 @@ body {
     }
     .text-amount-orange {
       color: map-get($colors, fg-amount-orange) !important;
+    }
+    .bg-amount-blue {
+      background-color: map-get($colors, fg-amount-blue) !important;
+    }
+    .bg-amount-red {
+      background-color: map-get($colors, fg-amount-red) !important;
+    }
+    .bg-amount-green {
+      background-color: map-get($colors, fg-amount-green) !important;
+    }
+    .bg-amount-brown {
+      background-color: map-get($colors, fg-amount-brown) !important;
+    }
+    .bg-amount-orange {
+      background-color: map-get($colors, fg-amount-orange) !important;
     }
     .bg-transp-amount-blue {
       background-color: rgba(map-get($colors, fg-amount-blue), 20%) !important;

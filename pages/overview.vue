@@ -93,8 +93,8 @@
       <EditableAccountSlot :account="currentAccount" />
     </EditableModal>
 
-    <!-- ViewPanelTxnDetailBalanceModal -->
-    <ViewPanelTxnDetailBalanceModal
+    <!-- ViewPanelRangedTxnInfoModal -->
+    <ViewPanelRangedTxnInfoModal
       v-if="showViewPanelAccountModal"
       :ranged-txn-info-interface="currentAccount"
       :on-edit="!!currentAccount.id ? openEditAccountModal : undefined"
@@ -127,13 +127,23 @@ import AccountGroupItem from "~/models/account_group_item";
 import CurrencyItem from "~/models/currency_item";
 import ModalData from "~/models/modal_data";
 
-const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
+// -------------------- 頁面全域 --------------------
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
 const upsertUserData = inject<() => void>("upsertUserData");
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const onShowConfirmToDoModal = inject<
   (title: string, confirmAction: () => void) => void
 >("onShowConfirmToDoModal");
+
+const doGetAllData = async () => {
+  showLoadingModal!.value = true;
+  await appDataBundle.value.getAllDataFromDb(
+    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
+    useExRate(),
+    t
+  );
+  showLoadingModal!.value = false;
+};
 
 // -------------------- 帳戶總覽資料 --------------------
 const userCurrency: Ref<string> = ref(appDataBundle.value.userData.currency ?? "TWD");
@@ -207,12 +217,11 @@ const openViewPanelAccountModal = (account: Account) => {
   showViewPanelAccountModal.value = true;
 };
 const onTxnChange = async () => {
-  doGetAllData!(() => {
-    const account: Account | undefined = currentAccount.id ? appDataBundle.value.accountMap[currentAccount.id] : undefined;
-    if (account) {
-      currentAccount.cloneFrom(account);
-    }
-  });
+  await doGetAllData();
+  const account: Account | undefined = currentAccount.id ? appDataBundle.value.accountMap[currentAccount.id] : undefined;
+  if (account) {
+    currentAccount.cloneFrom(account);
+  }
 };
 
 // -------------------- 建立/編輯帳戶 --------------------
@@ -234,10 +243,10 @@ const doSubmitAccount = async () => {
     account: currentAccount.putUid(firebaseUser.value?.uid).toJson(),
   });
   // 重新取得所有資料
-  doGetAllData!();
   showLoadingModal!.value = false;
   showViewPanelAccountModal.value = false;
   showEditiableAccountModal.value = false;
+  doGetAllData();
 };
 
 // -------------------- 確認刪除帳戶視窗 --------------------
@@ -248,10 +257,10 @@ const doDeleteAccount = async () => {
     account: currentAccount.putUid(firebaseUser.value?.uid).toJson(),
   });
   // 重新取得所有資料
-  doGetAllData!();
   showLoadingModal!.value = false;
   showViewPanelAccountModal.value = false;
   showEditiableAccountModal.value = false;
+  doGetAllData();
 };
 const onConfirmDeleteAccount: () => void = () => {
   onShowConfirmToDoModal?.(
@@ -268,7 +277,7 @@ const headerButtonList: HeaderIcon[] = [
   },
   {
     icon: ["fas", "arrows-rotate"],
-    onClick: doGetAllData!,
+    onClick: doGetAllData,
   },
 ];
 

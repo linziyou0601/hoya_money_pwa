@@ -151,6 +151,14 @@ export default {
             currency: "主要貨幣 ({currency})",
             language: "語言 ({language})",
             theme: "主題 ({theme})",
+        },
+        chart: {
+            balance: "餘額",
+            expense: "支出",
+            revenue: "收入",
+            transfer: "轉移",
+            transferIn: "轉入",
+            transferOut: "轉出",
         }
     },
     segmented_option: {

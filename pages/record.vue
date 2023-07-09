@@ -158,15 +158,16 @@ import type { UseSwipeDirection } from "@vueuse/core";
 
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
-const { useApiPost } = useApi();
+const { useApiPost, useExRate } = useApi();
 const { useFirebaseUser, useAppDataBundle } = useStates();
 const firebaseUser = useFirebaseUser();
 const appDataBundle = useAppDataBundle();
 
+import AppDataBundle from "~/models/db/app_data_bundle";
 import HeaderIcon from "~/models/header_icon";
 import TxnHeader from "~/models/db/txn_header";
 
-const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
+// -------------------- 頁面全域 --------------------
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const onShowQuestionToDoModal = inject<
@@ -174,6 +175,15 @@ const onShowQuestionToDoModal = inject<
 >("onShowQuestionToDoModal");
 
 const forceUpdate = ref(0);
+const doGetAllData = async () => {
+  showLoadingModal!.value = true;
+  await appDataBundle.value.getAllDataFromDb(
+    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
+    useExRate(),
+    t
+  );
+  showLoadingModal!.value = false;
+};
 
 // -------------------- 日曆所需資料 --------------------
 const biWeek = ref(true);
@@ -300,9 +310,9 @@ const doSubmitInsertTxn = async () => {
     upsertPeriodic: false,
   });
   // 重新取得所有資料
-  doGetAllData!();
   showLoadingModal!.value = false;
   showEditiableTxnModal.value = false;
+  doGetAllData();
 };
 
 // -------------------- 實現記帳紀錄 --------------------
@@ -324,7 +334,7 @@ const onConfirmRealizeTxn: () => void = () => {
 const headerButtonList: HeaderIcon[] = [
   {
     icon: ["fas", "arrows-rotate"],
-    onClick: doGetAllData!,
+    onClick: doGetAllData,
   },
 ];
 </script>

@@ -390,7 +390,7 @@ const toBeBudgetedItems: ChoiceItem[] = JsonDataBundle.toBeBudgetedList.map(
 
 // -------------------- Choose Category Area --------------------
 const showCategoryArea = ref(false);
-const categoryGroup: Ref<string> = ref("支出");
+const categoryGroup: Ref<string> = ref(currentTxnDetail.value.category?.group ?? "支出");
 const onCategoryGroupChanged: (val: string) => void = (val) => {
   // 設定群組並清空類別
   categoryGroup.value = val;

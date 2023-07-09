@@ -40,6 +40,12 @@ const metricPrefixFilter: (value: number) => string = (value) => {
     if (exp <= 3) return thousandTextFilter(value / Math.pow(1000, exp)) + prefixes[exp];
     else return thousandTextFilter(value / 1000000000000) + 'T';
 };
+const getChartNumBase: (num: number) => number = (num) => {
+    return Math.pow(10, (Math.round(Math.abs(num)).toString().length - 1));
+}
+const currencySymbolTextFilter: (currency: string) => string = (currency) => {
+    return JsonDataBundle.currencyItemMap[currency]?.symbol_native ?? "";
+}
 const currencyWithAmountTextFilter: (currency: string, value: number | string) => string = (currency, value) => {
     return `${JsonDataBundle.currencyItemMap[currency]?.symbol_native} ${thousandTextFilter(value)}`
 }
@@ -70,6 +76,18 @@ const yyyyMMddTextFilter: (date?: Date | null) => string = (date) => {
     const MM = (dateObj.getMonth() + 1).toString().padStart(2, "0");
     const dd = dateObj.getDate().toString().padStart(2, "0");
     return `${yyyy}/${MM}/${dd}`;
+};
+const yyyyMMTextFilter: (date?: Date | null) => string = (date) => {
+    const dateObj = date ?? new Date();
+    const yyyy = dateObj.getFullYear().toString().padStart(4, "0");
+    const MM = (dateObj.getMonth() + 1).toString().padStart(2, "0");
+    return `${yyyy}/${MM}`;
+};
+const MMddTextFilter: (date?: Date | null) => string = (date) => {
+    const dateObj = date ?? new Date();
+    const MM = (dateObj.getMonth() + 1).toString().padStart(2, "0");
+    const dd = dateObj.getDate().toString().padStart(2, "0");
+    return `${MM}/${dd}`;
 };
 const HHmmssTextFilter: (date?: Date | null) => string = (date) => {
     const dateObj = date ?? new Date();
@@ -211,11 +229,15 @@ export default {
     currencyTextFilter,
     thousandTextFilter,
     metricPrefixFilter,
+    getChartNumBase,
+    currencySymbolTextFilter,
     currencyWithAmountTextFilter,
     percentageTextFilter,
     yyyyMMddEEEETextFilter,
     yyyyMMddEEEEHHmmTextFilter,
     yyyyMMddTextFilter,
+    yyyyMMTextFilter,
+    MMddTextFilter,
     HHmmssTextFilter,
     periodKeyTextFilter,
     // Style

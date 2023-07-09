@@ -151,6 +151,14 @@ export default {
             currency: "Main Currency ({currency})",
             language: "Language ({language})",
             theme: "Theme ({theme})",
+        },
+        chart: {
+            balance: "Balance",
+            expense: "Expense",
+            revenue: "Revenue",
+            transfer: "Transfer",
+            transferIn: "Trans.In",
+            transferOut: "Trans.Out",
         }
     },
     segmented_option: {

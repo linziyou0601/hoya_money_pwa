@@ -10,40 +10,35 @@ export default function () {
         data: [],
     }
 
-    const handleResult: (data: any, error: any) => any = (data, error) => {
-        if (!error.value) {
-            const apiData = data.value as ApiData;
-            if (apiData.code === 200) {
+    const useApiPost: (url: string, payload: any) => Promise<any> = async (url, payload) => {
+        try {
+            const data = await $fetch(`${config.public.API_BASE}${url}`, {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${await firebaseUser.value?.getIdToken()}`,
+                },
+                body: {
+                    ...payload,
+                    user_id: firebaseUser.value?.uid
+                },
+            }) as ApiData;
+            if (data.code === 200) {
                 return {
                     message: null,
-                    data: apiData.data,
+                    data: data.data,
                 };
             } else {
-                console.log(apiData.message)
+                console.log(data.message)
                 return {
-                    message: apiData.message,
+                    message: data.message,
                 }
             }
-        } else {
-            console.log(error.value.message)
+        } catch (error) {
+            console.log(error)
             return {
-                message: error.value.message,
+                message: error,
             }
         }
-    }
-
-    const useApiPost: (url: string, payload: any) => Promise<any> = async (url, payload) => {
-        const { data, error } = await useFetch(`${config.public.API_BASE}${url}`, {
-            method: "POST",
-            headers: {
-                Authorization: `Bearer ${await firebaseUser.value?.getIdToken()}`,
-            },
-            body: {
-                ...payload,
-                user_id: firebaseUser.value?.uid
-            }
-        });
-        return handleResult(data, error)
     }
 
     const useExRate: () => Promise<number> = async () => {

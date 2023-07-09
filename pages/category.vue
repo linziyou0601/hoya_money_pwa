@@ -95,7 +95,7 @@ import ChoiceItem from "~/models/choice_item";
 import GroupItem from "~/models/group_item";
 import DefaultCategoryItem from "~/models/default_category_item";
 
-const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
+// -------------------- 頁面全域 --------------------
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const onShowConfirmToDoModal = inject<
@@ -104,6 +104,16 @@ const onShowConfirmToDoModal = inject<
 const onShowQuestionToDoModal = inject<
   (title: string, noAction: () => void, yesAction: () => void) => void
 >("onShowQuestionToDoModal");
+
+const doGetAllData = async () => {
+  showLoadingModal!.value = true;
+  await appDataBundle.value.getAllDataFromDb(
+    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
+    useExRate(),
+    t
+  );
+  showLoadingModal!.value = false;
+};
 
 // -------------------- 拖動排序 --------------------
 const doMoveCategoryOrder = async (event: any) => {
@@ -168,9 +178,9 @@ const doSubmitCategory = async () => {
     ),
   });
   // 重新取得所有資料
-  doGetAllData!();
   showLoadingModal!.value = false;
   showEditiableCategoryModal.value = false;
+  doGetAllData();
 };
 
 // -------------------- 確認刪除帳戶視窗 --------------------
@@ -181,9 +191,9 @@ const doDeleteCategory = async () => {
     category: currentCategory.putUid(firebaseUser.value?.uid).toJson(),
   });
   // 重新取得所有資料
-  doGetAllData!();
   showLoadingModal!.value = false;
   showEditiableCategoryModal.value = false;
+  doGetAllData();
 };
 const onConfirmDeleteCategory: () => void = () => {
   onShowConfirmToDoModal?.(
@@ -201,9 +211,9 @@ const doMergeCategory: (from: string, to: string) => void = async (from, to) => 
     toId: to,
   });
   // 重新取得所有資料
-  doGetAllData!();
   showLoadingModal!.value = false;
   showChooseModal.value = false;
+  doGetAllData();
 };
 const onConfirmMergeCategory: (from: string, to: string) => void = (from, to) => {
   onShowConfirmToDoModal?.(
@@ -253,8 +263,8 @@ const doConfirmImportCategory = async () => {
     categories: defaultCategories.map((item) => item.toJsonWithChildren()),
   });
   // 重新取得所有資料
-  doGetAllData!();
   showLoadingModal!.value = false;
+  doGetAllData();
 };
 const onConfirmImportCategory: () => void = () => {
   onShowQuestionToDoModal?.(
@@ -281,7 +291,7 @@ const headerButtonList: HeaderIcon[] = [
   },
   {
     icon: ["fas", "arrows-rotate"],
-    onClick: doGetAllData!,
+    onClick: doGetAllData,
   },
 ];
 

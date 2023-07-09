@@ -356,6 +356,7 @@ const modalData = reactive(
       border-radius: 1rem;
       background-color: map-get($colors, bg-tertiary) !important;
       color: map-get($colors, fg-gray) !important;
+      cursor: pointer;
 
       padding: 0.25rem 0.5rem;
       margin: 0 0.25rem;
