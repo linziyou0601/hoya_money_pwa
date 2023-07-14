@@ -151,6 +151,8 @@ export default {
             currency: "主要货币 ({currency})",
             language: "语言 ({language})",
             theme: "主题 ({theme})",
+            data: "资料",
+            import_from_v1: "导入V1版资料",
         },
         chart: {
             balance: "余额",

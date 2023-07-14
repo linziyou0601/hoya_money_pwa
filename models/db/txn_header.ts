@@ -364,6 +364,7 @@ export default class TxnHeader implements TxnInfoInterface {
       txnDetails: [...this.txnDetails.map((item) => item.toJson())],
     }
     json._id = undefined;
+    json.periodic_id = undefined;
     json.txnDetails.forEach((item: any) => {
       item._id = undefined;
       item.txn_header_id = undefined;

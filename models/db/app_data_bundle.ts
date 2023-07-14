@@ -17,6 +17,7 @@ interface GroupedAccounts {
 
 export default class AppDataBundle {
     static API_GET_ALL_DATA = '/user/get_all_data';
+    static API_IMPORT_DATA = '/user/import_data';
 
     userData: UserData = reactive(new UserData());
     accounts: Account[] = reactive([]);
@@ -50,24 +51,29 @@ export default class AppDataBundle {
     /* -------------------- All -------------------- */
     getAllDataFromDb: (dataPromise: Promise<any>, exRatePromise: Promise<any>, t?: ComposerTranslation) => Promise<void> 
             = async (dataPromise, exRatePromise, t) => {
+        console.log('getData Start, now: ', new Date());
         const result = await dataPromise;
+        console.log('getData End, now: ', new Date());
         const exRate = await exRatePromise;
         if (!result.message) {
-            console.log(result.data);
-            console.log(exRate);
+            console.log('putExRateData, now: ', new Date());
             this.putExRateData(exRate);
+            console.log('putAllDataFromDb, now: ', new Date());
             this.putAllDataFromDb(result.data, t);
+            console.log('calculateTempData, now: ', new Date());
             this.calculateTempData();
+            console.log('All End, now: ', new Date());
         }
     }
 
     putAllDataFromDb: (json: any, t?: ComposerTranslation) => void = (json, t) => {
+        // 建立資料物件
         this.putUserDataFromDb(json.user);
         this.putAccountFromDb(json.accounts);
         this.putCategoryFromDb(json.categories);
         this.putProjectFromDb(json.projects);
-        this.putTxnHeaderFromDb(json.txnHeaders);
         this.putPeriodicFromDb(json.periodics);
+        this.putTxnHeaderFromDb(json.txnHeaders, json.txnDetails);
 
         // 重新計算類別預算
         const expenseCategories = this.getGroupedCategories()['支出'];
@@ -75,38 +81,6 @@ export default class AppDataBundle {
             item.initCategoryBudgets(expenseCategories)
             item.setCacheRateMap(this.cacheRateMap);
         });
-
-        // 清空temp map
-        for (let key in this.accountMap) {
-            delete this.accountMap[key];
-        }
-        for (let key in this.categoryMap) {
-            delete this.categoryMap[key];
-        }
-        for (let key in this.subCategoryMap) {
-            delete this.subCategoryMap[key];
-        }
-        for (let key in this.projectMap) {
-            delete this.projectMap[key];
-        }
-        for (let key in this.periodicMap) {
-            delete this.periodicMap[key];
-        }
-        for (let key in this.txnHeaderMap) {
-            delete this.txnHeaderMap[key];
-        }
-        this.txnDetails.length = 0;
-
-        // 建立temp map
-        this.accounts.forEach((item) => this.accountMap[item.id!] = item);
-        this.categories.forEach((item) => this.categoryMap[item.id!] = item);
-        this.categories.forEach((item) => {
-            item.subCategories.forEach((subItem) => this.subCategoryMap[subItem.id!] = subItem);
-        });
-        this.projects.forEach((item) => this.projectMap[item.id!] = item);
-        this.periodics.forEach((item) => this.periodicMap[item.id!] = item);
-        this.txnHeaders.forEach((item) => this.txnHeaderMap[item.id!] = item);
-        this.txnHeaders.forEach((item) => this.txnDetails.push(...item.txnDetails));
 
         // 將Account、Category、SubCategory、Project放入TxnDetails
         this.txnHeaders.forEach((item) => {
@@ -158,10 +132,19 @@ export default class AppDataBundle {
     }
 
     /* -------------------- Account -------------------- */
-    putAccountFromDb: (json: any) => void = (json) => {
-        if (json === undefined || json.length === 0) return;
+    putAccountFromDb: (accountJson: any) => void = (accountJson) => {
+        // 清空temp map
+        for (let key in this.accountMap) {
+            delete this.accountMap[key];
+        }
         this.accounts.length = 0;
-        this.accounts.push(...json.map((item: any) => Account.fromJson(item)));
+        // 建立物件
+        if (accountJson === undefined || accountJson.length === 0) return;
+        accountJson.forEach((item: any) => {
+            const account = Account.fromJson(item);
+            this.accountMap[account.id!] = account;
+            this.accounts.push(account);
+        });
     }
 
     getGroupedAccounts: (spcDate?: Date) => { [key: string]: GroupedAccounts } = (spcDate) => {
@@ -208,10 +191,25 @@ export default class AppDataBundle {
     }
 
     /* -------------------- Category -------------------- */
-    putCategoryFromDb: (json: any) => void = (json) => {
-        if (json === undefined || json.length === 0) return;
+    putCategoryFromDb: (categoryJson: any) => void = (categoryJson) => {
+        // 清空temp map
+        for (let key in this.categoryMap) {
+            delete this.categoryMap[key];
+        }
+        for (let key in this.subCategoryMap) {
+            delete this.subCategoryMap[key];
+        }
         this.categories.length = 0;
-        this.categories.push(...json.map((item: any) => Category.fromJson(item)));
+        // 建立物件
+        if (categoryJson === undefined || categoryJson.length === 0) return;
+        categoryJson.forEach((item: any) => {
+            const category = Category.fromJson(item);
+            this.categoryMap[category.id!] = category;
+            this.categories.push(category);
+            category.subCategories.forEach((subCategory) => {
+                this.subCategoryMap[subCategory.id!] = subCategory;
+            });
+        });
     }
 
     getGroupedCategories: () => { [key: string]: Category[] } = () => {
@@ -247,10 +245,19 @@ export default class AppDataBundle {
     }
 
     /* -------------------- Project -------------------- */
-    putProjectFromDb: (json: any) => void = (json) => {
-        if (json === undefined || json.length === 0) return;
+    putProjectFromDb: (projectJson: any) => void = (projectJson) => {
+        // 清空temp map
+        for (let key in this.projectMap) {
+            delete this.projectMap[key];
+        }
         this.projects.length = 0;
-        this.projects.push(...json.map((item: any) => Project.fromJson(item)));
+        // 建立物件
+        if (projectJson === undefined || projectJson.length === 0) return;
+        projectJson.forEach((item: any) => {
+            const project = Project.fromJson(item);
+            this.projectMap[project.id!] = project;
+            this.projects.push(project);
+        });
     }
 
     getGroupedProjects: (spcDate?: Date) => { [key: string]: Project[] } = (spcDate) => {
@@ -289,10 +296,21 @@ export default class AppDataBundle {
     }
 
     /* -------------------- TxnRecord -------------------- */
-    putTxnHeaderFromDb: (json: any) => void = (json) => {
-        if (json === undefined || json.length === 0) return;
+    putTxnHeaderFromDb: (txnHJson: any, txnDJson: any) => void = (txnHJson, txnDJson) => {
+        // 清空temp map
+        for (let key in this.txnHeaderMap) {
+            delete this.txnHeaderMap[key];
+        }
         this.txnHeaders.length = 0;
-        this.txnHeaders.push(...json.map((item: any) => TxnHeader.fromJson(item)));
+        this.txnDetails.length = 0;
+        // 建立物件
+        if (txnHJson === undefined || txnHJson.length === 0) return;
+        txnHJson.forEach((item: any) => {
+            const txnHeader = TxnHeader.fromJson(item);
+            this.txnHeaderMap[txnHeader.id!] = txnHeader;
+            this.txnHeaders.push(txnHeader);
+            this.txnDetails.push(...txnHeader.txnDetails);
+        });
     }
 
     getCommentSuggestions: (keyword: string) => string[] = (keyword) => {
@@ -306,10 +324,19 @@ export default class AppDataBundle {
     }
 
     /* -------------------- TxnRecord -------------------- */
-    putPeriodicFromDb: (json: any) => void = (json) => {
-        if (json === undefined || json.length === 0) return;
+    putPeriodicFromDb: (periodicJson: any) => void = (periodicJson) => {
+        // 清空temp map
+        for (let key in this.periodicMap) {
+            delete this.periodicMap[key];
+        }
         this.periodics.length = 0;
-        this.periodics.push(...json.map((item: any) => Periodic.fromJson(item)));
+        // 建立物件
+        if (periodicJson === undefined || periodicJson.length === 0) return;
+        periodicJson.forEach((item: any) => {
+            const periodic = Periodic.fromJson(item);
+            this.periodicMap[periodic.id!] = periodic;
+            this.periodics.push(periodic);
+        });
     }
 
     getUnrealizedTxnHeaders: (spcDate?: Date, t?: ComposerTranslation) => TxnHeader[] = (spcDate, t) => {

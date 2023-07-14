@@ -37,6 +37,9 @@
     <!-- ------------------------------ Modal Area ------------------------------ -->
     <!-- ChooseModal -->
     <ChoiceModal v-if="showChooseModal" :modal-data="choiceModalData" />
+
+    <!-- ------------------------------ File Upload ------------------------------ -->
+    <input ref="importFromV1El" type="file" class="d-none" v-on:change="handleImportFromV1()">
   </div>
 </template>
 
@@ -49,16 +52,35 @@ import JsonDataBundle from "~/models/json_data_bundle";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
+const { useApiPost, useExRate } = useApi();
 const { useAppDataBundle } = useStates();
 const appDataBundle = useAppDataBundle();
 
+import AppDataBundle from "~/models/db/app_data_bundle";
 import ModalData from "~/models/modal_data";
 import ActionItem from "~/models/action_item";
 import CurrencyItem from "~/models/currency_item";
 import LocaleItem from "~/models/locale_item";
 import ChoiceItem from "~/models/choice_item";
 
+// -------------------- 頁面全域 --------------------
+const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
+const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const upsertUserData = inject<() => void>("upsertUserData");
+
+const doGetAllData = async () => {
+  showLoadingModal!.value = true;
+  await appDataBundle.value.getAllDataFromDb(
+    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
+    useExRate(),
+    t
+  );
+  showLoadingModal!.value = false;
+};
+
+
+// -------------------- 頁面元件資料 --------------------
+const importFromV1El = ref();
 
 const localeMap: { [k: string]: string } = JsonDataBundle.localeList.reduce(
   (map: { [key: string]: string }, item: LocaleItem) => {
@@ -78,6 +100,7 @@ const themeMap: ComputedRef<{ [k: string]: string }> = computed(() => {
   );
 });
 
+// -------------------- Setting List --------------------
 const settingItems: ComputedRef<{ [k: string]: ActionItem[] }> = computed(
   () => {
     return {
@@ -116,6 +139,13 @@ const settingItems: ComputedRef<{ [k: string]: ActionItem[] }> = computed(
           onClick: () => openChooseThemeModal(),
         },
       ],
+      "title.setting.data": [
+        {
+          text: t("title.setting.import_from_v1"),
+          style: "text-content fw-700",
+          onClick: () => importFromV1El.value.click(),
+        }
+      ]
     };
   }
 );
@@ -186,6 +216,40 @@ const openChooseThemeModal = () => {
     .withSearches("")
     .withShowSearch(true);
   showChooseModal.value = true;
+};
+
+// -------------------- Import From V1 --------------------
+const handleImportFromV1: () => void = () => {
+  const file = importFromV1El.value.files[0];
+  if (file) {
+    // 讀入資料
+    const reader = new FileReader();
+    reader.readAsText(file, "UTF-8");
+    reader.addEventListener("load", async (event) => {
+        // 轉換成 JSON
+        try {
+          const resultJson = JSON.parse(event?.target?.result as string);
+          // 轉換成新版資料
+          showLoadingModal!.value = true;
+          const { data, message } = await useApiPost(AppDataBundle.API_IMPORT_DATA, {
+            accounts: resultJson.accounts,
+            categories: resultJson.categories,
+            projects: resultJson.projects,
+            periodics: resultJson.periodics,
+            txnHeaders: resultJson.txnHeaders,
+          });
+          // 重新取得所有資料 / 顯示錯誤訊息
+          showLoadingModal!.value = false;
+          if (!message) {
+            await doGetAllData();
+          } else {
+            confirmMessageText!.value = message;
+          }
+        } catch (e) {
+          console.error(e);
+        }
+    })
+  }
 };
 </script>
 

@@ -151,6 +151,8 @@ export default {
             currency: "Main Currency ({currency})",
             language: "Language ({language})",
             theme: "Theme ({theme})",
+            data: "Data",
+            import_from_v1: "Import from V1",
         },
         chart: {
             balance: "Balance",

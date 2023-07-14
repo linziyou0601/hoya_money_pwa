@@ -292,6 +292,8 @@ export default class Project implements RangedTxnInfoInterface {
     const cashFlow = this.getCashFlow();
     // 若有傳入日期，則依照日期篩選
     let result: TxnDetailBalance[] = [];
+    let balance = 0;
+    let lastDateKey = null;
     for (const txnDetail of txnDetails) {
       // 排除超過日期的資料
       if (end && Utils.isAfter(txnDetail.txnHeader?.datetime, end)) {
@@ -301,8 +303,12 @@ export default class Project implements RangedTxnInfoInterface {
       }
 
       // 計算餘額
+      const dateKey = Utils.yyyyMMddTextFilter(txnDetail.txnHeader?.datetime);
       const meta: ProjectInfoInterface = this.getProjectInfoWithCashFlow(cashFlow, txnDetail.txnHeader?.datetime);
-      let balance = meta.balance;
+      if (lastDateKey === null || lastDateKey !== dateKey) {
+        lastDateKey = dateKey;
+        balance = meta.balance;
+      }
       let revenue = 0;
       let expense = 0;
       let transferIn = 0;
@@ -339,6 +345,11 @@ export default class Project implements RangedTxnInfoInterface {
         dateText: Utils.yyyyMMddEEEEHHmmTextFilter(locale, txnDetail.txnHeader?.datetime)
       };
       result.push(txnDetailBalance);
+
+      // 計算給下一筆資料用的餘額
+      if (txnDetail?.toBeCounted) {
+        balance = balance - revenue + expense - transferIn + transferOut;
+      }
     }
     return result;
   }

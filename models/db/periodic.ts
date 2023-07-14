@@ -46,11 +46,16 @@ export default class Periodic {
   getNextDate: (spcDate?: Date) => Date | null = (spcDate) => {
     const date = spcDate ?? new Date();
     const rrule: RRule = this.getRRule();
-    const rrule2 = new RRule({
+    // 處理月週期的 bymonthday、bynmonthday
+    const monthlyPosDay: number | undefined = rrule.options.bymonthday[0] ?? undefined;
+    const monthlyNegDay: number | undefined = rrule.options.bynmonthday[0] ?? undefined;
+    const monthlyDay: number | undefined = monthlyPosDay ?? monthlyNegDay;
+    // 產生無時區、無時分秒、資料處理後的 rrule
+    const normalizedRRule = new RRule({
         freq: rrule.options.freq,
         interval: rrule.options.interval,
         byweekday: rrule.options.freq === Frequency.WEEKLY ? rrule.options.byweekday : undefined,
-        bymonthday: rrule.options.freq === Frequency.MONTHLY ? rrule.options.bymonthday : undefined,
+        bymonthday: rrule.options.freq === Frequency.MONTHLY ? (monthlyDay ?? 1) : undefined,
         until: rrule.options.until,
         dtstart: Utils.getDateWithoutTZ(Utils.getStartOfDate(date))
     });
@@ -67,8 +72,8 @@ export default class Periodic {
 
     // 若沒有結束時間，則只取下一次發生的時間；否則取開始時間到結束時間之間的所有發生時間
     const nextDate = endDateWithoutTZ === null
-      ? [rrule2.after(startDateWithoutTZ, true)].map(d => Utils.getDateWithLocalTZ(d!))
-      : rrule2.between(startDateWithoutTZ, endDateWithoutTZ, true).map(d => Utils.getDateWithLocalTZ(d!))
+      ? [normalizedRRule.after(startDateWithoutTZ, true)].map(d => Utils.getDateWithLocalTZ(d!))
+      : normalizedRRule.between(startDateWithoutTZ, endDateWithoutTZ, true).map(d => Utils.getDateWithLocalTZ(d!))
 
     // 如果沒有下一次發生的時間，回傳 null
     if (nextDate.length === 0) {

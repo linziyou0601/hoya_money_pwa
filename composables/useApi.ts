@@ -33,10 +33,10 @@ export default function () {
                     message: data.message,
                 }
             }
-        } catch (error) {
+        } catch (error: any) {
             console.log(error)
             return {
-                message: error,
+                message: error?.message,
             }
         }
     }
