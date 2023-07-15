@@ -26,7 +26,7 @@
           <div class="col-12 p-0 m-0">
             <draggable
               class="row mx-0 g-1 g-md-2"
-              v-model="appDataBundle.getGroupedCategories()[categoryGroup]"
+              v-model="db.categoryDao.getGrouped()[categoryGroup]"
               handle=".handle"
               @change="doMoveCategoryOrder"
               item-key="id"
@@ -83,11 +83,11 @@ import draggable from "vuedraggable";
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
 const { useApiPost, useExRate } = useApi();
-const { useFirebaseUser, useAppDataBundle } = useStates();
+const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
-const appDataBundle = useAppDataBundle();
+const db = useDb();
 
-import AppDataBundle from "~/models/db/app_data_bundle";
+import DB from "~/models/db/db";
 import HeaderIcon from "~/models/header_icon";
 import Category from "~/models/db/category";
 import ModalData from "~/models/modal_data";
@@ -107,8 +107,8 @@ const onShowQuestionToDoModal = inject<
 
 const doGetAllData = async () => {
   showLoadingModal!.value = true;
-  await appDataBundle.value.getAllDataFromDb(
-    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
+  await db.value.getAllDataFromDb(
+    useApiPost(DB.API_GET_ALL_DATA, {}),
     useExRate(),
     t
   );
@@ -118,7 +118,7 @@ const doGetAllData = async () => {
 // -------------------- 拖動排序 --------------------
 const doMoveCategoryOrder = async (event: any) => {
   if (!event.moved) return;
-  appDataBundle.value.updateGroupedCategoryOrder(
+  db.value.categoryDao.updateGroupedOrder(
     event.moved.element.id,
     event.moved.oldIndex,
     event.moved.newIndex
@@ -126,7 +126,7 @@ const doMoveCategoryOrder = async (event: any) => {
   // 更新排序
   showLoadingModal!.value = true;
   await useApiPost(Category.API_UPDATE_ORDER, {
-    categories: appDataBundle.value.categories.map((category) =>
+    categories: db.value.categoryDao.getAll().map((category) =>
       category.putUid(firebaseUser.value?.uid).toJson()
     ),
   });
@@ -228,7 +228,7 @@ const closeChooseModal: () => void = () => {
 };
 const onMergeCategory = (category: Category) => {
   if (!!!category.id) return;
-  const categoryItems: ChoiceItem[] = appDataBundle.value.getGroupedCategories()[categoryGroup.value]
+  const categoryItems: ChoiceItem[] = db.value.categoryDao.getGrouped()[categoryGroup.value]
     .filter((item) => item.id !== category.id)
     .map((item) => {
       return {
@@ -276,8 +276,8 @@ const onConfirmImportCategory: () => void = () => {
 
 onMounted(() => {
   if (
-    !appDataBundle.value.userData.user_id ||
-    appDataBundle.value.categories.length > 0
+    !db.value.userDao.userData.user_id ||
+    db.value.categoryDao.getAll().length > 0
   )
     return;
   onConfirmImportCategory();

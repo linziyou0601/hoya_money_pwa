@@ -20,11 +20,11 @@ export default class Category {
     user_id: string | null;
 
     // subLink
-    subCategories: SubCategory[] = reactive([]);
+    subCategories = reactive<SubCategory[]>([]);
     // temp
-    deleteSubCategories: SubCategory[] = reactive([]);
+    deleteSubCategories = reactive<SubCategory[]>([]);
     // relatedLink
-    txnDetails: TxnDetail[] = reactive([]);
+    txnDetails = reactive<TxnDetail[]>([]);
   
     constructor() {
       this.id = null;

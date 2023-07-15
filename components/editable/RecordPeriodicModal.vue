@@ -272,7 +272,7 @@ const openChooseMonthlyDayModal = () => {
 
 // -------------------- Picker Modal --------------------
 const showDatePickerModal = ref(false);
-const datePickerData: DatePickerData = reactive(new DatePickerData(1970, 0, 1));
+const datePickerData = reactive<DatePickerData>(new DatePickerData(1970, 0, 1));
 
 // -------------------- Open Picker Modal --------------------
 const openDatePickerModal: () => void = () => {

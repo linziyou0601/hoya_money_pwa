@@ -47,8 +47,8 @@ import LocaleItem from "~/models/locale_item";
 
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
-const { useAppDataBundle } = useStates();
-const appDataBundle = useAppDataBundle();
+const { useDb } = useStates();
+const db = useDb();
 
 const upsertUserData = inject<() => void>("upsertUserData");
 
@@ -77,12 +77,12 @@ const closeChooseModal = () => {
   showChooseModal.value = false;
 };
 const onLanguageSelected = (item: ChoiceItem) => {
-  appDataBundle.value.userData.language = ((item as LocaleItem).localeValue);
+  db.value.userDao.userData.language = ((item as LocaleItem).localeValue);
   showChooseModal.value = false;
   upsertUserData?.();
 };
 const onThemeSelected = (item: ChoiceItem) => {
-  appDataBundle.value.userData.theme = item.value ?? "system";
+  db.value.userDao.userData.theme = item.value ?? "system";
   showChooseModal.value = false;
   upsertUserData?.();
 };

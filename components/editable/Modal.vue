@@ -1,6 +1,6 @@
 <template>
   <div
-    class="middle-modal modal fade show"
+    class="topModal modal fade show"
     style="display: block"
     tabindex="-1"
     role="dialog"
@@ -61,7 +61,7 @@
       </div>
     </div>
   </div>
-  <div class="middle-modal modal-backdrop fade show"></div>
+  <div class="topModal modal-backdrop fade show"></div>
 </template>
 
 <script lang="ts" setup>
@@ -81,7 +81,7 @@ const props = withDefaults(
 </script>
 
 <style lang="scss" scoped>
-.middle-modal {
+.topModal {
   &.modal {
     z-index: 99999991;
   }

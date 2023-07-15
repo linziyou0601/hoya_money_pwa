@@ -83,8 +83,8 @@ import Utils from "~/models/utils";
 
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
-const { useAppDataBundle } = useStates();
-const appDataBundle = useAppDataBundle();
+const { useDb } = useStates();
+const db = useDb();
 
 import TxnHeader from "~/models/db/txn_header";
 import DatePickerData from "~/models/date_picker_data";
@@ -106,7 +106,6 @@ const props = withDefaults(
   {}
 );
 
-const txnHeadersByDate: { [key: string]: TxnHeader[] } = appDataBundle.value.txnHeadersByDate;
 const currentDateOfMonth = ref(props.selectedDate ?? new Date());
 
 // -------------------- Date Data --------------------
@@ -151,7 +150,7 @@ const datesOfMonth = computed(() => {
       date: d,
       isMonth: Utils.isSameMonth(currentDateOfMonth.value, d),
       isToday: Utils.isSameDate(today, d),
-      eventCount: txnHeadersByDate[Utils.yyyyMMddTextFilter(d)]?.length ?? 0,
+      eventCount: db.value.txnDao.getByDate(Utils.yyyyMMddTextFilter(d))?.length ?? 0,
     });
   }
 
@@ -224,7 +223,7 @@ useSwipe(calendarEl, {
 
 // -------------------- Picker Modal --------------------
 const showDatePickerModal = ref(false);
-const datePickerData: DatePickerData = reactive(new DatePickerData(1970, 0, 1));
+const datePickerData = reactive<DatePickerData>(new DatePickerData(1970, 0, 1));
 
 // -------------------- Open Picker Modal --------------------
 const openDatePickerModal = () => {

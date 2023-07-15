@@ -43,11 +43,10 @@
 <script lang="ts" setup>
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
-const { useAppDataBundle } = useStates();
-const appDataBundle = useAppDataBundle();
+const { useDb } = useStates();
+const db = useDb();
 
 import TxnInfoInterface from "~/models/db/txn_info_interface";
-import TxnHeader from "~/models/db/txn_header";
 import Periodic from "~/models/db/periodic";
 import TagTextInterface from "~/models/tag_text_interface";
 
@@ -59,7 +58,7 @@ const props = withDefaults(
 );
 
 const txnInfoInterface: ComputedRef<TxnInfoInterface> = computed(() => {
-  return appDataBundle.value.getSavedTxnHeaderFromPeriodic(props.periodic, t) as TxnInfoInterface;
+  return db.value.periodicDao.getSavedTxnHeaderFromPeriodic(props.periodic, t) as TxnInfoInterface;
 });
 
 const tags: ComputedRef<TagTextInterface[]> = computed(() => {

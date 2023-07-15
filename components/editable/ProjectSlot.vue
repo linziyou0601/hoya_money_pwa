@@ -186,9 +186,7 @@
           </div>
           <div class="col-12 p-0 m-0 h-100">
             <CardCategoryBudget
-              v-for="(element, index) in appDataBundle.getGroupedCategories()[
-                '支出'
-              ]"
+              v-for="(element, index) in db.categoryDao.getGrouped()['支出']"
               :key="index"
               class="cursor-pointer mb-2 frosted-glass alpha-50"
               :category="element"
@@ -270,8 +268,8 @@ import JsonDataBundle from "~/models/json_data_bundle";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useAppDataBundle } = useStates();
-const appDataBundle = useAppDataBundle();
+const { useDb } = useStates();
+const db = useDb();
 
 import ModalData from "~/models/modal_data";
 import ProjectInfoInterface from "~/models/db/project_info_interface";
@@ -494,7 +492,7 @@ const openChooseStartDayModal = () => {
 
 // -------------------- Picker Modal --------------------
 const showDatePickerModal = ref(false);
-const datePickerData: DatePickerData = reactive(new DatePickerData(1970, 0, 1));
+const datePickerData = reactive<DatePickerData>(new DatePickerData(1970, 0, 1));
 
 // -------------------- Open Picker Modal --------------------
 const openStartDatePickerModal = () => {

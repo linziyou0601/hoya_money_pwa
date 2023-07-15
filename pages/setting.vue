@@ -53,10 +53,10 @@ import JsonDataBundle from "~/models/json_data_bundle";
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
 const { useApiPost, useExRate } = useApi();
-const { useAppDataBundle } = useStates();
-const appDataBundle = useAppDataBundle();
+const { useDb } = useStates();
+const db = useDb();
 
-import AppDataBundle from "~/models/db/app_data_bundle";
+import DB from "~/models/db/db";
 import ModalData from "~/models/modal_data";
 import ActionItem from "~/models/action_item";
 import CurrencyItem from "~/models/currency_item";
@@ -70,8 +70,8 @@ const upsertUserData = inject<() => void>("upsertUserData");
 
 const doGetAllData = async () => {
   showLoadingModal!.value = true;
-  await appDataBundle.value.getAllDataFromDb(
-    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
+  await db.value.getAllDataFromDb(
+    useApiPost(DB.API_GET_ALL_DATA, {}),
     useExRate(),
     t
   );
@@ -119,21 +119,21 @@ const settingItems: ComputedRef<{ [k: string]: ActionItem[] }> = computed(
       "title.setting.preference": [
         {
           text: t("title.setting.currency", {
-            currency: appDataBundle.value.userData.currency,
+            currency: db.value.userDao.userData.currency,
           }),
           style: "text-content fw-700",
           onClick: () => openChooseCurrencyModal(),
         },
         {
           text: t("title.setting.language", {
-            language: localeMap[appDataBundle.value.userData.language],
+            language: localeMap[db.value.userDao.userData.language],
           }),
           style: "text-content fw-700",
           onClick: () => openChooseLanguageModal(),
         },
         {
           text: t("title.setting.theme", {
-            theme: themeMap.value[appDataBundle.value.userData.theme],
+            theme: themeMap.value[db.value.userDao.userData.theme],
           }),
           style: "text-content fw-700",
           onClick: () => openChooseThemeModal(),
@@ -178,7 +178,7 @@ const openChooseCurrencyModal = () => {
     .withTitle(t("dialog_title.choose_currency"))
     .withItems(currencyItems.value)
     .withOnItemSelected((item) => {
-      appDataBundle.value.userData.currency = item.value ?? "TWD";
+      db.value.userDao.userData.currency = item.value ?? "TWD";
       showChooseModal.value = false;
       upsertUserData?.();
     })
@@ -193,7 +193,7 @@ const openChooseLanguageModal = () => {
     .withTitle(t("dialog_title.choose_language"))
     .withItems(localeItems)
     .withOnItemSelected((item) => {
-      appDataBundle.value.userData.language = ((item as LocaleItem).localeValue);
+      db.value.userDao.userData.language = ((item as LocaleItem).localeValue);
       showChooseModal.value = false;
       upsertUserData?.();
     })
@@ -208,7 +208,7 @@ const openChooseThemeModal = () => {
     .withTitle(t("dialog_title.choose_theme"))
     .withItems(themeItems)
     .withOnItemSelected((item) => {
-      appDataBundle.value.userData.theme = item.value ?? "system";
+      db.value.userDao.userData.theme = item.value ?? "system";
       showChooseModal.value = false;
       upsertUserData?.();
     })
@@ -231,7 +231,7 @@ const handleImportFromV1: () => void = () => {
           const resultJson = JSON.parse(event?.target?.result as string);
           // 轉換成新版資料
           showLoadingModal!.value = true;
-          const { data, message } = await useApiPost(AppDataBundle.API_IMPORT_DATA, {
+          const { data, message } = await useApiPost(DB.API_IMPORT_DATA, {
             accounts: resultJson.accounts,
             categories: resultJson.categories,
             projects: resultJson.projects,

@@ -39,10 +39,11 @@ const blanceLineChartData = computed(() => {
       return {
         data: bar.values,
         fill: false,
-        borderColor: cssvar(bar.color),
+        borderColor: '#FFFFFF00',
         backgroundColor: cssvar(bar.color),
-        barThickness: 10,
-        borderRadius: 5,
+        barThickness: 12,
+        borderRadius: 10,
+        borderWidth: 2,
       }
     })
   };

@@ -45,7 +45,7 @@ export default class Project implements RangedTxnInfoInterface {
   // temp
   cacheRateMap: { [key: string]: number } = {};
   // relatedLink
-  txnDetails: TxnDetail[] = reactive([]);
+  txnDetails = reactive<TxnDetail[]>([]);
 
   constructor() {
     this.id = null;
@@ -334,6 +334,7 @@ export default class Project implements RangedTxnInfoInterface {
 
       // 加入結果
       const txnDetailBalance: TxnDetailBalance = {
+        id: txnDetail.id!,
         txnDetail: txnDetail,
         datetime: txnDetail.txnHeader?.datetime!,
         balance: balance,

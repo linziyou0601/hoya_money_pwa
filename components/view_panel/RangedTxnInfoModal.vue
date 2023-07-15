@@ -98,44 +98,54 @@
           <div class="row p-0 m-0 list-view">
             <!-- TxnDetails -->
             <div v-if="txnDetailBalanceList.length > 0" class="col-12 p-0 m-0">
-              <div
-                v-for="(element, index) in txnDetailBalanceList"
-                :key="index"
-                class="col-12 p-0 m-0"
+              <DynamicScroller
+                :items="txnDetailBalanceList"
+                :min-item-size="54"
+                class="scroller"
               >
-                <!-- 日期與金額 -->
-                <div class="row mx-3 mb-1">
-                  <div class="col-8 p-0">
-                    <SlidableFontRow
-                      :text-style="`text-content fs-h6 fw-500`"
-                      :content="element.dateText"
-                    />
-                  </div>
-                  <div class="col-4 p-0">
-                    <SlidableFontRow
-                      :text-style="`text-end text-content fs-h6 fw-500`"
-                      :content="`${
-                        element.currencySymbol
-                      } ${Utils.thousandTextFilter(element.balance)}`"
-                    />
-                  </div>
-                </div>
-                <!-- 記帳紀錄 -->
-                <div class="row mx-0">
-                  <div class="col-12 p-0 m-0">
-                    <CardTxn
-                      :txn-info-interface="element.txnDetail"
-                      class="mb-2 cursor-pointer frosted-glass alpha-50"
-                      @click="
-                        () =>
-                          openViewPanelTxnEditableModal(
-                            element.txnDetail.txnHeader
-                          )
-                      "
-                    />
-                  </div>
-                </div>
-              </div>
+                <template v-slot="{ item, index, active }">
+                  <DynamicScrollerItem
+                    :item="item"
+                    :active="active"
+                    :size-dependencies="[item.txnDetail.id]"
+                    :data-index="index"
+                  >
+                    
+                    <!-- 日期與金額 -->
+                    <div class="row mx-3 mb-1">
+                      <div class="col-8 p-0">
+                        <SlidableFontRow
+                          :text-style="`text-content fs-h6 fw-500`"
+                          :content="item.dateText"
+                        />
+                      </div>
+                      <div class="col-4 p-0">
+                        <SlidableFontRow
+                          :text-style="`text-end text-content fs-h6 fw-500`"
+                          :content="`${
+                            item.currencySymbol
+                          } ${Utils.thousandTextFilter(item.balance)}`"
+                        />
+                      </div>
+                    </div>
+                    <!-- 記帳紀錄 -->
+                    <div class="row mx-0">
+                      <div class="col-12 p-0 m-0">
+                        <CardTxn
+                          :txn-info-interface="item.txnDetail"
+                          class="mb-2 cursor-pointer frosted-glass alpha-50"
+                          @click="
+                            () =>
+                              openViewPanelTxnEditableModal(
+                                item.txnDetail.txnHeader
+                              )
+                          "
+                        />
+                      </div>
+                    </div>
+                  </DynamicScrollerItem>
+                </template>
+              </DynamicScroller>
             </div>
           </div>
         </div>
@@ -163,6 +173,9 @@
     
 <script lang="ts" setup>
 import Utils from "~/models/utils";
+
+import { DynamicScroller, DynamicScrollerItem } from 'vue-virtual-scroller'
+import 'vue-virtual-scroller/dist/vue-virtual-scroller.css'
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
@@ -200,7 +213,7 @@ const nextPeriod: () => void = () => {
 
 // -------------------- Picker Modal --------------------
 const showDatePickerModal = ref(false);
-const datePickerData: DatePickerData = reactive(new DatePickerData(1970, 0, 1));
+const datePickerData = reactive<DatePickerData>(new DatePickerData(1970, 0, 1));
 
 // -------------------- Open Picker Modal --------------------
 const openStartDatePickerModal = () => {

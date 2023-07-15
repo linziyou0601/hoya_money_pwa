@@ -15,7 +15,7 @@ export default class Periodic {
   user_id: string | null;
 
   // relatedLink
-  txnHeaders: TxnHeader[] = reactive([]);
+  txnHeaders = reactive<TxnHeader[]>([]);
 
   constructor() {
     this.id = null;

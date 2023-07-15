@@ -159,11 +159,11 @@ import type { UseSwipeDirection } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 const { useApiPost, useExRate } = useApi();
-const { useFirebaseUser, useAppDataBundle } = useStates();
+const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
-const appDataBundle = useAppDataBundle();
+const db = useDb();
 
-import AppDataBundle from "~/models/db/app_data_bundle";
+import DB from "~/models/db/db";
 import HeaderIcon from "~/models/header_icon";
 import TxnHeader from "~/models/db/txn_header";
 
@@ -177,8 +177,8 @@ const onShowQuestionToDoModal = inject<
 const forceUpdate = ref(0);
 const doGetAllData = async () => {
   showLoadingModal!.value = true;
-  await appDataBundle.value.getAllDataFromDb(
-    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
+  await db.value.getAllDataFromDb(
+    useApiPost(DB.API_GET_ALL_DATA, {}),
     useExRate(),
     t
   );
@@ -193,7 +193,7 @@ const onSelectedDateChanged = (d: Date) => selectedDate.value = d;
 
 // -------------------- Carousel Project --------------------
 const carouselProjectList = computed(() => {
-  return appDataBundle.value.getGroupedProjects(selectedDate.value)["進行中"];
+  return db.value.projectDao.getGrouped(selectedDate.value)["進行中"];
 });
 const carouselProjectIndex = ref(0);
 const carouselProjectEl = ref();
@@ -256,13 +256,11 @@ useSwipe(recordPageListEl, {
 // -------------------- 取得記帳紀錄 --------------------
 // 取得今天的記帳紀錄
 const todayTxnHeaders: ComputedRef<TxnHeader[]> = computed(() => {
-  return appDataBundle.value.txnHeadersByDate[
-    Utils.yyyyMMddTextFilter(selectedDate.value)
-  ];
+  return db.value.txnDao.getByDate(Utils.yyyyMMddTextFilter(selectedDate.value));
 });
 // 取得今天未實現的週期性記帳紀錄
 const todayUnrealizedTxnHeaders: ComputedRef<TxnHeader[]> = computed(() => {
-  const unrealizedTxnHeaders = appDataBundle.value.getUnrealizedTxnHeaders(
+  const unrealizedTxnHeaders = db.value.periodicDao.getUnrealizedTxnHeaders(
     Utils.getStartOfDate(selectedDate.value),
     t
   );

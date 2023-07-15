@@ -64,7 +64,7 @@
         <!-- 帳戶區 -->
         <div
           v-for="[accountGroup, accountValue] in Object.entries(
-            appDataBundle.getGroupedAccounts()
+            db.accountDao.getGrouped()
           )"
           :key="accountGroup"
         >
@@ -148,12 +148,12 @@ import draggable from "vuedraggable";
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
 const { useApiPost, useExRate } = useApi();
-const { useFirebaseUser, useAppDataBundle } = useStates();
+const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
-const appDataBundle = useAppDataBundle();
+const db = useDb();
 
+import DB from "~/models/db/db";
 import ChartDataInterface from "~/models/chart_data_interface";
-import AppDataBundle from "~/models/db/app_data_bundle";
 import HeaderIcon from "~/models/header_icon";
 import Account from "~/models/db/account";
 import AccountGroupItem from "~/models/account_group_item";
@@ -171,8 +171,8 @@ const onShowConfirmToDoModal = inject<
 
 const doGetAllData = async () => {
   showLoadingModal!.value = true;
-  await appDataBundle.value.getAllDataFromDb(
-    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
+  await db.value.getAllDataFromDb(
+    useApiPost(DB.API_GET_ALL_DATA, {}),
     useExRate(),
     t
   );
@@ -180,19 +180,19 @@ const doGetAllData = async () => {
 };
 
 // -------------------- 帳戶總覽資料 --------------------
-const userCurrency: Ref<string> = ref(appDataBundle.value.userData.currency ?? "TWD");
-watch(appDataBundle.value, (newValue, oldValue) => {
-  userCurrency.value = appDataBundle.value.userData.currency ?? "TWD";
+const userCurrency: Ref<string> = ref(db.value.userDao.userData.currency ?? "TWD");
+watch(db.value, (newValue, oldValue) => {
+  userCurrency.value = db.value.userDao.userData.currency ?? "TWD";
 });
 const totalNetAmount: ComputedRef<number> = computed(() =>{
   const _ = userCurrency.value;
-  return appDataBundle.value.getAccountsNetAmount();
+  return db.value.accountDao.getTotalNetAmount();
 });
 
 // -------------------- 拖動排序 --------------------
 const doMoveAccountOrder = async (event: any) => {
   if (!event.moved) return;
-  appDataBundle.value.updateGroupedAccountOrder(
+  db.value.accountDao.updateGroupedOrder(
     event.moved.element.id,
     event.moved.oldIndex,
     event.moved.newIndex
@@ -200,7 +200,7 @@ const doMoveAccountOrder = async (event: any) => {
   // 更新排序
   showLoadingModal!.value = true;
   await useApiPost(Account.API_UPDATE_ORDER, {
-    accounts: appDataBundle.value.accounts.map((account) =>
+    accounts: db.value.accountDao.getAll().map((account) =>
       account.putUid(firebaseUser.value?.uid).toJson()
     ),
   });
@@ -233,7 +233,7 @@ const openChooseCurrencyModal = () => {
     .withTitle(t("dialog_title.choose_currency"))
     .withItems(currencyItems.value)
     .withOnItemSelected((item) => {
-      appDataBundle.value.userData.currency = item.value ?? "TWD";
+      db.value.userDao.userData.currency = item.value ?? "TWD";
       showChooseModal.value = false;
       upsertUserData?.();
     })
@@ -252,7 +252,7 @@ const openViewPanelAccountModal = (account: Account) => {
 };
 const onTxnChange = async () => {
   await doGetAllData();
-  const account: Account | undefined = currentAccount.id ? appDataBundle.value.accountMap[currentAccount.id] : undefined;
+  const account: Account | undefined = db.value.accountDao.get(currentAccount.id ?? '');
   if (account) {
     currentAccount.cloneFrom(account);
   }
@@ -371,9 +371,9 @@ const allAccountBalanceFlowChartData: ComputedRef<ChartDataInterface> = computed
 
   // 計算資料
   const rateFunc = (accountCurrency: string) => {
-    return Utils.getRate(appDataBundle.value.cacheRateMap, accountCurrency, userCurrency.value)
+    return Utils.getRate(db.value.cachedDao.cacheRateMap, accountCurrency, userCurrency.value)
   }
-  for (const account of appDataBundle.value.accounts) {
+  for (const account of db.value.accountDao.getAll()) {
     if (!account.toBeCounted) continue;
     const txnDetailBalanceList = account.getTxnDetailBalanceList(locale.value, startDate, endDate);
     for (const txnDetailBalance of txnDetailBalanceList) {
@@ -385,7 +385,7 @@ const allAccountBalanceFlowChartData: ComputedRef<ChartDataInterface> = computed
 
   // 填充資料
   for (const key of keys) {
-    for (const account of appDataBundle.value.accounts) {
+    for (const account of db.value.accountDao.getAll()) {
       if (!account.toBeCounted) continue;
       datas[key].balance = (datas[key].balance ?? 0) + account.getAtMomentBalance(keyDateMap[key]) * rateFunc(account.currency);
     }

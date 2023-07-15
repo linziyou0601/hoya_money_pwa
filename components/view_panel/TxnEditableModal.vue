@@ -1,5 +1,6 @@
 <template>
   <ViewPanelTxnTemplateModal
+    :top-modal="true"
     :icon-path="txnHeader.iconPath"
     :icon-color="txnHeader.iconColor"
     :title="txnHeader.getFullCategoryOrNameText(t)"
@@ -33,9 +34,9 @@ import Utils from "~/models/utils";
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 const { useApiPost } = useApi();
-const { useFirebaseUser, useAppDataBundle } = useStates();
+const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
-const appDataBundle = useAppDataBundle();
+const db = useDb();
 
 import ActionItem from "~/models/action_item";
 import TxnHeader from "~/models/db/txn_header";
@@ -160,7 +161,7 @@ const actions: ComputedRef<ActionItem[] | undefined> = computed(() => {
 const currentTxn = reactive<TxnHeader>(new TxnHeader());
 const showEditiableTxnModal = ref(false);
 const openEditTxnModal = () => {
-  const txnH: TxnHeader | undefined = props.txnHeader.id ? appDataBundle.value.txnHeaderMap[props.txnHeader.id] : undefined;
+  const txnH: TxnHeader | undefined = db.value.txnDao.get(props.txnHeader.id ?? '');
   if (!txnH) return;
   currentTxn.cloneFrom(txnH);
   showEditiableTxnModal.value = true;

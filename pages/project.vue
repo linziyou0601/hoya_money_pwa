@@ -11,7 +11,7 @@
         <div
           v-for="(
             projectList, projectKey
-          ) in appDataBundle.getGroupedProjects()"
+          ) in db.projectDao.getGrouped()"
           :key="projectKey"
         >
           <div class="row mx-3 mb-1">
@@ -83,11 +83,11 @@ import draggable from "vuedraggable";
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
 const { useApiPost, useExRate } = useApi();
-const { useFirebaseUser, useAppDataBundle } = useStates();
+const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
-const appDataBundle = useAppDataBundle();
+const db = useDb();
 
-import AppDataBundle from "~/models/db/app_data_bundle";
+import DB from "~/models/db/db";
 import HeaderIcon from "~/models/header_icon";
 import Project from "~/models/db/project";
 import GroupItem from "~/models/group_item";
@@ -101,8 +101,8 @@ const onShowConfirmToDoModal = inject<
 
 const doGetAllData = async () => {
   showLoadingModal!.value = true;
-  await appDataBundle.value.getAllDataFromDb(
-    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
+  await db.value.getAllDataFromDb(
+    useApiPost(DB.API_GET_ALL_DATA, {}),
     useExRate(),
     t
   );
@@ -112,7 +112,7 @@ const doGetAllData = async () => {
 // -------------------- 拖動排序 --------------------
 const doMoveProjectOrder = async (event: any) => {
   if (!event.moved) return;
-  appDataBundle.value.updateGroupedProjectOrder(
+  db.value.projectDao.updateGroupedOrder(
     event.moved.element.id,
     event.moved.oldIndex,
     event.moved.newIndex
@@ -120,7 +120,7 @@ const doMoveProjectOrder = async (event: any) => {
   // 更新排序
   showLoadingModal!.value = true;
   await useApiPost(Project.API_UPDATE_ORDER, {
-    projects: appDataBundle.value.projects.map((project) =>
+    projects: db.value.projectDao.getAll().map((project) =>
       project.putUid(firebaseUser.value?.uid).toJson()
     ),
   });
@@ -143,7 +143,7 @@ const openViewPanelProjectModal = (project: Project) => {
 };
 const onTxnChange = async () => {
   await doGetAllData();
-  const project: Project | undefined = currentProject.id ? appDataBundle.value.projectMap[currentProject.id] : undefined;
+  const project: Project | undefined = db.value.projectDao.get(currentProject.id ?? '');
   if (project) {
     currentProject.cloneFrom(project);
   }

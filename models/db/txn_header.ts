@@ -22,9 +22,9 @@ export default class TxnHeader implements TxnInfoInterface {
   periodic_id: string | null;
 
   // subLink
-  txnDetails: TxnDetail[] = reactive([]);
+  txnDetails = reactive<TxnDetail[]>([]);
   // temp
-  deleteTxnDetails: TxnDetail[] = reactive([]);
+  deleteTxnDetails = reactive<TxnDetail[]>([]);
   // relatedLink
   periodic: Periodic | null = null;
 

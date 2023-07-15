@@ -38,8 +38,8 @@ import JsonDataBundle from "~/models/json_data_bundle";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useAppDataBundle } = useStates();
-const appDataBundle = useAppDataBundle();
+const { useDb } = useStates();
+const db = useDb();
 
 import ModalData from "~/models/modal_data";
 import Account from "~/models/db/account";
@@ -55,11 +55,11 @@ const props = withDefaults(
   {}
 );
 
-const accountGroupKeys = Object.keys(appDataBundle.value.getGroupedAccounts());
+const accountGroupKeys = Object.keys(db.value.accountDao.getGrouped());
 const accountGroup: Ref<string> = ref(accountGroupKeys[0] ?? "現金");
 const groupedAccountList: ComputedRef<Account[]> = computed(() => {
   return (
-    appDataBundle.value.getGroupedAccounts()[accountGroup.value]?.data ?? []
+    db.value.accountDao.getGrouped()[accountGroup.value]?.data ?? []
   );
 });
 

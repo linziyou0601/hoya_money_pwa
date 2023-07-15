@@ -26,9 +26,7 @@
           <div class="col-12 p-0 m-0">
             <div class="row mx-0 g-1 g-md-2">
               <div
-                v-for="(periodic, index) in appDataBundle.getGroupedPeriodics()[
-                  periodicGroup
-                ]"
+                v-for="(periodic, index) in db.periodicDao.getGrouped()[periodicGroup]"
                 :key="index"
                 class="col-12 col-md-6"
               >
@@ -80,10 +78,10 @@ import JsonDataBundle from "~/models/json_data_bundle";
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
 const { useApiPost, useExRate } = useApi();
-const { useAppDataBundle } = useStates();
-const appDataBundle = useAppDataBundle();
+const { useDb } = useStates();
+const db = useDb();
 
-import AppDataBundle from "~/models/db/app_data_bundle";
+import DB from "~/models/db/db";
 import HeaderIcon from "~/models/header_icon";
 import TxnHeader from "~/models/db/txn_header";
 import Periodic from "~/models/db/periodic";
@@ -94,8 +92,8 @@ const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
 
 const doGetAllData = async () => {
   showLoadingModal!.value = true;
-  await appDataBundle.value.getAllDataFromDb(
-    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
+  await db.value.getAllDataFromDb(
+    useApiPost(DB.API_GET_ALL_DATA, {}),
     useExRate(),
     t
   );
