@@ -424,14 +424,12 @@ const currencyItems: ComputedRef<CurrencyItem[]> = computed(() =>
   )
 );
 const subCategoryItems: ComputedRef<ChoiceItem[]> = computed(() => {
-  const subCategoryItem: ChoiceItem[] =
-    currentTxnDetail.value.category?.subCategories.map((item) => {
-      return { value: item.id, text: item.name };
-    }) ?? [];
-  return [
-    ...subCategoryItem,
-    { value: null, text: t("title.record.no_sub_category") },
-  ];
+  return currentTxnDetail.value.category?.getSubCategoryWithNoSub(t).map((item) => {
+    return {
+      value: item.id?.endsWith("_NOSUB") ? null : item.id,
+      text: item.name
+    };
+  }) ?? [];
 });
 
 // -------------------- Choose Modal --------------------

@@ -59,7 +59,7 @@
     </div>
 
     <!-- ------------------------------ Modal Area ------------------------------ -->
-    <!-- ModelModal - Proejct -->
+    <!-- ModelModal - Account -->
     <ChoiceAccountModal
       v-if="showChooseAccountModal"
       :selected-date="selectedDate"

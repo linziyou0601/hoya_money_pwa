@@ -7,7 +7,7 @@
           :content="name"
         />
       </div>
-      <div class="col-auto mx-2 d-flex">
+      <div v-if="onEdit" class="col-auto mx-2 d-flex">
         <client-only>
           <font-awesome-icon
             class="mx-auto cursor-pointer text-secondary"
@@ -16,7 +16,7 @@
           />
         </client-only>
       </div>
-      <div class="col-auto mx-2 d-flex">
+      <div v-if="onDelete" class="col-auto mx-2 d-flex">
         <client-only>
           <font-awesome-icon
             class="mx-auto cursor-pointer text-secondary"
@@ -33,8 +33,8 @@
 const props = withDefaults(
   defineProps<{
     name: string;
-    onEdit: () => void;
-    onDelete: () => void;
+    onEdit?: () => void;
+    onDelete?: () => void;
   }>(),
   {}
 );

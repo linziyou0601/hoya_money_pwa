@@ -77,8 +77,13 @@ watch(firebaseUser, async (newValue, oldValue) => {
 
 // -------------------- 偏好設定 --------------------
 watch(db.value, (newValue, oldValue) => {
+  const localeChangeFlag = locale.value !== db.value.userDao.userData.language;
   locale.value = db.value.userDao.userData.language ?? "zh-TW";
   colorMode.preference = db.value.userDao.userData.theme ?? "system";
+
+  if (localeChangeFlag) {
+    db.value.reportCriterionDao.initDefaultCriterion(t);
+  }
 });
 
 // -------------------- 載入中視窗 --------------------
@@ -169,6 +174,7 @@ provide("upsertUserData", async () => {
   useApiPost(UserData.API_UPSERT, {
     user: db.value.userDao.userData.toJson(),
   });
+  db.value.reportCriterionDao.initDefaultCriterion(t);
 });
 provide("confirmMessageText", confirmMessageText);
 provide("onShowConfirmToDoModal", onShowConfirmToDoModal);

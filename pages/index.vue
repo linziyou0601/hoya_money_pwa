@@ -9,7 +9,7 @@
     <div class="row flex-grow-1 m-0 px-2 py-4">
       <div>
         <h1>Index</h1>
-        <AppAlert> Index Page </AppAlert>
+        <h2> Index Page </h2>
         <NuxtLink to="/overview" >個人總覽</NuxtLink>
 
         <button class="btn button" @click="signIn" v-if="!firebaseUser">

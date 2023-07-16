@@ -41,7 +41,7 @@
                   />
                 </client-only>
               </div>
-              <div class="d-inline fs-h4 ms-2 me-3">
+              <div v-if="onSubmit" class="d-inline fs-h4 ms-2 me-3">
                 <client-only>
                   <font-awesome-icon
                     class="mx-auto cursor-pointer"
@@ -72,7 +72,7 @@ const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
 const props = withDefaults(
   defineProps<{
     title: string;
-    onSubmit: () => void;
+    onSubmit?: () => void;
     onDelete?: () => void;
     onCloseModal: () => void;
   }>(),

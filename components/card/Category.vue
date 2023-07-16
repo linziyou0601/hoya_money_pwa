@@ -15,7 +15,7 @@
           :content="category.name"
         />
       </div>
-      <div class="col-auto ms-3 me-2">
+      <div v-if="onMerge" class="col-auto ms-3 me-2">
         <client-only>
           <font-awesome-icon
             class="mx-auto cursor-pointer text-secondary"
@@ -24,7 +24,7 @@
           />
         </client-only>
       </div>
-      <div class="col-auto ms-2 me-3">
+      <div v-if="!(hideReorder ?? false)" class="col-auto ms-2 me-3">
         <client-only>
           <font-awesome-icon
             class="handle mx-auto cursor-pointer text-secondary"
@@ -42,7 +42,8 @@ import Category from "~/models/db/category";
 const props = withDefaults(
   defineProps<{
     category: Category;
-    onMerge: (category: Category) => void;
+    onMerge?: (category: Category) => void;
+    hideReorder?: boolean;
   }>(),
   {}
 );

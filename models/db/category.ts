@@ -36,6 +36,18 @@ export default class Category {
       this.user_id = null;
     }
 
+    getSubCategoryWithNoSub: (t: ComposerTranslation) => SubCategory[] = (t) => {
+      return [
+        ...this.subCategories,
+        {
+          id: `${this.id}_NOSUB`,
+          name: t("title.record.no_sub_category"),
+          order: -1,
+          category_id: this.id,
+        } as SubCategory,
+      ];
+    }
+
     // -------------------- 設定連結 --------------------
     setSubCategoriesFromJson: (json: any) => void = (json) => {
       this.subCategories.length = 0;
