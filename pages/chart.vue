@@ -6,10 +6,51 @@
     </div>
 
     <!-- Content -->
-    <div class="row flex-grow-1 m-0 px-2 py-4">
-      <div>
+    <div class="row flex-grow-1 m-0 px-2 py-4 list-view">
+      <!-- ---------------------------------------- Report Card ---------------------------------------- -->
+      <div class="d-block d-md-none col-12 p-0 m-0">
+        <div
+          class="row justify-content-center align-items-center p-0 mx-0 mb-2"
+        >
+          <!-- -------------------- 左側工具列表 -------------------- -->
+          <div class="col p-0 ms-3 me-0">
+            <span class="me-2 cursor-pointer" @click="previousLabel">
+              <client-only>
+                <font-awesome-icon :icon="['fas', 'square-caret-left']" />
+              </client-only>
+            </span>
+          </div>
+          <!-- -------------------- 中央工具列表 -------------------- -->
+          <div
+            class="col-auto text-content fs-5 fw-700 cursor-pointer"
+            @click="openChooseReportModal"
+          >
+            {{ reportData.rowTitleHierarchy.name }}
+          </div>
+          <!-- -------------------- 右側工具列表 -------------------- -->
+          <div class="col p-0 ms-0 me-3 text-end">
+            <span class="me-2 cursor-pointer" @click="nextLabel">
+              <client-only>
+                <font-awesome-icon :icon="['fas', 'square-caret-right']" />
+              </client-only>
+            </span>
+          </div>
+        </div>
+
+        <CardReportUnit
+          :key="`${currentReportCriterionId}_${reportLabelIndex}`"
+          :report-unit="reportUnit"
+          :label-title="reportData.title"
+          :label="reportLabel"
+          :edit-click="openEditReportCriterionModal"
+          :copy-click="openCopyReportCriterionModal"
+        />
+      </div>
+
+      <!-- ---------------------------------------- Report Table ---------------------------------------- -->
+      <div class="d-none d-md-block col-12">
         <ReportTable
-          :previous-period="perviousPeriod"
+          :previous-period="previousPeriod"
           :next-period="nextPeriod"
           :collapse="collapse"
           :expand="expand"
@@ -74,6 +115,7 @@ const db = useDb();
 import DB from "~/models/db/db";
 import ReportCriterion from "~/models/db/report_criterion";
 import ReportData from "~/models/db/report_data";
+import ReportGroupData from "~/models/db/report_group_data";
 import ReportGenerator from "models/db/report_generator";
 import HeaderIcon from "~/models/header_icon";
 import ModalData from "~/models/modal_data";
@@ -93,6 +135,7 @@ const doGetAllData = async () => {
     useExRate(),
     t
   );
+  refreshReportItems();
   showLoadingModal!.value = false;
 };
 
@@ -100,8 +143,19 @@ const doGetAllData = async () => {
 const currentReportCriterionId = ref<string>(
   db.value.reportCriterionDao.getAll()[0].id!
 );
+const reportLabelIndex = ref<number>(
+  db.value.reportCriterionDao.getAll()[0].getTodayLabelIndex()
+);
 const reportHideDepth = ref<number>(0);
 const reportBaseDate = ref<Date>(new Date());
+
+// -------------------- 報表資料 --------------------
+const reportLabel = computed<string>(() => {
+  return reportData.value.labels[reportLabelIndex.value];
+});
+const reportUnit = computed<ReportGroupData>(() => {
+  return reportData.value.rawData[reportLabelIndex.value];
+});
 const reportData = computed<ReportData>(() => {
   const reportGenerator: ReportGenerator =
     db.value.reportCriterionDao.getGenerator(currentReportCriterionId.value, t);
@@ -112,16 +166,7 @@ const reportData = computed<ReportData>(() => {
 });
 
 // -------------------- 報表切換設定 --------------------
-const collapse = () => {
-  reportHideDepth.value = Math.min(
-    reportHideDepth.value + 1,
-    currentReportCriterion.getMaxDepth()
-  );
-};
-const expand = () => {
-  reportHideDepth.value = Math.max(reportHideDepth.value - 1, 0);
-};
-const perviousPeriod = () => {
+const previousPeriod = () => {
   reportBaseDate.value = currentReportCriterion.getPreviousPeriod(
     reportBaseDate.value
   );
@@ -131,14 +176,41 @@ const nextPeriod = () => {
     reportBaseDate.value
   );
 };
+const previousLabel = () => {
+  if (reportLabelIndex.value === 1) {
+    previousPeriod();
+    reportLabelIndex.value = reportData.value.labels.length - 1;
+  } else {
+    reportLabelIndex.value--;
+  }
+};
+const nextLabel = () => {
+  if (reportLabelIndex.value === reportData.value.labels.length - 1) {
+    nextPeriod();
+    reportLabelIndex.value = 1;
+  } else {
+    reportLabelIndex.value++;
+  }
+};
+const collapse = () => {
+  reportHideDepth.value = Math.min(
+    reportHideDepth.value + 1,
+    currentReportCriterion.getMaxDepth()
+  );
+};
+const expand = () => {
+  reportHideDepth.value = Math.max(reportHideDepth.value - 1, 0);
+};
 
 // -------------------- Choose Data List --------------------
-const reportItems: ComputedRef<ChoiceItem[]> = computed(() =>
-  db.value.reportCriterionDao.getAll().map((reportCriterion) => ({
+const reportItems = ref<ChoiceItem[]>([]);
+const refreshReportItems = () => {
+  reportItems.value = db.value.reportCriterionDao.getAll().map((reportCriterion) => ({
     value: reportCriterion.id,
     text: reportCriterion.hierarchy.name,
   }))
-);
+}
+refreshReportItems();
 
 // -------------------- Choose Modal --------------------
 const choiceModalData = reactive(new ModalData());
@@ -148,22 +220,24 @@ const closeChooseModal = () => {
 };
 
 // -------------------- Open Choose Modal --------------------
+const onChooseReport: (item: ChoiceItem) => void = (item) => {
+  showLoadingModal!.value = true;
+  (async () => {
+    currentReportCriterion.cloneFrom(
+      db.value.reportCriterionDao.get(item.value)!
+    );
+    currentReportCriterionId.value = item.value;
+    reportLabelIndex.value = currentReportCriterion.getTodayLabelIndex();
+    showLoadingModal!.value = false;
+  })();
+  showChooseModal.value = false;
+}
 const openChooseReportModal = () => {
   choiceModalData
     .withIcon(["fas", "file-invoice-dollar"])
     .withTitle(t("dialog_title.choose_report"))
     .withItems(reportItems.value)
-    .withOnItemSelected((item) => {
-      showLoadingModal!.value = true;
-      (async () => {
-        currentReportCriterionId.value = item.value;
-        currentReportCriterion.cloneFrom(
-          db.value.reportCriterionDao.get(item.value)!
-        );
-        showLoadingModal!.value = false;
-      })();
-      showChooseModal.value = false;
-    })
+    .withOnItemSelected(onChooseReport)
     .withOnModalClose(closeChooseModal)
     .withSearches("")
     .withShowSearch(true);
@@ -249,4 +323,8 @@ const headerButtonList: HeaderIcon[] = [
 </script>
 
 <style lang="scss" scoped>
+.list-view {
+  height: calc(100dvh - 150px);
+  overflow-y: auto;
+}
 </style>

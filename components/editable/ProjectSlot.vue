@@ -155,9 +155,11 @@
             <div class="fs-h6 fw-500 text-primary">
               {{ t("title.project.rest_budget") }}
             </div>
-            <DynamicFontDiv class="df-h2 fw-900 text-primary text-nowrap mb-1">
-              {{ Utils.currencyWithAmountTextFilter(project.currency, projectInfo.balance) }}
-            </DynamicFontDiv>
+            <SlidableFontRow
+              class="col-12 mb-1"
+              :text-style="'text-primary fs-h2 fw-900'"
+              :content="Utils.currencyWithAmountTextFilter(project.currency, projectInfo.balance)"
+            />
             <div>
               <SlidableFontRow
                 class="col-12 mb-1"

@@ -102,8 +102,12 @@ $color-theme: (
         table-blue-fg-amount: #455779,
         table-blue-bg-total: #d6e6fa,
         table-blue-fg-total: #274374,
-        table-bg-net-total: #ebe9da,
-        table-fg-net-total: #8D6E63,
+        table-yellow-bg-name: #f5f3e7,
+        table-yellow-fg-name: #8D6E63,
+        table-yellow-bg-amount: #FFFDED,
+        table-yellow-fg-amount: #957B49,
+        table-yellow-bg-total: #FFFBDC,
+        table-yellow-fg-total: #926842,
     ),
 
     // Dark Mode
@@ -165,7 +169,11 @@ $color-theme: (
         table-blue-fg-amount: #5587b7,
         table-blue-bg-total: #14273c,
         table-blue-fg-total: #6a84a4,
-        table-bg-net-total: #282923,
-        table-fg-net-total: #b8bf88,
+        table-yellow-bg-name: #363730,
+        table-yellow-fg-name: #9A886C,
+        table-yellow-bg-amount: #2F2A18,
+        table-yellow-fg-amount: #D8C170,
+        table-yellow-bg-total: #38341F,
+        table-yellow-fg-total: #b8bf88,
     )
 );

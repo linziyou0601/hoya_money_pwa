@@ -162,24 +162,29 @@ export default class ReportGenerator {
   }
 
   /**
+   * 遞迴取得總金額
+   * @param node 報表分組層級資料節點
+   * @returns { number } 總金額
+   */
+  _recursiveGetNetAmount = (node: any) => {
+    if (node.children.length === 0) {
+      if (node.sumup ?? true) {
+        return node.amount;
+      } else {
+        return 0;
+      }
+    } else {
+      return node.children.reduce((acc: number, it: any) => acc + this._recursiveGetNetAmount(it), 0);
+    }
+  };
+
+  /**
    * 將報表分組後的層級資料（一組）轉換成報表儲存格（列）資料
    * @param groupData 報表分組後的層級資料（一組）
    * @param showDepth 報表需要顯示的層級深度
    * @returns { { amount: any; cellType: string; cellColor: string; }[] } 報表儲存格（列）資料
    */
   _transformRowsOfGroupData = (groupData: ReportGroupData, showDepth: number) => {
-    // 遞迴取得總金額
-    const _recursiveGetNetAmount = (node: any) => {
-      if (node.children.length === 0) {
-        if (node.sumup ?? true) {
-          return node.amount;
-        } else {
-          return 0;
-        }
-      } else {
-        return node.children.reduce((acc: number, it: any) => acc + _recursiveGetNetAmount(it), 0);
-      }
-    };
     // 遞迴取得報表儲存格（列）資料
     const _recursiveGetDataUnit = (item: any, depth: number) => {
       if (item.children.length === 0 || depth === showDepth) {
@@ -196,8 +201,8 @@ export default class ReportGenerator {
             _recursiveGetDataUnit(child, depth + 1)
           ).flat(),
           {
-            amount: depth === 0 ? _recursiveGetNetAmount(item) : item.amount,
-            cellType: depth === 0 ? 'net-total-cell' : 'total-cell',
+            amount: depth === 0 ? this._recursiveGetNetAmount(item) : item.amount,
+            cellType: 'total-cell',
             cellColor: item.colorType
           }
         ];
@@ -231,14 +236,23 @@ export default class ReportGenerator {
         });
       }
     }
+
+    // 計算淨值（因為有可能有轉移類別不計入總額）
+    dataGroups.forEach((groupData) => groupData.amount = this._recursiveGetNetAmount(groupData));
+    // 補上列標題層級各級的Total欄位
     _recursivePutTotelNodeOfHierarchy(rowTitleHierarchy, 0);
 
     return {
       title: this.periodType === 'MONTHLY' ? `${year}/${month}` : `${year}`,
+      showDepth: showDepth,
+      // 欄標題
       labels: Object.keys(timeGroupMap).map((key) => key === '0' ? '上期結轉' : key),
+      // 列標題層級
       rowTitleHierarchy: rowTitleHierarchy,
-      data: dataGroups.map((groupData) => this._transformRowsOfGroupData(groupData, showDepth)),
-      showDepth: showDepth
+      // 階層式資料
+      rawData: dataGroups,
+      // 表格資料
+      tableData: dataGroups.map((groupData) => this._transformRowsOfGroupData(groupData, showDepth)),
     }
   }
 

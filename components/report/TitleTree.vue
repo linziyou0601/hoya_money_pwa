@@ -30,13 +30,10 @@ const props = withDefaults(
 const cellContentClass = computed(() => {
   const colorType = props.item.colorType;
   if (props.item.id === "TOTAL") {
-    if (props.currentDepth === 1) {
-      return `net-total-cell`;
-    } else {
-      return `total-cell ${colorType}`;
-    }
+    return `total-cell ${colorType}`;
+  } else {
+    return `name-cell ${colorType}`;
   }
-  return `name-cell ${colorType}`;
 });
 
 const colspan = computed(() => {
@@ -46,6 +43,12 @@ const colspan = computed(() => {
   return 1;
 });
 
+const heightString = computed(() => {
+  if (props.item.children?.length > 0 && (props.currentDepth ?? 0) < props.maxDepth) {
+    return `100%`;
+  }
+  return `2.5rem`;
+});
 const widthString = computed(() => {
   return `${colspan.value * 10}rem`;
 });
@@ -59,6 +62,7 @@ td {
 }
 
 .cell-content {
+  height: v-bind('heightString') !important;
   min-width: v-bind('widthString') !important;
   max-width: v-bind('widthString') !important;
 }

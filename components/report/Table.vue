@@ -28,7 +28,7 @@
     </div>
     <!-- -------------------- 中央工具列表 -------------------- -->
     <div class="col-auto p-0 m-0">
-      <span class="cursor-pointer" @click="() => titleClick?.()">
+      <span class="text-content cursor-pointer" @click="() => titleClick?.()">
         {{ reportData.rowTitleHierarchy.name }}
       </span>
     </div>
@@ -51,7 +51,7 @@
     <div class="report-table-wrapper">
       <div class="report-table">
         <template
-          v-for="(groupData, groupIndex) in reportData.data"
+          v-for="(groupData, groupIndex) in reportData.tableData"
           :key="groupIndex"
         >
           <!-- -------------------- 表格列標題 -------------------- -->
@@ -124,7 +124,7 @@ const props = withDefaults(
 );
 
 const tableHeightString = computed(() => {
-  return `min(calc(100% - 80px), ${(props.reportData.data[0].length + 1) * 2.62}rem)`;
+  return `min(calc(100% - 50px), ${(props.reportData.tableData[0].length + 1) * 2.5}rem)`;
 });
 </script>
 
@@ -176,6 +176,7 @@ const tableHeightString = computed(() => {
             top: 0;
 
             .cell-header {
+              height: 2.5rem;
               width: 100%;
               display: flex;
               flex-direction: column;
@@ -189,7 +190,7 @@ const tableHeightString = computed(() => {
           }
 
           :deep(.cell-content) {
-            height: 100%;
+            height: 2.5rem;
             width: 100%;
             padding: 0.5rem 0.5rem;
             display: flex;
@@ -208,52 +209,32 @@ const tableHeightString = computed(() => {
 
             &.name-cell {
               font-weight: 500;
-              &.green {
-                color: map-get($colors, table-green-fg-name);
-                background-color: map-get($colors, table-green-bg-name);
-              }
-              &.red {
-                color: map-get($colors, table-red-fg-name);
-                background-color: map-get($colors, table-red-bg-name);
-              }
-              &.blue {
-                color: map-get($colors, table-blue-fg-name);
-                background-color: map-get($colors, table-blue-bg-name);
+
+              @each $color in (green, red, blue, yellow) {
+                &.#{$color} {
+                  color: map-get($colors, table-#{$color}-fg-name);
+                  background-color: map-get($colors, table-#{$color}-bg-name);
+                }
               }
             }
             &.amount-cell {
-              &.green {
-                color: map-get($colors, table-green-fg-amount);
-                background-color: map-get($colors, table-green-bg-amount);
-              }
-              &.red {
-                color: map-get($colors, table-red-fg-amount);
-                background-color: map-get($colors, table-red-bg-amount);
-              }
-              &.blue {
-                color: map-get($colors, table-blue-fg-amount);
-                background-color: map-get($colors, table-blue-bg-amount);
+
+              @each $color in (green, red, blue, yellow) {
+                &.#{$color} {
+                  color: map-get($colors, table-#{$color}-fg-amount);
+                  background-color: map-get($colors, table-#{$color}-bg-amount);
+                }
               }
             }
             &.total-cell {
               font-weight: 500;
-              &.green {
-                color: map-get($colors, table-green-fg-total);
-                background-color: map-get($colors, table-green-bg-total);
+
+              @each $color in (green, red, blue, yellow) {
+                &.#{$color} {
+                  color: map-get($colors, table-#{$color}-fg-total);
+                  background-color: map-get($colors, table-#{$color}-bg-total);
+                }
               }
-              &.red {
-                color: map-get($colors, table-red-fg-total);
-                background-color: map-get($colors, table-red-bg-total);
-              }
-              &.blue {
-                color: map-get($colors, table-blue-fg-total);
-                background-color: map-get($colors, table-blue-bg-total);
-              }
-            }
-            &.net-total-cell {
-              font-weight: 500;
-              color: map-get($colors, table-fg-net-total);
-              background-color: map-get($colors, table-bg-net-total);
             }
           }
         }

@@ -10,6 +10,7 @@ export default class ReportData {
     title: string = '';
     labels: string[] = [];
     rowTitleHierarchy: ReportGroupData = new ReportGroupData();
-    data: ReportCellDataInterface[][] = [];
+    rawData: ReportGroupData[] = [];
+    tableData: ReportCellDataInterface[][] = [];
     showDepth: number = 0;
 }

@@ -7,6 +7,7 @@
       green: item.colorType === 'green',
       red: item.colorType === 'red',
       blue: item.colorType === 'blue',
+      yellow: item.colorType === 'yellow',
     }"
   >
     <!-- -------------------- 標題、按鈕區 -------------------- -->
@@ -66,7 +67,7 @@
         </div>
         <!-- ---------- 選擇顏色 ---------- -->
         <div
-          v-if="!readonly && (currentDepth ?? 0) > 0"
+          v-if="!readonly"
           class="col-auto ps-3 pe-0 cursor-pointer"
           @click="switchColor"
         >
@@ -262,8 +263,11 @@ const switchColor = () => {
       props.item.colorType = "blue";
       break;
     case "blue":
-      props.item.colorType = "green";
+      props.item.colorType = "yellow";
       break;
+    case "yellow":
+      props.item.colorType = "green";
+      break;    
   }
 };
 </script>
@@ -277,14 +281,10 @@ const switchColor = () => {
       border-radius: 50%;
       border: 1px solid rgba(map-get($colors, fg-content), 50%);
 
-      &.green {
-        background-color: map-get($colors, table-green-bg-total);
-      }
-      &.red {
-        background-color: map-get($colors, table-red-bg-total);
-      }
-      &.blue {
-        background-color: map-get($colors, table-blue-bg-total);
+      @each $color in (green, red, blue, yellow) {
+        &.#{$color} {
+          background-color: map-get($colors, table-#{$color}-bg-total);
+        }
       }
     }
 
@@ -293,17 +293,11 @@ const switchColor = () => {
       margin-left: 1rem;
       border-radius: 0.75rem;
 
-      &.green {
-        color: map-get($colors, table-green-fg-name);
-        background-color: rgba(map-get($colors, table-green-bg-total), 30%);
-      }
-      &.red {
-        color: map-get($colors, table-red-fg-name);
-        background-color: rgba(map-get($colors, table-red-bg-total), 30%);
-      }
-      &.blue {
-        color: map-get($colors, table-blue-fg-name);
-        background-color: rgba(map-get($colors, table-blue-bg-total), 30%);
+      @each $color in (green, red, blue, yellow) {
+        &.#{$color} {
+          color: map-get($colors, table-#{$color}-fg-total);
+          background-color: rgba(map-get($colors, table-#{$color}-bg-total), 30%);
+        }
       }
 
       &.first-level {

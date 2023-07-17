@@ -16,7 +16,7 @@ export default class ReportCriterion {
     this.id = null;
     this.hierarchy = {
       name: 'Report',
-      colorType: 'green',
+      colorType: 'yellow',
       children: []
     };
     this.periodType = 'YEARLY';
@@ -38,6 +38,15 @@ export default class ReportCriterion {
 
   getNextPeriod: (spcDate: Date) => Date = (spcDate) => {
     return this._getSwitchedPeriod(spcDate, 1);
+  }
+
+  getTodayLabelIndex: () => number = () => {
+    const today = new Date();
+    if (this.periodType === 'MONTHLY') {
+      return today.getDate();
+    } else {
+      return today.getMonth() + 1;
+    }
   }
 
   getMaxDepth: () => number = () => {
