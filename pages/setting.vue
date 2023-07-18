@@ -37,6 +37,9 @@
     <!-- ------------------------------ Modal Area ------------------------------ -->
     <!-- ChooseModal -->
     <ChoiceModal v-if="showChooseModal" :modal-data="choiceModalData" />
+
+    <!-- ------------------------------ File Upload ------------------------------ -->
+    <input ref="importFromV1El" type="file" class="d-none" v-on:change="handleImportFromV1()">
   </div>
 </template>
 
@@ -49,16 +52,35 @@ import JsonDataBundle from "~/models/json_data_bundle";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useAppDataBundle } = useStates();
-const appDataBundle = useAppDataBundle();
+const { useApiPost, useExRate } = useApi();
+const { useDb } = useStates();
+const db = useDb();
 
+import DB from "~/models/db/db";
 import ModalData from "~/models/modal_data";
 import ActionItem from "~/models/action_item";
 import CurrencyItem from "~/models/currency_item";
 import LocaleItem from "~/models/locale_item";
 import ChoiceItem from "~/models/choice_item";
 
+// -------------------- 頁面全域 --------------------
+const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
+const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const upsertUserData = inject<() => void>("upsertUserData");
+
+const doGetAllData = async () => {
+  showLoadingModal!.value = true;
+  await db.value.getAllDataFromDb(
+    useApiPost(DB.API_GET_ALL_DATA, {}),
+    useExRate(),
+    t
+  );
+  showLoadingModal!.value = false;
+};
+
+
+// -------------------- 頁面元件資料 --------------------
+const importFromV1El = ref();
 
 const localeMap: { [k: string]: string } = JsonDataBundle.localeList.reduce(
   (map: { [key: string]: string }, item: LocaleItem) => {
@@ -78,10 +100,16 @@ const themeMap: ComputedRef<{ [k: string]: string }> = computed(() => {
   );
 });
 
+// -------------------- Setting List --------------------
 const settingItems: ComputedRef<{ [k: string]: ActionItem[] }> = computed(
   () => {
     return {
       "title.setting.function": [
+        {
+          text: t("title.setting.report"),
+          style: "text-content fw-700",
+          onClick: () => navigateTo("/report"),
+        },
         {
           text: t("title.setting.category"),
           style: "text-content fw-700",
@@ -96,26 +124,33 @@ const settingItems: ComputedRef<{ [k: string]: ActionItem[] }> = computed(
       "title.setting.preference": [
         {
           text: t("title.setting.currency", {
-            currency: appDataBundle.value.userData.currency,
+            currency: db.value.userDao.userData.currency,
           }),
           style: "text-content fw-700",
           onClick: () => openChooseCurrencyModal(),
         },
         {
           text: t("title.setting.language", {
-            language: localeMap[appDataBundle.value.userData.language],
+            language: localeMap[db.value.userDao.userData.language],
           }),
           style: "text-content fw-700",
           onClick: () => openChooseLanguageModal(),
         },
         {
           text: t("title.setting.theme", {
-            theme: themeMap.value[appDataBundle.value.userData.theme],
+            theme: themeMap.value[db.value.userDao.userData.theme],
           }),
           style: "text-content fw-700",
           onClick: () => openChooseThemeModal(),
         },
       ],
+      "title.setting.data": [
+        {
+          text: t("title.setting.import_from_v1"),
+          style: "text-content fw-700",
+          onClick: () => importFromV1El.value.click(),
+        }
+      ]
     };
   }
 );
@@ -148,7 +183,7 @@ const openChooseCurrencyModal = () => {
     .withTitle(t("dialog_title.choose_currency"))
     .withItems(currencyItems.value)
     .withOnItemSelected((item) => {
-      appDataBundle.value.userData.currency = item.value ?? "TWD";
+      db.value.userDao.userData.currency = item.value ?? "TWD";
       showChooseModal.value = false;
       upsertUserData?.();
     })
@@ -163,7 +198,7 @@ const openChooseLanguageModal = () => {
     .withTitle(t("dialog_title.choose_language"))
     .withItems(localeItems)
     .withOnItemSelected((item) => {
-      appDataBundle.value.userData.language = ((item as LocaleItem).localeValue);
+      db.value.userDao.userData.language = ((item as LocaleItem).localeValue);
       showChooseModal.value = false;
       upsertUserData?.();
     })
@@ -178,7 +213,7 @@ const openChooseThemeModal = () => {
     .withTitle(t("dialog_title.choose_theme"))
     .withItems(themeItems)
     .withOnItemSelected((item) => {
-      appDataBundle.value.userData.theme = item.value ?? "system";
+      db.value.userDao.userData.theme = item.value ?? "system";
       showChooseModal.value = false;
       upsertUserData?.();
     })
@@ -187,11 +222,45 @@ const openChooseThemeModal = () => {
     .withShowSearch(true);
   showChooseModal.value = true;
 };
+
+// -------------------- Import From V1 --------------------
+const handleImportFromV1: () => void = () => {
+  const file = importFromV1El.value.files[0];
+  if (file) {
+    // 讀入資料
+    const reader = new FileReader();
+    reader.readAsText(file, "UTF-8");
+    reader.addEventListener("load", async (event) => {
+        // 轉換成 JSON
+        try {
+          const resultJson = JSON.parse(event?.target?.result as string);
+          // 轉換成新版資料
+          showLoadingModal!.value = true;
+          const { data, message } = await useApiPost(DB.API_IMPORT_DATA, {
+            accounts: resultJson.accounts,
+            categories: resultJson.categories,
+            projects: resultJson.projects,
+            periodics: resultJson.periodics,
+            txnHeaders: resultJson.txnHeaders,
+          });
+          // 重新取得所有資料 / 顯示錯誤訊息
+          showLoadingModal!.value = false;
+          if (!message) {
+            await doGetAllData();
+          } else {
+            confirmMessageText!.value = message;
+          }
+        } catch (e) {
+          console.error(e);
+        }
+    })
+  }
+};
 </script>
 
 <style lang="scss" scoped>
 .list-view {
-  height: calc(100dvh - 150px);
+  height: 100dvh;
   overflow-y: auto;
 }
 </style>

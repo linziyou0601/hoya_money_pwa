@@ -27,8 +27,8 @@ export default class Account implements RangedTxnInfoInterface {
   user_id: string | null;
 
   // relatedLink
-  txnInDetails: TxnDetail[] = reactive([]);
-  txnOutDetails: TxnDetail[] = reactive([]);
+  txnInDetails = reactive<TxnDetail[]>([]);
+  txnOutDetails = reactive<TxnDetail[]>([]);
 
   constructor() {
     this.id = null;
@@ -158,6 +158,7 @@ export default class Account implements RangedTxnInfoInterface {
 
         // 加入結果
         const txnDetailBalance: TxnDetailBalance = {
+          id: txnDetail.id!,
           txnDetail: txnDetail,
           datetime: txnDetail.txnHeader?.datetime!,
           balance: balance,

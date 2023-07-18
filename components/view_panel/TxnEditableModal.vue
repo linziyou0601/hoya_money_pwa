@@ -1,5 +1,6 @@
 <template>
   <ViewPanelTxnTemplateModal
+    :top-modal="true"
     :icon-path="txnHeader.iconPath"
     :icon-color="txnHeader.iconColor"
     :title="txnHeader.getFullCategoryOrNameText(t)"
@@ -9,8 +10,8 @@
     :infomation-block-list="infomationBlockList"
     :txn-details="txnHeader.txnDetails"
     :on-close="onClose"
-    :on-edit="!!onAfterChange ? openEditTxnModal : undefined"
-    :on-copy="!!onAfterChange ? openCopyTxnModal : undefined"
+    :on-edit="!!onTxnChange ? openEditTxnModal : undefined"
+    :on-copy="!!onTxnChange ? openCopyTxnModal : undefined"
     :actions="actions"
   />
 
@@ -21,7 +22,7 @@
     :title="t(!!currentTxn.id ? 'title.record.edit' : 'title.record.create')"
     :on-submit="onConfirmUpsertTxnAndPeriodic"
     :on-delete="!!currentTxn.id ? () => onConfirmDeleteTxn() : undefined"
-    :on-close-modal="() => (showEditiableTxnModal = false)"
+    :on-close="() => (showEditiableTxnModal = false)"
   >
     <EditableRecordSlot :txn-header="currentTxn" />
   </EditableModal>
@@ -33,9 +34,9 @@ import Utils from "~/models/utils";
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 const { useApiPost } = useApi();
-const { useFirebaseUser, useAppDataBundle } = useStates();
+const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
-const appDataBundle = useAppDataBundle();
+const db = useDb();
 
 import ActionItem from "~/models/action_item";
 import TxnHeader from "~/models/db/txn_header";
@@ -53,7 +54,7 @@ const props = withDefaults(
   defineProps<{
     txnHeader: TxnHeader;
     onClose: () => void;
-    onAfterChange?: () => void;
+    onTxnChange?: () => void;
     onRealize?: () => void;
   }>(),
   {}
@@ -160,7 +161,7 @@ const actions: ComputedRef<ActionItem[] | undefined> = computed(() => {
 const currentTxn = reactive<TxnHeader>(new TxnHeader());
 const showEditiableTxnModal = ref(false);
 const openEditTxnModal = () => {
-  const txnH: TxnHeader | undefined = props.txnHeader.id ? appDataBundle.value.txnHeaderMap[props.txnHeader.id] : undefined;
+  const txnH: TxnHeader | undefined = db.value.txnDao.get(props.txnHeader.id ?? '');
   if (!txnH) return;
   currentTxn.cloneFrom(txnH);
   showEditiableTxnModal.value = true;
@@ -197,7 +198,7 @@ const doSubmitTxn = async (upsertPeriodic: boolean) => {
   showEditiableTxnModal.value = false;
   // 執行後續動作
   props.onClose();
-  props.onAfterChange?.();
+  props.onTxnChange?.();
 };
 const onConfirmUpsertTxnAndPeriodic: () => void = () => {
   // 檢查資料
@@ -228,7 +229,7 @@ const doDeleteTxn = async (deletePeriodic: boolean) => {
   showEditiableTxnModal.value = false;
   // 執行後續動作
   props.onClose();
-  props.onAfterChange?.();
+  props.onTxnChange?.();
 };
 const onConfirmDeleteTxnAndPeriodic: () => void = () => {
   // 更新週期事件明細

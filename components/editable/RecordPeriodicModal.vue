@@ -87,18 +87,18 @@
         </div>
       </div>
     </div>
+
+    <!-- ------------------------------ Modal Area ------------------------------ -->
+    <!-- ChooseModal -->
+    <ChoiceModal v-if="showChooseModal" :modal-data="choiceModalData" />
+
+    <!-- PickerModal - DatePicker-->
+    <PickerDateModal
+      v-if="showDatePickerModal"
+      :data="datePickerData"
+      :cancel="() => (showDatePickerModal = false)"
+    />
   </TemplateModal>
-
-  <!-- ------------------------------ Modal Area ------------------------------ -->
-  <!-- ChooseModal -->
-  <ChoiceModal v-if="showChooseModal" :modal-data="choiceModalData" />
-
-  <!-- PickerModal - DatePicker-->
-  <PickerDateModal
-    v-if="showDatePickerModal"
-    :data="datePickerData"
-    :cancel="() => (showDatePickerModal = false)"
-  />
 </template>
     
 <script lang="ts" setup>
@@ -272,7 +272,7 @@ const openChooseMonthlyDayModal = () => {
 
 // -------------------- Picker Modal --------------------
 const showDatePickerModal = ref(false);
-const datePickerData: DatePickerData = reactive(new DatePickerData(1970, 0, 1));
+const datePickerData = reactive<DatePickerData>(new DatePickerData(1970, 0, 1));
 
 // -------------------- Open Picker Modal --------------------
 const openDatePickerModal: () => void = () => {

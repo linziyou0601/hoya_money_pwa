@@ -104,19 +104,19 @@
         </div>
       </div>
     </div>
+
+    <!-- ------------------------------ Modal Area ------------------------------ -->
+    <!-- ChooseIconModal -->
+    <ChoiceIconModal
+      v-if="showChooseIconModal"
+      :modal-data="choiceIconModalData"
+      :background-color="iconColor"
+    />
+
+    <!-- ChooseModal -->
+    <ChoiceModal v-if="showChooseModal" :modal-data="choiceModalData" />
   </div>
   <div class="modal-backdrop fade show"></div>
-
-  <!-- ------------------------------ Modal Area ------------------------------ -->
-  <!-- ChooseIconModal -->
-  <ChoiceIconModal
-    v-if="showChooseIconModal"
-    :modal-data="choiceIconModalData"
-    :background-color="iconColor"
-  />
-
-  <!-- ChooseModal -->
-  <ChoiceModal v-if="showChooseModal" :modal-data="choiceModalData" />
 </template>
   
 <script lang="ts" setup>
@@ -242,9 +242,14 @@ const getTagOfExRateKey: (value: string) => string = (value: string) => {
   
 <style lang="scss" scoped>
 .list-view {
-  max-height: calc(50dvh);
+  max-height: calc(100dvh - 150px);
   overflow-y: auto;
+
+  @media screen and (max-width: 768px) {
+    max-height: calc(100dvh - 100px);
+  }
 }
+
 @each $mode, $colors in $color-theme {
   .#{$mode}-mode {
     .txn-icon-style {

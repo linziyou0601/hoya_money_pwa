@@ -22,9 +22,9 @@ export default class TxnHeader implements TxnInfoInterface {
   periodic_id: string | null;
 
   // subLink
-  txnDetails: TxnDetail[] = reactive([]);
+  txnDetails = reactive<TxnDetail[]>([]);
   // temp
-  deleteTxnDetails: TxnDetail[] = reactive([]);
+  deleteTxnDetails = reactive<TxnDetail[]>([]);
   // relatedLink
   periodic: Periodic | null = null;
 
@@ -364,6 +364,7 @@ export default class TxnHeader implements TxnInfoInterface {
       txnDetails: [...this.txnDetails.map((item) => item.toJson())],
     }
     json._id = undefined;
+    json.periodic_id = undefined;
     json.txnDetails.forEach((item: any) => {
       item._id = undefined;
       item.txn_header_id = undefined;

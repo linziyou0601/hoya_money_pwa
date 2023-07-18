@@ -18,8 +18,8 @@ import Utils from "~/models/utils";
 
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
-const { useAppDataBundle } = useStates();
-const appDataBundle = useAppDataBundle();
+const { useDb } = useStates();
+const db = useDb();
 
 import ActionItem from "~/models/action_item";
 import TxnHeader from "~/models/db/txn_header";
@@ -36,7 +36,7 @@ const props = withDefaults(
 );
 
 const txnHeader: ComputedRef<TxnHeader> = computed(() => {
-  return appDataBundle.value.getSavedTxnHeaderFromPeriodic(props.periodic, t);
+  return db.value.periodicDao.getSavedTxnHeaderFromPeriodic(props.periodic, t);
 });
 const actions: ComputedRef<ActionItem[]> = computed(() => {
   return [

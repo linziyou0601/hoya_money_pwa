@@ -74,10 +74,7 @@
               @click="modalData.onModalClose"
             >
               <client-only>
-                <font-awesome-icon
-                  class="mx-auto cursor-pointer"
-                  :icon="['fas', 'xmark']"
-                />
+                <font-awesome-icon :icon="['fas', 'xmark']" />
               </client-only>
             </div>
           </div>

@@ -2,13 +2,9 @@
   <div ref="calendarEl" class="container-fluid">
     <!-- Header -->
     <div class="row justify-content-center align-items-center mb-1 mx-0">
-      <div class="col-auto text-start">
+      <div class="col-auto text-start cursor-pointer" @click="previousMonth">
         <client-only>
-          <font-awesome-icon
-            class="mx-auto cursor-pointer"
-            :icon="['fas', 'chevron-left']"
-            @click="previousMonth"
-          />
+          <font-awesome-icon :icon="['fas', 'chevron-left']" />
         </client-only>
       </div>
       <div class="col fs-h5 fw-700 text-content text-center cursor-pointer">
@@ -16,13 +12,9 @@
           {{ Utils.yyyyMMddTextFilter(currentDateOfMonth) }}
         </div>
       </div>
-      <div class="col-auto">
+      <div class="col-auto cursor-pointer" @click="nextMonth">
         <client-only>
-          <font-awesome-icon
-            class="mx-auto cursor-pointer"
-            :icon="['fas', 'chevron-right']"
-            @click="nextMonth"
-          />
+          <font-awesome-icon :icon="['fas', 'chevron-right']" />
         </client-only>
       </div>
     </div>
@@ -83,8 +75,8 @@ import Utils from "~/models/utils";
 
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
-const { useAppDataBundle } = useStates();
-const appDataBundle = useAppDataBundle();
+const { useDb } = useStates();
+const db = useDb();
 
 import TxnHeader from "~/models/db/txn_header";
 import DatePickerData from "~/models/date_picker_data";
@@ -106,7 +98,6 @@ const props = withDefaults(
   {}
 );
 
-const txnHeadersByDate: { [key: string]: TxnHeader[] } = appDataBundle.value.txnHeadersByDate;
 const currentDateOfMonth = ref(props.selectedDate ?? new Date());
 
 // -------------------- Date Data --------------------
@@ -151,7 +142,7 @@ const datesOfMonth = computed(() => {
       date: d,
       isMonth: Utils.isSameMonth(currentDateOfMonth.value, d),
       isToday: Utils.isSameDate(today, d),
-      eventCount: txnHeadersByDate[Utils.yyyyMMddTextFilter(d)]?.length ?? 0,
+      eventCount: db.value.txnDao.getByDate(Utils.yyyyMMddTextFilter(d))?.length ?? 0,
     });
   }
 
@@ -224,7 +215,7 @@ useSwipe(calendarEl, {
 
 // -------------------- Picker Modal --------------------
 const showDatePickerModal = ref(false);
-const datePickerData: DatePickerData = reactive(new DatePickerData(1970, 0, 1));
+const datePickerData = reactive<DatePickerData>(new DatePickerData(1970, 0, 1));
 
 // -------------------- Open Picker Modal --------------------
 const openDatePickerModal = () => {

@@ -1,5 +1,6 @@
 <template>
   <ViewPanelTxnTemplateModal
+    :top-modal="true"
     :icon-path="txnHeader.iconPath"
     :icon-color="txnHeader.iconColor"
     :title="txnHeader.getFullCategoryOrNameText(t)"
@@ -17,8 +18,8 @@ import Utils from "~/models/utils";
 
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
-const { useAppDataBundle } = useStates();
-const appDataBundle = useAppDataBundle();
+const { useDb } = useStates();
+const db = useDb();
 
 import TxnHeader from "~/models/db/txn_header";
 import Periodic from "~/models/db/periodic";
@@ -32,7 +33,7 @@ const props = withDefaults(
 );
 
 const txnHeader: ComputedRef<TxnHeader> = computed(() => {
-  return appDataBundle.value.getSavedTxnHeaderFromPeriodic(props.periodic, t);
+  return db.value.periodicDao.getSavedTxnHeaderFromPeriodic(props.periodic, t);
 });
 
 const projectName: ComputedRef<string> = computed(() => {

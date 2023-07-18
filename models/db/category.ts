@@ -20,11 +20,11 @@ export default class Category {
     user_id: string | null;
 
     // subLink
-    subCategories: SubCategory[] = reactive([]);
+    subCategories = reactive<SubCategory[]>([]);
     // temp
-    deleteSubCategories: SubCategory[] = reactive([]);
+    deleteSubCategories = reactive<SubCategory[]>([]);
     // relatedLink
-    txnDetails: TxnDetail[] = reactive([]);
+    txnDetails = reactive<TxnDetail[]>([]);
   
     constructor() {
       this.id = null;
@@ -34,6 +34,18 @@ export default class Category {
       this.iconColor = '#00aec4';
       this.order = -1;
       this.user_id = null;
+    }
+
+    getSubCategoryWithNoSub: (t: ComposerTranslation) => SubCategory[] = (t) => {
+      return [
+        ...this.subCategories,
+        {
+          id: `${this.id}_NOSUB`,
+          name: t("title.record.no_sub_category"),
+          order: -1,
+          category_id: this.id,
+        } as SubCategory,
+      ];
     }
 
     // -------------------- 設定連結 --------------------

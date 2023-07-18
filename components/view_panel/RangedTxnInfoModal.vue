@@ -12,13 +12,9 @@
           <div class="row justify-content-center align-items-center mb-3">
             <!-- left toolbar -->
             <div class="col p-0 m-0 text-start">
-              <div class="d-inline fs-h4 ms-3 me-2">
+              <div class="d-inline fs-h4 ms-3 me-2 cursor-pointer" @click="onClose">
                 <client-only>
-                  <font-awesome-icon
-                    class="mx-auto cursor-pointer"
-                    :icon="['fas', 'arrow-left']"
-                    @click="onCloseModal"
-                  />
+                  <font-awesome-icon :icon="['fas', 'arrow-left']" />
                 </client-only>
               </div>
             </div>
@@ -32,13 +28,9 @@
 
             <!-- right toolbar -->
             <div class="col p-0 m-0 text-end">
-              <div v-if="onEdit" class="d-inline fs-h4 ms-2 me-3">
+              <div v-if="onEdit" class="d-inline fs-h4 ms-2 me-3 cursor-pointer" @click="onEdit">
                 <client-only>
-                  <font-awesome-icon
-                    class="mx-auto cursor-pointer"
-                    :icon="['fas', 'pen-to-square']"
-                    @click="onEdit"
-                  />
+                  <font-awesome-icon :icon="['fas', 'pen-to-square']" />
                 </client-only>
               </div>
             </div>
@@ -46,13 +38,9 @@
 
           <!-- 日期時間選擇 -->
           <div class="row justify-content-center align-items-center mx-0 mb-1">
-            <div class="col-auto text-start">
+            <div class="col-auto text-start cursor-pointer" @click="previousPeriod">
               <client-only>
-                <font-awesome-icon
-                  class="mx-auto cursor-pointer"
-                  :icon="['fas', 'chevron-left']"
-                  @click="previousPeriod"
-                />
+                <font-awesome-icon :icon="['fas', 'chevron-left']" />
               </client-only>
             </div>
             <div
@@ -62,12 +50,9 @@
                 {{ Utils.yyyyMMddTextFilter(startDate) }}
               </div>
             </div>
-            <div class="col-auto p-0 m-0">
+            <div class="col-auto p-0 m-0 cursor-pointer">
               <client-only>
-                <font-awesome-icon
-                  class="p-0 m-0 cursor-pointer"
-                  :icon="['fas', 'minus']"
-                />
+                <font-awesome-icon :icon="['fas', 'minus']" />
               </client-only>
             </div>
             <div
@@ -77,13 +62,9 @@
                 {{ Utils.yyyyMMddTextFilter(endDate) }}
               </div>
             </div>
-            <div class="col-auto">
+            <div class="col-auto cursor-pointer" @click="nextPeriod">
               <client-only>
-                <font-awesome-icon
-                  class="mx-auto cursor-pointer"
-                  :icon="['fas', 'chevron-right']"
-                  @click="nextPeriod"
-                />
+                <font-awesome-icon :icon="['fas', 'chevron-right']" />
               </client-only>
             </div>
           </div>
@@ -98,71 +79,85 @@
           <div class="row p-0 m-0 list-view">
             <!-- TxnDetails -->
             <div v-if="txnDetailBalanceList.length > 0" class="col-12 p-0 m-0">
-              <div
-                v-for="(element, index) in txnDetailBalanceList"
-                :key="index"
-                class="col-12 p-0 m-0"
+              <DynamicScroller
+                :items="txnDetailBalanceList"
+                :min-item-size="54"
+                page-mode
+                class="scroller"
               >
-                <!-- 日期與金額 -->
-                <div class="row mx-3 mb-1">
-                  <div class="col-8 p-0">
-                    <SlidableFontRow
-                      :text-style="`text-content fs-h6 fw-500`"
-                      :content="element.dateText"
-                    />
-                  </div>
-                  <div class="col-4 p-0">
-                    <SlidableFontRow
-                      :text-style="`text-end text-content fs-h6 fw-500`"
-                      :content="`${
-                        element.currencySymbol
-                      } ${Utils.thousandTextFilter(element.balance)}`"
-                    />
-                  </div>
-                </div>
-                <!-- 記帳紀錄 -->
-                <div class="row mx-0">
-                  <div class="col-12 p-0 m-0">
-                    <CardTxn
-                      :txn-info-interface="element.txnDetail"
-                      class="mb-2 cursor-pointer frosted-glass alpha-50"
-                      @click="
-                        () =>
-                          openViewPanelTxnEditableModal(
-                            element.txnDetail.txnHeader
-                          )
-                      "
-                    />
-                  </div>
-                </div>
-              </div>
+                <template v-slot="{ item, index, active }">
+                  <DynamicScrollerItem
+                    :item="item"
+                    :active="active"
+                    :size-dependencies="[item.txnDetail.id]"
+                    :data-index="index"
+                  >
+                    
+                    <!-- 日期與金額 -->
+                    <div class="row mx-3 mb-1">
+                      <div class="col-8 p-0">
+                        <SlidableFontRow
+                          :text-style="`text-content fs-h6 fw-500`"
+                          :content="item.dateText"
+                        />
+                      </div>
+                      <div class="col-4 p-0">
+                        <SlidableFontRow
+                          :text-style="`text-end text-content fs-h6 fw-500`"
+                          :content="`${
+                            item.currencySymbol
+                          } ${Utils.thousandTextFilter(item.balance)}`"
+                        />
+                      </div>
+                    </div>
+                    <!-- 記帳紀錄 -->
+                    <div class="row mx-0">
+                      <div class="col-12 p-0 m-0">
+                        <CardTxn
+                          :txn-info-interface="item.txnDetail"
+                          class="mb-2 cursor-pointer frosted-glass alpha-50"
+                          @click="
+                            () =>
+                              openViewPanelTxnEditableModal(
+                                item.txnDetail.txnHeader
+                              )
+                          "
+                        />
+                      </div>
+                    </div>
+                  </DynamicScrollerItem>
+                </template>
+              </DynamicScroller>
             </div>
           </div>
         </div>
       </div>
     </div>
+
+    <!-- ------------------------------ Modal Area ------------------------------ -->
+    <!-- PickerModal - DatePicker-->
+    <PickerDateModal
+      v-if="showDatePickerModal"
+      :data="datePickerData"
+      :cancel="() => (showDatePickerModal = false)"
+    />
+
+    <!-- ViewPanelTxnEditableModal -->
+    <ViewPanelTxnEditableModal
+      v-if="showViewPanelTxnEditableModal"
+      :txn-header="currentTxn"
+      :on-close="() => (showViewPanelTxnEditableModal = false)"
+      :on-txn-change="!!currentTxn.id ? onTxnChange : undefined"
+    />
   </div>
   <div class="modal-backdrop fade show"></div>
-
-  <!-- ------------------------------ Modal Area ------------------------------ -->
-  <!-- PickerModal - DatePicker-->
-  <PickerDateModal
-    v-if="showDatePickerModal"
-    :data="datePickerData"
-    :cancel="() => (showDatePickerModal = false)"
-  />
-
-  <!-- ViewPanelTxnEditableModal -->
-  <ViewPanelTxnEditableModal
-    v-if="showViewPanelTxnEditableModal"
-    :txn-header="currentTxn"
-    :on-close="() => (showViewPanelTxnEditableModal = false)"
-    :on-after-change="!!currentTxn.id ? onTxnChange : undefined"
-  />
 </template>
     
 <script lang="ts" setup>
 import Utils from "~/models/utils";
+
+import { DynamicScroller, DynamicScrollerItem } from 'vue-virtual-scroller'
+import 'vue-virtual-scroller/dist/vue-virtual-scroller.css'
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
@@ -178,7 +173,7 @@ const props = withDefaults(
     rangedTxnInfoInterface: RangedTxnInfoInterface;
     onEdit?: () => void;
     onTxnChange?: () => void;
-    onCloseModal: () => void;
+    onClose: () => void;
   }>(),
   {}
 );
@@ -200,7 +195,7 @@ const nextPeriod: () => void = () => {
 
 // -------------------- Picker Modal --------------------
 const showDatePickerModal = ref(false);
-const datePickerData: DatePickerData = reactive(new DatePickerData(1970, 0, 1));
+const datePickerData = reactive<DatePickerData>(new DatePickerData(1970, 0, 1));
 
 // -------------------- Open Picker Modal --------------------
 const openStartDatePickerModal = () => {
@@ -263,8 +258,12 @@ const openViewPanelTxnEditableModal = (txn?: TxnHeader | null) => {
     
 <style lang="scss" scoped>
 .list-view {
-  max-height: calc(100dvh - 330px);
+  max-height: calc(100dvh - 380px);
   overflow-y: auto;
+
+  @media screen and (max-width: 768px) {
+    max-height: calc(100dvh - 330px);
+  }
 }
 
 @each $mode, $colors in $color-theme {

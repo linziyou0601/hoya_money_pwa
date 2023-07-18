@@ -155,9 +155,11 @@
             <div class="fs-h6 fw-500 text-primary">
               {{ t("title.project.rest_budget") }}
             </div>
-            <DynamicFontDiv class="df-h2 fw-900 text-primary text-nowrap mb-1">
-              {{ Utils.currencyWithAmountTextFilter(project.currency, projectInfo.balance) }}
-            </DynamicFontDiv>
+            <SlidableFontRow
+              class="col-12 mb-1"
+              :text-style="'text-primary fs-h2 fw-900'"
+              :content="Utils.currencyWithAmountTextFilter(project.currency, projectInfo.balance)"
+            />
             <div>
               <SlidableFontRow
                 class="col-12 mb-1"
@@ -186,9 +188,7 @@
           </div>
           <div class="col-12 p-0 m-0 h-100">
             <CardCategoryBudget
-              v-for="(element, index) in appDataBundle.getGroupedCategories()[
-                '支出'
-              ]"
+              v-for="(element, index) in db.categoryDao.getGrouped()['支出']"
               :key="index"
               class="cursor-pointer mb-2 frosted-glass alpha-50"
               :category="element"
@@ -208,6 +208,7 @@
     </div>
     <!-- ============================== ↑ 類別預算 ↑ ============================== -->
 
+    <!-- ------------------------------ Modal Area ------------------------------ -->
     <!-- ChooseIconModal -->
     <ChoiceIconModal
       v-if="showChooseIconModal"
@@ -270,8 +271,8 @@ import JsonDataBundle from "~/models/json_data_bundle";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useAppDataBundle } = useStates();
-const appDataBundle = useAppDataBundle();
+const { useDb } = useStates();
+const db = useDb();
 
 import ModalData from "~/models/modal_data";
 import ProjectInfoInterface from "~/models/db/project_info_interface";
@@ -494,7 +495,7 @@ const openChooseStartDayModal = () => {
 
 // -------------------- Picker Modal --------------------
 const showDatePickerModal = ref(false);
-const datePickerData: DatePickerData = reactive(new DatePickerData(1970, 0, 1));
+const datePickerData = reactive<DatePickerData>(new DatePickerData(1970, 0, 1));
 
 // -------------------- Open Picker Modal --------------------
 const openStartDatePickerModal = () => {
@@ -560,8 +561,12 @@ const currencyTextFilter: (value: string) => string = (value: string) => {
   // 左測 = (100% - Icon.width) / 2 = Icon的最左側
 }
 .list-view {
-  max-height: calc(100dvh - 150px);
+  max-height: calc(100dvh - 200px);
   overflow-y: auto;
+
+  @media screen and (max-width: 768px) {
+    max-height: calc(100dvh - 150px);
+  }
 }
 </style>
   

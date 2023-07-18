@@ -7,12 +7,9 @@
           :content="item.text"
         />
       </div>
-      <div class="col-auto mx-2 d-flex">
+      <div class="col-auto mx-2 d-flex cursor-pointer" :class="item.style">
         <client-only>
-          <font-awesome-icon
-            class="mx-auto cursor-pointer"
-            :class="item.style"
-            :icon="['fas', 'chevron-right']"
+          <font-awesome-icon :icon="['fas', 'chevron-right']"
           />
         </client-only>
       </div>

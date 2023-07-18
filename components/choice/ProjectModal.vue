@@ -27,8 +27,8 @@ import ModalData from "~/models/modal_data";
 
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
-const { useAppDataBundle } = useStates();
-const appDataBundle = useAppDataBundle();
+const { useDb } = useStates();
+const db = useDb();
 
 import ChoiceItem from "~/models/choice_item";
 import Project from "~/models/db/project";
@@ -57,7 +57,7 @@ const modalData = reactive(
 );
 
 const filteredProjectList: ComputedRef<Project[]> = computed(() => {
-  const list = (appDataBundle.value.getGroupedProjects(props.selectedDate)["進行中"] ?? []);
+  const list = (db.value.projectDao.getGrouped(props.selectedDate)["進行中"] ?? []);
 
   // items為空陣列時，不進行搜尋
   if (list === undefined || list.length === 0)

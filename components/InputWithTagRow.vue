@@ -65,6 +65,16 @@ const props = withDefaults(
         }
       }
 
+      :deep(.slidable-font) {
+        text-align: center;
+        font-size: 1rem;
+        font-weight: 500;
+        line-height: normal;
+        padding: 0.35rem 0.5rem;
+        background-color: transparent !important;
+        color: map-get($colors, fg-content) !important;
+      }
+
       #tag > div {
         align-items: center;
         min-width: 7rem !important;

@@ -49,6 +49,16 @@
         ],
         "anonymous": false
     },
+    "report": {
+        "i18n": "navlink.report",
+        "path": "/report",
+        "routeName": "report",
+        "icon": [
+            "fas",
+            "square-poll-horizontal"
+        ],
+        "anonymous": false
+    },
     "category": {
         "i18n": "navlink.category",
         "path": "/category",

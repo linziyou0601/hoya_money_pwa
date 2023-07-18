@@ -1,6 +1,7 @@
 <template>
   <div
     class="modal fade show"
+    :class="topModal ? 'topModal' : ''"
     style="display: block"
     tabindex="-1"
     role="dialog"
@@ -8,18 +9,16 @@
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content modal-seperate-content">
         <!---------------------- Txn Info Body ---------------------->
-        <div class="modal-body modal-seperate-body bg-primary frosted-glass alpha-75 mb-3">
+        <div
+          class="modal-body modal-seperate-body bg-primary frosted-glass alpha-75 mb-3"
+        >
           <!-- Header Bar -->
           <div class="row p-0 m-0">
             <!-- left toolbar -->
             <div class="col p-0 mx-0 my-1 text-start">
-              <div class="d-inline fs-h5 ms-2 me-2">
+              <div class="d-inline fs-h5 ms-2 me-2 cursor-pointer" @click="onClose">
                 <client-only>
-                  <font-awesome-icon
-                    class="mx-auto cursor-pointer"
-                    :icon="['fas', 'arrow-left']"
-                    @click="onClose"
-                  />
+                  <font-awesome-icon :icon="['fas', 'arrow-left']" />
                 </client-only>
               </div>
             </div>
@@ -40,22 +39,14 @@
 
             <!-- right toolbar -->
             <div class="col p-0 mx-0 my-1 text-end">
-              <div v-if="onEdit" class="d-inline fs-h5 ms-2 me-2">
+              <div v-if="onEdit" class="d-inline fs-h5 ms-2 me-2 cursor-pointer" @click="onEdit">
                 <client-only>
-                  <font-awesome-icon
-                    class="mx-auto cursor-pointer"
-                    :icon="['fas', 'pen-to-square']"
-                    @click="onEdit"
-                  />
+                  <font-awesome-icon :icon="['fas', 'pen-to-square']" />
                 </client-only>
               </div>
-              <div v-if="onCopy" class="d-inline fs-h5 ms-2 me-2">
+              <div v-if="onCopy" class="d-inline fs-h5 ms-2 me-2 cursor-pointer" @click="onCopy">
                 <client-only>
-                  <font-awesome-icon
-                    class="mx-auto cursor-pointer"
-                    :icon="['fas', 'copy']"
-                    @click="onCopy"
-                  />
+                  <font-awesome-icon :icon="['fas', 'copy']" />
                 </client-only>
               </div>
             </div>
@@ -81,10 +72,7 @@
               </div>
             </div>
             <div class="col-auto px-1">
-              <DynamicFontDiv
-                class="df-h2 lh-2 fw-900"
-                :class="amountColor"
-              >
+              <DynamicFontDiv class="df-h2 lh-2 fw-900" :class="amountColor">
                 {{ metricAmountAbs }}
               </DynamicFontDiv>
             </div>
@@ -118,22 +106,45 @@
             </div>
 
             <!-- TxnHeaderSimple -->
-            <div v-if="txnHeaderOrderByDatetimeDesc && txnHeaderOrderByDatetimeDesc.length > 0" class="col-12 p-0 m-0">
-              <div class="col-12 p-0 m-0">
-                <CardTxnSimple
-                  v-for="(txnHeader, index) in txnHeaderOrderByDatetimeDesc"
-                  :key="index"
-                  :txn-header="txnHeader"
-                  class="mb-2 cursor-pointer frosted-glass alpha-50"
-                  @click="() => onTxnHeaderClick?.(txnHeader)"
-                  @touchend.stop="() => {}"
-                />
-              </div>
+            <div
+              v-if="txnHeaderOrderByDatetimeDesc?.length > 0"
+              class="col-12 p-0 m-0"
+            >
+              <DynamicScroller
+                :items="txnHeaderOrderByDatetimeDesc"
+                :min-item-size="54"
+                page-mode
+                class="scroller"
+              >
+                <template v-slot="{ item, index, active }">
+                  <DynamicScrollerItem
+                    :item="item"
+                    :active="active"
+                    :size-dependencies="[item.id]"
+                    :data-index="index"
+                  >
+                    <div class="row p-0 m-0">
+                      <div class="col-12 p-0 m-0">
+                        <CardTxnSimple
+                          :key="index"
+                          :txn-header="item"
+                          class="mb-2 cursor-pointer frosted-glass alpha-50"
+                          @click="() => onTxnHeaderClick?.(item)"
+                          @touchend.stop="() => {}"
+                        />
+                      </div>
+                    </div>
+                  </DynamicScrollerItem>
+                </template>
+              </DynamicScroller>
             </div>
           </div>
 
           <!-- Actions Button -->
-          <div v-if="actions && actions?.length > 0" class="row p-0 m-0 flex-nowrap mt-2">
+          <div
+            v-if="actions && actions?.length > 0"
+            class="row p-0 m-0 flex-nowrap mt-2"
+          >
             <div
               v-for="(action, index) in actions"
               :key="index"
@@ -167,11 +178,17 @@
       </div>
     </div>
   </div>
-  <div class="modal-backdrop fade show"></div>
+  <div
+    class="modal-backdrop fade show"
+    :class="topModal ? 'topModal' : ''"
+  ></div>
 </template>
     
 <script lang="ts" setup>
 import Utils from "~/models/utils";
+
+import { DynamicScroller, DynamicScrollerItem } from "vue-virtual-scroller";
+import "vue-virtual-scroller/dist/vue-virtual-scroller.css";
 
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
@@ -182,6 +199,7 @@ import TxnDetail from "~/models/db/txn_detail";
 
 const props = withDefaults(
   defineProps<{
+    topModal?: boolean;
     iconPath: string;
     iconColor: string;
     title: string;
@@ -201,7 +219,11 @@ const props = withDefaults(
 );
 
 const txnHeaderOrderByDatetimeDesc: ComputedRef<TxnHeader[]> = computed(() => {
-  return props.txnHeaders?.sort((a, b) => Utils.isAfter(a.datetime, b.datetime) ? -1 : 1) ?? [];
+  return (
+    props.txnHeaders?.sort((a, b) =>
+      Utils.isAfter(a.datetime, b.datetime) ? -1 : 1
+    ) ?? []
+  );
 });
 </script>
     
@@ -209,6 +231,15 @@ const txnHeaderOrderByDatetimeDesc: ComputedRef<TxnHeader[]> = computed(() => {
 .list-view {
   max-height: 320px;
   overflow-y: auto;
+}
+
+.topModal {
+  &.modal {
+    z-index: 99999989;
+  }
+  &.modal-backdrop {
+    z-index: 99999988;
+  }
 }
 
 @each $mode, $colors in $color-theme {

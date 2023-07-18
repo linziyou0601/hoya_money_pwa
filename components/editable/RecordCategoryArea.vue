@@ -38,8 +38,8 @@ import JsonDataBundle from "~/models/json_data_bundle";
 
 import { useI18n } from "vue-i18n";
 const { locale } = useI18n();
-const { useAppDataBundle } = useStates();
-const appDataBundle = useAppDataBundle();
+const { useDb } = useStates();
+const db = useDb();
 
 import GroupItem from "~/models/group_item";
 import Category from "~/models/db/category";
@@ -64,7 +64,7 @@ const categoryGroupItems: ComputedRef<GroupItem[]> = computed(() =>
 
 // -------------------- Choose Data List --------------------
 const groupCategoryList = computed(() => {
-  return appDataBundle.value.getGroupedCategories()[props.categoryGroup];
+  return db.value.categoryDao.getGrouped()[props.categoryGroup];
 });
 </script>
 

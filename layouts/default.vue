@@ -36,12 +36,12 @@
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
 const { useApiPost, useExRate } = useApi();
-const { useFirebaseUser, useAppDataBundle } = useStates();
+const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
-const appDataBundle = useAppDataBundle();
+const db = useDb();
 const colorMode = useColorMode();
 
-import AppDataBundle from "~/models/db/app_data_bundle";
+import DB from "~/models/db/db";
 import UserData from "~/models/db/user_data";
 import ModalData from "~/models/modal_data";
 
@@ -60,8 +60,8 @@ const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
 // -------------------- 取得所有資料 --------------------
 const doGetAllData = async () => {
   showLoadingModal!.value = true;
-  await appDataBundle.value.getAllDataFromDb(
-    useApiPost(AppDataBundle.API_GET_ALL_DATA, {}),
+  await db.value.getAllDataFromDb(
+    useApiPost(DB.API_GET_ALL_DATA, {}),
     useExRate(),
     t
   );
@@ -76,9 +76,14 @@ watch(firebaseUser, async (newValue, oldValue) => {
 });
 
 // -------------------- 偏好設定 --------------------
-watch(appDataBundle.value, (newValue, oldValue) => {
-  locale.value = appDataBundle.value.userData.language ?? "zh-TW";
-  colorMode.preference = appDataBundle.value.userData.theme ?? "system";
+watch(db.value, (newValue, oldValue) => {
+  const localeChangeFlag = locale.value !== db.value.userDao.userData.language;
+  locale.value = db.value.userDao.userData.language ?? "zh-TW";
+  colorMode.preference = db.value.userDao.userData.theme ?? "system";
+
+  if (localeChangeFlag) {
+    db.value.reportCriterionDao.initDefaultCriterion(t);
+  }
 });
 
 // -------------------- 載入中視窗 --------------------
@@ -167,8 +172,9 @@ const onShowQuestionToDoModal = (
 provide("showLoadingModal", showLoadingModal);
 provide("upsertUserData", async () => {
   useApiPost(UserData.API_UPSERT, {
-    user: appDataBundle.value.userData.toJson(),
+    user: db.value.userDao.userData.toJson(),
   });
+  db.value.reportCriterionDao.initDefaultCriterion(t);
 });
 provide("confirmMessageText", confirmMessageText);
 provide("onShowConfirmToDoModal", onShowConfirmToDoModal);

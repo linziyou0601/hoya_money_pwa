@@ -1,5 +1,5 @@
 <template>
-  <div :key="forceUpdate" class="container-fluid px-0">
+  <div class="container-fluid px-0">
     <div class="row p-0 m-0">
       <div class="col-12 p-0 m-0 justify-content-center align-items-center">
         <!-- Account Icon -->
@@ -33,8 +33,8 @@
             </div>
           </div>
           <div class="col-auto px-1">
-            <DynamicFontDiv class="df-h2 lh-2 fw-900" :class="Utils.getAmountBiColorByAmount(account.getAtMomentBalance())">
-              {{ Utils.metricPrefixFilter(account.getAtMomentBalance()) }}
+            <DynamicFontDiv class="df-h2 lh-2 fw-900" :class="Utils.getAmountBiColorByAmount(atMomentBalance)">
+              {{ Utils.metricPrefixFilter(atMomentBalance) }}
             </DynamicFontDiv>
           </div>
         </div>
@@ -169,13 +169,19 @@ const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
 
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 
-const forceUpdate = ref(0);
 const props = withDefaults(
   defineProps<{
     account: Account;
   }>(),
   {}
 );
+
+// -------------------- 頁面資料 --------------------
+const atMomentBalance = computed(() => {
+  // 觸發餘額更新
+  const _ = props.account.initialBalance;
+  return props.account.getAtMomentBalance();
+});
 
 // -------------------- textarea適應高度 --------------------
 const commentInputEl = ref();
@@ -189,7 +195,6 @@ const adjustHeight = () => {
 const bindingKeyboardModalInitialBalance = () => {
   keyboardData.value.initialize(props.account.initialBalance, (amount) => {
     props.account.initialBalance = amount;
-    forceUpdate.value++;
   });
   keyboardData.value.switchShowKeyboardModal();
 };

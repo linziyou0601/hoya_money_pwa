@@ -4,13 +4,9 @@
       <div class="container-fluid d-block">
         <div class="row justify-content-center align-items-center">
           <div v-if="onBackClick" class="col text-start">
-            <div class="d-inline fs-h4 mx-2">
+            <div class="d-inline fs-h4 mx-2 cursor-pointer" @click="onBackClick">
               <client-only>
-                <font-awesome-icon
-                  class="mx-auto cursor-pointer"
-                  :icon="['fas', 'arrow-left']"
-                  @click="onBackClick"
-                />
+                <font-awesome-icon :icon="['fas', 'arrow-left']" />
               </client-only>
             </div>
           </div>
@@ -18,13 +14,14 @@
             {{ t(["navlink", $route.name].join(".")) }}
           </div>
           <div class="col text-end">
-            <div v-for="(item, index) in headerIcons" :key="index" class="d-inline fs-h4 mx-2">
+            <div
+              v-for="(item, index) in headerIcons"
+              :key="index"
+              class="d-inline fs-h4 mx-2 cursor-pointer"
+              @click="item.onClick"
+            >
               <client-only>
-                <font-awesome-icon
-                  class="mx-auto cursor-pointer"
-                  :icon="item.icon"
-                  @click="item.onClick"
-                />
+                <font-awesome-icon :icon="item.icon" />
               </client-only>
             </div>
           </div>
@@ -47,8 +44,8 @@ import LocaleItem from "~/models/locale_item";
 
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
-const { useAppDataBundle } = useStates();
-const appDataBundle = useAppDataBundle();
+const { useDb } = useStates();
+const db = useDb();
 
 const upsertUserData = inject<() => void>("upsertUserData");
 
@@ -77,12 +74,12 @@ const closeChooseModal = () => {
   showChooseModal.value = false;
 };
 const onLanguageSelected = (item: ChoiceItem) => {
-  appDataBundle.value.userData.language = ((item as LocaleItem).localeValue);
+  db.value.userDao.userData.language = ((item as LocaleItem).localeValue);
   showChooseModal.value = false;
   upsertUserData?.();
 };
 const onThemeSelected = (item: ChoiceItem) => {
-  appDataBundle.value.userData.theme = item.value ?? "system";
+  db.value.userDao.userData.theme = item.value ?? "system";
   showChooseModal.value = false;
   upsertUserData?.();
 };

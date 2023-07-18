@@ -59,12 +59,12 @@
     </div>
 
     <!-- ------------------------------ Modal Area ------------------------------ -->
-    <!-- ModelModal - Proejct -->
+    <!-- ModelModal - Account -->
     <ChoiceAccountModal
       v-if="showChooseAccountModal"
       :selected-date="selectedDate"
       :on-item-selected="onAccountSelected"
-      :on-close-modal="() => (showChooseAccountModal = false)"
+      :on-close="() => (showChooseAccountModal = false)"
     />
   </div>
 </template>

@@ -1,9 +1,9 @@
 <template>
   <div
     id="sidebar"
-    class="container d-flex flex-column h-100 bg-shadow"
+    class="container d-flex flex-column bg-shadow"
   >
-    <div class="row pt-3">
+    <div class="row pt-3 px-0 mx-0">
       <NuxtLink
         to="/"
         class="d-flex justify-content-center align-items-center text-decoration-none text-primary"
@@ -19,8 +19,8 @@
     </div>
     <hr />
 
-    <div class="row flex-grow-1">
-      <ul class="nav nav-pills flex-column px-3">
+    <div class="row flex-grow-1 p-0 m-0">
+      <ul class="nav nav-pills flex-column px-0">
         <li class="nav-item" v-for="page in pages" :key="page.i18n">
           <NuxtLink
             :to="page.path"
@@ -42,7 +42,7 @@
     </div>
     <hr />
 
-    <div class="row pb-3">
+    <div class="row pb-3 px-0 m-0">
       <div class="cursor-pointer" @click="showDropdownUser = !showDropdownUser">
         <div class="align-items-center link-dark text-decoration-none">
           <img
@@ -114,6 +114,11 @@ const signOut = () => {
 <style lang="scss" scoped>
 @each $mode, $colors in $color-theme {
   .#{$mode}-mode {
+    #sidebar {
+      height: 100dvh;
+      overflow: auto;
+    }
+
     // ------------------ Sidebar DropdownUser ------------------
     #sidebar-dropdown-user {
       bottom: 5rem;

@@ -5,13 +5,9 @@
       <div class="row justify-content-center align-items-center mb-2">
         <!-- left toolbar -->
         <div class="col-auto text-start">
-          <div class="d-inline fs-h4 mx-2">
+          <div class="d-inline fs-h4 mx-2 cursor-pointer" @click="keyboardData.switchShowKeyboardModal">
             <client-only>
-              <font-awesome-icon
-                class="mx-auto cursor-pointer"
-                :icon="['fas', 'arrow-left']"
-                @click="keyboardData.switchShowKeyboardModal"
-              />
+              <font-awesome-icon :icon="['fas', 'arrow-left']" />
             </client-only>
           </div>
         </div>
@@ -21,22 +17,19 @@
           <SlidableFontRow
             id="preview-area"
             class="bg-tertiary px-3"
-            :text-style="'text-primary py-2 fs-h3 fw-500 text-end'"
+            :text-style="'text-primary fs-h3 fw-500 text-end'"
             :content="calculateAmountText"
           />
         </div>
 
         <!-- right toolbar -->
         <div class="col-auto text-end">
-          <div class="d-inline fs-h4 mx-2">
+          <div
+            class="d-inline fs-h4 mx-2 cursor-pointer"
+            @click="calculateAmountText = submitButtonHandler(calculateAmountText)"
+          >
             <client-only>
-              <font-awesome-icon
-                class="mx-auto cursor-pointer"
-                :icon="['fas', 'check']"
-                @click="
-                  calculateAmountText = submitButtonHandler(calculateAmountText)
-                "
-              />
+              <font-awesome-icon :icon="['fas', 'check']" />
             </client-only>
           </div>
         </div>

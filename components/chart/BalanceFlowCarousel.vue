@@ -120,15 +120,15 @@ useSwipe(carouselChartEl, {
 const totalBalance: ComputedRef<string> = computed(() => {
   const length = props.balanceFlowChartData.datas.balance.length;
   if (length === 0) return Utils.metricPrefixFilter(0);
-  return Utils.metricPrefixFilter(props.balanceFlowChartData.datas.balance[length - 1] ?? 0);
+  return Utils.thousandTextFilter(props.balanceFlowChartData.datas.balance[length - 1] ?? 0);
 });
 const totalExpense: ComputedRef<string> = computed(() => {
-  return Utils.metricPrefixFilter(props.balanceFlowChartData.datas.expense.reduce((acc, cur) => {
+  return Utils.thousandTextFilter(props.balanceFlowChartData.datas.expense.reduce((acc, cur) => {
     return acc + cur;
   }, 0));
 });
 const totalRevenue: ComputedRef<string> = computed(() => {
-  return Utils.metricPrefixFilter(props.balanceFlowChartData.datas.revenue.reduce((acc, cur) => {
+  return Utils.thousandTextFilter(props.balanceFlowChartData.datas.revenue.reduce((acc, cur) => {
     return acc + cur;
   }, 0));
 });
@@ -160,11 +160,6 @@ const getChartDataByType: (type: string) => any = (type: string) => {
 </script>
     
 <style lang="scss" scoped>
-.list-view {
-  max-height: calc(100dvh - 330px);
-  overflow-y: auto;
-}
-
 @each $mode, $colors in $color-theme {
   .#{$mode}-mode {
     .carousel-indicator {

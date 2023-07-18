@@ -198,7 +198,7 @@
         <!-- commentSuggestionEl -->
         <div ref="commentSuggestionEl" class="row p-0 m-0 txn-header-comment-suggestion">
           <div
-              v-for="(comment, index) in appDataBundle.getCommentSuggestions(currentComment)"
+              v-for="(comment, index) in db.txnDao.getCommentSuggestions(currentComment)"
               :key="index"
               class="col-12 px-0 py-2 mx-0 mb-2 bg-primary txn-header-comment-suggestion-item"
               @click="onCommentSuggestionClicked(comment)"
@@ -252,8 +252,8 @@ import JsonDataBundle from "~/models/json_data_bundle";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useAppDataBundle } = useStates();
-const appDataBundle = useAppDataBundle();
+const { useDb } = useStates();
+const db = useDb();
 
 import ModalData from "~/models/modal_data";
 import TxnHeader from "~/models/db/txn_header";
@@ -294,14 +294,14 @@ if (props.txnHeader.txnDetails.length === 0) {
 }
 
 // -------------------- 匯率 --------------------
-const exRateCache: { [key: string]: number } = reactive({});
+const exRateCache = reactive<{ [key: string]: number }>({});
 const getCachedExRate: (from: string, to: string) => number = (from, to) => {
   if (from === to) {
     return 1;
   }
 
   exRateCache[`${from}${to}`] ??= Utils.getRate(
-    appDataBundle.value.cacheRateMap,
+    db.value.cachedDao.cacheRateMap,
     from,
     to
   );
@@ -424,14 +424,12 @@ const currencyItems: ComputedRef<CurrencyItem[]> = computed(() =>
   )
 );
 const subCategoryItems: ComputedRef<ChoiceItem[]> = computed(() => {
-  const subCategoryItem: ChoiceItem[] =
-    currentTxnDetail.value.category?.subCategories.map((item) => {
-      return { value: item.id, text: item.name };
-    }) ?? [];
-  return [
-    ...subCategoryItem,
-    { value: null, text: t("title.record.no_sub_category") },
-  ];
+  return currentTxnDetail.value.category?.getSubCategoryWithNoSub(t).map((item) => {
+    return {
+      value: item.id?.endsWith("_NOSUB") ? null : item.id,
+      text: item.name
+    };
+  }) ?? [];
 });
 
 // -------------------- Choose Modal --------------------
@@ -563,12 +561,12 @@ const onSubmitTxnHeader: (txnH: TxnHeader) => void = (txnH) => {
 
 // -------------------- Picker Modal --------------------
 const showDatePickerModal = ref(false);
-const datePickerData: DatePickerData = reactive(new DatePickerData(1970, 0, 1));
+const datePickerData = reactive<DatePickerData>(new DatePickerData(1970, 0, 1));
 const closeDatePickerModal: () => void = () => {
   showDatePickerModal.value = false;
 };
 const showTimePickerModal = ref(false);
-const timePickerData: TimePickerDate = reactive(new TimePickerDate(0, 0, 0));
+const timePickerData = reactive<TimePickerDate>(new TimePickerDate(0, 0, 0));
 const closeTimePickerModal: () => void = () => {
   showTimePickerModal.value = false;
 };
