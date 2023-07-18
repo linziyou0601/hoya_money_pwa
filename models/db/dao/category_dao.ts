@@ -46,7 +46,7 @@ export default class CategoryDao {
     }
 
     checkExists(id: string): boolean {
-        const mainOrSub = id.replace('_NOSUB', '');
+        const mainOrSub = id?.replace('_NOSUB', '');
         return !!this._childIdMap[mainOrSub] || !!this._idMap[mainOrSub];
     }
 
@@ -59,7 +59,7 @@ export default class CategoryDao {
         if (main) {
             return main.name;
         }
-        const mainOrSub = id.replace('_NOSUB', '');
+        const mainOrSub = id?.replace('_NOSUB', '');
         if (this._idMap[mainOrSub]) {
             return noSubTitle;
         }
@@ -67,7 +67,7 @@ export default class CategoryDao {
     }
 
     getGroup(id: string): string {
-        const mainOrSub = id.replace('_NOSUB', '');
+        const mainOrSub = id?.replace('_NOSUB', '');
         const sub = this._childIdMap[mainOrSub];
         let mainId = sub ? sub.category_id! : mainOrSub;
         const main = this._idMap[mainId];
