@@ -87,18 +87,18 @@
         </div>
       </div>
     </div>
+
+    <!-- ------------------------------ Modal Area ------------------------------ -->
+    <!-- ChooseModal -->
+    <ChoiceModal v-if="showChooseModal" :modal-data="choiceModalData" />
+
+    <!-- PickerModal - DatePicker-->
+    <PickerDateModal
+      v-if="showDatePickerModal"
+      :data="datePickerData"
+      :cancel="() => (showDatePickerModal = false)"
+    />
   </TemplateModal>
-
-  <!-- ------------------------------ Modal Area ------------------------------ -->
-  <!-- ChooseModal -->
-  <ChoiceModal v-if="showChooseModal" :modal-data="choiceModalData" />
-
-  <!-- PickerModal - DatePicker-->
-  <PickerDateModal
-    v-if="showDatePickerModal"
-    :data="datePickerData"
-    :cancel="() => (showDatePickerModal = false)"
-  />
 </template>
     
 <script lang="ts" setup>

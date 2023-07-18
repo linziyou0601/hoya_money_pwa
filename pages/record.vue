@@ -130,7 +130,7 @@
       v-if="showEditiableTxnModal"
       :title="t('title.record.create')"
       :on-submit="doSubmitInsertTxn"
-      :on-close-modal="() => (showEditiableTxnModal = false)"
+      :on-close="() => (showEditiableTxnModal = false)"
     >
       <EditableRecordSlot :txn-header="currentTxn" />
     </EditableModal>
@@ -140,8 +140,15 @@
       v-if="showViewPanelTxnEditableModal"
       :txn-header="currentTxn"
       :on-close="() => (showViewPanelTxnEditableModal = false)"
-      :on-after-change="!!currentTxn.id ? doGetAllData : undefined"
+      :on-txn-change="!!currentTxn.id ? doGetAllData : undefined"
       :on-realize="!!currentTxn.id ? undefined : onConfirmRealizeTxn"
+    />
+
+    <!-- ViewPanelRangedTxnInfoModal -->
+    <ViewPanelTxnSearchModal
+      v-if="showViewPanelTxnSearchModal"
+      :on-txn-change="doGetAllData"
+      :on-close="() => (showViewPanelTxnSearchModal = false)"
     />
   </div>
 </template>
@@ -328,8 +335,18 @@ const onConfirmRealizeTxn: () => void = () => {
   );
 };
 
+// -------------------- 搜尋頁面 --------------------
+const showViewPanelTxnSearchModal = ref(false);
+const openViewPanelTxnSearchModal = () => {
+  showViewPanelTxnSearchModal.value = true;
+};
+
 // -------------------- Header List --------------------
 const headerButtonList: HeaderIcon[] = [
+  {
+    icon: ["fas", "search"],
+    onClick: openViewPanelTxnSearchModal,
+  },
   {
     icon: ["fas", "arrows-rotate"],
     onClick: doGetAllData,
@@ -339,7 +356,7 @@ const headerButtonList: HeaderIcon[] = [
 
 <style lang="scss" scoped>
 .list-view {
-  height: calc(100dvh - 300px);
+  height: 100dvh;
   overflow-y: auto;
 }
 @each $mode, $colors in $color-theme {

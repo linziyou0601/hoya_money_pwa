@@ -84,42 +84,43 @@
       :current-depth="(currentDepth ?? 0) + 1"
       :remove-item-by-index="removeItemByIndex"
     />
+
+
+    <!-- ------------------------------ Modal Area ------------------------------ -->
+    <!-- SubCategoryInputModal -->
+    <TemplateModal
+      v-if="showEditableNameModal"
+      :modal-data="editableNameModalData"
+    >
+      <div class="col text-center">
+        <InputWithTagRow>
+          <input
+            type="text"
+            :placeholder="t('title.report.name')"
+            v-model="item.name"
+          />
+        </InputWithTagRow>
+      </div>
+    </TemplateModal>
+
+    <!-- ModelModal - Account -->
+    <ChoiceMultiAccountModal
+      v-if="showChooseAccountModal"
+      :selected-account-ids="getSelectedIds()"
+      :disabled-account-ids="getDisabledIds()"
+      :on-confirmed="onConfirmMultiAccount"
+      :on-close="() => (showChooseAccountModal = false)"
+    />
+
+    <!-- ModelModal - Category -->
+    <ChoiceMultiCategoryModal
+      v-if="showChooseCategoryModal"
+      :selected-category-ids="getSelectedIds()"
+      :disabled-category-ids="getDisabledIds()"
+      :on-confirmed="onConfirmMultiCategory"
+      :on-close="() => (showChooseCategoryModal = false)"
+    />
   </div>
-
-  <!-- ------------------------------ Modal Area ------------------------------ -->
-  <!-- SubCategoryInputModal -->
-  <TemplateModal
-    v-if="showEditableNameModal"
-    :modal-data="editableNameModalData"
-  >
-    <div class="col text-center">
-      <InputWithTagRow>
-        <input
-          type="text"
-          :placeholder="t('title.report.name')"
-          v-model="item.name"
-        />
-      </InputWithTagRow>
-    </div>
-  </TemplateModal>
-
-  <!-- ModelModal - Account -->
-  <ChoiceMultiAccountModal
-    v-if="showChooseAccountModal"
-    :selected-account-ids="getSelectedIds()"
-    :disabled-account-ids="getDisabledIds()"
-    :on-confirmed="onConfirmMultiAccount"
-    :on-close-modal="() => (showChooseAccountModal = false)"
-  />
-
-  <!-- ModelModal - Category -->
-  <ChoiceMultiCategoryModal
-    v-if="showChooseCategoryModal"
-    :selected-category-ids="getSelectedIds()"
-    :disabled-category-ids="getDisabledIds()"
-    :on-confirmed="onConfirmMultiCategory"
-    :on-close-modal="() => (showChooseCategoryModal = false)"
-  />
 </template>
   
 <script lang="ts" setup>
@@ -281,7 +282,7 @@ const switchColor = () => {
       border-radius: 50%;
       border: 1px solid rgba(map-get($colors, fg-content), 50%);
 
-      @each $color in (green, red, blue, yellow) {
+      @each $color in ('green', 'red', 'blue', 'yellow') {
         &.#{$color} {
           background-color: map-get($colors, table-#{$color}-bg-total);
         }
@@ -293,7 +294,7 @@ const switchColor = () => {
       margin-left: 1rem;
       border-radius: 0.75rem;
 
-      @each $color in (green, red, blue, yellow) {
+      @each $color in ('green', 'red', 'blue', 'yellow') {
         &.#{$color} {
           color: map-get($colors, table-#{$color}-fg-total);
           background-color: rgba(map-get($colors, table-#{$color}-bg-total), 30%);

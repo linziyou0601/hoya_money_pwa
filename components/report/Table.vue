@@ -5,7 +5,11 @@
   >
     <!-- -------------------- 左側工具列表 -------------------- -->
     <div class="col p-0 ms-3 me-0">
-      <span v-if="collapse" class="me-2 cursor-pointer" @click="() => collapse?.()">
+      <span
+        v-if="collapse"
+        class="me-2 cursor-pointer"
+        @click="() => collapse?.()"
+      >
         <client-only>
           <font-awesome-icon :icon="['far', 'square-minus']" />
         </client-only>
@@ -15,12 +19,20 @@
           <font-awesome-icon :icon="['far', 'square-plus']" />
         </client-only>
       </span>
-      <span v-if="previousPeriod" class="me-2 cursor-pointer" @click="() => previousPeriod?.()">
+      <span
+        v-if="previousPeriod"
+        class="me-2 cursor-pointer"
+        @click="() => previousPeriod?.()"
+      >
         <client-only>
           <font-awesome-icon :icon="['fas', 'square-caret-left']" />
         </client-only>
       </span>
-      <span v-if="nextPeriod" class="me-2 cursor-pointer" @click="() => nextPeriod?.()">
+      <span
+        v-if="nextPeriod"
+        class="me-2 cursor-pointer"
+        @click="() => nextPeriod?.()"
+      >
         <client-only>
           <font-awesome-icon :icon="['fas', 'square-caret-right']" />
         </client-only>
@@ -34,61 +46,70 @@
     </div>
     <!-- -------------------- 右側工具列表 -------------------- -->
     <div class="col p-0 ms-0 me-3 text-end">
-      <span v-if="editClick" class="ms-3 cursor-pointer" @click="() => editClick?.()">
+      <span
+        v-if="editClick"
+        class="ms-3 cursor-pointer"
+        @click="() => editClick?.()"
+      >
         <client-only>
-          <font-awesome-icon :icon="['fas', 'edit']"/>
+          <font-awesome-icon :icon="['fas', 'edit']" />
         </client-only>
       </span>
-      <span v-if="copyClick" class="ms-3 cursor-pointer" @click="() => copyClick?.()">
+      <span
+        v-if="copyClick"
+        class="ms-3 cursor-pointer"
+        @click="() => copyClick?.()"
+      >
         <client-only>
-          <font-awesome-icon :icon="['fas', 'copy']"/>
+          <font-awesome-icon :icon="['fas', 'copy']" />
         </client-only>
       </span>
     </div>
   </div>
+
   <!-- ---------------------------------------- 表格 ---------------------------------------- -->
   <div class="report-table-container">
-    <div class="report-table-wrapper">
-      <div class="report-table">
-        <template
-          v-for="(groupData, groupIndex) in reportData.tableData"
-          :key="groupIndex"
-        >
-          <!-- -------------------- 表格列標題 -------------------- -->
-          <div v-if="groupIndex === 0" class="row-title-column">
-            <!-- ---------- 列標題上方的標題 ---------- -->
-            <div class="cell-header-wrapper">
+    <div class="report-table">
+      <!-- -------------------- 表格列標題 -------------------- -->
+      <div class="report-table-left-column">
+        <div ref="leftColumnContainerEl" class="report-table-content-container">
+          <div class="report-table-content-slidable">
+            <div class="report-table-content-column">
+              <!-- ---------- 列標題上方的標題 ---------- -->
               <div class="cell-header">
                 <span>{{ reportData.title }}</span>
               </div>
+
+              <!-- ---------- 列標題內容 ---------- -->
+              <div class="d-flex flex-column">
+                <ReportTitleTree
+                  :item="reportData.rowTitleHierarchy"
+                  :max-depth="reportData.showDepth"
+                />
+              </div>
             </div>
-
-            <!-- ---------- 列標題內容 ---------- -->
-            <table class="d-flex">
-              <ReportTitleTree
-                class="sticky-left"
-                :item="reportData.rowTitleHierarchy"
-                :max-depth="reportData.showDepth"
-              />
-            </table>
           </div>
+        </div>
+      </div>
 
-          <!-- -------------------- 表格內容 -------------------- -->
-          <div class="row-content-column">
-            <!-- ---------- 表格內容上方的標題 ---------- -->
-            <div class="cell-header-wrapper">
+      <!-- -------------------- 表格內容 -------------------- -->
+      <div class="report-table-right-column">
+        <div ref="rightColumnContainerEl" class="report-table-content-container">
+          <div class="report-table-content-slidable">
+            <div
+              v-for="(groupData, groupIndex) in reportData.tableData"
+              :key="groupIndex"
+              class="report-table-content-column"
+            >
+              <!-- ---------- 表格內容上方的標題 ---------- -->
               <div class="cell-header">
                 <span>{{ reportData.labels[groupIndex] }}</span>
               </div>
-            </div>
 
-            <!-- ---------- 表格內容 ---------- -->
-            <div
-              v-for="(item, rowIndex) in groupData"
-              :key="rowIndex"
-              class="d-flex"
-            >
+              <!-- ---------- 表格內容 ---------- -->
               <div
+                v-for="(item, rowIndex) in groupData"
+                :key="rowIndex"
                 class="cell-content"
                 :class="`${item.cellType} ${item.cellColor}`"
               >
@@ -96,7 +117,7 @@
               </div>
             </div>
           </div>
-        </template>
+        </div>
       </div>
     </div>
   </div>
@@ -123,8 +144,27 @@ const props = withDefaults(
   {}
 );
 
+// 當左右兩邊的滾動條同時滾動時，讓左右兩邊的滾動條同步
+const leftColumnContainerEl = ref<HTMLElement | null>(null);
+const rightColumnContainerEl = ref<HTMLElement | null>(null);
+onMounted(() => {
+  const leftContainerEl = leftColumnContainerEl.value;
+  const rightContainerEl = rightColumnContainerEl.value;
+  if (leftContainerEl && rightContainerEl) {
+    leftContainerEl.addEventListener("scroll", () => {
+      rightContainerEl.scrollTop = leftContainerEl.scrollTop;
+    });
+    rightContainerEl.addEventListener("scroll", () => {
+      leftContainerEl.scrollTop = rightContainerEl.scrollTop;
+    });
+  }
+})
+
+// 計算表格高度
 const tableHeightString = computed(() => {
-  return `min(calc(100% - 50px), ${(props.reportData.tableData[0].length + 1) * 2.5}rem)`;
+  return `min(calc(100dvh - 150px), ${
+    (props.reportData.tableData[0].length + 1) * 2.5
+  }rem)`;
 });
 </script>
 
@@ -133,107 +173,103 @@ const tableHeightString = computed(() => {
 @each $mode, $colors in $color-theme {
   .#{$mode}-mode {
     .report-table-container {
-      height: v-bind('tableHeightString');
-      position: relative;
-      overflow: auto;
-      border-radius: 1rem;
+      height: v-bind("tableHeightString");
+      display: flex;
+      flex-direction: column;
 
-      &::-webkit-scrollbar {
-        display: none;
-      }
-      .report-table-wrapper {
-        width: 100%;
-        position: absolute;
+      .report-table {
+        height: 100%;
+        display: flex;
+        overflow: auto;
+        border-radius: 1rem;
 
-        .report-table {
+        .report-table-left-column {
           display: flex;
-          // overflow: auto;
+          flex-direction: column;
+        }
 
-          .row-title-column {
-            display: flex;
-            flex-direction: column;
-            position: sticky !important;
-            left: 0;
-            z-index: 1;
+        .report-table-right-column {
+          width: 0;
+          display: flex;
+          flex-direction: column;
+          flex: 1;
+        }
 
-            @media screen and (max-width: 768px) {
-              position: unset;
-              left: unset;
-              z-index: unset;
-            }
+        .report-table-content-container {
+          width: 100%;
+          overflow: auto;
+
+          &::-webkit-scrollbar {
+            display: none;
           }
 
-          .row-content-column {
-            flex: auto;
+          .report-table-content-slidable {
             display: flex;
-            flex-direction: column;
-          }
 
-          .cell-header-wrapper {
-            height: 2.5rem;
-            position: sticky;
-            display: flex;
-            top: 0;
-
-            .cell-header {
-              height: 2.5rem;
-              width: 100%;
+            .report-table-content-column {
               display: flex;
               flex-direction: column;
-              justify-content: center;
-              align-items: center;
-              border: solid 0.5px rgba(map-get($colors, bg-tertiary), 30%);
-              font-weight: 500;
-              color: map-get($colors, fg-secondary) !important;
-              background-color: map-get($colors, bg-tertiary) !important;
+              flex: auto;
             }
           }
+        }
 
-          :deep(.cell-content) {
-            height: 2.5rem;
-            width: 100%;
-            padding: 0.5rem 0.5rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            text-align: center;
-            border: solid 0.5px rgba(map-get($colors, bg-tertiary), 30%);
-            word-break: keep-all;
-            white-space: nowrap;
-            overflow-x: auto;
-            overflow-y: hidden;
+        .cell-header {
+          height: 2.5rem;
+          width: 100%;
+          position: sticky !important;
+          top: 0;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          font-weight: 500;
+          color: map-get($colors, fg-secondary) !important;
+          border: solid 0.5px rgba(map-get($colors, bg-tertiary), 30%);
+          background-color: map-get($colors, bg-tertiary) !important;
+        }
 
-            &::-webkit-scrollbar {
-              display: none;
-            }
+        :deep(.cell-content) {
+          height: 2.5rem;
+          width: 100%;
+          padding: 0.5rem 0.5rem;
+          display: flex;
+          justify-content: center;
+          text-align: center;
+          word-break: keep-all;
+          white-space: nowrap;
+          border: solid 0.5px rgba(map-get($colors, bg-tertiary), 30%);
+          overflow-x: auto;
+          overflow-y: hidden;
 
-            &.name-cell {
-              font-weight: 500;
+          &::-webkit-scrollbar {
+            display: none;
+          }
 
-              @each $color in (green, red, blue, yellow) {
-                &.#{$color} {
-                  color: map-get($colors, table-#{$color}-fg-name);
-                  background-color: map-get($colors, table-#{$color}-bg-name);
-                }
+          &.name-cell {
+            font-weight: 500;
+
+            @each $color in ("green", "red", "blue", "yellow") {
+              &.#{$color} {
+                color: map-get($colors, table-#{$color}-fg-name);
+                background-color: map-get($colors, table-#{$color}-bg-name);
               }
             }
-            &.amount-cell {
-
-              @each $color in (green, red, blue, yellow) {
-                &.#{$color} {
-                  color: map-get($colors, table-#{$color}-fg-amount);
-                  background-color: map-get($colors, table-#{$color}-bg-amount);
-                }
+          }
+          &.amount-cell {
+            @each $color in ("green", "red", "blue", "yellow") {
+              &.#{$color} {
+                color: map-get($colors, table-#{$color}-fg-amount);
+                background-color: map-get($colors, table-#{$color}-bg-amount);
               }
             }
-            &.total-cell {
-              font-weight: 500;
+          }
+          &.total-cell {
+            font-weight: 500;
 
-              @each $color in (green, red, blue, yellow) {
-                &.#{$color} {
-                  color: map-get($colors, table-#{$color}-fg-total);
-                  background-color: map-get($colors, table-#{$color}-bg-total);
-                }
+            @each $color in ("green", "red", "blue", "yellow") {
+              &.#{$color} {
+                color: map-get($colors, table-#{$color}-fg-total);
+                background-color: map-get($colors, table-#{$color}-bg-total);
               }
             }
           }

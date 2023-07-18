@@ -69,6 +69,10 @@ export default class TxnDao {
         return this._dateMap[dateKey];
     }
 
+    getDateMap(): { [key: string]: TxnHeader[] } {
+        return this._dateMap;
+    }
+
     getCommentSuggestions: (keyword: string) => string[] = (keyword) => {
         const lowercaseKeywords = keyword.toLowerCase().split(" ");
 

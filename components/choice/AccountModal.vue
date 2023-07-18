@@ -50,7 +50,7 @@ const props = withDefaults(
   defineProps<{
     selectedDate?: Date;
     onItemSelected: (account: Account) => void;
-    onCloseModal: () => void;
+    onClose: () => void;
   }>(),
   {}
 );
@@ -85,7 +85,7 @@ const modalData = reactive(
       props.onItemSelected(account ?? null);
     })
     .withOnModalClose(() => {
-      props.onCloseModal();
+      props.onClose();
     })
 );
 //  ----- account group -----

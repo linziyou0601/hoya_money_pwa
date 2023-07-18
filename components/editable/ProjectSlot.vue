@@ -208,6 +208,7 @@
     </div>
     <!-- ============================== ↑ 類別預算 ↑ ============================== -->
 
+    <!-- ------------------------------ Modal Area ------------------------------ -->
     <!-- ChooseIconModal -->
     <ChoiceIconModal
       v-if="showChooseIconModal"
@@ -560,8 +561,12 @@ const currencyTextFilter: (value: string) => string = (value: string) => {
   // 左測 = (100% - Icon.width) / 2 = Icon的最左側
 }
 .list-view {
-  max-height: calc(100dvh - 150px);
+  max-height: calc(100dvh - 200px);
   overflow-y: auto;
+
+  @media screen and (max-width: 768px) {
+    max-height: calc(100dvh - 150px);
+  }
 }
 </style>
   

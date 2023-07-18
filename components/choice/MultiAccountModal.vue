@@ -29,7 +29,7 @@ const props = withDefaults(
     selectedAccountIds?: string[];
     disabledAccountIds?: string[];
     onConfirmed: (accountIds: string[]) => void;
-    onCloseModal: () => void;
+    onClose: () => void;
   }>(),
   {}
 );

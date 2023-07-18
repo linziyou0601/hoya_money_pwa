@@ -141,7 +141,7 @@ const headerButtonList: HeaderIcon[] = [
 
 <style lang="scss" scoped>
 .list-view {
-  height: calc(100dvh - 150px);
+  max-height: calc(100dvh - 130px);
   overflow-y: auto;
 }
 </style>

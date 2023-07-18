@@ -16,13 +16,9 @@
           <div class="row p-0 m-0">
             <!-- left toolbar -->
             <div class="col p-0 mx-0 my-1 text-start">
-              <div class="d-inline fs-h5 ms-2 me-2">
+              <div class="d-inline fs-h5 ms-2 me-2 cursor-pointer" @click="onClose">
                 <client-only>
-                  <font-awesome-icon
-                    class="mx-auto cursor-pointer"
-                    :icon="['fas', 'arrow-left']"
-                    @click="onClose"
-                  />
+                  <font-awesome-icon :icon="['fas', 'arrow-left']" />
                 </client-only>
               </div>
             </div>
@@ -43,22 +39,14 @@
 
             <!-- right toolbar -->
             <div class="col p-0 mx-0 my-1 text-end">
-              <div v-if="onEdit" class="d-inline fs-h5 ms-2 me-2">
+              <div v-if="onEdit" class="d-inline fs-h5 ms-2 me-2 cursor-pointer" @click="onEdit">
                 <client-only>
-                  <font-awesome-icon
-                    class="mx-auto cursor-pointer"
-                    :icon="['fas', 'pen-to-square']"
-                    @click="onEdit"
-                  />
+                  <font-awesome-icon :icon="['fas', 'pen-to-square']" />
                 </client-only>
               </div>
-              <div v-if="onCopy" class="d-inline fs-h5 ms-2 me-2">
+              <div v-if="onCopy" class="d-inline fs-h5 ms-2 me-2 cursor-pointer" @click="onCopy">
                 <client-only>
-                  <font-awesome-icon
-                    class="mx-auto cursor-pointer"
-                    :icon="['fas', 'copy']"
-                    @click="onCopy"
-                  />
+                  <font-awesome-icon :icon="['fas', 'copy']" />
                 </client-only>
               </div>
             </div>
@@ -125,6 +113,7 @@
               <DynamicScroller
                 :items="txnHeaderOrderByDatetimeDesc"
                 :min-item-size="54"
+                page-mode
                 class="scroller"
               >
                 <template v-slot="{ item, index, active }">

@@ -2,13 +2,9 @@
   <div ref="calendarEl" class="container-fluid">
     <!-- Header -->
     <div class="row justify-content-center align-items-center mb-1 mx-0">
-      <div class="col-auto text-start">
+      <div class="col-auto text-start cursor-pointer" @click="previousMonth">
         <client-only>
-          <font-awesome-icon
-            class="mx-auto cursor-pointer"
-            :icon="['fas', 'chevron-left']"
-            @click="previousMonth"
-          />
+          <font-awesome-icon :icon="['fas', 'chevron-left']" />
         </client-only>
       </div>
       <div class="col fs-h5 fw-700 text-content text-center cursor-pointer">
@@ -16,13 +12,9 @@
           {{ Utils.yyyyMMddTextFilter(currentDateOfMonth) }}
         </div>
       </div>
-      <div class="col-auto">
+      <div class="col-auto cursor-pointer" @click="nextMonth">
         <client-only>
-          <font-awesome-icon
-            class="mx-auto cursor-pointer"
-            :icon="['fas', 'chevron-right']"
-            @click="nextMonth"
-          />
+          <font-awesome-icon :icon="['fas', 'chevron-right']" />
         </client-only>
       </div>
     </div>

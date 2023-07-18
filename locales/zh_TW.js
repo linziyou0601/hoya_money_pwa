@@ -6,6 +6,7 @@ export default {
         project: "專案及預算",
         record: "紀錄",
         chart: "統計資料",
+        report: "報表",
         category: "類別",
         periodic_event: "週期事件",
         setting: "設定",
@@ -28,6 +29,7 @@ export default {
         choose_monthly_day: "選擇每月日期",
         merging_to: "合併至",
         choose_report: "選擇報表",
+        filter_criterion: "篩選條件",
     },
     theme: {
         system: "系統預設",
@@ -147,6 +149,7 @@ export default {
         },
         setting: {
             function: "功能",
+            report: "報表",
             category: "類別",
             periodic_event: "週期事件",
             preference: "偏好設定",
@@ -180,6 +183,20 @@ export default {
             max_depth_limit: "最多只能新增5層",
             default_category_report: "預設類別報表",
             default_account_report: "預設帳戶報表",
+        },
+        filter: {
+            infinity: "無期限",
+            in_days: "幾天內",
+            start_date: "開始日期",
+            end_date: "結束日期",
+            account: "帳戶",
+            category: "類別",
+            project: "專案",
+            lower_bound: "金額 ≥",
+            upper_bound: "金額 ≤",
+            all: "全部",
+            selected_n: "已選{count}個",
+            no_bound: "無限",
         }
     },
     segmented_option: {
@@ -198,6 +215,8 @@ export default {
         rest_ratio: "剩餘比例",
         account: "帳戶",
         category: "類別",
+        in_spc_date: "特定日期",
+        in_range: "區間",
     },
     message: {
         confirm_delete_account: "刪除帳戶會「刪除所有與此帳戶相關的紀錄」，確定要刪除此帳戶嗎？",

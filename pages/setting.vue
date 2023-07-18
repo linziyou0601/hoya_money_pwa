@@ -106,6 +106,11 @@ const settingItems: ComputedRef<{ [k: string]: ActionItem[] }> = computed(
     return {
       "title.setting.function": [
         {
+          text: t("title.setting.report"),
+          style: "text-content fw-700",
+          onClick: () => navigateTo("/report"),
+        },
+        {
           text: t("title.setting.category"),
           style: "text-content fw-700",
           onClick: () => navigateTo("/category"),
@@ -255,7 +260,7 @@ const handleImportFromV1: () => void = () => {
 
 <style lang="scss" scoped>
 .list-view {
-  height: calc(100dvh - 150px);
+  height: 100dvh;
   overflow-y: auto;
 }
 </style>

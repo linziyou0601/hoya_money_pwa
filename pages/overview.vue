@@ -120,7 +120,7 @@
       "
       :on-submit="doSubmitAccount"
       :on-delete="!!currentAccount.id ? () => onConfirmDeleteAccount() : undefined"
-      :on-close-modal="() => (showEditiableAccountModal = false)"
+      :on-close="() => (showEditiableAccountModal = false)"
     >
       <EditableAccountSlot :account="currentAccount" />
     </EditableModal>
@@ -131,7 +131,7 @@
       :ranged-txn-info-interface="currentAccount"
       :on-edit="!!currentAccount.id ? openEditAccountModal : undefined"
       :on-txn-change="onTxnChange"
-      :on-close-modal="() => (showViewPanelAccountModal = false)"
+      :on-close="() => (showViewPanelAccountModal = false)"
     />
   </div>
 </template>
@@ -425,7 +425,7 @@ const chartScaleGroupTextFilter: (value: string) => string = (value: string) => 
 
 <style lang="scss" scoped>
 .list-view {
-  height: calc(100dvh - 150px);
+  max-height: 100dvh;
   overflow-y: auto;
 }
 

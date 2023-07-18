@@ -7,59 +7,6 @@
 
     <!-- Content -->
     <div class="row flex-grow-1 m-0 px-2 py-4 list-view">
-      <!-- ---------------------------------------- Report Card ---------------------------------------- -->
-      <div class="d-block d-md-none col-12 p-0 m-0">
-        <div
-          class="row justify-content-center align-items-center p-0 mx-0 mb-2"
-        >
-          <!-- -------------------- 左側工具列表 -------------------- -->
-          <div class="col p-0 ms-3 me-0">
-            <span class="me-2 cursor-pointer" @click="previousLabel">
-              <client-only>
-                <font-awesome-icon :icon="['fas', 'square-caret-left']" />
-              </client-only>
-            </span>
-          </div>
-          <!-- -------------------- 中央工具列表 -------------------- -->
-          <div
-            class="col-auto text-content fs-5 fw-700 cursor-pointer"
-            @click="openChooseReportModal"
-          >
-            {{ reportData.rowTitleHierarchy.name }}
-          </div>
-          <!-- -------------------- 右側工具列表 -------------------- -->
-          <div class="col p-0 ms-0 me-3 text-end">
-            <span class="me-2 cursor-pointer" @click="nextLabel">
-              <client-only>
-                <font-awesome-icon :icon="['fas', 'square-caret-right']" />
-              </client-only>
-            </span>
-          </div>
-        </div>
-
-        <CardReportUnit
-          :key="`${currentReportCriterionId}_${reportLabelIndex}`"
-          :report-unit="reportUnit"
-          :label-title="reportData.title"
-          :label="reportLabel"
-          :edit-click="openEditReportCriterionModal"
-          :copy-click="openCopyReportCriterionModal"
-        />
-      </div>
-
-      <!-- ---------------------------------------- Report Table ---------------------------------------- -->
-      <div class="d-none d-md-block col-12">
-        <ReportTable
-          :previous-period="previousPeriod"
-          :next-period="nextPeriod"
-          :collapse="collapse"
-          :expand="expand"
-          :report-data="reportData"
-          :title-click="openChooseReportModal"
-          :edit-click="openEditReportCriterionModal"
-          :copy-click="openCopyReportCriterionModal"
-        />
-      </div>
     </div>
 
     <!-- Footer -->
@@ -68,35 +15,6 @@
     </div>
 
     <!-- ------------------------------ Modal Area ------------------------------ -->
-    <!-- ChooseModal -->
-    <ChoiceModal v-if="showChooseModal" :modal-data="choiceModalData" />
-
-    <!-- EditiableReportCriterionModal -->
-    <EditableModal
-      v-if="showEditiableReportCriterionModal"
-      :title="
-        t(
-          !!currentReportCriterion.id
-            ? !readonly
-              ? 'title.report.edit'
-              : 'title.report.readonly'
-            : 'title.report.create'
-        )
-      "
-      :on-submit="
-        !readonly || !currentReportCriterion.id
-          ? doSubmitReportCriterion
-          : undefined
-      "
-      :on-delete="
-        !readonly && !!currentReportCriterion.id
-          ? onConfirmDeleteReportCriterion
-          : undefined
-      "
-      :on-close-modal="() => (showEditiableReportCriterionModal = false)"
-    >
-      <EditableReportCriterionSlot :report-criterion="currentReportCriterion" />
-    </EditableModal>
   </div>
 </template>
 
@@ -234,7 +152,7 @@ const onChooseReport: (item: ChoiceItem) => void = (item) => {
 }
 const openChooseReportModal = () => {
   choiceModalData
-    .withIcon(["fas", "file-invoice-dollar"])
+    .withIcon(["fas", "square-poll-horizontal"])
     .withTitle(t("dialog_title.choose_report"))
     .withItems(reportItems.value)
     .withOnItemSelected(onChooseReport)
@@ -324,7 +242,7 @@ const headerButtonList: HeaderIcon[] = [
 
 <style lang="scss" scoped>
 .list-view {
-  height: calc(100dvh - 150px);
+  max-height: calc(100dvh - 130px);
   overflow-y: auto;
 }
 </style>

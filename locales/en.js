@@ -6,6 +6,7 @@ export default {
         project: "Project & Budget",
         record: "Record",
         chart: "Chart",
+        report: "Report",
         category: "Category",
         periodic_event: "Periodic Event",
         setting: "Setting",
@@ -28,6 +29,7 @@ export default {
         choose_monthly_day: "Choose Monthly Day",
         merging_to: "Merging To",
         choose_report: "Choose Report",
+        filter_criterion: "Filter",
     },
     theme: {
         system: "System",
@@ -147,6 +149,7 @@ export default {
         },
         setting: {
             function: "Function",
+            report: "Report",
             category: "Category",
             periodic_event: "Periodic Event",
             preference: "Preference",
@@ -180,6 +183,20 @@ export default {
             max_depth_limit: "Up to 5 depth of group is allowed",
             default_category_report: "Default Category Report",
             default_account_report: "Default Account Report",
+        },
+        filter: {
+            infinity: "Infinity",
+            in_days: "In Days",
+            start_date: "Start Date",
+            end_date: "End Date",
+            account: "Account",
+            category: "Category",
+            project: "Project",
+            lower_bound: "Amount ≥",
+            upper_bound: "Amount ≤",
+            all: "All",
+            selected_n: "Selected {count}",
+            no_bound: "Infinity",
         }
     },
     segmented_option: {
@@ -198,6 +215,8 @@ export default {
         rest_ratio: "Rest Ratio",
         account: "Account",
         category: "Category",
+        in_spc_date: "Date Range",
+        in_range: "In Days",
     },
     message: {
         confirm_delete_account: "Deleting an account will \"delete all records related to this account\", are you sure you want to delete this account?",

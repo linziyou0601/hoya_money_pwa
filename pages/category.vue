@@ -64,7 +64,7 @@
       "
       :on-submit="doSubmitCategory"
       :on-delete="!!currentCategory.id ? () => onConfirmDeleteCategory : undefined"
-      :on-close-modal="() => (showEditiableCategoryModal = false)"
+      :on-close="() => (showEditiableCategoryModal = false)"
     >
       <EditableCategorySlot :category="currentCategory" />
     </EditableModal>
@@ -303,7 +303,7 @@ const categoryGroupTextFilter: (value: string) => string = (value: string) => {
 
 <style lang="scss" scoped>
 .list-view {
-  height: calc(100dvh - 150px);
+  max-height: calc(100dvh - 130px);
   overflow-y: auto;
 }
 </style>

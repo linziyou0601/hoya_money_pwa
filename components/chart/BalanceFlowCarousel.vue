@@ -160,11 +160,6 @@ const getChartDataByType: (type: string) => any = (type: string) => {
 </script>
     
 <style lang="scss" scoped>
-.list-view {
-  max-height: calc(100dvh - 330px);
-  overflow-y: auto;
-}
-
 @each $mode, $colors in $color-theme {
   .#{$mode}-mode {
     .carousel-indicator {

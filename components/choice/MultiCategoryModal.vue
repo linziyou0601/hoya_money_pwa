@@ -25,34 +25,36 @@
         </div>
 
         <!-- -------------------- 子類別清單 -------------------- -->
-        <div
-          v-for="(subCategory, index) in getFilteredSubs(category)"
-          :key="index"
-          class="d-flex align-items-center"
-          @click="() => onSubCategorySelected(subCategory)"
-        >
+        <template v-if="!selectedCategoryIds.includes(category.id ?? '')">
           <div
-            class="mb-2 me-2 text-gray sub-category-icon"
-            :class="{
-              'selected-border': selectedCategoryIds.includes(
-                subCategory.id ?? ''
-              ),
-            }"
+            v-for="(subCategory, index) in getFilteredSubs(category)"
+            :key="index"
+            class="d-flex align-items-center"
+            @click="() => onSubCategorySelected(subCategory)"
           >
-            <client-only>
-              <font-awesome-icon :icon="['fas', 'shapes']" />
-            </client-only>
+            <div
+              class="mb-2 me-2 text-gray sub-category-icon"
+              :class="{
+                'selected-border': selectedCategoryIds.includes(
+                  subCategory.id ?? ''
+                ),
+              }"
+            >
+              <client-only>
+                <font-awesome-icon :icon="['fas', 'shapes']" />
+              </client-only>
+            </div>
+            <CardSubCategory
+              class="mb-2 cursor-pointer"
+              :class="{
+                'selected-border': selectedCategoryIds.includes(
+                  subCategory.id ?? ''
+                ),
+              }"
+              :name="subCategory.name"
+            />
           </div>
-          <CardSubCategory
-            class="mb-2 cursor-pointer"
-            :class="{
-              'selected-border': selectedCategoryIds.includes(
-                subCategory.id ?? ''
-              ),
-            }"
-            :name="subCategory.name"
-          />
-        </div>
+        </template>
       </div>
     </div>
   </TemplateModal>
@@ -76,7 +78,7 @@ const props = withDefaults(
     selectedCategoryIds?: string[];
     disabledCategoryIds?: string[];
     onConfirmed: (categoryIds: string[]) => void;
-    onCloseModal: () => void;
+    onClose: () => void;
   }>(),
   {}
 );

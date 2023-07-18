@@ -1,5 +1,5 @@
 <template>
-  <td class="d-flex flex-column h-100">
+  <div class="d-flex flex-column">
     <ReportTitleTree
       v-for="(item, index) in items"
       :key="index"
@@ -7,7 +7,7 @@
       :max-depth="maxDepth"
       :current-depth="currentDepth"
     />
-  </td>
+  </div>
 </template>
 
 <script lang="ts" setup>

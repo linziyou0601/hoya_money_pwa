@@ -1,20 +1,20 @@
 <template>
-  <tr class="d-flex">
-    <td
+  <div class="d-flex">
+    <div
       v-if="(currentDepth ?? 0) > 0"
-      class="cell-content"
+      class="flex-column cell-content"
       :class="cellContentClass"
       :colspan="colspan"
     >
       <span>{{ item.name || '　' }}</span>
-    </td>
+    </div>
     <ReportTitleList
       v-if="item.children?.length > 0 && (currentDepth ?? 0) < maxDepth"
       :items="item.children"
       :max-depth="maxDepth"
       :current-depth="(currentDepth ?? 0) + 1"
     />
-  </tr>
+  </div>
 </template>
 
 <script lang="ts" setup>
@@ -55,12 +55,6 @@ const widthString = computed(() => {
 </script>
 
 <style lang="scss" scoped>
-tr,
-td {
-  padding: 0;
-  margin: 0;
-}
-
 .cell-content {
   height: v-bind('heightString') !important;
   min-width: v-bind('widthString') !important;

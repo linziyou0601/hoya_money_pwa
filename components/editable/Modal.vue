@@ -12,13 +12,9 @@
           <div class="row justify-content-center align-items-center mb-3">
             <!-- left toolbar -->
             <div class="col p-0 m-0 text-start">
-              <div class="d-inline fs-h4 ms-3 me-2">
+              <div class="d-inline fs-h4 ms-3 me-2 cursor-pointer" @click="onClose">
                 <client-only>
-                  <font-awesome-icon
-                    class="mx-auto cursor-pointer"
-                    :icon="['fas', 'arrow-left']"
-                    @click="onCloseModal"
-                  />
+                  <font-awesome-icon :icon="['fas', 'arrow-left']"  />
                 </client-only>
               </div>
             </div>
@@ -32,22 +28,14 @@
 
             <!-- right toolbar -->
             <div class="col p-0 m-0 text-end">
-              <div v-if="onDelete" class="d-inline fs-h4 ms-2 me-3">
+              <div v-if="onDelete" class="d-inline fs-h4 ms-2 me-3 cursor-pointer" @click="onDelete">
                 <client-only>
-                  <font-awesome-icon
-                    class="mx-auto cursor-pointer"
-                    :icon="['fas', 'trash']"
-                    @click="onDelete"
-                  />
+                  <font-awesome-icon :icon="['fas', 'trash']" @click="onDelete" />
                 </client-only>
               </div>
-              <div v-if="onSubmit" class="d-inline fs-h4 ms-2 me-3">
+              <div v-if="onSubmit" class="d-inline fs-h4 ms-2 me-3 cursor-pointer" @click="onSubmit">
                 <client-only>
-                  <font-awesome-icon
-                    class="mx-auto cursor-pointer"
-                    :icon="['fas', 'check']"
-                    @click="onSubmit"
-                  />
+                  <font-awesome-icon :icon="['fas', 'check']" />
                 </client-only>
               </div>
             </div>
@@ -74,7 +62,7 @@ const props = withDefaults(
     title: string;
     onSubmit?: () => void;
     onDelete?: () => void;
-    onCloseModal: () => void;
+    onClose: () => void;
   }>(),
   {}
 );

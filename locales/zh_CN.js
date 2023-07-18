@@ -6,6 +6,7 @@ export default {
         project: "项目及预算",
         record: "纪录",
         chart: "统计资料",
+        report: "报表",
         category: "类别",
         periodic_event: "周期事件",
         setting: "设置",
@@ -28,6 +29,7 @@ export default {
         choose_monthly_day: "选择每月日期",
         merging_to: "合并至",
         choose_report: "选择报表",
+        filter_criterion: "筛选条件",
     },
     theme: {
         system: "系统预设",
@@ -147,6 +149,7 @@ export default {
         },
         setting: {
             function: "功能",
+            report: "报表",
             category: "类别",
             periodic_event: "周期事件",
             preference: "首选项",
@@ -180,6 +183,20 @@ export default {
             max_depth_limit: "最多只能新增5层",
             default_category_report: "默认类别报表",
             default_account_report: "默认帐户报表",
+        },
+        filter: {
+            infinity: "无期限",
+            in_days: "几天内",
+            start_date: "开始日期",
+            end_date: "结束日期",
+            account: "帐户",
+            category: "类别",
+            project: "项目",
+            lower_bound: "金额 ≥",
+            upper_bound: "金额 ≤",
+            all: "全部",
+            selected_n: "已选{count}个",
+            no_bound: "无限",
         }
     },
     segmented_option: {
@@ -198,6 +215,8 @@ export default {
         rest_ratio: "剩余比例",
         account: "帐户",
         category: "类别",
+        in_spc_date: "指定日期",
+        in_range: "范围",
     },
     message: {
         confirm_delete_account: "删除帐户会「删除所有与此帐户相关的纪录」，确定要删除此帐户吗？",

@@ -55,7 +55,7 @@
       "
       :on-submit="doSubmitProject"
       :on-delete="!!currentProject.id ? () => onConfirmDeleteProject() : undefined"
-      :on-close-modal="() => (showEditiableProjectModal = false)"
+      :on-close="() => (showEditiableProjectModal = false)"
     >
       <EditableProjectSlot :project="currentProject" />
     </EditableModal>
@@ -66,7 +66,7 @@
       :ranged-txn-info-interface="currentProject"
       :on-edit="!!currentProject.id ? openEditProjectModal : undefined"
       :on-txn-change="onTxnChange"
-      :on-close-modal="() => (showViewPanelProjectModal = false)"
+      :on-close="() => (showViewPanelProjectModal = false)"
     />
   </div>
 </template>
@@ -214,7 +214,7 @@ const projectGroupTextFilter: (value: string) => string = (value: string) => {
 
 <style lang="scss" scoped>
 .list-view {
-  height: calc(100dvh - 150px);
+  height: 100dvh;
   overflow-y: auto;
 }
 </style>

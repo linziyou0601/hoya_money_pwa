@@ -10,8 +10,8 @@
     :infomation-block-list="infomationBlockList"
     :txn-details="txnHeader.txnDetails"
     :on-close="onClose"
-    :on-edit="!!onAfterChange ? openEditTxnModal : undefined"
-    :on-copy="!!onAfterChange ? openCopyTxnModal : undefined"
+    :on-edit="!!onTxnChange ? openEditTxnModal : undefined"
+    :on-copy="!!onTxnChange ? openCopyTxnModal : undefined"
     :actions="actions"
   />
 
@@ -22,7 +22,7 @@
     :title="t(!!currentTxn.id ? 'title.record.edit' : 'title.record.create')"
     :on-submit="onConfirmUpsertTxnAndPeriodic"
     :on-delete="!!currentTxn.id ? () => onConfirmDeleteTxn() : undefined"
-    :on-close-modal="() => (showEditiableTxnModal = false)"
+    :on-close="() => (showEditiableTxnModal = false)"
   >
     <EditableRecordSlot :txn-header="currentTxn" />
   </EditableModal>
@@ -54,7 +54,7 @@ const props = withDefaults(
   defineProps<{
     txnHeader: TxnHeader;
     onClose: () => void;
-    onAfterChange?: () => void;
+    onTxnChange?: () => void;
     onRealize?: () => void;
   }>(),
   {}
@@ -198,7 +198,7 @@ const doSubmitTxn = async (upsertPeriodic: boolean) => {
   showEditiableTxnModal.value = false;
   // 執行後續動作
   props.onClose();
-  props.onAfterChange?.();
+  props.onTxnChange?.();
 };
 const onConfirmUpsertTxnAndPeriodic: () => void = () => {
   // 檢查資料
@@ -229,7 +229,7 @@ const doDeleteTxn = async (deletePeriodic: boolean) => {
   showEditiableTxnModal.value = false;
   // 執行後續動作
   props.onClose();
-  props.onAfterChange?.();
+  props.onTxnChange?.();
 };
 const onConfirmDeleteTxnAndPeriodic: () => void = () => {
   // 更新週期事件明細

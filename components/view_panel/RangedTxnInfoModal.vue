@@ -12,13 +12,9 @@
           <div class="row justify-content-center align-items-center mb-3">
             <!-- left toolbar -->
             <div class="col p-0 m-0 text-start">
-              <div class="d-inline fs-h4 ms-3 me-2">
+              <div class="d-inline fs-h4 ms-3 me-2 cursor-pointer" @click="onClose">
                 <client-only>
-                  <font-awesome-icon
-                    class="mx-auto cursor-pointer"
-                    :icon="['fas', 'arrow-left']"
-                    @click="onCloseModal"
-                  />
+                  <font-awesome-icon :icon="['fas', 'arrow-left']" />
                 </client-only>
               </div>
             </div>
@@ -32,13 +28,9 @@
 
             <!-- right toolbar -->
             <div class="col p-0 m-0 text-end">
-              <div v-if="onEdit" class="d-inline fs-h4 ms-2 me-3">
+              <div v-if="onEdit" class="d-inline fs-h4 ms-2 me-3 cursor-pointer" @click="onEdit">
                 <client-only>
-                  <font-awesome-icon
-                    class="mx-auto cursor-pointer"
-                    :icon="['fas', 'pen-to-square']"
-                    @click="onEdit"
-                  />
+                  <font-awesome-icon :icon="['fas', 'pen-to-square']" />
                 </client-only>
               </div>
             </div>
@@ -46,13 +38,9 @@
 
           <!-- 日期時間選擇 -->
           <div class="row justify-content-center align-items-center mx-0 mb-1">
-            <div class="col-auto text-start">
+            <div class="col-auto text-start cursor-pointer" @click="previousPeriod">
               <client-only>
-                <font-awesome-icon
-                  class="mx-auto cursor-pointer"
-                  :icon="['fas', 'chevron-left']"
-                  @click="previousPeriod"
-                />
+                <font-awesome-icon :icon="['fas', 'chevron-left']" />
               </client-only>
             </div>
             <div
@@ -62,12 +50,9 @@
                 {{ Utils.yyyyMMddTextFilter(startDate) }}
               </div>
             </div>
-            <div class="col-auto p-0 m-0">
+            <div class="col-auto p-0 m-0 cursor-pointer">
               <client-only>
-                <font-awesome-icon
-                  class="p-0 m-0 cursor-pointer"
-                  :icon="['fas', 'minus']"
-                />
+                <font-awesome-icon :icon="['fas', 'minus']" />
               </client-only>
             </div>
             <div
@@ -77,13 +62,9 @@
                 {{ Utils.yyyyMMddTextFilter(endDate) }}
               </div>
             </div>
-            <div class="col-auto">
+            <div class="col-auto cursor-pointer" @click="nextPeriod">
               <client-only>
-                <font-awesome-icon
-                  class="mx-auto cursor-pointer"
-                  :icon="['fas', 'chevron-right']"
-                  @click="nextPeriod"
-                />
+                <font-awesome-icon :icon="['fas', 'chevron-right']" />
               </client-only>
             </div>
           </div>
@@ -101,6 +82,7 @@
               <DynamicScroller
                 :items="txnDetailBalanceList"
                 :min-item-size="54"
+                page-mode
                 class="scroller"
               >
                 <template v-slot="{ item, index, active }">
@@ -151,24 +133,24 @@
         </div>
       </div>
     </div>
+
+    <!-- ------------------------------ Modal Area ------------------------------ -->
+    <!-- PickerModal - DatePicker-->
+    <PickerDateModal
+      v-if="showDatePickerModal"
+      :data="datePickerData"
+      :cancel="() => (showDatePickerModal = false)"
+    />
+
+    <!-- ViewPanelTxnEditableModal -->
+    <ViewPanelTxnEditableModal
+      v-if="showViewPanelTxnEditableModal"
+      :txn-header="currentTxn"
+      :on-close="() => (showViewPanelTxnEditableModal = false)"
+      :on-txn-change="!!currentTxn.id ? onTxnChange : undefined"
+    />
   </div>
   <div class="modal-backdrop fade show"></div>
-
-  <!-- ------------------------------ Modal Area ------------------------------ -->
-  <!-- PickerModal - DatePicker-->
-  <PickerDateModal
-    v-if="showDatePickerModal"
-    :data="datePickerData"
-    :cancel="() => (showDatePickerModal = false)"
-  />
-
-  <!-- ViewPanelTxnEditableModal -->
-  <ViewPanelTxnEditableModal
-    v-if="showViewPanelTxnEditableModal"
-    :txn-header="currentTxn"
-    :on-close="() => (showViewPanelTxnEditableModal = false)"
-    :on-after-change="!!currentTxn.id ? onTxnChange : undefined"
-  />
 </template>
     
 <script lang="ts" setup>
@@ -191,7 +173,7 @@ const props = withDefaults(
     rangedTxnInfoInterface: RangedTxnInfoInterface;
     onEdit?: () => void;
     onTxnChange?: () => void;
-    onCloseModal: () => void;
+    onClose: () => void;
   }>(),
   {}
 );
@@ -276,8 +258,12 @@ const openViewPanelTxnEditableModal = (txn?: TxnHeader | null) => {
     
 <style lang="scss" scoped>
 .list-view {
-  max-height: calc(100dvh - 330px);
+  max-height: calc(100dvh - 380px);
   overflow-y: auto;
+
+  @media screen and (max-width: 768px) {
+    max-height: calc(100dvh - 330px);
+  }
 }
 
 @each $mode, $colors in $color-theme {
