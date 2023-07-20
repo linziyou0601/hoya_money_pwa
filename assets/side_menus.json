@@ -39,10 +39,10 @@
         ],
         "anonymous": false
     },
-    "chart": {
-        "i18n": "navlink.chart",
-        "path": "/chart",
-        "routeName": "chart",
+    "statistic": {
+        "i18n": "navlink.statistic",
+        "path": "/statistic",
+        "routeName": "statistic",
         "icon": [
             "fas",
             "chart-pie"

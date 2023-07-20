@@ -15,6 +15,12 @@
           :content="category.name"
         />
       </div>
+      <div v-if="amount !== undefined" class="col ms-3 me-2">
+        <SlidableFontRow
+          :text-style="`text-content fs-h5 fw-500 text-end`"
+          :content="Utils.thousandTextFilter(amount ?? 0)"
+        />
+      </div>
       <div v-if="onMerge" class="col-auto ms-3 me-2">
         <client-only>
           <font-awesome-icon
@@ -37,11 +43,14 @@
 </template>
 
 <script lang="ts" setup>
+import Utils from "~/models/utils";
+
 import Category from "~/models/db/category";
 
 const props = withDefaults(
   defineProps<{
     category: Category;
+    amount?: number;
     onMerge?: (category: Category) => void;
     hideReorder?: boolean;
   }>(),

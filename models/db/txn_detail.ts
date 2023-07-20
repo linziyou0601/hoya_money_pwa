@@ -85,6 +85,13 @@ export default class TxnDetail implements TxnInfoInterface {
   /**
    * @implements {TxnInfoInterface}
    */
+  getTxnHeader: () => TxnHeader = () => {
+    return this.txnHeader!;
+  }
+
+  /**
+   * @implements {TxnInfoInterface}
+   */
   getIconPath: () => string = () => {
     return this.category?.iconPath ?? this.txnHeader?.iconPath ?? 'assets/accounts/coins.png';
   }

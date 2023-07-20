@@ -1,7 +1,6 @@
 import Utils from '~/models/utils';
 import JsonDataBundle from '~/models/json_data_bundle';
-import CachedDao from '~/models/db/dao/cached_dao';
-import UserDao from '~/models/db/dao/user_dao';
+import DB from '~/models/db/db';
 import TxnDao from '~/models/db/dao/txn_dao';
 import Account from '~/models/db/account';
 
@@ -11,14 +10,12 @@ interface GroupedAccounts {
 }
 
 export default class AccountDao {
-    cachedDao: CachedDao;
-    userDao: UserDao;
+    db: DB;
     _data = reactive<Account[]>([]);
     _idMap = reactive<{ [key: string]: Account }>({});
 
-    constructor(cachedDao: CachedDao, userDao: UserDao) {
-        this.cachedDao = cachedDao;
-        this.userDao = userDao;
+    constructor(db: DB) {
+        this.db = db;
     }
 
     putFromDb: (accountJson: any) => void = (accountJson) => {
@@ -50,10 +47,11 @@ export default class AccountDao {
 
     getGrouped: (spcDate?: Date) => { [key: string]: GroupedAccounts } = (spcDate) => {
         const until: Date = spcDate ?? new Date();
+        const rateFunc = (item: Account) => Utils.getRate(this.db.cachedDao.cacheRateMap, item.currency, this.db.userDao.userData.currency);
         const map = this._data.reduce((acc: { [key: string]: GroupedAccounts }, item: Account) => {
             const group = item?.getGroup();
             acc[group] ??= { amount: 0, data: [] };
-            acc[group].amount += item.getAtMomentBalance(until) * Utils.getRate(this.cachedDao.cacheRateMap, item.currency, this.userDao.userData.currency);
+            acc[group].amount += item.getAtMomentBalance(until) * rateFunc(item);
             acc[group].data.push(item);
             return acc;
         }, {})
@@ -68,9 +66,10 @@ export default class AccountDao {
 
     getTotalNetAmount: (spcDate?: Date) => number = (spcDate) => {
         const until: Date = spcDate ?? new Date();
+        const rateFunc = (item: Account) => Utils.getRate(this.db.cachedDao.cacheRateMap, item.currency, this.db.userDao.userData.currency)
         return this._data
             .filter((item) => item.toBeCounted)
-            .reduce((acc, item) => acc + item.getAtMomentBalance(until) * Utils.getRate(this.cachedDao.cacheRateMap, item.currency, this.userDao.userData.currency), 0);
+            .reduce((acc, item) => acc + item.getAtMomentBalance(until) * rateFunc(item), 0);
     }
 
     updateGroupedOrder: (id: string, oldIndex: number, newIndex: number) => void = (id, oldIndex, newIndex) => {

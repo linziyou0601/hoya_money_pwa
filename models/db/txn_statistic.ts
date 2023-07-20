@@ -1,8 +1,9 @@
 import TxnDetail from "~/models/db/txn_detail";
+import TxnInfoInterface from "~/models/db/txn_info_interface";
 
-export default interface TxnDetailBalance {
+export default interface TxnStatistic {
   id: string,
-  txnDetail: TxnDetail,
+  txnInfo: TxnInfoInterface,
   datetime: Date,
   balance: number,
   revenue: number,

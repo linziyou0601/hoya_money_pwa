@@ -43,8 +43,8 @@
         </div>
 
         <CardReportUnit
-          :key="`${currentReportCriterionId}_${reportLabelIndex}`"
           :report-unit="reportUnit"
+          :report-unit-positions="reportUnitPositions"
           :label-title="reportData.title"
           :label="reportLabel"
           :edit-click="openEditReportCriterionModal"
@@ -122,7 +122,7 @@ import DB from "~/models/db/db";
 import ReportCriterion from "~/models/db/report_criterion";
 import ReportData from "~/models/db/report_data";
 import ReportGroupData from "~/models/db/report_group_data";
-import ReportGenerator from "models/db/report_generator";
+import ReportGenerator from "~/models/db/report_generator";
 import HeaderIcon from "~/models/header_icon";
 import ModalData from "~/models/modal_data";
 import ChoiceItem from "~/models/choice_item";
@@ -141,7 +141,7 @@ const doGetAllData = async () => {
     useExRate(),
     t
   );
-  refreshReportItems();
+  reloadPageData();
   showLoadingModal!.value = false;
 };
 
@@ -149,19 +149,13 @@ const doGetAllData = async () => {
 const currentReportCriterionId = ref<string>(
   db.value.reportCriterionDao.getAll()[0].id!
 );
-const reportLabelIndex = ref<number>(
-  db.value.reportCriterionDao.getAll()[0].getTodayLabelIndex()
-);
+const reportLabelIndex = ref<number>(0);
+const reportUnitPositions = reactive<number[]>([]);
 const reportHideDepth = ref<number>(0);
 const reportBaseDate = ref<Date>(new Date());
-
-// -------------------- 報表資料 --------------------
-const reportLabel = computed<string>(() => {
-  return reportData.value.labels[reportLabelIndex.value];
-});
-const reportUnit = computed<ReportGroupData>(() => {
-  return reportData.value.rawData[reportLabelIndex.value];
-});
+const readonly = computed<boolean>(() => currentReportCriterionId.value?.startsWith("DEFAULT") ?? false);
+const reportLabel = computed<string>(() => reportData.value.labels[reportLabelIndex.value]);
+const reportUnit = computed<ReportGroupData>(() => reportData.value.rawData[reportLabelIndex.value]);
 const reportData = computed<ReportData>(() => {
   const reportGenerator: ReportGenerator =
     db.value.reportCriterionDao.getGenerator(currentReportCriterionId.value, t);
@@ -170,6 +164,11 @@ const reportData = computed<ReportData>(() => {
     .withHideDepth(reportHideDepth.value)
     .getReportData();
 });
+const initReportCriterion = () => {
+  currentReportCriterionId.value = currentReportCriterion.id!;
+  reportLabelIndex.value = currentReportCriterion.getTodayLabelIndex();
+  reportUnitPositions.length = 0;
+}
 
 // -------------------- 報表切換設定 --------------------
 const previousPeriod = () => {
@@ -216,7 +215,6 @@ const refreshReportItems = () => {
     text: reportCriterion.hierarchy.name,
   }))
 }
-refreshReportItems();
 
 // -------------------- Choose Modal --------------------
 const choiceModalData = reactive(new ModalData());
@@ -226,16 +224,12 @@ const closeChooseModal = () => {
 };
 
 // -------------------- Open Choose Modal --------------------
+const currentReportCriterion = reactive<ReportCriterion>(new ReportCriterion());
 const onChooseReport: (item: ChoiceItem) => void = (item) => {
   showLoadingModal!.value = true;
-  (async () => {
-    currentReportCriterion.cloneFrom(
-      db.value.reportCriterionDao.get(item.value)!
-    );
-    currentReportCriterionId.value = item.value;
-    reportLabelIndex.value = currentReportCriterion.getTodayLabelIndex();
-    showLoadingModal!.value = false;
-  })();
+  currentReportCriterion.cloneFrom(db.value.reportCriterionDao.get(item.value)!);
+  initReportCriterion();
+  showLoadingModal!.value = false;
   showChooseModal.value = false;
 }
 const openChooseReportModal = () => {
@@ -251,14 +245,6 @@ const openChooseReportModal = () => {
 };
 
 // -------------------- 建立/編輯報表 --------------------
-const readonly = computed(
-  () => currentReportCriterionId.value.startsWith("DEFAULT") ?? false
-);
-const currentReportCriterion = reactive<ReportCriterion>(
-  new ReportCriterion().cloneFrom(
-    db.value.reportCriterionDao.get(currentReportCriterionId.value)!
-  )
-);
 const showEditiableReportCriterionModal = ref(false);
 const openCreateReportCriterionModal = () => {
   currentReportCriterion.cloneFrom(new ReportCriterion());
@@ -314,6 +300,13 @@ const onConfirmDeleteReportCriterion: () => void = () => {
     doDeleteReportCriterion
   );
 };
+
+// -------------------- 初始化頁面資料 --------------------
+const reloadPageData = () => {
+  refreshReportItems();
+  onChooseReport(reportItems.value[0]);
+};
+reloadPageData();
 
 // -------------------- Header List --------------------
 const headerButtonList: HeaderIcon[] = [

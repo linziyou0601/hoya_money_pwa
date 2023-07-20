@@ -34,7 +34,7 @@
         <div class="row flex-nowrap mx-0 mb-3 align-items-center justify-content-center">
           <div class="col-auto px-1">
             <div class="text-gray fs-h6 lh-6 fw-500">
-              {{ t("title.chart.with_last_delta", { delta: chartScaleGroupTextFilter(chartScaleGroup) }) }}
+              {{ t("title.statistic.with_last_delta", { delta: chartScaleGroupTextFilter(chartScaleGroup) }) }}
             </div>
           </div>
           <div class="col-auto px-1">
@@ -318,15 +318,15 @@ const headerButtonList: HeaderIcon[] = [
 // -------------------- Segmented Data List --------------------
 const chartScaleGroupItems: ComputedRef<ChoiceItem[]> = computed(() => [
   {
-    text: t('title.chart.day'),
+    text: t('title.statistic.day'),
     value: '日',
   },
   {
-    text: t('title.chart.month'),
+    text: t('title.statistic.month'),
     value: '月'
   },
   {
-    text: t('title.chart.year'),
+    text: t('title.statistic.year'),
     value: '年'
   },
 ]);
@@ -375,11 +375,11 @@ const allAccountBalanceFlowChartData: ComputedRef<ChartDataInterface> = computed
   }
   for (const account of db.value.accountDao.getAll()) {
     if (!account.toBeCounted) continue;
-    const txnDetailBalanceList = account.getTxnDetailBalanceList(locale.value, startDate, endDate);
-    for (const txnDetailBalance of txnDetailBalanceList) {
-      const key = keyFunc(txnDetailBalance.datetime);
-      datas[key].expense = (datas[key].expense ?? 0) + txnDetailBalance.expense * rateFunc(account.currency);
-      datas[key].revenue = (datas[key].revenue ?? 0) + txnDetailBalance.revenue * rateFunc(account.currency);
+    const txnStatisticList = account.getTxnStatisticList(locale.value, startDate, endDate);
+    for (const txnStatistic of txnStatisticList) {
+      const key = keyFunc(txnStatistic.datetime);
+      datas[key].expense = (datas[key].expense ?? 0) + txnStatistic.expense * rateFunc(account.currency);
+      datas[key].revenue = (datas[key].revenue ?? 0) + txnStatistic.revenue * rateFunc(account.currency);
     }
   }
 

@@ -11,7 +11,11 @@
             </div>
           </div>
           <div class="col-auto fs-h4 fw-700 text-content">
-            {{ t(["navlink", $route.name].join(".")) }}
+            <span :class="{
+              'cursor-pointer': !!onHeaderClick,
+            }" @click="onHeaderClick?.()">
+              {{ headerTitle ?? t(["navlink", $route.name].join(".")) }}
+            </span>
           </div>
           <div class="col text-end">
             <div
@@ -50,7 +54,9 @@ const db = useDb();
 const upsertUserData = inject<() => void>("upsertUserData");
 
 const props = withDefaults(defineProps<{
+  headerTitle?: string,
   headerIcons?: HeaderIcon[],
+  onHeaderClick?: () => void,
   onBackClick?: () => void,
 }>(), {});
 

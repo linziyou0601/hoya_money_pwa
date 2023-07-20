@@ -16,7 +16,7 @@
       </div>
       <!-- 顯示返回按鈕 -->
       <div
-        v-if="parentReportUnitList.length === 0 && copyClick"
+        v-if="reportUnitPositions.length === 0 && copyClick"
         class="report-unit-card-acton"
         @click.stop="copyClick"
       >
@@ -26,7 +26,7 @@
       </div>
       <!-- 顯示返回按鈕 -->
       <div
-        v-if="parentReportUnitList.length > 0"
+        v-if="reportUnitPositions.length > 0"
         class="report-unit-card-acton"
         @click.stop="clickBack"
       >
@@ -43,7 +43,7 @@
         :key="index"
         class="report-child-card"
         :class="child.colorType"
-        @click="clickChild(child)"
+        @click="clickChild(index)"
       >
         <div class="name-area">
           <div class="inner-slidable">{{ child.name }}</div>
@@ -63,6 +63,7 @@ import ReportGroupData from "~/models/db/report_group_data";
 const props = withDefaults(
   defineProps<{
     reportUnit: ReportGroupData;
+    reportUnitPositions: number[];
     labelTitle: string;
     label: string;
     editClick?: () => void;
@@ -72,24 +73,28 @@ const props = withDefaults(
 );
 
 // 目前的報表 / 父報表歷史路徑
-const currentReportUnit = ref<ReportGroupData>(JSON.parse(JSON.stringify(props.reportUnit)));
-const parentReportUnitList = reactive<ReportGroupData[]>([]);
+const currentReportUnit = computed(() => {
+  let result = props.reportUnit;
+  props.reportUnitPositions.forEach((position) => {
+    result = result.children[position];
+  });
+  return result;
+});
 
 const mainLabel = computed(() => {
   return `${currentReportUnit.value.name} - ${props.labelTitle}/${props.label}`;
 });
 const onClick = () => {
-  if (parentReportUnitList.length === 0 && props.editClick) {
+  if (props.reportUnitPositions.length === 0 && props.editClick) {
     props.editClick();
   }
 };
 const clickBack = () => {
-  if (parentReportUnitList.length === 0) return;
-  currentReportUnit.value = parentReportUnitList.pop() as ReportGroupData;
+  if (props.reportUnitPositions.length === 0) return;
+  props.reportUnitPositions.pop();
 };
-const clickChild = (child: ReportGroupData) => {
-  parentReportUnitList.push(currentReportUnit.value);
-  currentReportUnit.value = child;
+const clickChild = (childIndex: number) => {
+  props.reportUnitPositions.push(childIndex);
 };
 </script>
 
@@ -164,6 +169,7 @@ const clickChild = (child: ReportGroupData) => {
               color: map-get($colors, table-#{$color}-fg-name);
               border-radius: 50%;
               background-color: rgba(map-get($colors, table-#{$color}-fg-name), 20%);
+              cursor: pointer;
             }
           }
 

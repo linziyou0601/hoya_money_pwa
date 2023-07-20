@@ -1,9 +1,12 @@
 import { ComposerTranslation } from "vue-i18n";
+import Utils from "~/models/utils";
 import DefaultCategoryItem from "~/models/default_category_item";
 import SubCategory from "~/models/db/sub_category";
-import TxnDetail from "~/models/db/txn_detail";
+import RangedTxnStatisticInterface from "~/models/db/ranged_txn_statistic_interface";
+import TxnStatistic from "~/models/db/txn_statistic";
+import TxnHeader from "~/models/db/txn_header";
 
-export default class Category {
+export default class Category implements RangedTxnStatisticInterface {
 
     static API_UPSERT = '/category/upsert';
     static API_DELETE = '/category/delete';
@@ -23,8 +26,6 @@ export default class Category {
     subCategories = reactive<SubCategory[]>([]);
     // temp
     deleteSubCategories = reactive<SubCategory[]>([]);
-    // relatedLink
-    txnDetails = reactive<TxnDetail[]>([]);
   
     constructor() {
       this.id = null;
@@ -54,10 +55,79 @@ export default class Category {
       this.subCategories.push(...[...json.map((item: any) => SubCategory.fromJson(item))].sort((a, b) => a.order - b.order));
       this.subCategories.forEach((item) => item.category_id = this.id);
     }
+
+    // -------------------- TxnStatistic --------------------
+    /**
+     * @implements {RangedTxnStatisticInterface}
+     */
+    getTxnStatisticList: (
+      locale: string,
+      currency: string,
+      cacheRateMap: { [key: string]: number },
+      txnHeaders: TxnHeader[]
+    ) => TxnStatistic[] = (locale, currency, cacheRateMap, txnHeaders) => {
+        // 依照日期倒序排序
+        const txnDList = [...txnHeaders].flatMap((item) => item.txnDetails).sort((a, b) =>
+          Utils.isBefore(a.txnHeader!.datetime, b.txnHeader!.datetime) ? 1 : -1
+        );
+        // 組資料
+        const rateFunc = (fromCurrency: string) => Utils.getRate(cacheRateMap, fromCurrency, currency);
+        let result: TxnStatistic[] = [];
+        let prevDateText = '';
+        for (const txnDetail of txnDList) {  
+          if (txnDetail.category_id !== this.id) continue;
+
+          // 計算餘額
+          let revenue = 0;
+          let expense = 0;
+          let transferIn = 0;
+          let transferOut = 0;
   
-    setTxnDetails: (txnDetails: TxnDetail[]) => void = (txnDetails) => {
-      this.txnDetails.length = 0;
-      this.txnDetails.push(...txnDetails.filter((item) => item.category_id === this.id));
+          // 計算紀錄匯率金額
+          const inAmount = txnDetail.inAccount !== null
+              ? txnDetail.amount * txnDetail.exRateIn * rateFunc(txnDetail.inAccount.currency)
+              : 0;
+          const outAmount = txnDetail.outAccount !== null
+              ? txnDetail.amount * txnDetail.exRateOut * rateFunc(txnDetail.outAccount.currency)
+              : 0;
+
+          // 計算各類型金額
+          // 無轉出=收入；有轉出(無論計入與否)=調整加入
+          if (txnDetail.inAccount !== null && txnDetail.inAccount.toBeCounted) {
+            if (txnDetail.outAccount !== null) {
+              transferIn += inAmount;
+            } else {
+              revenue += inAmount;
+            }
+          }
+          // 無轉入=支出；有轉入(無論計入與否)=調整減出
+          if (txnDetail.outAccount !== null && txnDetail.outAccount.toBeCounted) {
+            if (txnDetail.inAccount !== null) {
+              transferOut += outAmount;
+            } else {
+              expense += outAmount;
+            }
+          }
+  
+          // 加入結果
+          const dateText = Utils.yyyyMMddEEEETextFilter(locale, txnDetail.txnHeader!.datetime);
+          const resultDateText = (dateText === prevDateText ? '' : dateText)
+          prevDateText = dateText;
+          const txnStatistic: TxnStatistic = {
+            id: txnDetail.id!,
+            txnInfo: txnDetail,
+            datetime: txnDetail.txnHeader?.datetime!,
+            balance: 0,
+            revenue: revenue,
+            expense: expense,
+            transferIn: transferIn,
+            transferOut: transferOut,
+            currencySymbol: Utils.currencySymbolTextFilter(currency),
+            dateText: resultDateText
+          };
+          result.push(txnStatistic);
+        }
+        return result;
     }
 
     // -------------------- Model基本方法 --------------------
@@ -112,9 +182,6 @@ export default class Category {
       // temp
       this.deleteSubCategories.length = 0;
       this.deleteSubCategories.push(...category.deleteSubCategories.map((item) => new SubCategory().cloneFrom(item)));
-      // relatedLink [readonly]
-      this.txnDetails.length = 0;
-      this.txnDetails.push(...category.txnDetails);
       return this;
     }
   

@@ -1,28 +1,16 @@
 import { ComposerTranslation } from 'vue-i18n';
 import Utils from '~/models/utils';
-import CachedDao from '~/models/db/dao/cached_dao';
-import UserDao from '~/models/db/dao/user_dao';
-import AccountDao from '~/models/db/dao/account_dao';
-import CategoryDao from '~/models/db/dao/category_dao';
-import TxnDao from '~/models/db/dao/txn_dao';
+import DB from '~/models/db/db';
 import ReportCriterion from '~/models/db/report_criterion';
 import ReportGenerator from '~/models/db/report_generator';
 
 export default class ReportCriterionDao {
-  cachedDao: CachedDao;
-  userDao: UserDao;
-  accountDao: AccountDao;
-  categoryDao: CategoryDao;
-  txnDao: TxnDao;
+  db: DB;
   _data = reactive<ReportCriterion[]>([]);
   _idMap = reactive<{ [key: string]: ReportCriterion }>({});
 
-  constructor(cachedDao: CachedDao, userDao: UserDao, accountDao: AccountDao, categoryDao: CategoryDao, txnDao: TxnDao) {
-    this.cachedDao = cachedDao;
-    this.userDao = userDao;
-    this.accountDao = accountDao;
-    this.categoryDao = categoryDao;
-    this.txnDao = txnDao;
+  constructor(db: DB) {
+    this.db = db;
   }
 
   putFromDb: (reportCriterionJson: any) => void = (reportCriterionJson) => {
@@ -46,7 +34,7 @@ export default class ReportCriterionDao {
     reportCriterion.periodType = 'YEARLY';
     reportCriterion.groupType = 'ACCOUNT';
     reportCriterion.hierarchy.name = t('title.report.default_account_report');
-    Object.entries(this.accountDao.getGrouped()).forEach(([key, value]) => {
+    Object.entries(this.db.accountDao.getGrouped()).forEach(([key, value]) => {
       if (key === '不計入總額' || key === '封存') return;
       reportCriterion.hierarchy.children.push({
         name: key,
@@ -70,7 +58,7 @@ export default class ReportCriterionDao {
     reportCriterion.periodType = 'YEARLY';
     reportCriterion.groupType = 'CATEGORY';
     reportCriterion.hierarchy.name = t('title.report.default_category_report');
-    Object.entries(this.categoryDao.getGrouped()).forEach(([key, value]) => {
+    Object.entries(this.db.categoryDao.getGrouped()).forEach(([key, value]) => {
       reportCriterion.hierarchy.children.push({
         name: key,
         colorType: key === '支出' ? 'red' : key === '收入' ? 'green' : 'blue',
@@ -116,9 +104,9 @@ export default class ReportCriterionDao {
     return this._idMap[id];
   }
 
-  getGenerator: (id: string, t: ComposerTranslation) => ReportGenerator = (id, t) => {
-    const reportCriterion: ReportCriterion = this.get(id) ?? this._data[0];
-    const rateFunc: (fromCurrency: string) => number = (fromCurrency) => Utils.getRate(this.cachedDao.cacheRateMap, fromCurrency, this.userDao.userData.currency);
-    return new ReportGenerator(reportCriterion, this.accountDao, this.categoryDao, this.txnDao, rateFunc, t!);
+  getGenerator: (id: string | null, t: ComposerTranslation) => ReportGenerator = (id, t) => {
+    const reportCriterion: ReportCriterion = id ? this.get(id ?? '') ?? this._data[0] : this._data[0];
+    const rateFunc: (fromCurrency: string) => number = (fromCurrency) => Utils.getRate(this.db.cachedDao.cacheRateMap, fromCurrency, this.db.userDao.userData.currency);
+    return new ReportGenerator(reportCriterion, this.db.accountDao, this.db.categoryDao, this.db.txnDao, rateFunc, t!);
   }
 }

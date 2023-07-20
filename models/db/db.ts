@@ -1,5 +1,4 @@
 import { ComposerTranslation } from 'vue-i18n';
-import Utils from '~/models/utils';
 import CachedDao from '~/models/db/dao/cached_dao';
 import UserDao from '~/models/db/dao/user_dao';
 import AccountDao from '~/models/db/dao/account_dao';
@@ -8,6 +7,7 @@ import ProjectDao from '~/models/db/dao/project_dao';
 import PeriodicDao from '~/models/db/dao/periodic_dao';
 import TxnDao from '~/models/db/dao/txn_dao';
 import ReportCriterionDao from '~/models/db/dao/report_criterion_dao';
+import StatisticSettingDao from '~/models/db/dao/statistic_setting_dao';
 
 /* ====================================================================================================
  * ALL
@@ -18,12 +18,13 @@ export default class DB {
 
     cachedDao: CachedDao = new CachedDao();
     userDao: UserDao = new UserDao();
-    accountDao: AccountDao = new AccountDao(this.cachedDao, this.userDao);
+    accountDao: AccountDao = new AccountDao(this);
     categoryDao: CategoryDao = new CategoryDao();
-    projectDao: ProjectDao = new ProjectDao(this.cachedDao);
-    periodicDao: PeriodicDao = new PeriodicDao(this.accountDao, this.categoryDao, this.projectDao);
+    projectDao: ProjectDao = new ProjectDao(this);
+    periodicDao: PeriodicDao = new PeriodicDao(this);
     txnDao: TxnDao = new TxnDao();
-    reportCriterionDao: ReportCriterionDao = new ReportCriterionDao(this.cachedDao, this.userDao, this.accountDao, this.categoryDao, this.txnDao);
+    reportCriterionDao: ReportCriterionDao = new ReportCriterionDao(this);
+    statisticSettingDao: StatisticSettingDao = new StatisticSettingDao();
 
     getAllDataFromDb: (dataPromise: Promise<any>, exRatePromise: Promise<any>, t: ComposerTranslation) => Promise<void> 
             = async (dataPromise, exRatePromise, t) => {
@@ -46,6 +47,7 @@ export default class DB {
         this.periodicDao.putFromDb(json.periodics);
         this.txnDao.putFromDb(json.txnHeaders);
         this.reportCriterionDao.putFromDb(json.reportCriteria);
+        this.statisticSettingDao.putFromDb(json.statisticSettings);
 
         // 重新計算類別預算
         this.projectDao.initCategoryBudgets(this.categoryDao);
@@ -53,9 +55,8 @@ export default class DB {
         // 將Account、Category、SubCategory、Project放入TxnDetails
         this.txnDao.initTxnDetailsRelation(this.accountDao, this.categoryDao, this.projectDao);
 
-        // 將TxnDetails放入Account、Category、Project
+        // 將TxnDetails放入Account、Project
         this.accountDao.initTxnDetailsRelation(this.txnDao);
-        this.categoryDao.initTxnDetailsRelation(this.txnDao);
         this.projectDao.initTxnDetailsRelation(this.txnDao);
 
         // 將Periodic放入TxnHeaders、並初始化meta

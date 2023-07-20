@@ -29,10 +29,6 @@ export default class CategoryDao {
         });
     }
 
-    initTxnDetailsRelation: (txnDao: TxnDao) => void = (txnDao) => {
-        this._data.forEach((item) => item.setTxnDetails(txnDao.getAllDetails()));
-    }
-
     getAll(): Category[] {
         return this._data;
     }

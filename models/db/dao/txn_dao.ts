@@ -69,6 +69,10 @@ export default class TxnDao {
         return this._dateMap[dateKey];
     }
 
+    getInDateRange: (start: Date, end: Date) => TxnHeader[] = (start, end) => {
+        return this._data.filter((item) => item.datetime >= start && item.datetime <= end);
+    }
+
     getDateMap(): { [key: string]: TxnHeader[] } {
         return this._dateMap;
     }

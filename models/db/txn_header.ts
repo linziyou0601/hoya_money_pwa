@@ -212,6 +212,13 @@ export default class TxnHeader implements TxnInfoInterface {
   /**
    * @implements {TxnInfoInterface}
    */
+  getTxnHeader: () => TxnHeader = () => {
+    return this;
+  }
+
+  /**
+   * @implements {TxnInfoInterface}
+   */
   getIconPath: () => string = () => {
     return this.iconPath;
   }

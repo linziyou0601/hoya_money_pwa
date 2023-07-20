@@ -26,7 +26,7 @@
                 type="text"
                 class="search-input"
                 :placeholder="t('title.search')"
-                v-model="currentTxnFilterCriterion.searchKeyword"
+                v-model="searchText"
               />
             </div>
 
@@ -44,42 +44,10 @@
           <div class="row p-0 m-0 list-view">
             <!-- TxnDetails -->
             <div class="col-12 p-0 m-0">
-              <DynamicScroller
-                :items="byDateTxnHeaders"
-                :min-item-size="54"
-                page-mode
-                class="scroller"
-              >
-                <template v-slot="{ item, index, active }">
-                  <DynamicScrollerItem
-                    :item="item"
-                    :active="active"
-                    :data-index="index"
-                  >
-                    
-                    <!-- 日期與金額 -->
-                    <div class="row mx-3 mb-1">
-                      <div class="col-8 p-0">
-                        <SlidableFontRow
-                          :text-style="`text-content fs-h6 fw-500`"
-                          :content="item.dateText"
-                        />
-                      </div>
-                    </div>
-
-                    <!-- 記帳紀錄 -->
-                    <div class="row mx-0">
-                      <div class="col-12 p-0 m-0">
-                        <CardTxn
-                          :txn-info-interface="item.txnHeader"
-                          class="mb-2 cursor-pointer frosted-glass alpha-50"
-                          @click="() => openViewPanelTxnEditableModal(item.txnHeader)"
-                        />
-                      </div>
-                    </div>
-                  </DynamicScrollerItem>
-                </template>
-              </DynamicScroller>
+              <TxnStatisticList
+                :txn-statistic-list="txnStatisticList"
+                :on-txn-info-click="(txnInfo) => openViewPanelTxnEditableModal(txnInfo.getTxnHeader())"
+              />
             </div>
           </div>
         </div>
@@ -107,8 +75,6 @@
 </template>
     
 <script lang="ts" setup>
-import Utils from "~/models/utils";
-
 import { DynamicScroller, DynamicScrollerItem } from "vue-virtual-scroller";
 import "vue-virtual-scroller/dist/vue-virtual-scroller.css";
 
@@ -117,7 +83,8 @@ const { locale, t } = useI18n();
 const { useDb } = useStates();
 const db = useDb();
 
-import TxnFilterCriterion from "~/models/txn_filter_criterion";
+import TxnFilterCriterion from "~/models/db/txn_filter_criterion";
+import TxnStatistic from "~/models/db/txn_statistic";
 import TxnHeader from "~/models/db/txn_header";
 
 const props = withDefaults(
@@ -130,32 +97,26 @@ const props = withDefaults(
 );
 
 // -------------------- 頁面資料 --------------------
+const searchText = ref("");
 const currentTxnFilterCriterion = reactive<TxnFilterCriterion>(
   props.txnFilterCriterion ?? new TxnFilterCriterion()
 );
-const byDateTxnHeaders = computed<{ 
-  id: string
-  dateText: string | undefined; 
-  txnHeader: TxnHeader 
-}[]>(() => {
-  // 觸發關鍵字更新
-  const _ = currentTxnFilterCriterion.searchKeyword;
-  
-  // 排序
-  const txnHeaders = [...db.value.txnDao.getAll()];
-  txnHeaders.sort((b, a) => a.datetime.getTime() - b.datetime.getTime());
-  // 篩選、計算回傳值
-  let prevDateText = '';
-  return currentTxnFilterCriterion.filterTxnHeaders(txnHeaders).map((txnHeader) => {
-    const dateText = Utils.yyyyMMddEEEETextFilter(locale.value, txnHeader.datetime);
-    const resultDateText = prevDateText === dateText ? undefined : dateText;
-    prevDateText = dateText;
-    return {
-      id: txnHeader.id!,
-      dateText: resultDateText,
-      txnHeader,
-    };
-  });
+const txnHeaders = [...db.value.txnDao.getAll()];
+// 篩選記帳紀錄
+const filteredTxnHeaderList: ComputedRef<TxnHeader[]> = computed(() => {
+  return currentTxnFilterCriterion.getFilteredTxnHeaders(
+    txnHeaders,
+    searchText.value,
+  );
+});
+// 顯示記帳紀錄
+const txnStatisticList: ComputedRef<TxnStatistic[]> = computed(() => {
+  return currentTxnFilterCriterion.getTxnStatisticList(
+    locale.value,
+    db.value.userDao.userData.currency,
+    db.value.cachedDao.cacheRateMap,
+    filteredTxnHeaderList.value
+  )
 });
 
 // -------------------- 顯示條件編輯視窗 --------------------
