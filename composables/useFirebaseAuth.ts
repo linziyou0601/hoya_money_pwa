@@ -1,8 +1,9 @@
 import { getAuth, Auth, onAuthStateChanged, signInWithRedirect, getRedirectResult, GoogleAuthProvider, signOut } from "firebase/auth";
 
 export default function () {
-  const { useFirebaseUser } = useStates();
+  const { useFirebaseUser, usePathTo } = useStates();
   const firebaseUser = useFirebaseUser();
+  const pathTo = usePathTo();
 
   // Call by plugins/firebase.client.ts
   const initUser = async (): Promise<void> => {
@@ -12,9 +13,13 @@ export default function () {
       firebaseUser.value = user;
       if (user) {
         console.log(`user logged in, user = ${firebaseUser.value?.email}`)
-        router.push("/overview");
+        if (pathTo.value) {
+          router.push(pathTo.value);
+          pathTo.value = '';
+        } else {
+          router.push("/overview");
+        }
       } else {
-        console.log('user logged out, redirecting to login...')
         router.push("/");
       }
     });

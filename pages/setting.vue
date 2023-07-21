@@ -52,7 +52,7 @@ import JsonDataBundle from "~/models/json_data_bundle";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useApiPost, useExRate } = useApi();
+const { useApiPost } = useApi();
 const { useDb } = useStates();
 const db = useDb();
 
@@ -64,20 +64,10 @@ import LocaleItem from "~/models/locale_item";
 import ChoiceItem from "~/models/choice_item";
 
 // -------------------- 頁面全域 --------------------
+const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const upsertUserData = inject<() => void>("upsertUserData");
-
-const doGetAllData = async () => {
-  showLoadingModal!.value = true;
-  await db.value.getAllDataFromDb(
-    useApiPost(DB.API_GET_ALL_DATA, {}),
-    useExRate(),
-    t
-  );
-  showLoadingModal!.value = false;
-};
-
 
 // -------------------- 頁面元件資料 --------------------
 const importFromV1El = ref();
@@ -246,7 +236,7 @@ const handleImportFromV1: () => void = () => {
           // 重新取得所有資料 / 顯示錯誤訊息
           showLoadingModal!.value = false;
           if (!message) {
-            await doGetAllData();
+            await doGetAllData!();
           } else {
             confirmMessageText!.value = message;
           }

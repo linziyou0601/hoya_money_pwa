@@ -61,14 +61,14 @@ const dataValueList = computed(() => {
     return props.categoryAmountMap[category.id ?? ''] ?? 0;
   });
 });
-const dataColorList = computed(() => {
+const dataBorderColorList = computed(() => {
   return groupedCategoryList.value.map(category => {
-    return category.iconColor;
+    return Utils.darkenColor(category.iconColor, 50);
   });
 });
-const dataTranspColorList = computed(() => {
+const dataFillColorList = computed(() => {
   return groupedCategoryList.value.map(category => {
-    return category.iconColor + 'B3';
+    return category.iconColor;
   });
 });
 const totalAmount = computed(() => {
@@ -84,8 +84,8 @@ const pieLineChartData = computed(() => {
       {
         data: dataValueList.value,
         fill: false,
-        borderColor: dataColorList.value,
-        backgroundColor: dataTranspColorList.value,
+        borderColor: dataBorderColorList.value,
+        backgroundColor: dataFillColorList.value,
         borderWidth: 2,
         hoverOffset: 4,
       },
@@ -103,14 +103,19 @@ const chartOptions = computed(() => {
         position: 'bottom',
         labels: {
           color: cssvar('--fg-content'),
+          font: {
+            family: `SweiGothicCJKtc, system-ui, -apple-system, BlinkMacSystemFont,
+                    "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans",
+                    "Helvetica Neue", sans-serif`,
+          },
           generateLabels: (chart: any) => {
             return dataLabelList.value.map((data, i) => {
               const text = chart.data.datasets[0].data[i];
-              const percentage = totalAmount.value ? Math.round(text / totalAmount.value * 100) : 0;
+              const percentage = totalAmount.value ? (text / totalAmount.value) : 0;
               const percentageText = Utils.percentageTextFilter(percentage);
               return {
-                text: `${data} ${percentage}%`,
-                fillStyle: dataColorList.value[i],
+                text: `${data} ${percentageText}%`,
+                fillStyle: dataFillColorList.value[i],
                 index: i,
                 hidden: !chart.getDataVisibility(i),
               }

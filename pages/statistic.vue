@@ -26,7 +26,7 @@
           </div>
           <div class="col fs-h5 fw-700 text-content text-center cursor-pointer">
             <div @click="openStartDatePickerModal">
-              {{ Utils.yyyyMMddTextFilter(startDate) }}
+              {{ yyyyMMddTextFilter(startDate) }}
             </div>
           </div>
           <div class="col-auto p-0 m-0 cursor-pointer">
@@ -36,7 +36,7 @@
           </div>
           <div class="col fs-h5 fw-700 text-content text-center cursor-pointer">
             <div @click="openEndDatePickerModal">
-              {{ Utils.yyyyMMddTextFilter(endDate) }}
+              {{ yyyyMMddTextFilter(endDate) }}
             </div>
           </div>
           <div class="col-auto cursor-pointer" @click="nextPeriod">
@@ -56,23 +56,23 @@
 
         <!-- -------------------- 子頁面 - 總覽 -------------------- -->
         <!-- Overview Barchart -->
-        <div v-if="subPage === 0" class="row p-0 mx-0 mb-2">
-          <ChartOverviewBarData :txn-statistic-list="txnStatisticList" />
-        </div>
-        <!-- TxnDetails -->
         <div v-if="subPage === 0" class="row p-0 m-0 list-view">
+          <!-- Barchart -->
+          <ChartOverviewBarData
+            :txn-statistic-list="txnStatisticList"
+          />
+          <!-- TxnDetails -->
           <div class="col-12 p-0 m-0">
             <TxnStatisticList
               :txn-statistic-list="txnStatisticList"
               :on-txn-info-click="(txnInfo) => openViewPanelTxnEditableModal(txnInfo.getTxnHeader())"
             />
           </div>
-          <CardBottomPlaceholder />
         </div>
 
         <!-- -------------------- 子頁面 - 支出/收入 -------------------- -->
         <!-- Overview Piechart -->
-        <div v-if="subPage !== 0" class="row p-0 m-0 list-view-categories">  
+        <div v-if="subPage !== 0" class="row p-0 m-0 list-view">  
           <!-- Piechart -->
           <ChartOverviewPieData
             :category-group="categoryGroup"
@@ -168,12 +168,11 @@ import "vue-virtual-scroller/dist/vue-virtual-scroller.css";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useApiPost, useExRate } = useApi();
+const { useApiPost } = useApi();
 const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
 const db = useDb();
 
-import DB from "~/models/db/db";
 import StatisticSetting from "~/models/db/statistic_setting";
 import TxnStatistic from "~/models/db/txn_statistic";
 import TxnHeader from "~/models/db/txn_header";
@@ -184,27 +183,24 @@ import ModalData from "~/models/modal_data";
 import DatePickerData from "~/models/date_picker_data";
 
 // -------------------- 頁面全域 --------------------
+const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const onShowConfirmToDoModal = inject<
   (title: string, confirmAction: () => void) => void
 >("onShowConfirmToDoModal");
 
-const doGetAllData = async () => {
-  showLoadingModal!.value = true;
-  await db.value.getAllDataFromDb(
-    useApiPost(DB.API_GET_ALL_DATA, {}),
-    useExRate(),
-    t
-  );
-  reloadPageData();
-  showLoadingModal!.value = false;
+const doPageGetAllData = async (callback?: () => void) => {
+  doGetAllData!(() => {
+    reloadPageData();
+    callback?.();
+  });
 };
 
 // -------------------- 頁面資料 --------------------
 const today = new Date();
-const startDate = ref(Utils.getStartDateOfMonth(today));
-const endDate = ref(Utils.getEndDateOfMonth(today));
+const startDate = ref<Date | undefined | null>(Utils.getStartDateOfMonth(today));
+const endDate = ref<Date | undefined | null>(Utils.getEndDateOfMonth(today));
 const currentStatisticSettingId = ref<string | null>(null);
 
 // -------------------- 圖表切換設定 --------------------
@@ -219,32 +215,34 @@ const nextPeriod: () => void = () => {
   endDate.value = period.end;
 };
 
-// -------------------- 餘額圖表 --------------------
+// -------------------- 總覽圖表 --------------------
 // 篩選記帳紀錄
 const filteredTxnHeaderList: ComputedRef<TxnHeader[]> = computed(() => {
-  const txnHeaders = [
-    ...db.value.txnDao.getInDateRange(startDate.value, endDate.value),
-  ];
+  const txnHeaders = [...db.value.txnDao.getAll()];
   const statisticSetting: StatisticSetting =
     db.value.statisticSettingDao.getOrEmpty(currentStatisticSettingId.value);
-  return statisticSetting.txnFilterCriterion.getFilteredTxnHeaders(
+  return statisticSetting.getFilteredTxnHeaders(
     txnHeaders,
-    statisticSetting.searchText
+    statisticSetting.searchText,
+    startDate.value,
+    endDate.value
   );
 });
 // 顯示記帳紀錄
 const txnStatisticList: ComputedRef<TxnStatistic[]> = computed(() => {
   const statisticSetting: StatisticSetting =
     db.value.statisticSettingDao.getOrEmpty(currentStatisticSettingId.value);
-  return statisticSetting.txnFilterCriterion.getTxnStatisticList(
+  return statisticSetting.getTxnStatisticList(
     locale.value,
     db.value.userDao.userData.currency,
     db.value.cachedDao.cacheRateMap,
     filteredTxnHeaderList.value
   ); 
 });
-const initStatisticSetting = () => {
+const updatePageStatisticSetting = () => {
   currentStatisticSettingId.value = currentStatisticSetting.id;
+  startDate.value = currentStatisticSetting.getRealStartDate();
+  endDate.value = currentStatisticSetting.getRealEndDate();
 };
 
 // -------------------- 收支圖表 --------------------
@@ -288,12 +286,12 @@ const datePickerData = reactive<DatePickerData>(new DatePickerData(1970, 0, 1));
 
 // -------------------- Open Picker Modal --------------------
 const openStartDatePickerModal = () => {
+  const date = startDate.value ?? new Date();
   datePickerData
-    .withYear(startDate.value.getFullYear())
-    .withMonth(startDate.value.getMonth())
-    .withDay(startDate.value.getDate())
+    .withYear(date.getFullYear())
+    .withMonth(date.getMonth())
+    .withDay(date.getDate())
     .withSubmit((value: DatePickerData) => {
-      const date = new Date(startDate.value);
       date.setFullYear(value.year, value.month, value.day);
       startDate.value = date;
       showDatePickerModal.value = false;
@@ -301,12 +299,12 @@ const openStartDatePickerModal = () => {
   showDatePickerModal.value = true;
 };
 const openEndDatePickerModal = () => {
+  const date = endDate.value ?? new Date();
   datePickerData
-    .withYear(endDate.value.getFullYear())
-    .withMonth(endDate.value.getMonth())
-    .withDay(endDate.value.getDate())
+    .withYear(date.getFullYear())
+    .withMonth(date.getMonth())
+    .withDay(date.getDate())
     .withSubmit((value: DatePickerData) => {
-      const date = new Date(endDate.value);
       date.setFullYear(value.year, value.month, value.day);
       endDate.value = date;
       showDatePickerModal.value = false;
@@ -341,7 +339,7 @@ const onChooseStatisticSetting: (item?: ChoiceItem | null) => void = (item) => {
   currentStatisticSetting.cloneFrom(
     db.value.statisticSettingDao.getOrEmpty(item?.value)
   );
-  initStatisticSetting();
+  updatePageStatisticSetting();
   showLoadingModal!.value = false;
   showChooseModal.value = false;
 };
@@ -386,7 +384,7 @@ const doSubmitStatisticSetting = async () => {
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showEditiableStatisticSettingModal.value = false;
-  doGetAllData();
+  doPageGetAllData();
 };
 
 // -------------------- 確認刪除帳戶視窗 --------------------
@@ -401,7 +399,7 @@ const doDeleteStatisticSetting = async () => {
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showEditiableStatisticSettingModal.value = false;
-  doGetAllData();
+  doPageGetAllData();
 };
 const onConfirmDeleteStatisticSetting: () => void = () => {
   onShowConfirmToDoModal?.(
@@ -427,11 +425,12 @@ const openViewPanelTxnEditableModal = (txn?: TxnHeader | null) => {
   showViewPanelTxnEditableModal.value = true;
 };
 const onTxnChange = async () => {
-  await doGetAllData();
-  const category: Category | undefined = db.value.categoryDao.get(currentCategory.id ?? '');
-  if (category) {
-    currentCategory.cloneFrom(category);
-  }
+  doPageGetAllData(() => {
+    const category: Category | undefined = db.value.categoryDao.get(currentCategory.id ?? '');
+    if (category) {
+      currentCategory.cloneFrom(category);
+    }
+  })
 };
 
 // -------------------- 初始化頁面資料 --------------------
@@ -459,7 +458,7 @@ const headerButtonList: ComputedRef<HeaderIcon[]> = computed(() => {
     },
     {
       icon: ["fas", "arrows-rotate"],
-      onClick: doGetAllData,
+      onClick: () => doPageGetAllData(),
     },
   ];
   return [
@@ -467,18 +466,15 @@ const headerButtonList: ComputedRef<HeaderIcon[]> = computed(() => {
     ...normalList,
   ];
 });
+
+// -------------------- Text Formatter --------------------
+const yyyyMMddTextFilter = (date: Date | undefined | null) => {
+  return date ? Utils.yyyyMMddTextFilter(date) : t('title.filter.infinity')
+};
 </script>
 
 <style lang="scss" scoped>
 .list-view {
-  max-height: calc(100dvh - 280px);
-  overflow-y: auto;
-
-  @media screen and (max-width: 768px) {
-    max-height: calc(100dvh - 280px);
-  }
-}
-.list-view-categories {
   max-height: calc(100dvh - 150px);
   overflow-y: auto;
 

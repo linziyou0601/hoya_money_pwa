@@ -49,16 +49,16 @@ import KeyboardData from "~/models/keyboard_data";
 const { useKeyboardData } = useStates();
 const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
 
-// onMounted(() => {
-//   window.addEventListener('beforeunload', (event) => {
-//     // 此处可以执行一些代码，例如询问用户是否确定离开页面
-//     event.preventDefault()
-//     event.returnValue = ''
-//   })
-// })
+onMounted(() => {
+  window.addEventListener('beforeunload', (event) => {
+    // 此处可以执行一些代码，例如询问用户是否确定离开页面
+    event.preventDefault()
+    event.returnValue = ''
+  })
+})
 
 // -------------------- 取得所有資料 --------------------
-const doGetAllData = async () => {
+const doGetAllData = async (callback?: () => void) => {
   showLoadingModal!.value = true;
   await db.value.getAllDataFromDb(
     useApiPost(DB.API_GET_ALL_DATA, {}),
@@ -66,7 +66,15 @@ const doGetAllData = async () => {
     t
   );
   showLoadingModal!.value = false;
+  callback?.();
 };
+
+const upsertUserData = async () => {
+  useApiPost(UserData.API_UPSERT, {
+    user: db.value.userDao.userData.toJson(),
+  });
+  db.value.reportCriterionDao.initDefaultCriterion(t);
+}
 
 // -------------------- 載入全域資料 --------------------
 watch(firebaseUser, async (newValue, oldValue) => {
@@ -77,10 +85,14 @@ watch(firebaseUser, async (newValue, oldValue) => {
 
 // -------------------- 偏好設定 --------------------
 watch(db.value, (newValue, oldValue) => {
+  // 是否有變更語系
   const localeChangeFlag = locale.value !== db.value.userDao.userData.language;
+
+  // 設定偏好設定
   locale.value = db.value.userDao.userData.language ?? "zh-TW";
   colorMode.preference = db.value.userDao.userData.theme ?? "system";
 
+  // 如果有變更語系，則重新載入預設報表
   if (localeChangeFlag) {
     db.value.reportCriterionDao.initDefaultCriterion(t);
   }
@@ -107,11 +119,7 @@ const confirmModalData = computed(() =>
 // -------------------- 確認動作視窗 --------------------
 const showConfirmToDoModal = ref(false);
 const confirmToDoTitle = ref("");
-const confirmToDoModalData = reactive(
-  new ModalData()
-    .withTitle(t("title.confirm"))
-    .withIcon(["fas", "exclamation-triangle"])
-);
+const confirmToDoModalData = reactive(new ModalData());
 const onCloseConfirmToDoModal = () => {
   showConfirmToDoModal.value = false;
   confirmToDoTitle.value = "";
@@ -169,13 +177,9 @@ const onShowQuestionToDoModal = (
 };
 
 // -------------------- Provide至子元件 --------------------
+provide("doGetAllData", doGetAllData);
+provide("upsertUserData", upsertUserData);
 provide("showLoadingModal", showLoadingModal);
-provide("upsertUserData", async () => {
-  useApiPost(UserData.API_UPSERT, {
-    user: db.value.userDao.userData.toJson(),
-  });
-  db.value.reportCriterionDao.initDefaultCriterion(t);
-});
 provide("confirmMessageText", confirmMessageText);
 provide("onShowConfirmToDoModal", onShowConfirmToDoModal);
 provide("onShowQuestionToDoModal", onShowQuestionToDoModal);

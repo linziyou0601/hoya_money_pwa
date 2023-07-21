@@ -1,9 +1,12 @@
 import { ComposerTranslation } from "vue-i18n";
 import Utils from "~/models/utils";
+import RangedTxnStatisticInterface from "~/models/db/ranged_txn_statistic_interface";
 import TxnFilterCriterion from "~/models/db/txn_filter_criterion";
+import TxnHeader from "~/models/db/txn_header";
+import TxnStatistic from "~/models/db/txn_statistic";
 
 
-export default class StatisticSetting {
+export default class StatisticSetting implements RangedTxnStatisticInterface {
   static API_UPSERT = '/statistic_setting/upsert';
   static API_DELETE = '/statistic_setting/delete';
 
@@ -17,23 +20,60 @@ export default class StatisticSetting {
     this.id = null;
     this.name = '';
     this.searchText = '';
-    this.txnFilterCriterion = new TxnFilterCriterion();
+    this.txnFilterCriterion = TxnFilterCriterion.defaultMonthly();
     this.user_id = null;
   }
 
-  getPrevPeriod: (currentStart: Date) => { start: Date, end: Date } = (currentStart) => {
-    const start = Utils.getDateAddDays(currentStart, -1);
+  getPrevPeriod: (currentStart?: Date | null) => { start: Date, end: Date } = (currentStart) => {
+    const date = currentStart ?? new Date();
+    const start = Utils.getDateAddDays(date, -1);
     const startDateOfMonth = Utils.getStartDateOfMonth(start);
     const endDateOfMonth = Utils.getEndDateOfMonth(start);
     return { start: startDateOfMonth, end: endDateOfMonth };
   }
 
-  getNextPeriod: (currentEnd: Date) => { start: Date, end: Date } = (currentEnd) => {
-    const end = Utils.getDateAddDays(currentEnd, 1);
+  getNextPeriod: (currentEnd?: Date | null) => { start: Date, end: Date } = (currentEnd) => {
+    const date = currentEnd ?? new Date();
+    const end = Utils.getDateAddDays(date, 1);
     const startDateOfMonth = Utils.getStartDateOfMonth(end);
     const endDateOfMonth = Utils.getEndDateOfMonth(end);
     return { start: startDateOfMonth, end: endDateOfMonth };
   }
+
+  // -------------------- 代理方法 --------------------
+  getRealStartDate: () => Date | null | undefined = () => this.txnFilterCriterion.getRealStartDate();
+
+  getRealEndDate: () => Date | null | undefined = () => this.txnFilterCriterion.getRealEndDate();
+
+  /**
+   * @implements {RangedTxnStatisticInterface}
+   */
+  getFilteredTxnHeaders: (
+    txnHeaders: TxnHeader[],
+    searchText?: string,
+    overrideStartDate?: Date | null,
+    overrideEndDate?: Date | null
+  ) => TxnHeader[] = (
+    txnHeaders, 
+    searchText, 
+    overrideStartDate, 
+    overrideEndDate
+  ) => this.txnFilterCriterion.getFilteredTxnHeaders(txnHeaders, searchText, overrideStartDate, overrideEndDate);
+
+  /**
+   * @implements {RangedTxnStatisticInterface}
+   */
+  getTxnStatisticList: (
+    locale: string,
+    currency: string,
+    cacheRateMap: { [key: string]: number },
+    txnHeaders: TxnHeader[]
+  ) => TxnStatistic[] = (
+    locale,
+    currency,
+    cacheRateMap,
+    txnHeaders
+  ) => this.txnFilterCriterion.getTxnStatisticList(locale, currency, cacheRateMap, txnHeaders);
 
   // -------------------- Model基本方法 --------------------
   validate: (t: ComposerTranslation) => string = (t) => {

@@ -1,9 +1,10 @@
 export default defineNuxtRouteMiddleware((to, from) => {
-  const { useFirebaseUser } = useStates();
+  const { useFirebaseUser, usePathTo } = useStates();
   const firebaseUser = useFirebaseUser();
+  const pathTo = usePathTo();
 
   if (!firebaseUser.value?.uid) {
-    console.log(`access page ${to.fullPath} without login, redirecting...`)
+    pathTo.value = to.fullPath;
     return navigateTo('/')
   }
 })

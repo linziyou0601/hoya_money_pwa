@@ -101,9 +101,9 @@ const searchText = ref("");
 const currentTxnFilterCriterion = reactive<TxnFilterCriterion>(
   props.txnFilterCriterion ?? new TxnFilterCriterion()
 );
-const txnHeaders = [...db.value.txnDao.getAll()];
 // 篩選記帳紀錄
 const filteredTxnHeaderList: ComputedRef<TxnHeader[]> = computed(() => {
+  const txnHeaders = [...db.value.txnDao.getAll()];
   return currentTxnFilterCriterion.getFilteredTxnHeaders(
     txnHeaders,
     searchText.value,

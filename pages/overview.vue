@@ -147,12 +147,11 @@ import draggable from "vuedraggable";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useApiPost, useExRate } = useApi();
+const { useApiPost } = useApi();
 const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
 const db = useDb();
 
-import DB from "~/models/db/db";
 import ChartDataInterface from "~/models/chart_data_interface";
 import HeaderIcon from "~/models/header_icon";
 import Account from "~/models/db/account";
@@ -162,22 +161,13 @@ import ModalData from "~/models/modal_data";
 import ChoiceItem from "~/models/choice_item";
 
 // -------------------- 頁面全域 --------------------
+const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
 const upsertUserData = inject<() => void>("upsertUserData");
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const onShowConfirmToDoModal = inject<
   (title: string, confirmAction: () => void) => void
 >("onShowConfirmToDoModal");
-
-const doGetAllData = async () => {
-  showLoadingModal!.value = true;
-  await db.value.getAllDataFromDb(
-    useApiPost(DB.API_GET_ALL_DATA, {}),
-    useExRate(),
-    t
-  );
-  showLoadingModal!.value = false;
-};
 
 // -------------------- 帳戶總覽資料 --------------------
 const userCurrency: Ref<string> = ref(db.value.userDao.userData.currency ?? "TWD");
@@ -251,11 +241,12 @@ const openViewPanelAccountModal = (account: Account) => {
   showViewPanelAccountModal.value = true;
 };
 const onTxnChange = async () => {
-  await doGetAllData();
-  const account: Account | undefined = db.value.accountDao.get(currentAccount.id ?? '');
-  if (account) {
-    currentAccount.cloneFrom(account);
-  }
+  doGetAllData!(() => {
+    const account: Account | undefined = db.value.accountDao.get(currentAccount.id ?? '');
+    if (account) {
+      currentAccount.cloneFrom(account);
+    }
+  });
 };
 
 // -------------------- 建立/編輯帳戶 --------------------
@@ -280,7 +271,7 @@ const doSubmitAccount = async () => {
   showLoadingModal!.value = false;
   showViewPanelAccountModal.value = false;
   showEditiableAccountModal.value = false;
-  doGetAllData();
+  doGetAllData!();
 };
 
 // -------------------- 確認刪除帳戶視窗 --------------------
@@ -294,7 +285,7 @@ const doDeleteAccount = async () => {
   showLoadingModal!.value = false;
   showViewPanelAccountModal.value = false;
   showEditiableAccountModal.value = false;
-  doGetAllData();
+  doGetAllData!();
 };
 const onConfirmDeleteAccount: () => void = () => {
   onShowConfirmToDoModal?.(
@@ -311,7 +302,7 @@ const headerButtonList: HeaderIcon[] = [
   },
   {
     icon: ["fas", "arrows-rotate"],
-    onClick: doGetAllData,
+    onClick: () => doGetAllData!(),
   },
 ];
 

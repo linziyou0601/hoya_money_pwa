@@ -82,32 +82,22 @@ import draggable from "vuedraggable";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useApiPost, useExRate } = useApi();
+const { useApiPost } = useApi();
 const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
 const db = useDb();
 
-import DB from "~/models/db/db";
 import HeaderIcon from "~/models/header_icon";
 import Project from "~/models/db/project";
 import GroupItem from "~/models/group_item";
 
 // -------------------- 頁面全域 --------------------
+const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const onShowConfirmToDoModal = inject<
   (title: string, confirmAction: () => void) => void
 >("onShowConfirmToDoModal");
-
-const doGetAllData = async () => {
-  showLoadingModal!.value = true;
-  await db.value.getAllDataFromDb(
-    useApiPost(DB.API_GET_ALL_DATA, {}),
-    useExRate(),
-    t
-  );
-  showLoadingModal!.value = false;
-};
 
 // -------------------- 拖動排序 --------------------
 const doMoveProjectOrder = async (event: any) => {
@@ -142,11 +132,12 @@ const openViewPanelProjectModal = (project: Project) => {
   showViewPanelProjectModal.value = true;
 };
 const onTxnChange = async () => {
-  await doGetAllData();
-  const project: Project | undefined = db.value.projectDao.get(currentProject.id ?? '');
-  if (project) {
-    currentProject.cloneFrom(project);
-  }
+  doGetAllData!(() => {
+    const project: Project | undefined = db.value.projectDao.get(currentProject.id ?? '');
+    if (project) {
+      currentProject.cloneFrom(project);
+    }
+  });
 };
 
 // -------------------- 建立/編輯專案 --------------------
@@ -171,7 +162,7 @@ const doSubmitProject = async () => {
   showLoadingModal!.value = false;
   showViewPanelProjectModal.value = false;
   showEditiableProjectModal.value = false;
-  doGetAllData();
+  doGetAllData!();
 };
 
 // -------------------- 確認刪除專案視窗 --------------------
@@ -185,7 +176,7 @@ const doDeleteProject = async () => {
   showLoadingModal!.value = false;
   showViewPanelProjectModal.value = false;
   showEditiableProjectModal.value = false;
-  doGetAllData();
+  doGetAllData!();
 };
 const onConfirmDeleteProject: () => void = () => {
   onShowConfirmToDoModal?.(
@@ -202,7 +193,7 @@ const headerButtonList: HeaderIcon[] = [
   },
   {
     icon: ["fas", "arrows-rotate"],
-    onClick: doGetAllData,
+    onClick: () => doGetAllData!(),
   },
 ];
 

@@ -113,12 +113,11 @@ definePageMeta({
 
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
-const { useApiPost, useExRate } = useApi();
+const { useApiPost } = useApi();
 const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
 const db = useDb();
 
-import DB from "~/models/db/db";
 import ReportCriterion from "~/models/db/report_criterion";
 import ReportData from "~/models/db/report_data";
 import ReportGroupData from "~/models/db/report_group_data";
@@ -128,21 +127,15 @@ import ModalData from "~/models/modal_data";
 import ChoiceItem from "~/models/choice_item";
 
 // -------------------- 頁面全域 --------------------
+const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const onShowConfirmToDoModal = inject<
   (title: string, confirmAction: () => void) => void
 >("onShowConfirmToDoModal");
 
-const doGetAllData = async () => {
-  showLoadingModal!.value = true;
-  await db.value.getAllDataFromDb(
-    useApiPost(DB.API_GET_ALL_DATA, {}),
-    useExRate(),
-    t
-  );
-  reloadPageData();
-  showLoadingModal!.value = false;
+const doPageGetAllData = async () => {
+  doGetAllData!(reloadPageData);
 };
 
 // -------------------- 頁面資料 --------------------
@@ -164,7 +157,7 @@ const reportData = computed<ReportData>(() => {
     .withHideDepth(reportHideDepth.value)
     .getReportData();
 });
-const initReportCriterion = () => {
+const updatePageReportCriterion = () => {
   currentReportCriterionId.value = currentReportCriterion.id!;
   reportLabelIndex.value = currentReportCriterion.getTodayLabelIndex();
   reportUnitPositions.length = 0;
@@ -228,7 +221,7 @@ const currentReportCriterion = reactive<ReportCriterion>(new ReportCriterion());
 const onChooseReport: (item: ChoiceItem) => void = (item) => {
   showLoadingModal!.value = true;
   currentReportCriterion.cloneFrom(db.value.reportCriterionDao.get(item.value)!);
-  initReportCriterion();
+  updatePageReportCriterion();
   showLoadingModal!.value = false;
   showChooseModal.value = false;
 }
@@ -277,7 +270,7 @@ const doSubmitReportCriterion = async () => {
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showEditiableReportCriterionModal.value = false;
-  doGetAllData();
+  doPageGetAllData();
 };
 
 // -------------------- 確認刪除報表視窗 --------------------
@@ -292,7 +285,7 @@ const doDeleteReportCriterion = async () => {
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showEditiableReportCriterionModal.value = false;
-  doGetAllData();
+  doPageGetAllData();
 };
 const onConfirmDeleteReportCriterion: () => void = () => {
   onShowConfirmToDoModal?.(
@@ -316,7 +309,7 @@ const headerButtonList: HeaderIcon[] = [
   },
   {
     icon: ["fas", "arrows-rotate"],
-    onClick: doGetAllData,
+    onClick: doPageGetAllData,
   },
 ];
 </script>

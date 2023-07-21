@@ -14,7 +14,9 @@ import Utils from "~/models/utils";
 
 import { BarChart } from "vue-chart-3";
 import { Chart, registerables } from "chart.js";
+import ChartDataLabels from 'chartjs-plugin-datalabels';
 Chart.register(...registerables);
+Chart.register(ChartDataLabels);
 
 const props = withDefaults(
   defineProps<{
@@ -77,6 +79,9 @@ const chartOptions = computed(() => {
     },
     plugins: {
       legend: {
+        display: false,
+      },
+      datalabels: {
         display: false,
       },
     },

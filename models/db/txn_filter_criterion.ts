@@ -26,6 +26,15 @@ export default class TxnFilterCriterion implements RangedTxnStatisticInterface {
     this.projectIds = [];
   }
 
+  static defaultMonthly: () => TxnFilterCriterion = () => {
+    const txnFilterCriterion = new TxnFilterCriterion();
+    const startDate = Utils.getStartDateOfMonth(new Date());
+    const endDate = Utils.getEndDateOfMonth(new Date());
+    txnFilterCriterion.startDate = startDate;
+    txnFilterCriterion.endDate = endDate;
+    return txnFilterCriterion;
+  }
+
   getRealStartDate: () => Date | null | undefined = () => {
     if (this.isRange) {
       return Utils.getStartOfDate(Utils.getDateAddDays(new Date(), -this.dayRange));
@@ -42,9 +51,14 @@ export default class TxnFilterCriterion implements RangedTxnStatisticInterface {
     }
   }
 
-  getFilteredTxnHeaders: (txnHeaders: TxnHeader[], searchText?: string) => TxnHeader[] = (txnHeaders, searchText) => {
-    const realStartDate = this.getRealStartDate();
-    const realEndDate = this.getRealEndDate();
+  getFilteredTxnHeaders: (
+    txnHeaders: TxnHeader[], 
+    searchText?: string,
+    overrideStartDate?: Date | null,
+    overrideEndDate?: Date | null
+  ) => TxnHeader[] = (txnHeaders, searchText, overrideStartDate, overrideEndDate) => {
+    const realStartDate = overrideStartDate ?? this.getRealStartDate();
+    const realEndDate = overrideEndDate ?? this.getRealEndDate();
     return txnHeaders
       // 日期篩選
       .filter((txnH) => realStartDate == null || txnH.datetime >= realStartDate)
