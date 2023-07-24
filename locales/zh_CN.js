@@ -10,6 +10,8 @@ export default {
         category: "类别",
         periodic_event: "周期事件",
         setting: "设置",
+        privacy_policy: "隐私政策",
+        terms_of_service: "服务条款",
     },
     dialog_title: {
         choose_language: "选择语言",
@@ -48,6 +50,11 @@ export default {
         none: "无",
         select_none: "不选择",
         search: "搜索",
+        disagree: "不同意",
+        agree: "同意",
+        agreement: "用户协议",
+        privacy_policy: "隐私政策",
+        terms_of_service: "服务条款",
         account: {
             create: "新增帐户",
             edit: "编辑帐户",
@@ -159,6 +166,9 @@ export default {
             theme: "主题 ({theme})",
             data: "资料",
             import_from_v1: "导入V1版资料",
+            about: "关于",
+            privacy_policy: "隐私政策",
+            terms_of_service: "服务条款",
         },
         statistic: {
             create: "新增统计条件",
@@ -228,6 +238,7 @@ export default {
         revenue: "收入",
     },
     message: {
+        agreement: "欢迎来到Hoya记帐，当您使用我们提供的服务时，您需要同意以下条款。请您仔细阅读《隐私政策》和《服务条款》后决定是否使用本服务：",
         confirm_delete_account: "删除帐户会「删除所有与此帐户相关的纪录」，确定要删除此帐户吗？",
         confirm_delete_project: "确定要删除此项目吗？",
         confirm_delete_category: "删除类别会「删除所有与此类别相关的纪录」，确定要删除此类别吗？",

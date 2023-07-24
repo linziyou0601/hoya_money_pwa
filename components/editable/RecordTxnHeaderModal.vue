@@ -239,7 +239,7 @@ const getTagOfExRateKey: (value: string) => string = (value: string) => {
   return `${value.slice(0, 3)} to ${value.slice(3)}`;
 };
 </script>
-  
+
 <style lang="scss" scoped>
 .list-view {
   max-height: calc(100dvh - 150px);

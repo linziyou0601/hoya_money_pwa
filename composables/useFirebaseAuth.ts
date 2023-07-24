@@ -14,7 +14,7 @@ export default function () {
       if (user) {
         console.log(`user logged in, user = ${firebaseUser.value?.email}`)
         if (pathTo.value) {
-          router.push(pathTo.value);
+          router.push(pathTo.value === '/' ? '/overview' : pathTo.value);
           pathTo.value = '';
         } else {
           router.push("/overview");

@@ -10,6 +10,8 @@ export default {
         category: "類別",
         periodic_event: "週期事件",
         setting: "設定",
+        privacy_policy: "隱私權政策",
+        terms_of_service: "服務條款",
     },
     dialog_title: {
         choose_language: "選擇語言",
@@ -48,6 +50,11 @@ export default {
         none: "無",
         select_none: "不選擇",
         search: "搜尋",
+        disagree: "不同意",
+        agree: "同意",
+        agreement: "使用者協議",
+        privacy_policy: "隱私權政策",
+        terms_of_service: "服務條款",
         account: {
             create: "新增帳戶",
             edit: "編輯帳戶",
@@ -159,6 +166,9 @@ export default {
             theme: "主題 ({theme})",
             data: "資料",
             import_from_v1: "匯入V1版資料",
+            about: "關於",
+            privacy_policy: "隱私權政策",
+            terms_of_service: "服務條款",
         },
         statistic: {
             create: "新增統計條件",
@@ -228,6 +238,7 @@ export default {
         revenue: "收入",
     },
     message: {
+        agreement: "歡迎來到Hoya記帳，當您使用我們提供的服務時，您需要同意以下這些條款。請您在詳細閱讀《隱私權政策》及《服務條款》後，決定是否使用本服務：",
         confirm_delete_account: "刪除帳戶會「刪除所有與此帳戶相關的紀錄」，確定要刪除此帳戶嗎？",
         confirm_delete_project: "確定要刪除此專案嗎？",
         confirm_delete_category: "刪除類別會「刪除所有與此類別相關的紀錄」，確定要刪除此類別嗎？",

@@ -88,5 +88,25 @@
             "bars"
         ],
         "anonymous": false
+    },
+    "privacy_policy": {
+        "i18n": "navlink.privacy_policy",
+        "path": "/privacy_policy",
+        "routeName": "privacy_policy",
+        "icon": [
+            "fas",
+            "user-shield"
+        ],
+        "anonymous": true
+    },
+    "terms_of_service": {
+        "i18n": "navlink.terms_of_service",
+        "path": "/terms_of_service",
+        "routeName": "terms_of_service",
+        "icon": [
+            "fas",
+            "user-shield"
+        ],
+        "anonymous": true
     }
 }

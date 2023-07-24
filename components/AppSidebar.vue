@@ -66,10 +66,10 @@
         >
           <!-- <li><div class="dropdown-item">New project...</div></li>
           <li><hr class="dropdown-divider" /></li> -->
-          <li v-if="!firebaseUser" @click="signIn">
+          <li v-if="!firebaseUser" @click="signInWithGoogle">
             <div class="dropdown-item">{{ t("title.sign_in") }}</div>
           </li>
-          <li v-if="firebaseUser" @click="signOut">
+          <li v-if="firebaseUser" @click="signOutUser">
             <div class="dropdown-item">{{ t("title.sign_out") }}</div>
           </li>
         </ul>
@@ -96,19 +96,12 @@ const classByRouteName = (routeName: string) => {
 
 const pages = computed(() =>
   Object.values(JsonDataBundle.sideMenus).filter(
-    (page) => page.anonymous || firebaseUser.value
+    (page) => (page.anonymous && !firebaseUser.value) || (!page.anonymous && firebaseUser.value)
   )
 );
 
 // -------------------- Dropdown --------------------
 const showDropdownUser = ref(false);
-const signIn = () => {
-  signInWithGoogle();
-};
-
-const signOut = () => {
-  signOutUser();
-};
 </script>
 
 <style lang="scss" scoped>

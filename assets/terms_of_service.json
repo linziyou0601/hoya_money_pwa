@@ -1,0 +1,296 @@
+{
+    "zh_TW": [
+        {
+            "type": "paragraph",
+            "content": "感謝您使用Hoya記帳！為了讓您能夠安心的使用本服務開發者（以下簡稱為「我們」）所提供的軟體及各項服務（以下簡稱為「服務」），特此向您說明本服務的服務條款，當您使用本服務時，表示您已同意本條款。"
+        },
+        {
+            "type": "headline",
+            "content": "一、智慧財產權",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "本服務內提供的任何資訊，包括但不限於本服務資訊內容、程式編碼、文字、美術作品、圖標、圖像及商標，均屬我們或其他有權之第三人所有，受到中華民國法律所保護。在未得到我們發出的事先書面許可前，您不得以任何方式就任何目的將本服務的內容或其任何部份進行重製、拷貝、出售、交易、轉售其內容或作任何商業目的之使用，並同意不會移除或變更本服務的內容中所包含的任何防盜拷措施，或其它權利保護措施（包括且不限於專利權、商標權）或標記。您亦不得使用任何自動工具或方式（包括但不限於惡意軟體、爬蟲等方式）收集或破壞本服務之訊息、資料以及干擾、侵犯本服務的正常運作。惟您可將本服務之資訊內容，在基於非商業性、家居及個人使用的目的範圍內，自行利用，但仍應確保我們之智慧財產權不受第三人之侵害。"
+                },
+                {
+                    "type": "list",
+                    "content": "我們僅授權您使用本服務，而並非將本服務所提供的內容、文字檔及任何編碼的智慧財產權移轉給您。為免存疑，一切我們沒有在本條款中明確授予您的權利，均由我們所保留。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "二、應用程式內購買與退款",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "本服務之相關金流皆由 Google 公司之 Google Play 服務負責。如果您同意 Google Play 服務之購買，即代表您個人同意使用該項服務進行消費，並遵守您個人與該服務商間消費機制設定與協議，我們不涉及您雙方之間的付款關係及與其有關的權利義務。"
+                },
+                {
+                    "type": "list",
+                    "content": "本服務提供之應用程式內購買或訂閱服務屬非以有形媒介提供之數位內容或一經提供即為完成之線上服務，經消費者事先同意始提供，依據行政院消費者保護處公告實施之「通訊交易解除權合理例外情事」，已排除消保法七日猶豫期無條件解除（七天鑑賞期）之適用。"
+                },
+                {
+                    "type": "list",
+                    "content": "如果您透過 Google Play 服務購買，請您參考並遵循該服務商之退款政策辦理，原則上消費者在購買後未滿 48 小時內可以透過 Google Play 申請退款。"
+                },
+                {
+                    "type": "list",
+                    "content": "您可以透過 Google Play 在訂閱期間隨時取消本服務，當期計費週期結束時即可完成取消訂閱。如果您在付款日的前一天或者付款日當天取消本服務，取消作業之手續將於下一個計費週期結束時完成。取消訂閱服務後，你仍可在已付費服務剩下的有效天數內使用本服務。取消訂閱並無法溯及既往退回訂閱費用，之前扣除的訂閱費用也無法根據取消日期按比例退回。惟刪除這個 App 並不會導致訂閱服務遭到取消，請確保有照上述流程取消訂閱。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "三、免責聲明",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "在準備、蒐集本服務所提供資料的過程中，我們已經盡最大可能採取謹慎的態度，但還是提醒您，除可歸責於我們之情形外，我們不會因任何資料的錯誤或遺漏或因您信賴本服務或其介面上之說明而對提供資料所造成的損害承擔契約責任。"
+                },
+                {
+                    "type": "list",
+                    "content": "我們不對您的個人記帳資料負擔損害賠償責任，請您務必自行定期做好資料備份動作。"
+                },
+                {
+                    "type": "list",
+                    "content": "本服務就各項服務，不負任何之擔保責任。本服務不保證各項服務不中斷，您同意承擔使用本服務之所有風險及可能發生之任何損害。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "四、您授與本服務的權利",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "您充分了解當您使用本服務中所提供之台灣電子發票相關功能，即代表您授權本服務得依照您提供之登入資訊（包括但不限於手機條碼、驗證碼、發票號碼及所需相關資訊）存取財政部電子發票應用API提供的資訊；並且您也同意本服務可以儲存該資訊及串接軌跡記錄於本服務伺服器裡，以減少存取財政部電子發票應用API的頻率，避免流量超載導致本服務與財政部電子發票平台的連接中斷。您得隨時依據「個人資料保護法」及本服務之「隱私權政策第五點」之說明，要求刪除於本服務留存之記錄。"
+                },
+                {
+                    "type": "list",
+                    "content": "本服務作為您合法授權之代理人身份，透過財政部電子發票應用API取得您的發票資訊，以將發票資訊及明細下載至記帳資料中，但對於所存取內容之正確性不負任何之擔保責任，該內容之正確性應由財政部電子發票平台與第三方廠商負責。"
+                },
+                {
+                    "type": "list",
+                    "content": "若因財政部電子發票應用API服務中斷或是流量超載而無法存取資料，可能導致本服務所提供之內容不具即時性、最終性與有效性。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "五、服務條款之修正",
+            "children": [
+                {
+                    "type": "paragraph",
+                    "content": "本服務條款將因應需求隨時進行修正，修正後的條款將刊登於網站及軟體上。本條款最近一次更新時間為：西元 2022 年 12 月 10 日。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "六、聯繫我們",
+            "children": [
+                {
+                    "type": "paragraph",
+                    "content": "如果您對於服務條款有任何疑問或建議，請隨時來信至 support@linziyou.info 與我們聯繫。"
+                }
+            ]
+        }
+    ],
+    "zh_CN": [
+        {
+            "type": "paragraph",
+            "content": "感谢您使用Hoya记账！为了让您能够安心地使用本服务开发者（以下简称为「我们」）所提供的软件及各项服务（以下简称为「服务」），特此向您说明本服务的服务条款，当您使用本服务时，表示您已同意本条款。"
+        },
+        {
+            "type": "headline",
+            "content": "一、智慧财产权",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "本服务内提供的任何信息，包括但不限于本服务信息内容、程式编码、文字、美术作品、图标、图像及商标，均属我们或其他有权之第三人所有，受到中华民国法律所保护。在未得到我们发出的事先书面许可前，您不得以任何方式就任何目的将本服务的内容或其任何部份进行重制、拷贝、出售、交易、转售其内容或作任何商业目的之使用，并同意不会移除或变更本服务的内容中所包含的任何防盗拷措施，或其它权利保护措施（包括且不限于专利权、商标权）或标记。您亦不得使用任何自动工具或方式（包括但不限于恶意软件、爬虫等方式）收集或破坏本服务之信息、数据以及干扰、侵犯本服务的正常运作。惟您可将本服务之信息内容，在基于非商业性、家居及个人使用的目的范围内，自行利用，但仍应确保我们之知识财产权不受第三人之侵害。"
+                },
+                {
+                    "type": "list",
+                    "content": "我们仅授权您使用本服务，而非将本服务所提供的内容、文字文件及任何编码的智慧财产权移转给您。为免存疑，一切我们没有在本条款中明确授予您的权利，均由我们所保留。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "二、应用程序内购买与退款",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "本服务之相关金流皆由 Google 公司之 Google Play 服务负责。如果您同意 Google Play 服务之购买，即代表您个人同意使用该项服务进行消费，并遵守您个人与该服务商间消费机制设置与协议，我们不涉及您双方之间的付款关系及与其有关的权利义务。"
+                },
+                {
+                    "type": "list",
+                    "content": "本服务提供之应用程序内购买或订阅服务属非以有形媒介提供之数字内容或一经提供即为完成之线上服务，经消费者事先同意始提供，依据行政院消费者保护处公告实施之「通讯交易解除权合理例外情事」，已排除消保法七日犹豫期无条件解除（七天鉴赏期）之适用。"
+                },
+                {
+                    "type": "list",
+                    "content": "如果您透过 Google Play 服务购买，请您参考并遵循该服务商之退款政策办理，原则上消费者在购买后未满 48 小时内可以透过 Google Play 申请退款。"
+                },
+                {
+                    "type": "list",
+                    "content": "您可以透过 Google Play 在订阅期间随时取消本服务，当期计费周期结束时即可完成取消订阅。如果您在付款日的前一天或者付款日当天取消本服务，取消操作之手续将于下一个计费周期结束时完成。取消订阅服务后，你仍可在已付费服务剩下的有效天数内使用本服务。取消订阅并无法溯及既往退回订阅费用，之前扣除的订阅费用也无法根据取消日期按比例退回。惟删除这个 App 并不会导致订阅服务遭到取消，请确保有照上述流程取消订阅。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "三、免责声明",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "在准备、收集本服务所提供资料的过程中，我们已经尽最大可能采取谨慎的态度，但还是提醒您，除可归责于我们之情形外，我们不会因任何资料的错误或遗漏或因您信赖本服务或其接口上之说明而对提供资料所造成的损害承担契约责任。"
+                },
+                {
+                    "type": "list",
+                    "content": "我们不对您的个人记帐资料负担损害赔偿责任，请您务必自行定期做好资料备份动作。"
+                },
+                {
+                    "type": "list",
+                    "content": "本服务就各项服务，不负任何之担保责任。本服务不保证各项服务不中断，您同意承担使用本服务之所有风险及可能发生之任何损害。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "四、您授予本服务的权利",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "您充分了解当您使用本服务中所提供之台湾电子发票相关功能，即代表您授权本服务得依照您提供之登录资讯（包括但不限于手机条码、验证码、发票号码及所需相关资讯）存取财政部电子发票应用API提供的资讯；并且您也同意本服务可以储存该资讯及串接踪迹记录于本服务服务器里，以减少存取财政部电子发票应用API的频率，避免流量超载导致本服务与财政部电子发票平台的连接中断。您得随时依据「个人资料保护法」及本服务之「隐私权政策第五点」之说明，要求删除于本服务留存之记录。"
+                },
+                {
+                    "type": "list",
+                    "content": "本服务作为您合法授权之代理人身份，透过财政部电子发票应用API取得您的发票资讯，以将发票资讯及明细下载至记帐资料中，但对于所存取内容之正确性不负任何之担保责任，该内容之正确性应由财政部电子发票平台与第三方厂商负责。"
+                },
+                {
+                    "type": "list",
+                    "content": "若因财政部电子发票应用API服务中断或是流量超载而无法存取资料，可能导致本服务所提供之内容不具即时性、最终性与有效性。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "五、服务条款之修正",
+            "children": [
+                {
+                    "type": "paragraph",
+                    "content": "本服务条款将因应需求随时进行修正，修正后的条款将刊登于网站及软件上。本条款最近一次更新时间为：西元 2022 年 12 月 10 日。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "六、联系我们",
+            "children": [
+                {
+                    "type": "paragraph",
+                    "content": "如果您对于服务条款有任何疑问或建议，请随时来信至 support@linziyou.info 与我们联系。"
+                }
+            ]
+        }
+    ],
+    "en": [
+        {
+            "type": "paragraph",
+            "content": "Thank you for using Hoya Money! These Privacy Policy apply to the use of the software and various services (hereinafter also referred as “this service”) provided by the service developer (hereinafter also referred as “we”, “us” or “our”). When you use this service, it means that you have agreed to these terms."
+        },
+        {
+            "type": "headline",
+            "content": "1. Intellectual property rights",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "Any information provided in this service, including but not limited to the content of the service information, programming codes, text, artwork, icons, images, and trademarks, belongs to us or other third parties with rights and is protected by the laws of the Republic of China (Taiwan). You may not reproduce, copy, sell, trade, resell the content of this service or any part of it for any purpose in any way without obtaining our prior written permission. And agree not to remove or change any anti-copy measures, or other rights protection measures (including but not limited to patent rights, trademark rights) or marks contained in the content of this service. You also must not use any automatic tools or methods (including but not limited to malicious software, crawlers) to collect or destroy the information and data of this service, or interfere with or infringe the normal operation of the service. However, you can use the information content of this service on your own within the scope of non-commercial, household and personal use, but you should still ensure that our intellectual property rights are not infringed by third parties."
+                },
+                {
+                    "type": "list",
+                    "content": "We only authorize you to use this service, and do not transfer the content, text files, and any encoded intellectual property rights provided by this service to you. For the avoidance of doubt, all rights that we did not expressly grant you in this clause are reserved by us."
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "2. In-app purchases and refunds",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "The related transactions of this service is handled by Google Play Service of Google Inc. If you agree to the purchase from Google Play Service, it means that you personally agree to use the service for consumption, and to comply with the personal consumption mechanism settings and agreements between you and the service provider. We do not involve the payment relationship between you and the service provider and related rights and obligations."
+                },
+                {
+                    "type": "list",
+                    "content": "The in-app purchases or subscription services provided by this service are digital content that is the supply of digital content which is not supplied on a tangible medium, or online services which would be fully performed once begun, with the consumer’s prior consent. Pursuant to the “The Regulations on Reasonable Matters as Exceptions to Rescind the Distance Sales” announced by the Consumer Protection Committee of the Executive Yuan, the application of the unconditional cancellation of the seven-day hesitation period of the Consumer Protection Act has been excluded."
+                },
+                {
+                    "type": "list",
+                    "content": "If you purchase through Google Play Service, please refer to and follow the refund policy of the service provider. In principle, consumers can apply for a refund through Google Play within 48 hours after purchase."
+                },
+                {
+                    "type": "list",
+                    "content": "You can cancel this service at any time during the subscription period through Google Play, and you can cancel the subscription at the end of the current billing cycle. If you cancel this service on the day before or on the day of payment day, the handling fee of procedure for canceling the subscription will be completed at the end of the next billing cycle. After canceling the subscription service, you can still use the service during the remaining valid days of the paid service. Cancellation of the subscription cannot retroactively refund the subscription fee, and the previously deducted subscription fee cannot be refunded in proportion to the cancellation date. However, deleting this App will not cause the subscription service to be cancelled. Please make sure to cancel the subscription according to the above process."
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "3. Disclaimer",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "In the process of preparing and collecting the information provided by this service, we have tried our best to adopt a cautious attitude, but we still remind you that Except for the circumstances attributable to us, we will not bear contractual liability for the damage caused by the provision of information due to any errors or omissions in the information or due to your reliance on the service or the instructions on the interface."
+                },
+                {
+                    "type": "list",
+                    "content": "We will not be liable for damages to your personal money record data. Please be sure to back up your data regularly."
+                },
+                {
+                    "type": "list",
+                    "content": "This service does not bear any guarantee responsibility for each service. This service does not guarantee that the services will not be interrupted, and you agree to bear all the risks of using this service and any damage that may occur."
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "4. The rights you authorize to this service",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "You fully understand that when you use the Taiwan electronic invoice-related functions provided in this service, it means that you authorize this service to access the information provided by the Ministry of Finance’s electronic invoice application API according to the login information (including but not limited to mobile barcode, verification code, invoice number and related infomation) provided by you; And you also agree that this service can store the information and connection track records in the server of this service, so as to reduce the frequency of accessing the electronic invoice application API of the Ministry of Finance, and avoid the interruption of the connection between this service and the electronic invoice platform of the Ministry of Finance due to network traffic overload. You may request to delete the records kept in this service at any time in accordance with the “Personal Data Protection Act” and “The Fifth Statement of the Privacy Policy” of this service."
+                },
+                {
+                    "type": "list",
+                    "content": "As your legally authorized agent, this service obtains your invoice information through the Ministry of Finance’s electronic invoice application API to download the invoice information and details to your personal money record data, but is not responsible for the correctness of the accessed content. The responsibility for the guarantee, the correctness of the content shall be the responsibility of the electronic invoice platform of the Ministry of Finance and third-party manufacturers."
+                },
+                {
+                    "type": "list",
+                    "content": "If the API service of the Ministry of Finance’s electronic invoice application is interrupted or the data is unavailable due to the network traffic overload, the content provided by this service may not be instant, final and valid."
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "5. Amendment of this terms of this service",
+            "children": [
+                {
+                    "type": "paragraph",
+                    "content": "The terms of this service of this service will be revised at any time in response to needs, and the revised terms will be published on the website and software. This statement was last updated: December 10, 2022"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "6. Contact us",
+            "children": [
+                {
+                    "type": "paragraph",
+                    "content": "If you have any questions or suggestions about the terms of service, please feel free to contact us at “support@linziyou.info”."
+                }
+            ]
+        }
+    ]
+}

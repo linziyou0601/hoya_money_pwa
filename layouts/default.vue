@@ -27,6 +27,13 @@
       :modal-data="confirmToDoModalData"
     />
 
+    <!-- AgreementModal -->
+    <AgreementModal
+      v-if="showAgreementModal"
+      :on-disagree="onDisagreeAgreement"
+      :on-agree="onAgreeAgreement"
+    />
+
     <!-- LoadingModal -->
     <LoadingModal v-if="showLoadingModal" />
   </div>
@@ -36,6 +43,7 @@
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
 const { useApiPost, useExRate } = useApi();
+const { signOutUser } = useFirebaseAuth();
 const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
 const db = useDb();
@@ -70,6 +78,9 @@ const doGetAllData = async (callback?: () => void) => {
 };
 
 const upsertUserData = async () => {
+  if (!firebaseUser.value) {
+    return;
+  }
   useApiPost(UserData.API_UPSERT, {
     user: db.value.userDao.userData.toJson(),
   });
@@ -95,6 +106,13 @@ watch(db.value, (newValue, oldValue) => {
   // 如果有變更語系，則重新載入預設報表
   if (localeChangeFlag) {
     db.value.reportCriterionDao.initDefaultCriterion(t);
+  }
+
+  // 如果隱私權政策未同意，則顯示隱私權政策
+  if (firebaseUser.value) {
+    if (!db.value.userDao.userData.agreementAgreed) {
+      onShowAgreementModal();
+    }
   }
 });
 
@@ -175,6 +193,22 @@ const onShowQuestionToDoModal = (
     ]);
   showConfirmToDoModal.value = true;
 };
+
+// -------------------- 同意隱私權政策及服務條款視窗 --------------------
+const showAgreementModal = ref(false);
+const onShowAgreementModal = () => {
+  showAgreementModal.value = true;
+};
+const onDisagreeAgreement = () => {
+  showAgreementModal.value = false;
+  signOutUser();
+};
+const onAgreeAgreement = () => {
+  showAgreementModal.value = false
+  db.value.userDao.userData.agreementAgreed = true;
+  upsertUserData();
+};
+
 
 // -------------------- Provide至子元件 --------------------
 provide("doGetAllData", doGetAllData);
@@ -318,6 +352,10 @@ body {
       border-radius: 0.75rem;
       border: none;
 
+      &.alpha-50 {
+        background-color: rgba(map-get($colors, bg-primary), 0.5) !important;
+      }
+
       &:hover {
         background-color: lighten(map-get($colors, fg-primary), 5%) !important;
       }
@@ -328,8 +366,26 @@ body {
       border-radius: 0.75rem;
       border: none;
 
+      &.alpha-50 {
+        background-color: rgba(map-get($colors, fg-accent), 0.5) !important;
+      }
+
       &:hover {
         background-color: lighten(map-get($colors, fg-accent), 5%) !important;
+      }
+    }
+    .action-btn-secondary {
+      background-color: map-get($colors, bg-secondary) !important;
+      color: map-get($colors, fg-content) !important;
+      border-radius: 0.75rem;
+      border: none;
+
+      &.alpha-50 {
+        background-color: rgba(map-get($colors, bg-secondary), 0.5) !important;
+      }
+
+      &:hover {
+        background-color: lighten(map-get($colors, bg-secondary), 5%) !important;
       }
     }
 

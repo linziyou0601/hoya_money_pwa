@@ -10,6 +10,8 @@ export default {
         category: "Category",
         periodic_event: "Periodic Event",
         setting: "Setting",
+        privacy_policy: "Privacy Policy",
+        terms_of_service: "Terms of Service",
     },
     dialog_title: {
         choose_language: "Choose Language",
@@ -48,6 +50,11 @@ export default {
         none: "None",
         select_none: "Select None",
         search: "Search",
+        disagree: "Disagree",
+        agree: "Agree",
+        agreement: "Agreement",
+        privacy_policy: "Privacy Policy",
+        terms_of_service: "Terms of Service",
         account: {
             create: "Create Account",
             edit: "Edit Account",
@@ -159,6 +166,9 @@ export default {
             theme: "Theme ({theme})",
             data: "Data",
             import_from_v1: "Import from V1",
+            about: "About",
+            privacy_policy: "Privacy Policy",
+            terms_of_service: "Terms of Service",
         },
         statistic: {
             create: "Create Statistic",
@@ -228,6 +238,7 @@ export default {
         revenue: "Revenue",
     },
     message: {
+        agreement: "Welcome to Hoya Money, when you use the services we provide, you need to agree to the following terms. Please decide whether to use this service after carefully reading the Privacy Policy and Terms of Service:",
         confirm_delete_account: "Deleting an account will \"delete all records related to this account\", are you sure you want to delete this account?",
         confirm_delete_project: "Are you sure you want to delete this project?",
         confirm_delete_category: "Deleting a category will \"delete all records related to this category\", are you sure you want to delete this category?",

@@ -18,6 +18,9 @@ import defaultCategoryList from "~/assets/default_categories.json";
 import projectGroupMap from "~/assets/project_groups.json";
 import periodicGroupMap from "~/assets/periodic_groups.json";
 
+import privacyPolicy from "~/assets/privacy_policy.json";
+import termsOfService from "~/assets/terms_of_service.json";
+
 const accountIconItems: ChoiceItem[] = accountIcons.map((icon) => {
     return { text: icon, value: icon };
 })
@@ -92,4 +95,6 @@ export default {
     defaultCategoryItemList,
     projectGroupItemMap,
     periodicGroupItemMap,
+    privacyPolicy,
+    termsOfService,
 }
