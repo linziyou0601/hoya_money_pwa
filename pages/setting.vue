@@ -97,7 +97,7 @@
 
 <script lang="ts" setup>
 definePageMeta({
-  middleware: ["auth"],
+  middleware: ["direct-path-to", "auth"],
 });
 
 import JsonDataBundle from "~/models/json_data_bundle";

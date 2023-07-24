@@ -21,6 +21,10 @@
 </template>
   
 <script lang="ts" setup>
+definePageMeta({
+  middleware: ["direct-path-to"],
+});
+
 import JsonDataBundle from "~/models/json_data_bundle";
 
 import { useI18n } from "vue-i18n";
