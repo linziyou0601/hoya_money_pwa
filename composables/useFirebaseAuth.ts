@@ -13,14 +13,12 @@ export default function () {
       firebaseUser.value = user;
       if (user) {
         console.log(`user logged in, user = ${firebaseUser.value?.email}`)
-        if (pathTo.value) {
-          router.push(pathTo.value === '/' ? '/overview' : pathTo.value);
-          pathTo.value = '';
-        } else {
-          router.push("/overview");
-        }
+        router.push((pathTo.value && pathTo.value !== '/') ? pathTo.value : '/overview');
+        pathTo.value = '';
       } else {
-        router.push("/");
+        const ignoredPathTo = ['/privacy_policy', '/terms_of_service'];
+        router.push((pathTo.value && ignoredPathTo.includes(pathTo.value)) ? pathTo.value : '/');
+        pathTo.value = '';
       }
     });
   };
