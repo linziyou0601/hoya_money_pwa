@@ -42,10 +42,6 @@
 </template>
 
 <script lang="ts" setup>
-definePageMeta({
-  middleware: ["direct-path-to"],
-});
-
 import JsonDataBundle from "~/models/json_data_bundle";
 
 const { signInWithGoogle } = useFirebaseAuth();

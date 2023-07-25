@@ -13,8 +13,7 @@ export default function () {
       firebaseUser.value = user;
       if (user) {
         console.log(`user logged in, user = ${firebaseUser.value?.email}`)
-        // router.push((pathTo.value && pathTo.value !== '/') ? pathTo.value : '/overview');
-        router.push(pathTo.value ?? '/overview');
+        router.push((pathTo.value && pathTo.value !== '/') ? pathTo.value : '/overview');
         pathTo.value = '';
       } else {
         const ignoredPathTo = ['/privacy_policy', '/terms_of_service'];
