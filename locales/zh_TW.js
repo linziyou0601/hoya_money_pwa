@@ -43,6 +43,7 @@ export default {
         sign_in: "登入",
         sign_out: "登出",
         not_sign_in: "未登入",
+        starting_to_use: "開始使用",
         cancel: "取消",
         confirm: "確認",
         yes: "是",
@@ -238,6 +239,7 @@ export default {
         revenue: "收入",
     },
     message: {
+        home_page_slogen: "Hoya記帳是一款個人記帳軟體，介面美觀、輕鬆上手，期望能讓記帳變成你每天的日常，成為你的理財幫手！",
         agreement: "歡迎來到Hoya記帳，當您使用我們提供的服務時，您需要同意以下這些條款。請您在詳細閱讀《隱私權政策》及《服務條款》後，決定是否使用本服務：",
         confirm_delete_account: "刪除帳戶會「刪除所有與此帳戶相關的紀錄」，確定要刪除此帳戶嗎？",
         confirm_delete_project: "確定要刪除此專案嗎？",

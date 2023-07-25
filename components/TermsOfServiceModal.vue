@@ -30,7 +30,7 @@ const termsOfService = computed(() => {
 
 const localeActions = JsonDataBundle.localeList.map(e => ({
   text: e.text,
-  style: 'action-btn-secondary alpha-50',
+  style: 'action-btn-secondary alpha-50 fs-h7 fw-400',
   onClick: () => {
     locale.value = e.localeValue;
   },

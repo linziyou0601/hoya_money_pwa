@@ -6,6 +6,7 @@ import DefaultCategoryItem from "~/models/default_category_item";
 
 import sideMenus from "~/assets/side_menus.json";
 import bottomMenus from "~/assets/bottom_menus.json";
+import headerMenus from "~/assets/header_menus.json";
 import localeList from "~/assets/locales.json";
 import themeList from "~/assets/themes.json";
 import accountIcons from "~/assets/account_icons.json";
@@ -77,6 +78,7 @@ const periodicGroupItemMap: { [k: string]: GroupItem } = Object.fromEntries(Obje
 export default {
     sideMenus,
     bottomMenus,
+    headerMenus,
     localeList,
     themeList,
     accountIconItems,

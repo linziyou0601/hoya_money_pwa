@@ -1,13 +1,24 @@
 <template>
   <div class="container-fluid vh-100 text-primary bg-primary">
     <div class="row h-100">
-      <div class="d-none d-md-block col p-0 m-0">
-        <AppSidebar />
-      </div>
 
-      <div class="col-12 col-md-9 col-xl-10 p-0 m-0 h-100">
-        <slot />
-      </div>
+      <!-- Template if logged in -->
+      <template v-if="isShowSidebar">
+        <div class="d-none d-md-block col p-0 m-0">
+          <AppSidebar />
+        </div>
+
+        <div class="col-12 col-md-9 col-xl-10 p-0 m-0 h-100">
+          <slot />
+        </div>
+      </template>
+
+      <!-- Template if main page -->
+      <template v-else>
+        <div class="col-12 p-0 m-0 h-100">
+          <slot />
+        </div>
+      </template>
     </div>
 
     <!-- ------------------------------ Modal Area ------------------------------ -->
@@ -40,6 +51,8 @@
 </template>
 
 <script lang="ts" setup>
+import JsonDataBundle from "~/models/json_data_bundle";
+
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
 const { useApiPost, useExRate } = useApi();
@@ -49,6 +62,8 @@ const firebaseUser = useFirebaseUser();
 const db = useDb();
 const colorMode = useColorMode();
 
+const route = useRoute();
+
 import DB from "~/models/db/db";
 import UserData from "~/models/db/user_data";
 import ModalData from "~/models/modal_data";
@@ -57,13 +72,17 @@ import KeyboardData from "~/models/keyboard_data";
 const { useKeyboardData } = useStates();
 const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
 
-onMounted(() => {
-  window.addEventListener('beforeunload', (event) => {
-    // 此处可以执行一些代码，例如询问用户是否确定离开页面
-    event.preventDefault()
-    event.returnValue = ''
-  })
-})
+// onMounted(() => {
+//   window.addEventListener('beforeunload', (event) => {
+//     // 此处可以执行一些代码，例如询问用户是否确定离开页面
+//     event.preventDefault()
+//     event.returnValue = ''
+//   })
+// })
+
+const isShowSidebar = computed(() => {
+  return !Object.keys(JsonDataBundle.headerMenus).includes(route.name?.toString() ?? "")
+});
 
 // -------------------- 取得所有資料 --------------------
 const doGetAllData = async (callback?: () => void) => {
@@ -524,6 +543,20 @@ body {
       backdrop-filter: blur(4px);
       z-index: -1;
       border-radius: 1.5rem;
+    }
+
+    // ------------------ Floating Nav ------------------
+    .floating-nav {
+      height: calc(3rem + 2px);
+      position: relative;
+      padding: 0.3rem;
+      display: flex;
+      flex-wrap: nowrap;
+      border-radius: calc(1.5rem + 1px);
+      border: 1px solid lighten(map-get($colors, nav-bg),10%) !important;
+      background-color: rgba(map-get($colors, nav-bg), 0.2) !important;
+      color: map-get($colors, nav-fg) !important;
+      box-shadow: 0px 0px 15px rgba(map-get($colors, nav-shadow), 0.5) !important;
     }
 
     // ------------------ Bottom Nav ------------------

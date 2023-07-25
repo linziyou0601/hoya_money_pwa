@@ -1,7 +1,7 @@
 export default {
     app_name: "Hoya Money",
     navlink: {
-        index: "Index",
+        index: "Home",
         overview: "Overview",
         project: "Project & Budget",
         record: "Record",
@@ -43,6 +43,7 @@ export default {
         sign_in: "Sign In",
         sign_out: "Sign Out",
         not_sign_in: "Not Sign In",
+        starting_to_use: "Start",
         cancel: "Cancel",
         confirm: "Confirm",
         yes: "Yes",
@@ -238,6 +239,7 @@ export default {
         revenue: "Revenue",
     },
     message: {
+        home_page_slogen: "Hoya Money is a personal revenue & expense tracking software with a beautiful interface and easy to use. It is hoped that tracking money can become your daily and become your financial helper!",
         agreement: "Welcome to Hoya Money, when you use the services we provide, you need to agree to the following terms. Please decide whether to use this service after carefully reading the Privacy Policy and Terms of Service:",
         confirm_delete_account: "Deleting an account will \"delete all records related to this account\", are you sure you want to delete this account?",
         confirm_delete_project: "Are you sure you want to delete this project?",

@@ -1,14 +1,4 @@
 {
-    "index": {
-        "i18n": "navlink.index",
-        "path": "/",
-        "routeName": "index",
-        "icon": [
-            "fas",
-            "user"
-        ],
-        "anonymous": true
-    },
     "overview": {
         "i18n": "navlink.overview",
         "path": "/overview",
@@ -16,8 +6,7 @@
         "icon": [
             "fas",
             "user"
-        ],
-        "anonymous": false
+        ]
     },
     "project": {
         "i18n": "navlink.project",
@@ -26,8 +15,7 @@
         "icon": [
             "fas",
             "wallet"
-        ],
-        "anonymous": false
+        ]
     },
     "record": {
         "i18n": "navlink.record",
@@ -36,8 +24,7 @@
         "icon": [
             "fas",
             "feather-pointed"
-        ],
-        "anonymous": false
+        ]
     },
     "statistic": {
         "i18n": "navlink.statistic",
@@ -46,8 +33,7 @@
         "icon": [
             "fas",
             "chart-pie"
-        ],
-        "anonymous": false
+        ]
     },
     "report": {
         "i18n": "navlink.report",
@@ -56,8 +42,7 @@
         "icon": [
             "fas",
             "square-poll-horizontal"
-        ],
-        "anonymous": false
+        ]
     },
     "category": {
         "i18n": "navlink.category",
@@ -66,8 +51,7 @@
         "icon": [
             "fas",
             "shapes"
-        ],
-        "anonymous": false
+        ]
     },
     "periodic_event": {
         "i18n": "navlink.periodic_event",
@@ -76,8 +60,7 @@
         "icon": [
             "fas",
             "calendar-day"
-        ],
-        "anonymous": false
+        ]
     },
     "setting": {
         "i18n": "navlink.setting",
@@ -86,27 +69,6 @@
         "icon": [
             "fas",
             "bars"
-        ],
-        "anonymous": false
-    },
-    "privacy_policy": {
-        "i18n": "navlink.privacy_policy",
-        "path": "/privacy_policy",
-        "routeName": "privacy_policy",
-        "icon": [
-            "fas",
-            "user-shield"
-        ],
-        "anonymous": true
-    },
-    "terms_of_service": {
-        "i18n": "navlink.terms_of_service",
-        "path": "/terms_of_service",
-        "routeName": "terms_of_service",
-        "icon": [
-            "fas",
-            "user-shield"
-        ],
-        "anonymous": true
+        ]
     }
 }

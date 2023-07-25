@@ -43,6 +43,7 @@ export default {
         sign_in: "登入",
         sign_out: "登出",
         not_sign_in: "未登入",
+        starting_to_use: "开始使用",
         cancel: "取消",
         confirm: "确认",
         yes: "是",
@@ -238,6 +239,7 @@ export default {
         revenue: "收入",
     },
     message: {
+        home_page_slogen: "Hoya记帐是一款个人记帐软体，介面美观、轻松上手，期望能让记帐变成你每天的日常，成为你的理财帮手！",
         agreement: "欢迎来到Hoya记帐，当您使用我们提供的服务时，您需要同意以下条款。请您仔细阅读《隐私政策》和《服务条款》后决定是否使用本服务：",
         confirm_delete_account: "删除帐户会「删除所有与此帐户相关的纪录」，确定要删除此帐户吗？",
         confirm_delete_project: "确定要删除此项目吗？",

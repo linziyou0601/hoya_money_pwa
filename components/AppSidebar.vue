@@ -5,7 +5,7 @@
   >
     <div class="row pt-3 px-0 mx-0">
       <NuxtLink
-        to="/"
+        to="/overview"
         class="d-flex justify-content-center align-items-center text-decoration-none text-primary"
         aria-current="page"
       >
@@ -14,7 +14,7 @@
           class="mx-2"
           height="30"
         />
-        <span class="fs-4 fw-700 mx-2">{{ t("app_name") }}</span>
+        <span class="fs-h4 fw-700 mx-2">{{ t("app_name") }}</span>
       </NuxtLink>
     </div>
     <hr />
@@ -66,9 +66,6 @@
         >
           <!-- <li><div class="dropdown-item">New project...</div></li>
           <li><hr class="dropdown-divider" /></li> -->
-          <li v-if="!firebaseUser" @click="signInWithGoogle">
-            <div class="dropdown-item">{{ t("title.sign_in") }}</div>
-          </li>
           <li v-if="firebaseUser" @click="signOutUser">
             <div class="dropdown-item">{{ t("title.sign_out") }}</div>
           </li>
@@ -81,7 +78,7 @@
 <script lang="ts" setup>
 import JsonDataBundle from "~/models/json_data_bundle";
 
-const { signInWithGoogle, signOutUser } = useFirebaseAuth();
+const { signOutUser } = useFirebaseAuth();
 const { useFirebaseUser } = useStates();
 const firebaseUser = useFirebaseUser();
 
@@ -96,7 +93,7 @@ const classByRouteName = (routeName: string) => {
 
 const pages = computed(() =>
   Object.values(JsonDataBundle.sideMenus).filter(
-    (page) => (page.anonymous && !firebaseUser.value) || (!page.anonymous && firebaseUser.value)
+    (page) => firebaseUser.value
   )
 );
 

@@ -41,15 +41,15 @@
 <script lang="ts" setup>
 import JsonDataBundle from "~/models/json_data_bundle";
 
-import HeaderIcon from "~/models/header_icon";
-import ModalData from "~/models/modal_data";
-import ChoiceItem from "~/models/choice_item";
-import LocaleItem from "~/models/locale_item";
-
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 const { useDb } = useStates();
 const db = useDb();
+
+import HeaderIcon from "~/models/header_icon";
+import ModalData from "~/models/modal_data";
+import ChoiceItem from "~/models/choice_item";
+import LocaleItem from "~/models/locale_item";
 
 const upsertUserData = inject<() => void>("upsertUserData");
 
