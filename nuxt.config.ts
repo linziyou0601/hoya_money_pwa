@@ -35,6 +35,7 @@ export default defineNuxtConfig({
     '@nuxtjs/color-mode',
     '@vueuse/nuxt',
     'nuxt-swiper',
+    '@kevinmarrec/nuxt-pwa',
   ],
   vite: {
     css: {
@@ -46,5 +47,68 @@ export default defineNuxtConfig({
         }
       }
     }
+  },
+  pwa: {
+    icon: false, // disables the icon module
+    workbox: {
+      enabled: true
+    },
+    meta: {
+      name: 'Hoya Money',
+    },
+    manifest: {
+      id: '/?standalone=true',
+      name: 'Hoya Money',
+      short_name: 'Hoya Money',
+      description: 'Hoya Money',
+      theme_color: '#2DA8CF',
+      background_color: '#151B23',
+      display: 'standalone',
+      orientation: 'portrait-primary',
+      icons: [
+        {
+          src: '/icons/icon-64.png',
+          type: 'image/png',
+          sizes: '64x64',
+          purpose: 'any'
+        },
+        {
+          src: '/icons/icon-120.png',
+          type: 'image/png',
+          sizes: '120x120',
+          purpose: 'any'
+        },
+        {
+          src: '/icons/icon-144.png',
+          type: 'image/png',
+          sizes: '144x144',
+          purpose: 'any'
+        },
+        {
+          src: '/icons/icon-152.png',
+          type: 'image/png',
+          sizes: '152x152',
+          purpose: 'any'
+        },
+        {
+          src: '/icons/icon-192.png',
+          type: 'image/png',
+          sizes: '192x192',
+          purpose: 'any'
+        },
+        {
+          src: '/icons/icon-384.png',
+          type: 'image/png',
+          sizes: '384x384',
+          purpose: 'any'
+        },
+        {
+          src: '/icons/icon-512.png',
+          type: 'image/png',
+          sizes: '512x512',
+          purpose: 'any'
+        },
+      ],
+    },
   }
 })

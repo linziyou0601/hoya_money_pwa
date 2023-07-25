@@ -72,13 +72,19 @@ import KeyboardData from "~/models/keyboard_data";
 const { useKeyboardData } = useStates();
 const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
 
-// onMounted(() => {
-//   window.addEventListener('beforeunload', (event) => {
-//     // 此处可以执行一些代码，例如询问用户是否确定离开页面
-//     event.preventDefault()
-//     event.returnValue = ''
-//   })
-// })
+onMounted(() => {
+  // window.addEventListener('beforeunload', (event) => {
+  //   // 此处可以执行一些代码，例如询问用户是否确定离开页面
+  //   event.preventDefault()
+  //   event.returnValue = ''
+  // })
+  if ('getDigitalGoodsService' in window) {
+    // Digital Goods API is supported!
+  } else {
+    console.log('DigitalGoodsService is not available.');
+    // Use another payment method
+  }
+})
 
 const isShowSidebar = computed(() => {
   return !Object.keys(JsonDataBundle.headerMenus).includes(route.name?.toString() ?? "")
