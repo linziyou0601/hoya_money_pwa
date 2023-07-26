@@ -14,7 +14,9 @@ import Utils from "~/models/utils";
 
 import { BarChart } from "vue-chart-3";
 import { Chart, registerables } from "chart.js";
+import ChartDataLabels from 'chartjs-plugin-datalabels';
 Chart.register(...registerables);
+Chart.register(ChartDataLabels);
 
 const props = withDefaults(
   defineProps<{
@@ -31,7 +33,7 @@ const props = withDefaults(
   {}
 );
 
-// 圖表資料
+// -------------------- 圖表資料 --------------------
 const blanceLineChartData = computed(() => {
   return {
     labels: props.data.labels,
@@ -49,7 +51,7 @@ const blanceLineChartData = computed(() => {
   };
 });
 
-// 圖表設定
+// -------------------- 圖表設定 --------------------
 const chartOptions = computed(() => {
   const max: number = Math.max.apply(null, props.data.bars.map(bar => bar.values).flat());
   const min: number = Math.min.apply(null, props.data.bars.map(bar => bar.values).flat());
@@ -79,11 +81,14 @@ const chartOptions = computed(() => {
       legend: {
         display: false,
       },
+      datalabels: {
+        display: false,
+      },
     },
   };
 });
 
-// 圖表寬度
+// -------------------- 圖表寬度 --------------------
 const chartContainerEl = ref();
 const fullWidth: Ref<number> = ref(window.innerWidth);
 const chartWidth = computed(() => {

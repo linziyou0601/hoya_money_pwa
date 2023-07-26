@@ -2,15 +2,10 @@ import { ComposerTranslation } from "vue-i18n";
 import Utils from "~/models/utils";
 import ChartDataInterface from "~/models/chart_data_interface";
 import RangedTxnInfoInterface from "~/models/db/ranged_txn_info_interface";
-import TxnDetailBalance from "~/models/db/txn_detail_balance";
-import TxnDetail from "~/models/db/txn_detail";
+import TxnStatistic from "~/models/db/txn_statistic";
+import TxnDetail from "~/models/db/eo/txn_detail";
 
 export default class Account implements RangedTxnInfoInterface {
-
-  static API_UPSERT = '/account/upsert';
-  static API_DELETE = '/account/delete';
-  static API_UPDATE_ORDER = '/account/update_order';
-
   id: string | null;
   name: string;
   currency: string;
@@ -117,13 +112,13 @@ export default class Account implements RangedTxnInfoInterface {
   /**
    * @implements {RangedTxnInfoInterface}
    */
-  getTxnDetailBalanceList: (locale: string, start?: Date, end?: Date) => TxnDetailBalance[] = (locale, start, end) => {
+  getTxnStatisticList: (locale: string, start?: Date, end?: Date) => TxnStatistic[] = (locale, start, end) => {
       // 依照日期倒序排序
       const txnDetails = [...this.txnOutDetails, ...this.txnInDetails].sort((a, b) =>
         Utils.isBefore(a.txnHeader?.datetime, b.txnHeader?.datetime) ? 1 : -1
       );
       // 若有傳入日期，則依照日期篩選
-      let result: TxnDetailBalance[] = [];
+      let result: TxnStatistic[] = [];
       let balance: number = this.getAtMomentBalance(end);
       for (const txnDetail of txnDetails) {  
         // 排除超過日期的資料
@@ -157,9 +152,9 @@ export default class Account implements RangedTxnInfoInterface {
         }
 
         // 加入結果
-        const txnDetailBalance: TxnDetailBalance = {
+        const txnStatistic: TxnStatistic = {
           id: txnDetail.id!,
-          txnDetail: txnDetail,
+          txnInfo: txnDetail,
           datetime: txnDetail.txnHeader?.datetime!,
           balance: balance,
           revenue: revenue,
@@ -169,7 +164,7 @@ export default class Account implements RangedTxnInfoInterface {
           currencySymbol: Utils.currencySymbolTextFilter(this.currency),
           dateText: Utils.yyyyMMddEEEEHHmmTextFilter(locale, txnDetail.txnHeader?.datetime)
         };
-        result.push(txnDetailBalance);
+        result.push(txnStatistic);
 
         // 計算給下一筆資料用的餘額
         balance = balance - revenue + expense - transferIn + transferOut;
@@ -180,14 +175,14 @@ export default class Account implements RangedTxnInfoInterface {
   /**
    * @implements {RangedTxnInfoInterface}
    */
-  getTxnDetailBalanceChartData: (locale: string, start?: Date, end?: Date) => ChartDataInterface = (locale, start, end) => {
+  getTxnStatisticChartData: (locale: string, start?: Date, end?: Date) => ChartDataInterface = (locale, start, end) => {
     const keys = [];
     const keyDateMap: { [key: string]: Date } = {};
-    const txnDetailBalanceList = this.getTxnDetailBalanceList(locale, start, end);
+    const txnStatisticList = this.getTxnStatisticList(locale, start, end);
 
     // 計算日期範圍
-    const chartEndDate = end ?? txnDetailBalanceList[0]?.datetime ?? new Date();
-    const chartStartDate = start ?? txnDetailBalanceList[txnDetailBalanceList.length - 1]?.datetime ?? chartEndDate;
+    const chartEndDate = end ?? txnStatisticList[0]?.datetime ?? new Date();
+    const chartStartDate = start ?? txnStatisticList[txnStatisticList.length - 1]?.datetime ?? chartEndDate;
 
     // 初始化資料
     const datas: { [key: string]: { [key: string]: number | null } } = {};
@@ -203,11 +198,11 @@ export default class Account implements RangedTxnInfoInterface {
     }
 
     // 計算資料
-    for (const txnDetailBalance of txnDetailBalanceList) {
-      const key = Utils.yyyyMMddTextFilter(txnDetailBalance.datetime);
-      if (!datas[key].balance) datas[key].balance = txnDetailBalance.balance;
-      datas[key].expense = (datas[key].expense ?? 0) + txnDetailBalance.expense;
-      datas[key].revenue = (datas[key].revenue ?? 0) + txnDetailBalance.revenue;
+    for (const txnStatistic of txnStatisticList) {
+      const key = Utils.yyyyMMddTextFilter(txnStatistic.datetime);
+      if (!datas[key].balance) datas[key].balance = txnStatistic.balance;
+      datas[key].expense = (datas[key].expense ?? 0) + txnStatistic.expense;
+      datas[key].revenue = (datas[key].revenue ?? 0) + txnStatistic.revenue;
     }
 
     // 填充資料

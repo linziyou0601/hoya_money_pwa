@@ -43,8 +43,8 @@
         </div>
 
         <CardReportUnit
-          :key="`${currentReportCriterionId}_${reportLabelIndex}`"
           :report-unit="reportUnit"
+          :report-unit-positions="reportUnitPositions"
           :label-title="reportData.title"
           :label="reportLabel"
           :edit-click="openEditReportCriterionModal"
@@ -108,60 +108,48 @@
 
 <script lang="ts" setup>
 definePageMeta({
-  middleware: ["auth"],
+  middleware: ["direct-path-to", "auth"],
 });
 
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
-const { useApiPost, useExRate } = useApi();
+const { useApiPost } = useApi();
 const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
 const db = useDb();
 
-import DB from "~/models/db/db";
-import ReportCriterion from "~/models/db/report_criterion";
+import ReportCriterion from "~/models/db/eo/report_criterion";
 import ReportData from "~/models/db/report_data";
 import ReportGroupData from "~/models/db/report_group_data";
-import ReportGenerator from "models/db/report_generator";
+import ReportGenerator from "~/models/db/report_generator";
 import HeaderIcon from "~/models/header_icon";
 import ModalData from "~/models/modal_data";
 import ChoiceItem from "~/models/choice_item";
+import ReportCriterionDao from "~/models/db/dao/report_criterion_dao";
 
 // -------------------- 頁面全域 --------------------
+const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const onShowConfirmToDoModal = inject<
   (title: string, confirmAction: () => void) => void
 >("onShowConfirmToDoModal");
 
-const doGetAllData = async () => {
-  showLoadingModal!.value = true;
-  await db.value.getAllDataFromDb(
-    useApiPost(DB.API_GET_ALL_DATA, {}),
-    useExRate(),
-    t
-  );
-  refreshReportItems();
-  showLoadingModal!.value = false;
+const doPageGetAllData = async () => {
+  doGetAllData!(reloadPageData);
 };
 
 // -------------------- 頁面資料 --------------------
 const currentReportCriterionId = ref<string>(
   db.value.reportCriterionDao.getAll()[0].id!
 );
-const reportLabelIndex = ref<number>(
-  db.value.reportCriterionDao.getAll()[0].getTodayLabelIndex()
-);
+const reportLabelIndex = ref<number>(0);
+const reportUnitPositions = reactive<number[]>([]);
 const reportHideDepth = ref<number>(0);
 const reportBaseDate = ref<Date>(new Date());
-
-// -------------------- 報表資料 --------------------
-const reportLabel = computed<string>(() => {
-  return reportData.value.labels[reportLabelIndex.value];
-});
-const reportUnit = computed<ReportGroupData>(() => {
-  return reportData.value.rawData[reportLabelIndex.value];
-});
+const readonly = computed<boolean>(() => currentReportCriterionId.value?.startsWith("DEFAULT") ?? false);
+const reportLabel = computed<string>(() => reportData.value.labels[reportLabelIndex.value]);
+const reportUnit = computed<ReportGroupData>(() => reportData.value.rawData[reportLabelIndex.value]);
 const reportData = computed<ReportData>(() => {
   const reportGenerator: ReportGenerator =
     db.value.reportCriterionDao.getGenerator(currentReportCriterionId.value, t);
@@ -170,6 +158,11 @@ const reportData = computed<ReportData>(() => {
     .withHideDepth(reportHideDepth.value)
     .getReportData();
 });
+const updatePageReportCriterion = () => {
+  currentReportCriterionId.value = currentReportCriterion.id!;
+  reportLabelIndex.value = currentReportCriterion.getTodayLabelIndex();
+  reportUnitPositions.length = 0;
+}
 
 // -------------------- 報表切換設定 --------------------
 const previousPeriod = () => {
@@ -216,7 +209,6 @@ const refreshReportItems = () => {
     text: reportCriterion.hierarchy.name,
   }))
 }
-refreshReportItems();
 
 // -------------------- Choose Modal --------------------
 const choiceModalData = reactive(new ModalData());
@@ -226,16 +218,12 @@ const closeChooseModal = () => {
 };
 
 // -------------------- Open Choose Modal --------------------
+const currentReportCriterion = reactive<ReportCriterion>(new ReportCriterion());
 const onChooseReport: (item: ChoiceItem) => void = (item) => {
   showLoadingModal!.value = true;
-  (async () => {
-    currentReportCriterion.cloneFrom(
-      db.value.reportCriterionDao.get(item.value)!
-    );
-    currentReportCriterionId.value = item.value;
-    reportLabelIndex.value = currentReportCriterion.getTodayLabelIndex();
-    showLoadingModal!.value = false;
-  })();
+  currentReportCriterion.cloneFrom(db.value.reportCriterionDao.get(item.value)!);
+  updatePageReportCriterion();
+  showLoadingModal!.value = false;
   showChooseModal.value = false;
 }
 const openChooseReportModal = () => {
@@ -251,14 +239,6 @@ const openChooseReportModal = () => {
 };
 
 // -------------------- 建立/編輯報表 --------------------
-const readonly = computed(
-  () => currentReportCriterionId.value.startsWith("DEFAULT") ?? false
-);
-const currentReportCriterion = reactive<ReportCriterion>(
-  new ReportCriterion().cloneFrom(
-    db.value.reportCriterionDao.get(currentReportCriterionId.value)!
-  )
-);
 const showEditiableReportCriterionModal = ref(false);
 const openCreateReportCriterionModal = () => {
   currentReportCriterion.cloneFrom(new ReportCriterion());
@@ -283,7 +263,7 @@ const doSubmitReportCriterion = async () => {
   if (message) return (confirmMessageText!.value = message);
   // 建立/編輯報表
   showLoadingModal!.value = true;
-  await useApiPost(ReportCriterion.API_UPSERT, {
+  await useApiPost(ReportCriterionDao.API_UPSERT, {
     reportCriterion: currentReportCriterion
       .putUid(firebaseUser.value?.uid)
       .toJson(),
@@ -291,14 +271,14 @@ const doSubmitReportCriterion = async () => {
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showEditiableReportCriterionModal.value = false;
-  doGetAllData();
+  doPageGetAllData();
 };
 
 // -------------------- 確認刪除報表視窗 --------------------
 const doDeleteReportCriterion = async () => {
   // 刪除報表
   showLoadingModal!.value = true;
-  await useApiPost(ReportCriterion.API_DELETE, {
+  await useApiPost(ReportCriterionDao.API_DELETE, {
     ReportCriterion: currentReportCriterion
       .putUid(firebaseUser.value?.uid)
       .toJson(),
@@ -306,7 +286,7 @@ const doDeleteReportCriterion = async () => {
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showEditiableReportCriterionModal.value = false;
-  doGetAllData();
+  doPageGetAllData();
 };
 const onConfirmDeleteReportCriterion: () => void = () => {
   onShowConfirmToDoModal?.(
@@ -314,6 +294,13 @@ const onConfirmDeleteReportCriterion: () => void = () => {
     doDeleteReportCriterion
   );
 };
+
+// -------------------- 初始化頁面資料 --------------------
+const reloadPageData = () => {
+  refreshReportItems();
+  onChooseReport(reportItems.value[0]);
+};
+reloadPageData();
 
 // -------------------- Header List --------------------
 const headerButtonList: HeaderIcon[] = [
@@ -323,7 +310,7 @@ const headerButtonList: HeaderIcon[] = [
   },
   {
     icon: ["fas", "arrows-rotate"],
-    onClick: doGetAllData,
+    onClick: doPageGetAllData,
   },
 ];
 </script>

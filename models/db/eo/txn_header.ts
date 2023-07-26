@@ -1,14 +1,10 @@
 import { ComposerTranslation } from "vue-i18n";
 import Utils from "~/models/utils";
 import TxnInfoInterface from "~/models/db/txn_info_interface";
-import TxnDetail from "~/models/db/txn_detail";
-import Periodic from "~/models/db/periodic";
+import TxnDetail from "~/models/db/eo/txn_detail";
+import Periodic from "~/models/db/eo/periodic";
 
 export default class TxnHeader implements TxnInfoInterface {
-
-  static API_UPSERT = '/txn/upsert';
-  static API_DELETE = '/txn/delete';
-
   id: string | null;
   name: string;                         // 交易別稱
   iconPath: string;                     // 多類別交易圖示
@@ -209,6 +205,13 @@ export default class TxnHeader implements TxnInfoInterface {
   }
 
   // -------------------- TxnInfoInterface --------------------
+  /**
+   * @implements {TxnInfoInterface}
+   */
+  getTxnHeader: () => TxnHeader = () => {
+    return this;
+  }
+
   /**
    * @implements {TxnInfoInterface}
    */

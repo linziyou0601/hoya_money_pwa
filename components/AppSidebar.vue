@@ -5,7 +5,7 @@
   >
     <div class="row pt-3 px-0 mx-0">
       <NuxtLink
-        to="/"
+        to="/overview"
         class="d-flex justify-content-center align-items-center text-decoration-none text-primary"
         aria-current="page"
       >
@@ -14,7 +14,7 @@
           class="mx-2"
           height="30"
         />
-        <span class="fs-4 fw-700 mx-2">{{ t("app_name") }}</span>
+        <span class="logo-text">{{ t("app_name") }}</span>
       </NuxtLink>
     </div>
     <hr />
@@ -24,18 +24,16 @@
         <li class="nav-item" v-for="page in pages" :key="page.i18n">
           <NuxtLink
             :to="page.path"
-            class="nav-link mb-2"
+            class="d-flex flex-nowrap nav-link mb-2"
             :class="classByRouteName(page.routeName)"
             aria-current="page"
           >
-            <div>
-              <span>
-                <client-only>
-                  <font-awesome-icon class="me-3" :icon="page.icon" />
-                </client-only>
-              </span>
-              <span v-text="t(page.i18n)" />
-            </div>
+            <span>
+              <client-only>
+                <font-awesome-icon class="me-3" :icon="page.icon" />
+              </client-only>
+            </span>
+            <span class="link-text" v-text="t(page.i18n)" />
           </NuxtLink>
         </li>
       </ul>
@@ -66,10 +64,7 @@
         >
           <!-- <li><div class="dropdown-item">New project...</div></li>
           <li><hr class="dropdown-divider" /></li> -->
-          <li v-if="!firebaseUser" @click="signIn">
-            <div class="dropdown-item">{{ t("title.sign_in") }}</div>
-          </li>
-          <li v-if="firebaseUser" @click="signOut">
+          <li v-if="firebaseUser" @click="signOutUser">
             <div class="dropdown-item">{{ t("title.sign_out") }}</div>
           </li>
         </ul>
@@ -81,7 +76,7 @@
 <script lang="ts" setup>
 import JsonDataBundle from "~/models/json_data_bundle";
 
-const { signInWithGoogle, signOutUser } = useFirebaseAuth();
+const { signOutUser } = useFirebaseAuth();
 const { useFirebaseUser } = useStates();
 const firebaseUser = useFirebaseUser();
 
@@ -96,19 +91,12 @@ const classByRouteName = (routeName: string) => {
 
 const pages = computed(() =>
   Object.values(JsonDataBundle.sideMenus).filter(
-    (page) => page.anonymous || firebaseUser.value
+    (page) => firebaseUser.value
   )
 );
 
 // -------------------- Dropdown --------------------
 const showDropdownUser = ref(false);
-const signIn = () => {
-  signInWithGoogle();
-};
-
-const signOut = () => {
-  signOutUser();
-};
 </script>
 
 <style lang="scss" scoped>
@@ -116,7 +104,20 @@ const signOut = () => {
   .#{$mode}-mode {
     #sidebar {
       height: 100dvh;
+      width: 15rem;
       overflow: auto;
+    }
+
+    .logo-text {
+      margin: 0 0.5rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: map-get($colors, fg-content);
+      white-space: nowrap;
+    }
+
+    .link-text {
+      white-space: nowrap;
     }
 
     // ------------------ Sidebar DropdownUser ------------------

@@ -10,6 +10,24 @@ export default defineNuxtConfig({
         { rel: 'stylesheet', href: 'https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css' },
         { rel: 'script', href: 'https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css', crossorigin: 'anonymous' }
       ],
+      script: [
+        {
+          hid: 'gtm-script1',
+          src: 'https://www.googletagmanager.com/gtag/js?id=G-0E07V45J8F',
+          defer: true
+        },
+        {
+          hid: 'gtm-script2',
+          innerHTML: `
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+          
+            gtag('config', 'G-0E07V45J8F');
+          `,
+          type: 'text/javascript',
+        },
+      ],
     },
   },
   css: [
@@ -35,6 +53,7 @@ export default defineNuxtConfig({
     '@nuxtjs/color-mode',
     '@vueuse/nuxt',
     'nuxt-swiper',
+    '@kevinmarrec/nuxt-pwa',
   ],
   vite: {
     css: {
@@ -46,5 +65,69 @@ export default defineNuxtConfig({
         }
       }
     }
+  },
+  pwa: {
+    icon: false, // disables the icon module
+    workbox: {
+      enabled: true
+    },
+    meta: {
+      name: 'Hoya Money',
+    },
+    manifest: {
+      id: 'com.hoyamoney.app',
+      start_url: '/overview?standalone=true',
+      name: 'Hoya Money',
+      short_name: 'Hoya Money',
+      description: 'Hoya Money',
+      theme_color: '#2DA8CF',
+      background_color: '#151B23',
+      display: 'standalone',
+      orientation: 'portrait-primary',
+      icons: [
+        {
+          src: '/icons/icon-64.png',
+          type: 'image/png',
+          sizes: '64x64',
+          purpose: 'any'
+        },
+        {
+          src: '/icons/icon-120.png',
+          type: 'image/png',
+          sizes: '120x120',
+          purpose: 'any'
+        },
+        {
+          src: '/icons/icon-144.png',
+          type: 'image/png',
+          sizes: '144x144',
+          purpose: 'any'
+        },
+        {
+          src: '/icons/icon-152.png',
+          type: 'image/png',
+          sizes: '152x152',
+          purpose: 'any'
+        },
+        {
+          src: '/icons/icon-192.png',
+          type: 'image/png',
+          sizes: '192x192',
+          purpose: 'any'
+        },
+        {
+          src: '/icons/icon-384.png',
+          type: 'image/png',
+          sizes: '384x384',
+          purpose: 'any'
+        },
+        {
+          src: '/icons/icon-512.png',
+          type: 'image/png',
+          sizes: '512x512',
+          purpose: 'any'
+        },
+      ],
+    },
   }
 })

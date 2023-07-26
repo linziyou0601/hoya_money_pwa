@@ -155,7 +155,7 @@
 
 <script lang="ts" setup>
 definePageMeta({
-  middleware: ["auth"],
+  middleware: ["direct-path-to", "auth"],
 });
 
 import Utils from "~/models/utils";
@@ -165,16 +165,17 @@ import type { UseSwipeDirection } from "@vueuse/core";
 
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
-const { useApiPost, useExRate } = useApi();
+const { useApiPost } = useApi();
 const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
 const db = useDb();
 
-import DB from "~/models/db/db";
 import HeaderIcon from "~/models/header_icon";
-import TxnHeader from "~/models/db/txn_header";
+import TxnHeader from "~/models/db/eo/txn_header";
+import TxnDao from "~/models/db/dao/txn_dao";
 
 // -------------------- 頁面全域 --------------------
+const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const onShowQuestionToDoModal = inject<
@@ -182,15 +183,6 @@ const onShowQuestionToDoModal = inject<
 >("onShowQuestionToDoModal");
 
 const forceUpdate = ref(0);
-const doGetAllData = async () => {
-  showLoadingModal!.value = true;
-  await db.value.getAllDataFromDb(
-    useApiPost(DB.API_GET_ALL_DATA, {}),
-    useExRate(),
-    t
-  );
-  showLoadingModal!.value = false;
-};
 
 // -------------------- 日曆所需資料 --------------------
 const biWeek = ref(true);
@@ -306,7 +298,7 @@ const doSubmitInsertTxn = async () => {
     currentTxn.periodic.savedTxnHeader = currentTxn.toJsonForPeriodic();
   }
   // 發送請求
-  await useApiPost(TxnHeader.API_UPSERT, {
+  await useApiPost(TxnDao.API_UPSERT, {
     txnHeader: currentTxn.putUid(firebaseUser.value?.uid).toJson(),
     deleteTxnDetailIds: currentTxn.deleteTxnDetails.map((item) => item.id),
     upsertTxnDetails: currentTxn.txnDetails.map((item) => item.toJson()),
@@ -317,7 +309,7 @@ const doSubmitInsertTxn = async () => {
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showEditiableTxnModal.value = false;
-  doGetAllData();
+  doGetAllData!();
 };
 
 // -------------------- 實現記帳紀錄 --------------------
@@ -349,7 +341,7 @@ const headerButtonList: HeaderIcon[] = [
   },
   {
     icon: ["fas", "arrows-rotate"],
-    onClick: doGetAllData,
+    onClick: () => doGetAllData!(),
   },
 ];
 </script>

@@ -11,7 +11,11 @@
             </div>
           </div>
           <div class="col-auto fs-h4 fw-700 text-content">
-            {{ t(["navlink", $route.name].join(".")) }}
+            <span :class="{
+              'cursor-pointer': !!onHeaderClick,
+            }" @click="onHeaderClick?.()">
+              {{ headerTitle ?? t(["navlink", $route.name].join(".")) }}
+            </span>
           </div>
           <div class="col text-end">
             <div
@@ -37,20 +41,22 @@
 <script lang="ts" setup>
 import JsonDataBundle from "~/models/json_data_bundle";
 
-import HeaderIcon from "~/models/header_icon";
-import ModalData from "~/models/modal_data";
-import ChoiceItem from "~/models/choice_item";
-import LocaleItem from "~/models/locale_item";
-
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 const { useDb } = useStates();
 const db = useDb();
 
+import HeaderIcon from "~/models/header_icon";
+import ModalData from "~/models/modal_data";
+import ChoiceItem from "~/models/choice_item";
+import LocaleItem from "~/models/locale_item";
+
 const upsertUserData = inject<() => void>("upsertUserData");
 
 const props = withDefaults(defineProps<{
+  headerTitle?: string,
   headerIcons?: HeaderIcon[],
+  onHeaderClick?: () => void,
   onBackClick?: () => void,
 }>(), {});
 

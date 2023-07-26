@@ -56,20 +56,20 @@ const yyyyTextFilter: (date?: Date | null) => string = (date) => {
     const dateObj = date ?? new Date();
     return dateObj.getFullYear().toString().padStart(4, "0");
 };
-const yyyyMMddEEEETextFilter: (locale: string , date?: Date | null) => string = (locale, date) => {
+const yyyyMMddEEEETextFilter: (locale: string, date?: Date | null) => string = (locale, date) => {
     const dateObj = date ?? new Date();
     const yyyy = dateObj.getFullYear().toString().padStart(4, "0");
     const MM = (dateObj.getMonth() + 1).toString().padStart(2, "0");
     const dd = dateObj.getDate().toString().padStart(2, "0");
-    const EEEE = dateObj.toLocaleString(locale, {weekday: 'long'});
+    const EEEE = dateObj.toLocaleString(locale, { weekday: 'long' });
     return `${yyyy}/${MM}/${dd} ${EEEE}`;
 };
-const yyyyMMddEEEEHHmmTextFilter: (locale: string , date?: Date | null) => string = (locale, date) => {
+const yyyyMMddEEEEHHmmTextFilter: (locale: string, date?: Date | null) => string = (locale, date) => {
     const dateObj = date ?? new Date();
     const yyyy = dateObj.getFullYear().toString().padStart(4, "0");
     const MM = (dateObj.getMonth() + 1).toString().padStart(2, "0");
     const dd = dateObj.getDate().toString().padStart(2, "0");
-    const EEEE = dateObj.toLocaleString(locale, {weekday: 'long'});
+    const EEEE = dateObj.toLocaleString(locale, { weekday: 'long' });
     const HH = dateObj.getHours().toString().padStart(2, "0");
     const mm = dateObj.getMinutes().toString().padStart(2, "0");
     return `${yyyy}/${MM}/${dd} ${EEEE} ${HH}:${mm}`;
@@ -118,6 +118,41 @@ const getAmountColorByAmount: (value: number) => string = (value) => {
 }
 const getAmountColorByGroup: (group: string) => string = (group) => {
     return (group === '收入') ? "text-amount-green" : (group === '支出') ? "text-amount-red" : "text-amount-blue";
+}
+const darkenColor: (color: string, amount: number) => string = (color, amount) => {
+    // Convert hex to rgba if the input is in hex format
+    if (color[0] === '#') {
+        const hexColor = color.slice(1);
+        const r = parseInt(hexColor.slice(0, 2), 16);
+        const g = parseInt(hexColor.slice(2, 4), 16);
+        const b = parseInt(hexColor.slice(4, 6), 16);
+        color = `rgba(${r}, ${g}, ${b}, 1)`;
+    }
+
+    // Extract the RGBA components
+    const rgbaRegex = /^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)$/;
+    const matches = color.match(rgbaRegex);
+    if (!matches) {
+        console.error('Invalid color format. Please provide a valid hex or rgba color.');
+        return color;
+    }
+
+    let [, r, g, b, a] = matches.map(Number);
+
+    // Clamp the values to [0, 255]
+    r = Math.max(0, Math.min(255, r - amount));
+    g = Math.max(0, Math.min(255, g - amount));
+    b = Math.max(0, Math.min(255, b - amount));
+
+    // Reconstruct the color
+    if (typeof a !== 'undefined') {
+        a = Math.max(0, Math.min(1, a));
+        return `rgba(${r}, ${g}, ${b}, ${a})`;
+    }
+
+    // If no alpha value, return hex format
+    const toHex = (c: number) => c.toString(16).padStart(2, '0');
+    return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }
 
 // ---------------------------------------- Function ----------------------------------------
@@ -260,6 +295,7 @@ export default {
     getAmountBiColorByAmount,
     getAmountColorByAmount,
     getAmountColorByGroup,
+    darkenColor,
     // Function
     getValidEndDayWithinDate,
     getDateByEndDayWithinDate,

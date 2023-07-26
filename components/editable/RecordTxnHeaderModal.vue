@@ -127,7 +127,7 @@ import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
 
 import ModalData from "~/models/modal_data";
-import TxnHeader from "~/models/db/txn_header";
+import TxnHeader from "~/models/db/eo/txn_header";
 import CurrencyItem from "~/models/currency_item";
 import ChoiceItem from "~/models/choice_item";
 
@@ -239,7 +239,7 @@ const getTagOfExRateKey: (value: string) => string = (value: string) => {
   return `${value.slice(0, 3)} to ${value.slice(3)}`;
 };
 </script>
-  
+
 <style lang="scss" scoped>
 .list-view {
   max-height: calc(100dvh - 150px);

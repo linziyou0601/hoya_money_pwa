@@ -70,35 +70,23 @@
 
 <script lang="ts" setup>
 definePageMeta({
-  middleware: ["auth"],
+  middleware: ["direct-path-to", "auth"],
 });
 
 import JsonDataBundle from "~/models/json_data_bundle";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useApiPost, useExRate } = useApi();
 const { useDb } = useStates();
 const db = useDb();
 
-import DB from "~/models/db/db";
 import HeaderIcon from "~/models/header_icon";
-import TxnHeader from "~/models/db/txn_header";
-import Periodic from "~/models/db/periodic";
+import TxnHeader from "~/models/db/eo/txn_header";
+import Periodic from "~/models/db/eo/periodic";
 import GroupItem from "~/models/group_item";
 
 // -------------------- 頁面全域 --------------------
-const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
-
-const doGetAllData = async () => {
-  showLoadingModal!.value = true;
-  await db.value.getAllDataFromDb(
-    useApiPost(DB.API_GET_ALL_DATA, {}),
-    useExRate(),
-    t
-  );
-  showLoadingModal!.value = false;
-};
+const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
 
 // -------------------- Segmented Data List --------------------
 const periodicGroup: Ref<string> = ref("進行中");
@@ -134,7 +122,7 @@ const openViewPanelTxnEditableModal = (txn: TxnHeader) => {
 const headerButtonList: HeaderIcon[] = [
   {
     icon: ["fas", "arrows-rotate"],
-    onClick: doGetAllData,
+    onClick: () => doGetAllData!(),
   },
 ];
 </script>

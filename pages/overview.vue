@@ -34,7 +34,7 @@
         <div class="row flex-nowrap mx-0 mb-3 align-items-center justify-content-center">
           <div class="col-auto px-1">
             <div class="text-gray fs-h6 lh-6 fw-500">
-              {{ t("title.chart.with_last_delta", { delta: chartScaleGroupTextFilter(chartScaleGroup) }) }}
+              {{ t("title.statistic.with_last_delta", { delta: chartScaleGroupTextFilter(chartScaleGroup) }) }}
             </div>
           </div>
           <div class="col-auto px-1">
@@ -138,7 +138,7 @@
 
 <script lang="ts" setup>
 definePageMeta({
-  middleware: ["auth"],
+  middleware: ["direct-path-to", "auth"],
 });
 
 import Utils from "~/models/utils";
@@ -147,37 +147,28 @@ import draggable from "vuedraggable";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useApiPost, useExRate } = useApi();
+const { useApiPost } = useApi();
 const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
 const db = useDb();
 
-import DB from "~/models/db/db";
 import ChartDataInterface from "~/models/chart_data_interface";
 import HeaderIcon from "~/models/header_icon";
-import Account from "~/models/db/account";
+import Account from "~/models/db/eo/account";
 import AccountGroupItem from "~/models/account_group_item";
 import CurrencyItem from "~/models/currency_item";
 import ModalData from "~/models/modal_data";
 import ChoiceItem from "~/models/choice_item";
+import AccountDao from "~/models/db/dao/account_dao";
 
 // -------------------- 頁面全域 --------------------
+const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
 const upsertUserData = inject<() => void>("upsertUserData");
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const onShowConfirmToDoModal = inject<
   (title: string, confirmAction: () => void) => void
 >("onShowConfirmToDoModal");
-
-const doGetAllData = async () => {
-  showLoadingModal!.value = true;
-  await db.value.getAllDataFromDb(
-    useApiPost(DB.API_GET_ALL_DATA, {}),
-    useExRate(),
-    t
-  );
-  showLoadingModal!.value = false;
-};
 
 // -------------------- 帳戶總覽資料 --------------------
 const userCurrency: Ref<string> = ref(db.value.userDao.userData.currency ?? "TWD");
@@ -199,7 +190,7 @@ const doMoveAccountOrder = async (event: any) => {
   );
   // 更新排序
   showLoadingModal!.value = true;
-  await useApiPost(Account.API_UPDATE_ORDER, {
+  await useApiPost(AccountDao.API_UPDATE_ORDER, {
     accounts: db.value.accountDao.getAll().map((account) =>
       account.putUid(firebaseUser.value?.uid).toJson()
     ),
@@ -251,11 +242,12 @@ const openViewPanelAccountModal = (account: Account) => {
   showViewPanelAccountModal.value = true;
 };
 const onTxnChange = async () => {
-  await doGetAllData();
-  const account: Account | undefined = db.value.accountDao.get(currentAccount.id ?? '');
-  if (account) {
-    currentAccount.cloneFrom(account);
-  }
+  doGetAllData!(() => {
+    const account: Account | undefined = db.value.accountDao.get(currentAccount.id ?? '');
+    if (account) {
+      currentAccount.cloneFrom(account);
+    }
+  });
 };
 
 // -------------------- 建立/編輯帳戶 --------------------
@@ -273,28 +265,28 @@ const doSubmitAccount = async () => {
   if (message) return (confirmMessageText!.value = message);
   // 建立/編輯帳戶
   showLoadingModal!.value = true;
-  await useApiPost(Account.API_UPSERT, {
+  await useApiPost(AccountDao.API_UPSERT, {
     account: currentAccount.putUid(firebaseUser.value?.uid).toJson(),
   });
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showViewPanelAccountModal.value = false;
   showEditiableAccountModal.value = false;
-  doGetAllData();
+  doGetAllData!();
 };
 
 // -------------------- 確認刪除帳戶視窗 --------------------
 const doDeleteAccount = async () => {
   // 刪除帳戶
   showLoadingModal!.value = true;
-  await useApiPost(Account.API_DELETE, {
+  await useApiPost(AccountDao.API_DELETE, {
     account: currentAccount.putUid(firebaseUser.value?.uid).toJson(),
   });
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showViewPanelAccountModal.value = false;
   showEditiableAccountModal.value = false;
-  doGetAllData();
+  doGetAllData!();
 };
 const onConfirmDeleteAccount: () => void = () => {
   onShowConfirmToDoModal?.(
@@ -311,22 +303,22 @@ const headerButtonList: HeaderIcon[] = [
   },
   {
     icon: ["fas", "arrows-rotate"],
-    onClick: doGetAllData,
+    onClick: () => doGetAllData!(),
   },
 ];
 
 // -------------------- Segmented Data List --------------------
 const chartScaleGroupItems: ComputedRef<ChoiceItem[]> = computed(() => [
   {
-    text: t('title.chart.day'),
+    text: t('title.statistic.day'),
     value: '日',
   },
   {
-    text: t('title.chart.month'),
+    text: t('title.statistic.month'),
     value: '月'
   },
   {
-    text: t('title.chart.year'),
+    text: t('title.statistic.year'),
     value: '年'
   },
 ]);
@@ -375,11 +367,11 @@ const allAccountBalanceFlowChartData: ComputedRef<ChartDataInterface> = computed
   }
   for (const account of db.value.accountDao.getAll()) {
     if (!account.toBeCounted) continue;
-    const txnDetailBalanceList = account.getTxnDetailBalanceList(locale.value, startDate, endDate);
-    for (const txnDetailBalance of txnDetailBalanceList) {
-      const key = keyFunc(txnDetailBalance.datetime);
-      datas[key].expense = (datas[key].expense ?? 0) + txnDetailBalance.expense * rateFunc(account.currency);
-      datas[key].revenue = (datas[key].revenue ?? 0) + txnDetailBalance.revenue * rateFunc(account.currency);
+    const txnStatisticList = account.getTxnStatisticList(locale.value, startDate, endDate);
+    for (const txnStatistic of txnStatisticList) {
+      const key = keyFunc(txnStatistic.datetime);
+      datas[key].expense = (datas[key].expense ?? 0) + txnStatistic.expense * rateFunc(account.currency);
+      datas[key].revenue = (datas[key].revenue ?? 0) + txnStatistic.revenue * rateFunc(account.currency);
     }
   }
 

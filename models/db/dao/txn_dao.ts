@@ -4,10 +4,13 @@ import AccountDao from '~/models/db/dao/account_dao';
 import CategoryDao from '~/models/db/dao/category_dao';
 import ProjectDao from '~/models/db/dao/project_dao';
 import PeriodicDao from '~/models/db/dao/periodic_dao';
-import TxnHeader from '~/models/db/txn_header';
-import TxnDetail from '~/models/db/txn_detail';
+import TxnHeader from '~/models/db/eo/txn_header';
+import TxnDetail from '~/models/db/eo/txn_detail';
 
 export default class TxnDao {
+    static API_UPSERT = '/txn/upsert';
+    static API_DELETE = '/txn/delete';
+
     _data = reactive<TxnHeader[]>([]);
     _childs = reactive<TxnDetail[]>([]);
     _idMap = reactive<{ [key: string]: TxnHeader }>({});
@@ -67,6 +70,10 @@ export default class TxnDao {
 
     getByDate(dateKey: string): TxnHeader[] {
         return this._dateMap[dateKey];
+    }
+
+    getInDateRange: (start?: Date | null, end?: Date | null) => TxnHeader[] = (start, end) => {
+        return this._data.filter((item) => (!start || item.datetime >= start) && (!end || item.datetime <= end));
     }
 
     getDateMap(): { [key: string]: TxnHeader[] } {

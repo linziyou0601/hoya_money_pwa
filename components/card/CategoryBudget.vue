@@ -34,7 +34,7 @@
 
 <script lang="ts" setup>
 import Utils from "~/models/utils";
-import Category from "~/models/db/category";
+import Category from "~/models/db/eo/category";
 
 const props = withDefaults(
   defineProps<{

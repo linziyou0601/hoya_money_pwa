@@ -1,13 +1,9 @@
 import { ComposerTranslation } from "vue-i18n";
 import { RRule, Frequency } from "rrule";
 import Utils from "~/models/utils";
-import TxnHeader from "~/models/db/txn_header";
+import TxnHeader from "~/models/db/eo/txn_header";
 
 export default class Periodic {
-
-  static API_UPSERT = '/periodic/upsert';
-  static API_DELETE = '/periodic/delete';
-
   id: string | null;
   rrule: string;
   startDate: Date;

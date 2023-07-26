@@ -1,22 +1,19 @@
 import { ComposerTranslation } from 'vue-i18n';
-import AccountDao from '~/models/db/dao/account_dao';
-import CategoryDao from '~/models/db/dao/category_dao';
-import ProjectDao from '~/models/db/dao/project_dao';
+import DB from '~/models/db/db';
 import TxnDao from '~/models/db/dao/txn_dao';
-import TxnHeader from '~/models/db/txn_header';
-import Periodic from '~/models/db/periodic';
+import TxnHeader from '~/models/db/eo/txn_header';
+import Periodic from '~/models/db/eo/periodic';
 
 export default class PeriodicDao {
-    accountDao: AccountDao;
-    categoryDao: CategoryDao;
-    projectDao: ProjectDao;
+    static API_UPSERT = '/periodic/upsert';
+    static API_DELETE = '/periodic/delete';
+
+    db: DB;
     _data = reactive<Periodic[]>([]);
     _idMap = reactive<{ [key: string]: Periodic }>({});
 
-    constructor(accountDao: AccountDao, categoryDao: CategoryDao, projectDao: ProjectDao) {
-        this.accountDao = accountDao;
-        this.categoryDao = categoryDao;
-        this.projectDao = projectDao;
+    constructor(db: DB) {
+        this.db = db;
     }
 
     putFromDb: (periodicJson: any) => void = (periodicJson) => {
@@ -70,11 +67,11 @@ export default class PeriodicDao {
         const savedTxnHeader = TxnHeader.fromJson(periodic.savedTxnHeader);
         // 將Account、Category、SubCategory、Project放入TxnDetails
         savedTxnHeader.txnDetails.forEach((detail) => {
-            if (detail.in_account_id) detail.setInAccount(this.accountDao.get(detail.in_account_id)!);
-            if (detail.out_account_id) detail.setOutAccount(this.accountDao.get(detail.out_account_id)!);
-            if (detail.category_id) detail.setCategory(this.categoryDao.get(detail.category_id)!);
-            if (detail.sub_category_id) detail.setSubCategory(this.categoryDao.getChild(detail.sub_category_id)!);
-            if (detail.project_id) detail.setProject(this.projectDao.get(detail.project_id)!);
+            if (detail.in_account_id) detail.setInAccount(this.db.accountDao.get(detail.in_account_id)!);
+            if (detail.out_account_id) detail.setOutAccount(this.db.accountDao.get(detail.out_account_id)!);
+            if (detail.category_id) detail.setCategory(this.db.categoryDao.get(detail.category_id)!);
+            if (detail.sub_category_id) detail.setSubCategory(this.db.categoryDao.getChild(detail.sub_category_id)!);
+            if (detail.project_id) detail.setProject(this.db.projectDao.get(detail.project_id)!);
         });
         // 將Periodic放入TxnHeaders
         savedTxnHeader.setPeriodic(periodic);

@@ -194,8 +194,8 @@ import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 
 import ActionItem from "~/models/action_item";
-import TxnHeader from "~/models/db/txn_header";
-import TxnDetail from "~/models/db/txn_detail";
+import TxnHeader from "~/models/db/eo/txn_header";
+import TxnDetail from "~/models/db/eo/txn_detail";
 
 const props = withDefaults(
   defineProps<{

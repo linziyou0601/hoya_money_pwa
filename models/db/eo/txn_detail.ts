@@ -3,14 +3,13 @@ import { ComposerTranslation } from "vue-i18n";
 
 import Utils from "~/models/utils";
 import TxnInfoInterface from "~/models/db/txn_info_interface";
-import TxnHeader from "~/models/db/txn_header";
-import Category from "~/models/db/category";
-import SubCategory from "~/models/db/sub_category";
-import Project from "~/models/db/project";
-import Account from "~/models/db/account";
+import TxnHeader from "~/models/db/eo/txn_header";
+import Category from "~/models/db/eo/category";
+import SubCategory from "~/models/db/eo/sub_category";
+import Project from "~/models/db/eo/project";
+import Account from "~/models/db/eo/account";
 
 export default class TxnDetail implements TxnInfoInterface {
-
   id: string | null;
   amount: number;
   currency: string;
@@ -82,6 +81,13 @@ export default class TxnDetail implements TxnInfoInterface {
   }
 
   // -------------------- TxnInfoInterface --------------------
+  /**
+   * @implements {TxnInfoInterface}
+   */
+  getTxnHeader: () => TxnHeader = () => {
+    return this.txnHeader!;
+  }
+
   /**
    * @implements {TxnInfoInterface}
    */

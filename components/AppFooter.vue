@@ -1,16 +1,16 @@
 <template>
   <footer class="d-flex justify-content-center pb-4 px-4">
-    <div id="bottom-nav" class="row flex-nowrap">
-      <div class="col-auto px-0" v-for="(page, key) in pages" :key="key">
+    <div class="floating-nav frosted-glass">
+      <template v-for="(page, key) in pages" :key="key">
         <NuxtLink
           v-if="page.type === 'normal'"
           :to="page.path"
-          class="bottom-nav-icon-wrapper d-flex justify-content-center"
+          class="bottom-nav-icon-wrapper"
           :class="classByRouteName(page.routeName)"
           aria-current="page"
         >
           <div
-            class="bottom-nav-icon d-flex align-items-center justify-content-center"
+            class="bottom-nav-icon"
           >
             <client-only>
               <font-awesome-icon :icon="page.icon" />
@@ -27,7 +27,7 @@
             <font-awesome-icon :icon="iconOfRecordRoute(page.routeName)" />
           </client-only>
         </div>
-      </div>
+      </template>
     </div>
   </footer>
 </template>
@@ -65,48 +65,51 @@ const props = withDefaults(
 <style lang="scss" scoped>
 @each $mode, $colors in $color-theme {
   .#{$mode}-mode {
-    // ------------------ Bottom Nav ------------------
-    #bottom-nav {
-      height: 3rem;
-      justify-content: center;
-      border-radius: 1.5rem;
-      background-color: map-get($colors, nav-bg) !important;
-      color: map-get($colors, nav-fg) !important;
-      box-shadow: 0px 0px 15px map-get($colors, nav-shadow) !important;
+    // ------------------ Floating Nav ------------------
+    .bottom-nav-main-icon {
+      height: 3.5rem;
+      width: 3.5rem;
+      font-size: 1.5rem;
+      margin-left: 0.5rem;
+      margin-right: 0.5rem;
+      margin-top: calc(-0.5rem - 1px);
+      border-radius: 50%;
+      background-color: map-get($colors, nav-fg-selected) !important;
+      color: map-get($colors, action-fg) !important;
+    }
 
-      .bottom-nav-main-icon {
-        height: 3.5rem;
-        width: 3.5rem;
-        font-size: 1.5rem;
-        margin-top: calc(-0.5rem / 2);
-        margin-left: 0.5rem;
-        margin-right: 0.5rem;
+    .bottom-nav-selected {
+      color: map-get($colors, nav-fg-selected) !important;
+      background-color: map-get($colors, nav-bg-selected) !important;
+    }
+
+    .bottom-nav-icon-wrapper {
+      padding: 0 0.2rem;
+      font-size: 1.25rem;
+      color: map-get($colors, nav-fg);
+
+      &:first-child {
+        padding-left: 0;
+      }
+
+      &:last-child {
+        padding-right: 0;
+      }
+
+      .bottom-nav-icon {
+        height: calc(3rem - 0.6rem);
+        width: calc(3rem - 0.6rem);
+        display: flex;
+        justify-content: center;
+        align-items: center;
         border-radius: 50%;
-        background-color: map-get($colors, nav-fg-selected) !important;
-        color: map-get($colors, action-fg) !important;
       }
 
-      .bottom-nav-selected {
-        background-color: map-get($colors, nav-bg-selected) !important;
+      &.active {
         color: map-get($colors, nav-fg-selected) !important;
-      }
 
-      .bottom-nav-icon-wrapper {
-        height: 3rem;
-        width: 3rem;
-        font-size: 1.25rem;
-        padding: 0.3rem;
-        color: map-get($colors, nav-fg);
-
-        &.active {
-          color: map-get($colors, nav-fg-selected) !important;
-
-          & > .bottom-nav-icon {
-            height: 100%;
-            width: 100%;
-            border-radius: 50%;
-            background-color: map-get($colors, nav-bg-selected) !important;
-          }
+        .bottom-nav-icon {
+          background-color: map-get($colors, nav-bg-selected) !important;
         }
       }
     }

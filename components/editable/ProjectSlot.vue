@@ -276,7 +276,7 @@ const db = useDb();
 
 import ModalData from "~/models/modal_data";
 import ProjectInfoInterface from "~/models/db/project_info_interface";
-import Project from "~/models/db/project";
+import Project from "~/models/db/eo/project";
 import ChoiceItem from "~/models/choice_item";
 import CurrencyItem from "~/models/currency_item";
 import DatePickerData from "~/models/date_picker_data";

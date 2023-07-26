@@ -73,7 +73,7 @@
 
 <script lang="ts" setup>
 definePageMeta({
-  middleware: ["auth"],
+  middleware: ["direct-path-to", "auth"],
 });
 
 import Utils from "~/models/utils";
@@ -82,20 +82,21 @@ import draggable from "vuedraggable";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useApiPost, useExRate } = useApi();
+const { useApiPost } = useApi();
 const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
 const db = useDb();
 
-import DB from "~/models/db/db";
 import HeaderIcon from "~/models/header_icon";
-import Category from "~/models/db/category";
+import Category from "~/models/db/eo/category";
 import ModalData from "~/models/modal_data";
 import ChoiceItem from "~/models/choice_item";
 import GroupItem from "~/models/group_item";
 import DefaultCategoryItem from "~/models/default_category_item";
+import CategoryDao from "~/models/db/dao/category_dao";
 
 // -------------------- 頁面全域 --------------------
+const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const onShowConfirmToDoModal = inject<
@@ -104,16 +105,6 @@ const onShowConfirmToDoModal = inject<
 const onShowQuestionToDoModal = inject<
   (title: string, noAction: () => void, yesAction: () => void) => void
 >("onShowQuestionToDoModal");
-
-const doGetAllData = async () => {
-  showLoadingModal!.value = true;
-  await db.value.getAllDataFromDb(
-    useApiPost(DB.API_GET_ALL_DATA, {}),
-    useExRate(),
-    t
-  );
-  showLoadingModal!.value = false;
-};
 
 // -------------------- 拖動排序 --------------------
 const doMoveCategoryOrder = async (event: any) => {
@@ -125,7 +116,7 @@ const doMoveCategoryOrder = async (event: any) => {
   );
   // 更新排序
   showLoadingModal!.value = true;
-  await useApiPost(Category.API_UPDATE_ORDER, {
+  await useApiPost(CategoryDao.API_UPDATE_ORDER, {
     categories: db.value.categoryDao.getAll().map((category) =>
       category.putUid(firebaseUser.value?.uid).toJson()
     ),
@@ -165,7 +156,7 @@ const doSubmitCategory = async () => {
   });
   // 建立/編輯類別
   showLoadingModal!.value = true;
-  await useApiPost(Category.API_UPSERT, {
+  await useApiPost(CategoryDao.API_UPSERT, {
     category: currentCategory
       .putGroup(categoryGroup.value)
       .putUid(firebaseUser.value?.uid)
@@ -180,20 +171,20 @@ const doSubmitCategory = async () => {
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showEditiableCategoryModal.value = false;
-  doGetAllData();
+  doGetAllData!();
 };
 
 // -------------------- 確認刪除帳戶視窗 --------------------
 const doDeleteCategory = async () => {
   // 刪除類別
   showLoadingModal!.value = true;
-  await useApiPost(Category.API_DELETE, {
+  await useApiPost(CategoryDao.API_DELETE, {
     category: currentCategory.putUid(firebaseUser.value?.uid).toJson(),
   });
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showEditiableCategoryModal.value = false;
-  doGetAllData();
+  doGetAllData!();
 };
 const onConfirmDeleteCategory: () => void = () => {
   onShowConfirmToDoModal?.(
@@ -206,14 +197,14 @@ const onConfirmDeleteCategory: () => void = () => {
 const doMergeCategory: (from: string, to: string) => void = async (from, to) => {
   // 合併類別
   showLoadingModal!.value = true;
-  await useApiPost(Category.API_MERGE, {
+  await useApiPost(CategoryDao.API_MERGE, {
     fromId: from,
     toId: to,
   });
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showChooseModal.value = false;
-  doGetAllData();
+  doGetAllData!();
 };
 const onConfirmMergeCategory: (from: string, to: string) => void = (from, to) => {
   onShowConfirmToDoModal?.(
@@ -259,12 +250,12 @@ const doConfirmImportCategory = async () => {
       Category.fromDefulatCategoryItem(item).putUid(firebaseUser.value?.uid)
   );
   showLoadingModal!.value = true;
-  await useApiPost(Category.API_IMPORT_DEFAULT, {
+  await useApiPost(CategoryDao.API_IMPORT_DEFAULT, {
     categories: defaultCategories.map((item) => item.toJsonWithChildren()),
   });
   // 重新取得所有資料
   showLoadingModal!.value = false;
-  doGetAllData();
+  doGetAllData!();
 };
 const onConfirmImportCategory: () => void = () => {
   onShowQuestionToDoModal?.(
@@ -291,7 +282,7 @@ const headerButtonList: HeaderIcon[] = [
   },
   {
     icon: ["fas", "arrows-rotate"],
-    onClick: doGetAllData,
+    onClick: () => doGetAllData!(),
   },
 ];
 

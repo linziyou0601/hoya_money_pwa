@@ -21,8 +21,8 @@ const { t } = useI18n();
 const { useDb } = useStates();
 const db = useDb();
 
-import TxnHeader from "~/models/db/txn_header";
-import Periodic from "~/models/db/periodic";
+import TxnHeader from "~/models/db/eo/txn_header";
+import Periodic from "~/models/db/eo/periodic";
 
 const props = withDefaults(
   defineProps<{

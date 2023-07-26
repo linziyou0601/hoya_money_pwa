@@ -36,19 +36,19 @@
         <div class="row p-0 mx-0 mt-1 justify-content-center">
             <IndicatorText
             v-if="carouselChartIndex === 0"
-            :text="`${t('title.chart.balance')} ${totalBalance}`"
+            :text="`${t('title.statistic.balance')} ${totalBalance}`"
             :text-style="`text-content fs-h7`"
             :indicator-style="`bg-amount-blue`"
             />
             <IndicatorText
             v-if="carouselChartIndex === 1"
-            :text="`${t('title.chart.revenue')} ${totalRevenue}`"
+            :text="`${t('title.statistic.revenue')} ${totalRevenue}`"
             :text-style="`text-content fs-h7`"
             :indicator-style="`bg-amount-green`"
             />
             <IndicatorText
             v-if="carouselChartIndex === 1"
-            :text="`${t('title.chart.expense')} ${totalExpense}`"
+            :text="`${t('title.statistic.expense')} ${totalExpense}`"
             :text-style="`text-content fs-h7`"
             :indicator-style="`bg-amount-red`"
             />

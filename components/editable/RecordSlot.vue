@@ -256,12 +256,12 @@ const { useDb } = useStates();
 const db = useDb();
 
 import ModalData from "~/models/modal_data";
-import TxnHeader from "~/models/db/txn_header";
-import TxnDetail from "~/models/db/txn_detail";
-import Category from "~/models/db/category";
-import Account from "~/models/db/account";
-import Project from "~/models/db/project";
-import Periodic from "~/models/db/periodic";
+import TxnHeader from "~/models/db/eo/txn_header";
+import TxnDetail from "~/models/db/eo/txn_detail";
+import Category from "~/models/db/eo/category";
+import Account from "~/models/db/eo/account";
+import Project from "~/models/db/eo/project";
+import Periodic from "~/models/db/eo/periodic";
 import ChoiceItem from "~/models/choice_item";
 import CurrencyItem from "~/models/currency_item";
 import DatePickerData from "~/models/date_picker_data";

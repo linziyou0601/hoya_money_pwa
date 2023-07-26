@@ -1,16 +1,20 @@
 import JsonDataBundle from '~/models/json_data_bundle';
-import CachedDao from '~/models/db/dao/cached_dao';
+import DB from '~/models/db/db';
 import CategoryDao from '~/models/db/dao/category_dao';
 import TxnDao from '~/models/db/dao/txn_dao';
-import Project from '~/models/db/project';
+import Project from '~/models/db/eo/project';
 
 export default class ProjectDao {
-    cachedDao: CachedDao;
+    static API_UPSERT = '/project/upsert';
+    static API_DELETE = '/project/delete';
+    static API_UPDATE_ORDER = '/project/update_order';
+
+    db: DB;
     _data = reactive<Project[]>([]);
     _idMap = reactive<{ [key: string]: Project }>({});
 
-    constructor(cachedDao: CachedDao) {
-        this.cachedDao = cachedDao;
+    constructor(db: DB) {
+        this.db = db;
     }
 
     putFromDb: (projectJson: any) => void = (projectJson) => {
@@ -37,7 +41,7 @@ export default class ProjectDao {
         const expenseCategories = categoryDao.getGrouped()['支出'];
         this._data.forEach((item) => {
             item.initCategoryBudgets(expenseCategories)
-            item.setCacheRateMap(this.cachedDao.cacheRateMap);
+            item.setCacheRateMap(this.db.cachedDao.cacheRateMap);
         });
     }
 

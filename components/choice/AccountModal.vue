@@ -42,7 +42,7 @@ const { useDb } = useStates();
 const db = useDb();
 
 import ModalData from "~/models/modal_data";
-import Account from "~/models/db/account";
+import Account from "~/models/db/eo/account";
 import ChoiceItem from "~/models/choice_item";
 import AccountGroupItem from "~/models/account_group_item";
 

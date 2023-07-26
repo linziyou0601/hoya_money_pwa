@@ -7,5 +7,6 @@ export default function () {
         useFirebaseUser: () => useState<User | null>("firebaseUser", () => null),
         useKeyboardData: () => useState<KeyboardData>("keyboardData", () => new KeyboardData()),
         useDb: () => useState<DB>("db", () => new DB()),
+        usePathTo: () => useState<string>("pathTo", () => "/"),
     }
 }

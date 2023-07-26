@@ -67,8 +67,8 @@ const { useDb } = useStates();
 const db = useDb();
 
 import ModalData from "~/models/modal_data";
-import Category from "~/models/db/category";
-import SubCategory from "~/models/db/sub_category";
+import Category from "~/models/db/eo/category";
+import SubCategory from "~/models/db/eo/sub_category";
 
 // -------------------- 頁面全域 --------------------
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");

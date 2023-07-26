@@ -130,7 +130,7 @@ const { useDb } = useStates();
 const db = useDb();
 
 import ReportGroupInterface from "~/models/db/report_group_interface";
-import ReportCriterion from "~/models/db/report_criterion";
+import ReportCriterion from "~/models/db/eo/report_criterion";
 import ModalData from "~/models/modal_data";
 
 // -------------------- 頁面全域 --------------------

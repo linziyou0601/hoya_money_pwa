@@ -3,7 +3,6 @@ import { ComposerTranslation } from 'vue-i18n';
 import DefaultSubCategoryItem from '~/models/default_sub_category_item';
 
 export default class SubCategory {
-
   id: string | null;
   name: string;
   order: number;

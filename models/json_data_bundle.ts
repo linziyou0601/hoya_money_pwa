@@ -6,6 +6,7 @@ import DefaultCategoryItem from "~/models/default_category_item";
 
 import sideMenus from "~/assets/side_menus.json";
 import bottomMenus from "~/assets/bottom_menus.json";
+import headerMenus from "~/assets/header_menus.json";
 import localeList from "~/assets/locales.json";
 import themeList from "~/assets/themes.json";
 import accountIcons from "~/assets/account_icons.json";
@@ -17,6 +18,9 @@ import categoryGroupMap from "~/assets/category_groups.json";
 import defaultCategoryList from "~/assets/default_categories.json";
 import projectGroupMap from "~/assets/project_groups.json";
 import periodicGroupMap from "~/assets/periodic_groups.json";
+
+import privacyPolicy from "~/assets/privacy_policy.json";
+import termsOfService from "~/assets/terms_of_service.json";
 
 const accountIconItems: ChoiceItem[] = accountIcons.map((icon) => {
     return { text: icon, value: icon };
@@ -74,6 +78,7 @@ const periodicGroupItemMap: { [k: string]: GroupItem } = Object.fromEntries(Obje
 export default {
     sideMenus,
     bottomMenus,
+    headerMenus,
     localeList,
     themeList,
     accountIconItems,
@@ -92,4 +97,6 @@ export default {
     defaultCategoryItemList,
     projectGroupItemMap,
     periodicGroupItemMap,
+    privacyPolicy,
+    termsOfService,
 }

@@ -12,7 +12,10 @@
           <div class="row justify-content-center align-items-center mb-3">
             <!-- left toolbar -->
             <div class="col p-0 m-0 text-start">
-              <div class="d-inline fs-h4 ms-3 me-2 cursor-pointer" @click="onClose">
+              <div
+                class="d-inline fs-h4 ms-3 me-2 cursor-pointer"
+                @click="onClose"
+              >
                 <client-only>
                   <font-awesome-icon :icon="['fas', 'arrow-left']" />
                 </client-only>
@@ -28,7 +31,11 @@
 
             <!-- right toolbar -->
             <div class="col p-0 m-0 text-end">
-              <div v-if="onEdit" class="d-inline fs-h4 ms-2 me-3 cursor-pointer" @click="onEdit">
+              <div
+                v-if="onEdit"
+                class="d-inline fs-h4 ms-2 me-3 cursor-pointer"
+                @click="onEdit"
+              >
                 <client-only>
                   <font-awesome-icon :icon="['fas', 'pen-to-square']" />
                 </client-only>
@@ -38,7 +45,10 @@
 
           <!-- 日期時間選擇 -->
           <div class="row justify-content-center align-items-center mx-0 mb-1">
-            <div class="col-auto text-start cursor-pointer" @click="previousPeriod">
+            <div
+              class="col-auto text-start cursor-pointer"
+              @click="previousPeriod"
+            >
               <client-only>
                 <font-awesome-icon :icon="['fas', 'chevron-left']" />
               </client-only>
@@ -78,56 +88,12 @@
           <!-- Modal body -->
           <div class="row p-0 m-0 list-view">
             <!-- TxnDetails -->
-            <div v-if="txnDetailBalanceList.length > 0" class="col-12 p-0 m-0">
-              <DynamicScroller
-                :items="txnDetailBalanceList"
-                :min-item-size="54"
-                page-mode
-                class="scroller"
-              >
-                <template v-slot="{ item, index, active }">
-                  <DynamicScrollerItem
-                    :item="item"
-                    :active="active"
-                    :size-dependencies="[item.txnDetail.id]"
-                    :data-index="index"
-                  >
-                    
-                    <!-- 日期與金額 -->
-                    <div class="row mx-3 mb-1">
-                      <div class="col-8 p-0">
-                        <SlidableFontRow
-                          :text-style="`text-content fs-h6 fw-500`"
-                          :content="item.dateText"
-                        />
-                      </div>
-                      <div class="col-4 p-0">
-                        <SlidableFontRow
-                          :text-style="`text-end text-content fs-h6 fw-500`"
-                          :content="`${
-                            item.currencySymbol
-                          } ${Utils.thousandTextFilter(item.balance)}`"
-                        />
-                      </div>
-                    </div>
-                    <!-- 記帳紀錄 -->
-                    <div class="row mx-0">
-                      <div class="col-12 p-0 m-0">
-                        <CardTxn
-                          :txn-info-interface="item.txnDetail"
-                          class="mb-2 cursor-pointer frosted-glass alpha-50"
-                          @click="
-                            () =>
-                              openViewPanelTxnEditableModal(
-                                item.txnDetail.txnHeader
-                              )
-                          "
-                        />
-                      </div>
-                    </div>
-                  </DynamicScrollerItem>
-                </template>
-              </DynamicScroller>
+            <div v-if="txnStatisticList.length > 0" class="col-12 p-0 m-0">
+              <TxnStatisticList
+                :txn-statistic-list="txnStatisticList"
+                :show-balance="true"
+                :on-txn-info-click="(txnInfo) => openViewPanelTxnEditableModal(txnInfo.getTxnHeader())"
+              />
             </div>
           </div>
         </div>
@@ -156,16 +122,16 @@
 <script lang="ts" setup>
 import Utils from "~/models/utils";
 
-import { DynamicScroller, DynamicScrollerItem } from 'vue-virtual-scroller'
-import 'vue-virtual-scroller/dist/vue-virtual-scroller.css'
+import { DynamicScroller, DynamicScrollerItem } from "vue-virtual-scroller";
+import "vue-virtual-scroller/dist/vue-virtual-scroller.css";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
 
 import ChartDataInterface from "~/models/chart_data_interface";
 import RangedTxnInfoInterface from "~/models/db/ranged_txn_info_interface";
-import TxnDetailBalance from "~/models/db/txn_detail_balance";
-import TxnHeader from "~/models/db/txn_header";
+import TxnStatistic from "~/models/db/txn_statistic";
+import TxnHeader from "~/models/db/eo/txn_header";
 import DatePickerData from "~/models/date_picker_data";
 
 const props = withDefaults(
@@ -227,8 +193,8 @@ const openEndDatePickerModal = () => {
 
 // -------------------- 餘額圖表 --------------------
 // 顯示記帳紀錄
-const txnDetailBalanceList: ComputedRef<TxnDetailBalance[]> = computed(() => {
-  return props.rangedTxnInfoInterface.getTxnDetailBalanceList(
+const txnStatisticList: ComputedRef<TxnStatistic[]> = computed(() => {
+  return props.rangedTxnInfoInterface.getTxnStatisticList(
     locale.value,
     startDate.value,
     endDate.value
@@ -236,15 +202,13 @@ const txnDetailBalanceList: ComputedRef<TxnDetailBalance[]> = computed(() => {
 });
 
 // 顯示記帳紀錄餘額圖表
-const balanceFlowChartData: ComputedRef<ChartDataInterface> = computed(
-  () => {
-    return props.rangedTxnInfoInterface.getTxnDetailBalanceChartData(
-      locale.value,
-      startDate.value,
-      endDate.value
-    );
-  }
-);
+const balanceFlowChartData: ComputedRef<ChartDataInterface> = computed(() => {
+  return props.rangedTxnInfoInterface.getTxnStatisticChartData(
+    locale.value,
+    startDate.value,
+    endDate.value
+  );
+});
 
 // -------------------- 顯示記帳紀錄資訊視窗 --------------------
 const currentTxn = reactive<TxnHeader>(new TxnHeader());

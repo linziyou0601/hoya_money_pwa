@@ -3,9 +3,9 @@ import Utils from "~/models/utils";
 import ChartDataInterface from "~/models/chart_data_interface";
 import RangedTxnInfoInterface from "~/models/db/ranged_txn_info_interface";
 import ProjectInfoInterface from "~/models/db/project_info_interface";
-import TxnDetailBalance from "~/models/db/txn_detail_balance";
-import Category from "~/models/db/category";
-import TxnDetail from "~/models/db/txn_detail";
+import TxnStatistic from "~/models/db/txn_statistic";
+import Category from "~/models/db/eo/category";
+import TxnDetail from "~/models/db/eo/txn_detail";
 
 interface ProjectPeriodic {
   type: '一次' | '每月' | '每年',
@@ -23,11 +23,6 @@ interface ProjectCashFlow {
 }
 
 export default class Project implements RangedTxnInfoInterface {
-
-  static API_UPSERT = '/project/upsert';
-  static API_DELETE = '/project/delete';
-  static API_UPDATE_ORDER = '/project/update_order';
-
   id: string | null;
   name: string;
   currency: string;
@@ -105,15 +100,8 @@ export default class Project implements RangedTxnInfoInterface {
     }
   }
 
-  _getAmountByExRate(tempRateMap: { [key: string]: number }, amount: number, txnAccRate: number, accCurrency: string): number {
-    const rateAccProjKey = `${accCurrency}${this.currency}`;
-    tempRateMap[rateAccProjKey] ??= Utils.getRate(this.cacheRateMap, accCurrency, this.currency);
-    // 先exRate[txnD->account]再exRate[account->project]
-    return amount * txnAccRate * tempRateMap[rateAccProjKey];
-  }
-
   getCashFlow: () => ProjectCashFlow = () => {
-    const tempRateMap: { [key: string]: number } = {};
+    const rateFunc = (fromCurrency: string) => Utils.getRate(this.cacheRateMap, fromCurrency, this.currency);
     const result: ProjectCashFlow = {};
 
     for (const txnDetail of this.txnDetails) {
@@ -140,12 +128,14 @@ export default class Project implements RangedTxnInfoInterface {
       }
       // 若有in的資料，加到該筆專案的類別下（單純餘額加總，不管轉出轉入）
       if (txnDetail.inAccount !== null) {
-        const amount = this._getAmountByExRate(tempRateMap, txnDetail.amount, txnDetail.exRateIn, txnDetail.inAccount.currency);
+        // 先exRate[txnD->account]再exRate[account->project]
+        const amount = txnDetail.amount * txnDetail.exRateIn * rateFunc(txnDetail.inAccount.currency);
         result[periodKey][dateKey][categoryKey] = (result[periodKey][dateKey][categoryKey] ?? 0) + amount;
       }
       // 若有out的資料，減到該筆專案的類別下（單純餘額加總，不管轉出轉入）
       if (txnDetail.outAccount !== null) {
-        const amount = this._getAmountByExRate(tempRateMap, txnDetail.amount, txnDetail.exRateOut, txnDetail.outAccount.currency);
+        // 先exRate[txnD->account]再exRate[account->project]
+        const amount = txnDetail.amount * txnDetail.exRateOut * rateFunc(txnDetail.outAccount.currency);
         result[periodKey][dateKey][categoryKey] = (result[periodKey][dateKey][categoryKey] ?? 0) - amount;
       }
     }
@@ -282,16 +272,16 @@ export default class Project implements RangedTxnInfoInterface {
   /**
    * @implements {RangedTxnInfoInterface}
    */
-  getTxnDetailBalanceList: (locale: string, start?: Date, end?: Date) => TxnDetailBalance[] = (locale, start, end) => {
+  getTxnStatisticList: (locale: string, start?: Date, end?: Date) => TxnStatistic[] = (locale, start, end) => {
     // 依照日期倒序排序
     const txnDetails = [...this.txnDetails].sort((a, b) =>
       Utils.isBefore(a.txnHeader?.datetime, b.txnHeader?.datetime) ? 1 : -1
     );
     // cashFlow
-    const tempRateMap: { [key: string]: number } = {};
+    const rateFunc = (fromCurrency: string) => Utils.getRate(this.cacheRateMap, fromCurrency, this.currency);
     const cashFlow = this.getCashFlow();
     // 若有傳入日期，則依照日期篩選
-    let result: TxnDetailBalance[] = [];
+    let result: TxnStatistic[] = [];
     let balance = 0;
     let lastDateKey = null;
     for (const txnDetail of txnDetails) {
@@ -316,10 +306,10 @@ export default class Project implements RangedTxnInfoInterface {
       if (txnDetail?.toBeCounted) {
         // 計算紀錄匯率金額
         const inAmount = txnDetail.inAccount !== null
-            ? this._getAmountByExRate(tempRateMap, txnDetail.amount, txnDetail.exRateIn, txnDetail.inAccount.currency)
+            ? txnDetail.amount * txnDetail.exRateIn * rateFunc(txnDetail.inAccount.currency)
             : 0;
         const outAmount = txnDetail.outAccount !== null
-            ? this._getAmountByExRate(tempRateMap, txnDetail.amount, txnDetail.exRateOut, txnDetail.outAccount.currency)
+            ? txnDetail.amount * txnDetail.exRateOut * rateFunc(txnDetail.outAccount.currency)
             : 0;
         // 計算各類型金額
         if (txnDetail.inAccount !== null && txnDetail.outAccount !== null) {
@@ -333,9 +323,9 @@ export default class Project implements RangedTxnInfoInterface {
       }
 
       // 加入結果
-      const txnDetailBalance: TxnDetailBalance = {
+      const txnStatistic: TxnStatistic = {
         id: txnDetail.id!,
-        txnDetail: txnDetail,
+        txnInfo: txnDetail,
         datetime: txnDetail.txnHeader?.datetime!,
         balance: balance,
         revenue: revenue,
@@ -345,7 +335,7 @@ export default class Project implements RangedTxnInfoInterface {
         currencySymbol: Utils.currencySymbolTextFilter(this.currency),
         dateText: Utils.yyyyMMddEEEEHHmmTextFilter(locale, txnDetail.txnHeader?.datetime)
       };
-      result.push(txnDetailBalance);
+      result.push(txnStatistic);
 
       // 計算給下一筆資料用的餘額
       if (txnDetail?.toBeCounted) {
@@ -358,14 +348,14 @@ export default class Project implements RangedTxnInfoInterface {
   /**
    * @implements {RangedTxnInfoInterface}
    */
-  getTxnDetailBalanceChartData: (locale: string, start?: Date, end?: Date) => ChartDataInterface = (locale, start, end) => {
+  getTxnStatisticChartData: (locale: string, start?: Date, end?: Date) => ChartDataInterface = (locale, start, end) => {
     const keys: string[] = [];
     const keyDateMap: { [key: string]: Date } = {};
-    const txnDetailBalanceList = this.getTxnDetailBalanceList(locale, start, end);
+    const txnStatisticList = this.getTxnStatisticList(locale, start, end);
 
     // 計算日期範圍
-    const chartEndDate = end ?? txnDetailBalanceList[0]?.datetime ?? new Date();
-    const chartStartDate = start ?? txnDetailBalanceList[txnDetailBalanceList.length - 1]?.datetime ?? chartEndDate;
+    const chartEndDate = end ?? txnStatisticList[0]?.datetime ?? new Date();
+    const chartStartDate = start ?? txnStatisticList[txnStatisticList.length - 1]?.datetime ?? chartEndDate;
 
     // 初始化資料
     const keyFilterFunc = (this.periodic.type === '每年') ? Utils.yyyyMMTextFilter : Utils.yyyyMMddTextFilter;
@@ -383,11 +373,11 @@ export default class Project implements RangedTxnInfoInterface {
     }
 
     // 計算資料
-    for (const txnDetailBalance of txnDetailBalanceList) {
-      const key = keyFilterFunc(txnDetailBalance.datetime);
-      if (!datas[key].balance) datas[key].balance = txnDetailBalance.balance;
-      datas[key].expense = (datas[key].expense ?? 0) + txnDetailBalance.expense;
-      datas[key].revenue = (datas[key].revenue ?? 0) + txnDetailBalance.revenue;
+    for (const txnStatistic of txnStatisticList) {
+      const key = keyFilterFunc(txnStatistic.datetime);
+      if (!datas[key].balance) datas[key].balance = txnStatistic.balance;
+      datas[key].expense = (datas[key].expense ?? 0) + txnStatistic.expense;
+      datas[key].revenue = (datas[key].revenue ?? 0) + txnStatistic.revenue;
     }
 
     // 填充資料

@@ -1,0 +1,392 @@
+{
+    "zh_TW": [
+        {
+            "type": "paragraph",
+            "content": "感謝您使用Hoya記帳！為了讓您能夠安心的使用本軟體及各項服務（以下簡稱為「服務」），特此向您說明本服務的隱私權政策，以讓您知道我們是如何收集、使用及處理您的個人資料，請您詳閱下列內容以保障您的權益："
+        },
+        {
+            "type": "headline",
+            "content": "一、適用範圍",
+            "children": [
+                {
+                    "type": "paragraph",
+                    "content": "隱私權政策內容，包括本服務如何處理在您使用服務時收集到的個人識別資料。隱私權政策及個人資料保護聲明適用於中華民國（台灣）地區及本服務提供之範圍內；本服務以外的相關連結網站及非本服務所委託或參與管理的人員，不適用之。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "二、個人資料蒐集目的",
+            "children": [
+                {
+                    "type": "paragraph",
+                    "content": "下列代號係參照法務部公告之「個人資料保護法之特定目的及個人資料之類別」，代號及項目名稱嗣後如經法務部公告變更，亦隨同變更之：「040行銷」、「081個人資料之合法交易業務」、「090消費者、客戶管理與服務」、「135資（通）訊服務」、「136資（通）訊與資料庫管理」、「148網路購物及其他電子商務服務」、「157調查、統計與研究分析」。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "三、個人資料蒐集類別",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "C001辨識個人者。如：姓名、網路平臺申請之帳號、相片、電子郵遞地址、提供網路身分認證或申辦查詢服務之紀錄及其他任何可辨識資料本人者等。"
+                },
+                {
+                    "type": "list",
+                    "content": "C036生活格調。如：使用消費品之種類及服務之細節、個人或家庭之消費模式等。"
+                },
+                {
+                    "type": "list",
+                    "content": "C093財務交易。如：收付金額、支付方式、往來紀錄等。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "四、個人資料之蒐集、處理及利用方式",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "個人資料之蒐集期間為您使用本服務所提供之各項功能服務起，至您自行申請停止之日止；或是本服務各項活動辦法揭載之使用到期日止。但若法令另有規定者，依其規定。"
+                },
+                {
+                    "type": "list",
+                    "content": "當您本服務之APP、網站、或是各項活動服務時，我們將視該服務功能性質，請您提供必要的個人資料，並在特定目的範圍內處理及利用您的個人資料；非經您書面同意，本服務不會將個人資料用於其他用途，且本服務不會基於任何目的而與任何第三人分享使用您未分離加密的個人資料。"
+                },
+                {
+                    "type": "list",
+                    "content": "本服務在您使用互動性功能（包括但不限於雲端備份、服務信箱、問卷調查）時，會保留您所主動提供的姓名、電子郵件地址、聯絡方式、附檔及使用時間等，並且會不定時清除這些資料。"
+                },
+                {
+                    "type": "list",
+                    "content": "為評估與監測各頁面的流量以確保服務不中斷、提供精確的服務及提供更好的使用者體驗，本服務可能會透過Google或相關服務提供商所提供的服務依去識別化的方式自動蒐集您App或瀏覽器的「IP位址、URL、點擊紀錄、使用裝置、廣告識別碼、追蹤碼或登入資訊」，並以此進行數據統計和研究。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "五、當事人權利",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "本服務依據「個人資料保護法」及相關法令要求，提供當事人針對其個人資料行使以下權利：「請求查詢或閱覽」、「製給個人複製本」、「請求補充或更正」、「請求停止蒐集、處理及利用」及「請求刪除」。"
+                },
+                {
+                    "type": "list",
+                    "content": "您可自由選擇是否提供您的個人資料，惟若您拒絕提供相關個人資料，本服務之部分功能將無法進行必要之處理作業，致無法提供相關服務。"
+                },
+                {
+                    "type": "list",
+                    "content": "若您請求查詢、閱覽或製給個人複製本之個人資料為由第三方服務所串接之資料（如：Google相關服務），因非由本服務所保管，或本服務僅能取得去識別化之匿名性統計資料，因此本服務無法提供給您。您也不得請求將您的資料自去識別化分析數據之母體中刪除。"
+                },
+                {
+                    "type": "list",
+                    "content": "您亦可隨時透過本服務內的「刪除帳號」功能，或來信至客服信箱 support@linziyou.info ，請求本服務停止蒐集、處理及利用您的個人資料，該請求將自到達至本服務加計合理工作時間後生效，但如您與本服務尚有契約關係或有爭議事件或主管機關或法規有其他要求，本服務可拒絕該請求，或於同意該請求之同時終止與您的契約關係。本服務將於確認您的身分後，依據您所提出的申請，於法定期間內履行上述義務。若您委託他人代為申請者，應另提出可資確認的身分證明，以備查核。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "六、資料之保護",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "本服務各項API傳輸資料時採用網際網路資料加密保護的標準SSL協定並使用https安全加密模式以確保資料安全。"
+                },
+                {
+                    "type": "list",
+                    "content": "使用者透過本服務登入Google帳戶存取資料時，僅透過呼叫Google提供之API進行登入驗證，其驗證流程於Google相關平台進行，本服務不會儲存其登入資訊及個人資訊。"
+                },
+                {
+                    "type": "list",
+                    "content": "如因業務需要而有必要委託其他單位提供服務時，本服務亦會嚴格要求其遵守保密義務，並且採取必要檢查程序以確定其將確實遵守。"
+                },
+                {
+                    "type": "list",
+                    "content": "本服務採取適當之個人資料保護措施，對於個人資料之處理或利用之權限僅對必要者開放（need-to-know basis）。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "七、隱私權政策之修正",
+            "children": [
+                {
+                    "type": "paragraph",
+                    "content": "本服務隱私權政策將因應需求隨時進行修正，修正後的條款將刊登於網站及軟體上。本條款最近一次更新時間為：西元 2022 年 12 月 10 日。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "八、聯繫我們",
+            "children": [
+                {
+                    "type": "paragraph",
+                    "content": "如果您對於隱私權政策及個人資料保護之聲明有任何疑問或建議，請隨時來信至 support@linziyou.info 與我們聯繫。"
+                }
+            ]
+        }
+    ],
+    "zh_CN": [
+        {
+            "type": "paragraph",
+            "content": "感谢您使用Hoya记账！为了让您能够安心地使用本软件及各项服务（以下简称为「服务」），特此向您说明本服务的隐私权政策，以让您知道我们是如何收集、使用及处理您的个人资料，请您详阅下列内容以保障您的权益："
+        },
+        {
+            "type": "headline",
+            "content": "一、适用范围",
+            "children": [
+                {
+                    "type": "paragraph",
+                    "content": "隐私权政策内容，包括本服务如何处理在您使用服务时收集到的个人识别资料。隐私权政策及个人资料保护声明适用于中华民国（台湾）地区及本服务提供之范围内；本服务以外的相关链接网站及非本服务所委托或参与管理的人员，不适用之。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "二、个人资料收集目的",
+            "children": [
+                {
+                    "type": "paragraph",
+                    "content": "下列代号系参照法务部公告之「个人资料保护法之特定目的及个人资料之类别」，代号及项目名称嗣后如经法务部公告变更，亦随同变更之：「040行销」、「081个人资料之合法交易业务」、「090消费者、客户管理与服务」、「135资（通）讯服务」、「136资（通）讯与数据库管理」、「148网路购物及其他电子商务服务」、「157调查、统计与研究分析」。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "三、个人资料收集类别",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "C001辨识个人者。如：姓名、网络平台申请之帐号、相片、电子邮递地址、提供网络身份认证或申办查询服务之记录及其他任何可辨识资料本人者等。"
+                },
+                {
+                    "type": "list",
+                    "content": "C036生活格调。如：使用消费品之种类及服务之细节、个人或家庭之消费模式等。"
+                },
+                {
+                    "type": "list",
+                    "content": "C093财务交易。如：收付金额、支付方式、往来纪录等。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "四、个人资料之收集、处理及利用方式",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "个人资料之收集期间为您使用本服务所提供之各项功能服务起，至您自行申请停止之日止；或是本服务各项活动办法揭载之使用到期日止。但若法令另有规定者，依其规定。"
+                },
+                {
+                    "type": "list",
+                    "content": "当您本服务之APP、网站、或是各项活动服务时，我们将视该服务功能性质，请您提供必要的个人资料，并在特定目的范围内处理及利用您的个人资料；非经您书面同意，本服务不会将个人资料用于其他用途，且本服务不会基于任何目的而与任何第三人分享使用您未分离加密的个人资料。"
+                },
+                {
+                    "type": "list",
+                    "content": "本服务在您使用互动性功能（包括但不限于云端备份、服务信箱、问卷调查）时，会保留您所主动提供的姓名、电子邮件地址、联系方式、附件及使用时间等，并且会不定时清除这些资料。"
+                },
+                {
+                    "type": "list",
+                    "content": "为评估与监测各页面的流量以确保服务不中断、提供精确的服务及提供更好的使用者体验，本服务可能会透过Google或相关服务提供商所提供的服务依去识别化的方式自动收集您App或浏览器的「IP地址、URL、点击纪录、使用装置、广告识别码、追踪码或登录信息」，并以此进行数据统计和研究。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "五、当事人权利",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "本服务依据「个人资料保护法」及相关法令要求，提供当事人针对其个人资料行使以下权利：「请求查询或阅览」、「制给个人复製本」、「请求补充或更正」、「请求停止收集、处理及利用」及「请求删除」。"
+                },
+                {
+                    "type": "list",
+                    "content": "您可自由选择是否提供您的个人资料，惟若您拒绝提供相关个人资料，本服务之部分功能将无法进行必要之处理作业，致无法提供相关服务。"
+                },
+                {
+                    "type": "list",
+                    "content": "若您请求查询、阅览或制给个人复製本之个人资料为由第三方服务所串接之资料（如：Google相关服务），因非由本服务所保管，或本服务仅能取得去识别化之匿名性统计资料，因此本服务无法提供给您。您也不得请求将您的资料自去识别化分析数据之母体中删除。"
+                },
+                {
+                    "type": "list",
+                    "content": "您亦可随时透过本服务内的「删除帐号」功能，或来信至客服信箱 support@linziyou.info ，请求本服务停止收集、处理及利用您的个人资料，该请求将自到达至本服务加计合理工作时间后生效，但如您与本服务尚有契约关系或有争议事件或主管机关或法规有其他要求，本服务可拒绝该请求，或于同意该请求之同时终止与您的契约关系。本服务将于确认您的身分后，依据您所提出的申请，于法定期间内履行上述义务。若您委托他人代为申请者，应另提出可资确认的身分证明，以备查核。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "六、资料之保护",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "本服务各项API传输资料时采用互联网数据加密保护的标准SSL协议并使用https安全加密模式以确保数据安全。"
+                },
+                {
+                    "type": "list",
+                    "content": "使用者透过本服务登录Google帐户存取资料时，仅透过呼叫Google提供之API进行登录验证，其验证流程于Google相关平台进行，本服务不会储存其登录资讯及个人资讯。"
+                },
+                {
+                    "type": "list",
+                    "content": "如因业务需要而有必要委托其他单位提供服务时，本服务亦会严格要求其遵守保密义务，并且采取必要检查程序以确定其将确实遵守。"
+                },
+                {
+                    "type": "list",
+                    "content": "本服务采取适当之个人资料保护措施，对于个人资料之处理或利用之权限仅对必要者开放（need-to-know basis）。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "七、隐私权政策之修正",
+            "children": [
+                {
+                    "type": "paragraph",
+                    "content": "本服务隐私权政策将因应需求随时进行修正，修正后的条款将刊登于网站及软件上。本条款最近一次更新时间为：西元 2022 年 12 月 10 日。"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "八、联系我们",
+            "children": [
+                {
+                    "type": "paragraph",
+                    "content": "如果您对于隐私权政策及个人资料保护之声明有任何疑问或建议，请随时来信至 support@linziyou.info 与我们联系。"
+                }
+            ]
+        }
+    ],
+    "en": [
+        {
+            "type": "paragraph",
+            "content": "Thank you for using Hoya Money! These Privacy Policy apply to the use of the software and various services (hereinafter also referred as “this service”). Please read the following carefully to protect your rights:"
+        },
+        {
+            "type": "headline",
+            "content": "1. Applicable scope of this statement",
+            "children": [
+                {
+                    "type": "paragraph",
+                    "content": "The content of this statement including how this service handles the personal identification data collected when you use the service. The privacy policy and personal data protection statement apply to the region of Republic of China (Taiwan) and within the scope of this service; it does not apply to related linked websites other than this service, nor does it apply to persons who are not entrusted or participate in the management of this service."
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "2. Purpose of personal data collection",
+            "children": [
+                {
+                    "type": "paragraph",
+                    "content": "The following codes refer to the “The specific purpose and the classification of personal information of the Personal Information Protection Act” announced by the Ministry of Justice. If the codes and project names are subsequently changed by the Ministry of Justice’s announcement, they will also be changed accordingly: “040 Marketing (including financial cross-selling business)”, “081 Legal transaction business for personal data”, “090 Consumer, Customer Management and Service”, “135 Information (Communication) Services”, “136 Information (Communication) and database Management”, “148 Internet shopping and other electronic commerce services” , “157 Investigation, statistics and research analysis”."
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "3. Classification of Personal Data Collection",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "Code 001 Type for identifying individuals. For example: Name, internet web signing up account, photograph, the E-mail address, record providing internet identity authentication or applying inquiry service record as well as any other data which can identify the individual."
+                },
+                {
+                    "type": "list",
+                    "content": "Code 036 Lifestyles. For example: The types and details of consumer goods and services, personal or family consumption patterns, etc."
+                },
+                {
+                    "type": "list",
+                    "content": "Code 093 Financial deals. For example: The amount paid, the way to pay or record of dealing, etc."
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "4. Collection, processing and using of personal data",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "The collection period of personal data is from the date when you use the various functions provided by this service to the date when you apply for cessation; or the expiry date of use disclosed in the various activities of this service. However, if the laws and regulations provide otherwise, the provisions shall follow."
+                },
+                {
+                    "type": "list",
+                    "content": "When you use the App, Website, or Various Activities of this service, we will depending on the nature of the service function, ask you to provide the necessary personal data, and process and use your personal data within the scope of the specific purpose; Without your written consent, this service will not use personal data for other purposes, and this service will not share your do not yet have unseparated and encrypted personal data with any third party for any purpose."
+                },
+                {
+                    "type": "list",
+                    "content": "When you use the interactive functions of this service (including but not limited to cloud backup, service mailbox, questionnaire survey), the service will retain the name, email address, contact information, attachments, and time of use provided by you, and will vary from time to time Clear these data."
+                },
+                {
+                    "type": "list",
+                    "content": "In order to evaluate and monitor the network traffic of each page to ensure uninterrupted service, provide accurate service and provide a better user experience, this service may automatically collect your App or Browser’s “IP address, URL, click history, usage device, advertising identification code, tracking code or login information” in a de-identified manner through the services provided by Google or related service providers, and use it for data statistics and research."
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "5. Rights of data subject",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "In accordance with the “Personal Data Protection Act” and related laws and regulations, this service is able to allow data subject exercise the following rights with regard to his/her personal data: “make an inquiry of and to review his/her personal data”, “request a copy of his/her personal data”, “supplement or correct his/her personal data”, “demand the cessation of the collection, processing or use of his/her personal data”; and “erase his/her personal data”."
+                },
+                {
+                    "type": "list",
+                    "content": "You are free to choose whether to provide your personal information, but if you refuse to provide relevant personal information, some functions of this service will not be able to perform necessary processing operations, resulting in failure to provide relevant services."
+                },
+                {
+                    "type": "list",
+                    "content": "If the personal data you request to inquire, review or make a personal copy is the data provided by third-party services (such as: Google-related services), because it is not kept by this service, or this service can only obtain de-identified anonymous statistical data, so this service cannot provide this data to you. You also may not request that your data be deleted from the parent body of the de-identified analysis data."
+                },
+                {
+                    "type": "list",
+                    "content": "You can also use the “Delete Entire User” function in this service, or write to the service mailbox support@linziyou.info at any time to request this service to stop collecting, processing and using your personal data. If there is a contractual relationship or a disputed event or other requirements of the competent authority or regulations, this service may refuse the request, or terminate the contractual relationship with you while agreeing to the request. After confirming your identity, this service will perform the above obligations within the statutory period according to your application. If you entrust someone else to apply on your behalf, you should also provide a verifiable identity certificate for verification."
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "6. Protection of personal data",
+            "children": [
+                {
+                    "type": "list",
+                    "content": "The APIs of this service adopt the standard SSL protocol for Internet data encryption protection and use the https secure encryption mode to ensure data security when transmitting data."
+                },
+                {
+                    "type": "list",
+                    "content": "When the user logs in to the Google account through this service to access the data, the app only needs to call the API provided by Google for login verification. The verification process is carried out on the relevant Google platform, and this service will not store his/her login information and personal information."
+                },
+                {
+                    "type": "list",
+                    "content": "If it is necessary to entrust other units to provide services due to business needs, this service will also strictly require them to abide by their confidentiality obligations, and take necessary inspection procedures to ensure that they will actually comply."
+                },
+                {
+                    "type": "list",
+                    "content": "This service adopts appropriate personal data protection measures, and the authority to process or use personal data is only open to those who need it (need-to-know basis)."
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "7. Amendment of this statement",
+            "children": [
+                {
+                    "type": "paragraph",
+                    "content": "The statement of this service will be revised at any time in response to needs, and the revised terms will be published on the website and software. This statement was last updated: December 10, 2022"
+                }
+            ]
+        },
+        {
+            "type": "headline",
+            "content": "8. Contact us",
+            "children": [
+                {
+                    "type": "paragraph",
+                    "content": "If you have any questions or suggestions about the privacy policy or personal data protection statement, please feel free to contact us at “support@linziyou.info”."
+                }
+            ]
+        }
+    ]
+}

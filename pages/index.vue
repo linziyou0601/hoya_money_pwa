@@ -2,41 +2,80 @@
   <div class="container-fluid d-flex flex-column p-0 h-100">
     <!-- Header -->
     <div class="row m-0">
-      <AppHeader />
+      <AppFloatingHeader />
     </div>
 
     <!-- Content -->
-    <div class="row flex-grow-1 m-0 px-2 py-4">
-      <div>
-        <h1>Index</h1>
-        <h2> Index Page </h2>
-        <NuxtLink to="/overview" >個人總覽</NuxtLink>
-
-        <button class="btn button" @click="signIn" v-if="!firebaseUser">
-          Log In
-        </button>
-        <button class="btn button" @click="signOut" v-if="firebaseUser">
-          Sign out
-        </button>
-        <div v-if="firebaseUser">
-          <img :src="firebaseUser.photoURL ?? ''" alt="user photo" />
+    <div class="row flex-grow-1 px-4 m-0">
+      <div class="main-area">
+        <div class="mb-4">
+          <div>
+            <img
+              :src="JsonDataBundle.imageMap['assets/icon.png']"
+              class="mx-2"
+              height="100"
+            />
+          </div>
         </div>
-        <div v-else>User is signed out</div>
+
+        <div class="mt-4 mb-2">
+          <span class="fs-h2 fw-700 text-content">{{ t("app_name") }}</span>
+        </div>
+
+        <div class="mt-2 mb-4">
+          <span class="fs-h5 fw-400 text-content">{{ t("message.home_page_slogen") }}</span>
+        </div>
+
+        <div class="my-4">
+          <button class="btn button action-button" @click="signIn" v-if="!firebaseUser">
+            {{ t("title.sign_in") }}
+          </button>
+          <button class="btn button action-button" @click="startToUse" v-if="firebaseUser">
+            {{ t("title.starting_to_use") }}
+          </button>
+        </div>
       </div>
     </div>
+
+    <CopyrightFooter />
   </div>
 </template>
 
 <script lang="ts" setup>
-const { signInWithGoogle, signOutUser } = useFirebaseAuth();
+import JsonDataBundle from "~/models/json_data_bundle";
+
+const { signInWithGoogle } = useFirebaseAuth();
 const { useFirebaseUser } = useStates();
 const firebaseUser = useFirebaseUser();
+
+import { useI18n } from "vue-i18n";
+const { t } = useI18n();
 
 const signIn = () => {
   signInWithGoogle();
 };
-
-const signOut = () => {
-  signOutUser();
+const startToUse = () => {
+  navigateTo("/overview");
 };
 </script>
+
+<style lang="scss" scoped>
+@each $mode, $colors in $color-theme {
+  .#{$mode}-mode {
+    .main-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .action-button {
+      height: 2.5rem;
+      padding: 0 1.5rem;
+      border-radius: 1.25rem;
+      border: 1px solid map-get($colors, fg-primary) !important;
+      color: map-get($colors, fg-primary) !important;
+    }
+  }
+}
+</style>

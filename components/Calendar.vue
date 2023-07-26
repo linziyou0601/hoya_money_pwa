@@ -78,7 +78,7 @@ const { t } = useI18n();
 const { useDb } = useStates();
 const db = useDb();
 
-import TxnHeader from "~/models/db/txn_header";
+import TxnHeader from "~/models/db/eo/txn_header";
 import DatePickerData from "~/models/date_picker_data";
 
 interface DateOfMonth {

@@ -63,7 +63,7 @@ import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 
 import ReportGroupInterface from "~/models/db/report_group_interface";
-import ReportCriterion from "~/models/db/report_criterion";
+import ReportCriterion from "~/models/db/eo/report_criterion";
 import ChoiceItem from "~/models/choice_item";
 
 // -------------------- 頁面全域 --------------------

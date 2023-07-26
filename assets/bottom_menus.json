@@ -26,9 +26,9 @@
         ],
         "type": "main"
     },
-    "chart": {
-        "path": "/chart",
-        "routeName": "chart",
+    "statistic": {
+        "path": "/statistic",
+        "routeName": "statistic",
         "icon": [
             "fas",
             "chart-pie"

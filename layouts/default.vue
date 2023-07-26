@@ -1,11 +1,11 @@
 <template>
-  <div class="container-fluid vh-100 text-primary bg-primary">
-    <div class="row h-100">
-      <div class="d-none d-md-block col p-0 m-0">
+  <div class="container-fluid vh-100 p-0 m-0 text-primary bg-primary">
+    <div class="container-row">
+      <div v-if="isShowSidebar" class="d-none d-md-block left-col">
         <AppSidebar />
       </div>
 
-      <div class="col-12 col-md-9 col-xl-10 p-0 m-0 h-100">
+      <div class="right-col">
         <slot />
       </div>
     </div>
@@ -27,38 +27,60 @@
       :modal-data="confirmToDoModalData"
     />
 
+    <!-- AgreementModal -->
+    <AgreementModal
+      v-if="showAgreementModal"
+      :on-disagree="onDisagreeAgreement"
+      :on-agree="onAgreeAgreement"
+    />
+
     <!-- LoadingModal -->
     <LoadingModal v-if="showLoadingModal" />
   </div>
 </template>
 
 <script lang="ts" setup>
+import JsonDataBundle from "~/models/json_data_bundle";
+
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
 const { useApiPost, useExRate } = useApi();
+const { signOutUser } = useFirebaseAuth();
 const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
 const db = useDb();
 const colorMode = useColorMode();
 
+const route = useRoute();
+
 import DB from "~/models/db/db";
-import UserData from "~/models/db/user_data";
 import ModalData from "~/models/modal_data";
+import UserDao from "~/models/db/dao/user_dao";
 
 import KeyboardData from "~/models/keyboard_data";
 const { useKeyboardData } = useStates();
 const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
 
-// onMounted(() => {
-//   window.addEventListener('beforeunload', (event) => {
-//     // 此处可以执行一些代码，例如询问用户是否确定离开页面
-//     event.preventDefault()
-//     event.returnValue = ''
-//   })
-// })
+onMounted(() => {
+  // window.addEventListener('beforeunload', (event) => {
+  //   // 此处可以执行一些代码，例如询问用户是否确定离开页面
+  //   event.preventDefault()
+  //   event.returnValue = ''
+  // })
+  if ('getDigitalGoodsService' in window) {
+    // Digital Goods API is supported!
+  } else {
+    console.log('DigitalGoodsService is not available.');
+    // Use another payment method
+  }
+})
+
+const isShowSidebar = computed(() => {
+  return !Object.keys(JsonDataBundle.headerMenus).includes(route.name?.toString() ?? "")
+});
 
 // -------------------- 取得所有資料 --------------------
-const doGetAllData = async () => {
+const doGetAllData = async (callback?: () => void) => {
   showLoadingModal!.value = true;
   await db.value.getAllDataFromDb(
     useApiPost(DB.API_GET_ALL_DATA, {}),
@@ -66,7 +88,18 @@ const doGetAllData = async () => {
     t
   );
   showLoadingModal!.value = false;
+  callback?.();
 };
+
+const upsertUserData = async () => {
+  if (!firebaseUser.value) {
+    return;
+  }
+  useApiPost(UserDao.API_UPSERT, {
+    user: db.value.userDao.userData.toJson(),
+  });
+  db.value.reportCriterionDao.initDefaultCriterion(t);
+}
 
 // -------------------- 載入全域資料 --------------------
 watch(firebaseUser, async (newValue, oldValue) => {
@@ -77,12 +110,23 @@ watch(firebaseUser, async (newValue, oldValue) => {
 
 // -------------------- 偏好設定 --------------------
 watch(db.value, (newValue, oldValue) => {
+  // 是否有變更語系
   const localeChangeFlag = locale.value !== db.value.userDao.userData.language;
+
+  // 設定偏好設定
   locale.value = db.value.userDao.userData.language ?? "zh-TW";
   colorMode.preference = db.value.userDao.userData.theme ?? "system";
 
+  // 如果有變更語系，則重新載入預設報表
   if (localeChangeFlag) {
     db.value.reportCriterionDao.initDefaultCriterion(t);
+  }
+
+  // 如果隱私權政策未同意，則顯示隱私權政策
+  if (firebaseUser.value) {
+    if (db.value.getUserAgreementAgreed() !== db.value.getDbAgreementVersion()) {
+      onShowAgreementModal();
+    }
   }
 });
 
@@ -107,11 +151,7 @@ const confirmModalData = computed(() =>
 // -------------------- 確認動作視窗 --------------------
 const showConfirmToDoModal = ref(false);
 const confirmToDoTitle = ref("");
-const confirmToDoModalData = reactive(
-  new ModalData()
-    .withTitle(t("title.confirm"))
-    .withIcon(["fas", "exclamation-triangle"])
-);
+const confirmToDoModalData = reactive(new ModalData());
 const onCloseConfirmToDoModal = () => {
   showConfirmToDoModal.value = false;
   confirmToDoTitle.value = "";
@@ -168,14 +208,26 @@ const onShowQuestionToDoModal = (
   showConfirmToDoModal.value = true;
 };
 
+// -------------------- 同意隱私權政策及服務條款視窗 --------------------
+const showAgreementModal = ref(false);
+const onShowAgreementModal = () => {
+  showAgreementModal.value = true;
+};
+const onDisagreeAgreement = () => {
+  showAgreementModal.value = false;
+  signOutUser();
+};
+const onAgreeAgreement = () => {
+  showAgreementModal.value = false
+  db.value.userDao.userData.agreementAgreed = db.value.getDbAgreementVersion();
+  upsertUserData();
+};
+
+
 // -------------------- Provide至子元件 --------------------
+provide("doGetAllData", doGetAllData);
+provide("upsertUserData", upsertUserData);
 provide("showLoadingModal", showLoadingModal);
-provide("upsertUserData", async () => {
-  useApiPost(UserData.API_UPSERT, {
-    user: db.value.userDao.userData.toJson(),
-  });
-  db.value.reportCriterionDao.initDefaultCriterion(t);
-});
 provide("confirmMessageText", confirmMessageText);
 provide("onShowConfirmToDoModal", onShowConfirmToDoModal);
 provide("onShowQuestionToDoModal", onShowQuestionToDoModal);
@@ -193,10 +245,25 @@ body {
   overscroll-behavior-y: contain;
 }
 
+
+// ------------------ Container Of Default ------------------
 .vh-100 {
   height: 100dvh !important;
 }
+.container-row {
+  height: 100%;
+  display: flex;
+}
+.left-col {
+  flex: none; /* 即：flex: 0 0 auto; */
+}
+.right-col {
+  flex: 1; /* 即：flex: 1 1 auto; */
+  width: 0;
+}
 
+
+// ------------------ Common Styles ------------------
 .lh-1 {
   line-height: 3rem !important;
 }
@@ -314,6 +381,10 @@ body {
       border-radius: 0.75rem;
       border: none;
 
+      &.alpha-50 {
+        background-color: rgba(map-get($colors, bg-primary), 0.5) !important;
+      }
+
       &:hover {
         background-color: lighten(map-get($colors, fg-primary), 5%) !important;
       }
@@ -324,13 +395,32 @@ body {
       border-radius: 0.75rem;
       border: none;
 
+      &.alpha-50 {
+        background-color: rgba(map-get($colors, fg-accent), 0.5) !important;
+      }
+
       &:hover {
         background-color: lighten(map-get($colors, fg-accent), 5%) !important;
+      }
+    }
+    .action-btn-secondary {
+      background-color: map-get($colors, bg-secondary) !important;
+      color: map-get($colors, fg-content) !important;
+      border-radius: 0.75rem;
+      border: none;
+
+      &.alpha-50 {
+        background-color: rgba(map-get($colors, bg-secondary), 0.5) !important;
+      }
+
+      &:hover {
+        background-color: lighten(map-get($colors, bg-secondary), 5%) !important;
       }
     }
 
     // ------------------ Amount Color ------------------
     * {
+      --fg-content: #{map-get($colors, fg-content)};
       --amount-blue: #{map-get($colors, fg-amount-blue)};
       --amount-red: #{map-get($colors, fg-amount-red)};
       --amount-green: #{map-get($colors, fg-amount-green)};
@@ -418,6 +508,9 @@ body {
     }
 
     // ------------------ Color ------------------
+    .text-content {
+      color: map-get($colors, fg-content) !important;
+    }
     .text-primary {
       color: map-get($colors, fg-primary) !important;
     }
@@ -429,9 +522,6 @@ body {
     }
     .text-warning {
       color: map-get($colors, fg-warning) !important;
-    }
-    .text-content {
-      color: map-get($colors, fg-content) !important;
     }
     .text-gray {
       color: map-get($colors, fg-gray) !important;
@@ -463,6 +553,20 @@ body {
       backdrop-filter: blur(4px);
       z-index: -1;
       border-radius: 1.5rem;
+    }
+
+    // ------------------ Floating Nav ------------------
+    .floating-nav {
+      height: calc(3rem + 2px);
+      position: relative;
+      padding: 0.3rem;
+      display: flex;
+      flex-wrap: nowrap;
+      border-radius: calc(1.5rem + 1px);
+      border: 1px solid lighten(map-get($colors, nav-bg),10%) !important;
+      background-color: rgba(map-get($colors, nav-bg), 0.2) !important;
+      color: map-get($colors, nav-fg) !important;
+      box-shadow: 0px 0px 15px rgba(map-get($colors, nav-shadow), 0.5) !important;
     }
 
     // ------------------ Bottom Nav ------------------
