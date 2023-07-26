@@ -1,5 +1,5 @@
 export default {
-    app_name: "Hoya Money",
+    app_name: "HOYA Money",
     navlink: {
         index: "Home",
         overview: "Overview",
@@ -167,6 +167,9 @@ export default {
             theme: "Theme ({theme})",
             data: "Data",
             import_from_v1: "Import from V1",
+            delete_all_record: "Delete All Record",
+            delete_all_data: "Delete All Data",
+            delete_user: "Delete Entire User",
             about: "About",
             privacy_policy: "Privacy Policy",
             terms_of_service: "Terms of Service",
@@ -263,6 +266,9 @@ export default {
         account_has_records_cannot_change_currency: "Account has records, cannot change currency",
         hierarchy_invalid_children: "Hierarchy of folder type must have AT LEAST ONE Account",
         category_selected_by_others: "Category has been selected by other groups",
+        confirm_delete_all_record: "Are you sure you want to delete all records, this action cannot be undone?",
+        confirm_delete_all_data: "Are you sure you want to delete all data, this action cannot be undone?",
+        confirm_delete_user: "Are you sure you want to delete the entire user, this action cannot be undone?",
     },
     day_of_week: {
         d0: "Sun",

@@ -1,24 +1,13 @@
 <template>
-  <div class="container-fluid vh-100 text-primary bg-primary">
-    <div class="row h-100">
+  <div class="container-fluid vh-100 p-0 m-0 text-primary bg-primary">
+    <div class="container-row">
+      <div v-if="isShowSidebar" class="d-none d-md-block left-col">
+        <AppSidebar />
+      </div>
 
-      <!-- Template if logged in -->
-      <template v-if="isShowSidebar">
-        <div class="d-none d-md-block col p-0 m-0">
-          <AppSidebar />
-        </div>
-
-        <div class="col-12 col-md-9 col-xl-10 p-0 m-0 h-100">
-          <slot />
-        </div>
-      </template>
-
-      <!-- Template if main page -->
-      <template v-else>
-        <div class="col-12 p-0 m-0 h-100">
-          <slot />
-        </div>
-      </template>
+      <div class="right-col">
+        <slot />
+      </div>
     </div>
 
     <!-- ------------------------------ Modal Area ------------------------------ -->
@@ -65,8 +54,8 @@ const colorMode = useColorMode();
 const route = useRoute();
 
 import DB from "~/models/db/db";
-import UserData from "~/models/db/user_data";
 import ModalData from "~/models/modal_data";
+import UserDao from "~/models/db/dao/user_dao";
 
 import KeyboardData from "~/models/keyboard_data";
 const { useKeyboardData } = useStates();
@@ -106,7 +95,7 @@ const upsertUserData = async () => {
   if (!firebaseUser.value) {
     return;
   }
-  useApiPost(UserData.API_UPSERT, {
+  useApiPost(UserDao.API_UPSERT, {
     user: db.value.userDao.userData.toJson(),
   });
   db.value.reportCriterionDao.initDefaultCriterion(t);
@@ -135,7 +124,7 @@ watch(db.value, (newValue, oldValue) => {
 
   // 如果隱私權政策未同意，則顯示隱私權政策
   if (firebaseUser.value) {
-    if (!db.value.userDao.userData.agreementAgreed) {
+    if (db.value.getUserAgreementAgreed() !== db.value.getDbAgreementVersion()) {
       onShowAgreementModal();
     }
   }
@@ -230,7 +219,7 @@ const onDisagreeAgreement = () => {
 };
 const onAgreeAgreement = () => {
   showAgreementModal.value = false
-  db.value.userDao.userData.agreementAgreed = true;
+  db.value.userDao.userData.agreementAgreed = db.value.getDbAgreementVersion();
   upsertUserData();
 };
 
@@ -256,10 +245,25 @@ body {
   overscroll-behavior-y: contain;
 }
 
+
+// ------------------ Container Of Default ------------------
 .vh-100 {
   height: 100dvh !important;
 }
+.container-row {
+  height: 100%;
+  display: flex;
+}
+.left-col {
+  flex: none; /* 即：flex: 0 0 auto; */
+}
+.right-col {
+  flex: 1; /* 即：flex: 1 1 auto; */
+  width: 0;
+}
 
+
+// ------------------ Common Styles ------------------
 .lh-1 {
   line-height: 3rem !important;
 }
@@ -416,13 +420,13 @@ body {
 
     // ------------------ Amount Color ------------------
     * {
+      --fg-content: #{map-get($colors, fg-content)};
       --amount-blue: #{map-get($colors, fg-amount-blue)};
       --amount-red: #{map-get($colors, fg-amount-red)};
       --amount-green: #{map-get($colors, fg-amount-green)};
       --amount-brown: #{map-get($colors, fg-amount-brown)};
       --amount-orange: #{map-get($colors, fg-amount-orange)};
       --transp-gray: #{rgba(map-get($colors, fg-gray), 10%)};
-      --fg-content: #{map-get($colors, fg-content)};
     }
     .text-amount-blue {
       color: map-get($colors, fg-amount-blue) !important;
@@ -504,6 +508,9 @@ body {
     }
 
     // ------------------ Color ------------------
+    .text-content {
+      color: map-get($colors, fg-content) !important;
+    }
     .text-primary {
       color: map-get($colors, fg-primary) !important;
     }
@@ -515,9 +522,6 @@ body {
     }
     .text-warning {
       color: map-get($colors, fg-warning) !important;
-    }
-    .text-content {
-      color: map-get($colors, fg-content) !important;
     }
     .text-gray {
       color: map-get($colors, fg-gray) !important;

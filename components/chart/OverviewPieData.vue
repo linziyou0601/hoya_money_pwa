@@ -35,7 +35,7 @@ const { t } = useI18n();
 const { useDb } = useStates();
 const db = useDb();
 
-import Category from "~/models/db/category";
+import Category from "~/models/db/eo/category";
 
 const props = withDefaults(
   defineProps<{

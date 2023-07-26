@@ -88,8 +88,9 @@ const firebaseUser = useFirebaseUser();
 const db = useDb();
 
 import HeaderIcon from "~/models/header_icon";
-import Project from "~/models/db/project";
+import Project from "~/models/db/eo/project";
 import GroupItem from "~/models/group_item";
+import ProjectDao from "~/models/db/dao/project_dao";
 
 // -------------------- 頁面全域 --------------------
 const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
@@ -109,7 +110,7 @@ const doMoveProjectOrder = async (event: any) => {
   );
   // 更新排序
   showLoadingModal!.value = true;
-  await useApiPost(Project.API_UPDATE_ORDER, {
+  await useApiPost(ProjectDao.API_UPDATE_ORDER, {
     projects: db.value.projectDao.getAll().map((project) =>
       project.putUid(firebaseUser.value?.uid).toJson()
     ),
@@ -155,7 +156,7 @@ const doSubmitProject = async () => {
   if (message) return (confirmMessageText!.value = message);
   // 建立/編輯專案
   showLoadingModal!.value = true;
-  await useApiPost(Project.API_UPSERT, {
+  await useApiPost(ProjectDao.API_UPSERT, {
     project: currentProject.putUid(firebaseUser.value?.uid).toJson(),
   });
   // 重新取得所有資料
@@ -169,7 +170,7 @@ const doSubmitProject = async () => {
 const doDeleteProject = async () => {
   // 刪除專案
   showLoadingModal!.value = true;
-  await useApiPost(Project.API_DELETE, {
+  await useApiPost(ProjectDao.API_DELETE, {
     project: currentProject.putUid(firebaseUser.value?.uid).toJson(),
   });
   // 重新取得所有資料

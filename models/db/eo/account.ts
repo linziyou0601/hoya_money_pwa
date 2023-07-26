@@ -3,14 +3,9 @@ import Utils from "~/models/utils";
 import ChartDataInterface from "~/models/chart_data_interface";
 import RangedTxnInfoInterface from "~/models/db/ranged_txn_info_interface";
 import TxnStatistic from "~/models/db/txn_statistic";
-import TxnDetail from "~/models/db/txn_detail";
+import TxnDetail from "~/models/db/eo/txn_detail";
 
 export default class Account implements RangedTxnInfoInterface {
-
-  static API_UPSERT = '/account/upsert';
-  static API_DELETE = '/account/delete';
-  static API_UPDATE_ORDER = '/account/update_order';
-
   id: string | null;
   name: string;
   currency: string;

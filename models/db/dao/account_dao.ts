@@ -2,7 +2,7 @@ import Utils from '~/models/utils';
 import JsonDataBundle from '~/models/json_data_bundle';
 import DB from '~/models/db/db';
 import TxnDao from '~/models/db/dao/txn_dao';
-import Account from '~/models/db/account';
+import Account from '~/models/db/eo/account';
 
 interface GroupedAccounts {
     amount: number;
@@ -10,6 +10,10 @@ interface GroupedAccounts {
 }
 
 export default class AccountDao {
+    static API_UPSERT = '/account/upsert';
+    static API_DELETE = '/account/delete';
+    static API_UPDATE_ORDER = '/account/update_order';
+
     db: DB;
     _data = reactive<Account[]>([]);
     _idMap = reactive<{ [key: string]: Account }>({});

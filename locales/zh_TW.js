@@ -1,5 +1,5 @@
 export default {
-    app_name: "Hoya記帳",
+    app_name: "HOYA 記帳",
     navlink: {
         index: "主頁",
         overview: "個人總覽",
@@ -167,6 +167,9 @@ export default {
             theme: "主題 ({theme})",
             data: "資料",
             import_from_v1: "匯入V1版資料",
+            delete_all_record: "刪除所有紀錄",
+            delete_all_data: "刪除所有資料",
+            delete_user: "刪除帳號",
             about: "關於",
             privacy_policy: "隱私權政策",
             terms_of_service: "服務條款",
@@ -263,6 +266,9 @@ export default {
         account_has_records_cannot_change_currency: "帳戶有記帳紀錄，無法更改貨幣",
         hierarchy_invalid_children: "目錄類型的層級至少要選擇有一個以上的帳戶",
         category_selected_by_others: "類別已被其他組別選擇",
+        confirm_delete_all_record: "確定要刪除所有紀錄嗎，此動作無法復原？",
+        confirm_delete_all_data: "確定要刪除所有資料嗎，此動作無法復原？",
+        confirm_delete_user: "確定要刪除帳號嗎，此動作無法復原？",
     },
     day_of_week: {
         d0: "週日",

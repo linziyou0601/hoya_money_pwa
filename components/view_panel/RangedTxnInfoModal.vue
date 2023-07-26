@@ -131,7 +131,7 @@ const { locale, t } = useI18n();
 import ChartDataInterface from "~/models/chart_data_interface";
 import RangedTxnInfoInterface from "~/models/db/ranged_txn_info_interface";
 import TxnStatistic from "~/models/db/txn_statistic";
-import TxnHeader from "~/models/db/txn_header";
+import TxnHeader from "~/models/db/eo/txn_header";
 import DatePickerData from "~/models/date_picker_data";
 
 const props = withDefaults(

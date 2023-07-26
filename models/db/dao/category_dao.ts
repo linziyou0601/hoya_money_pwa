@@ -1,9 +1,15 @@
 import JsonDataBundle from '~/models/json_data_bundle';
 import TxnDao from '~/models/db/dao/txn_dao';
-import Category from '~/models/db/category';
-import SubCategory from '~/models/db/sub_category';
+import Category from '~/models/db/eo/category';
+import SubCategory from '~/models/db/eo/sub_category';
 
 export default class CategoryDao {
+    static API_UPSERT = '/category/upsert';
+    static API_DELETE = '/category/delete';
+    static API_UPDATE_ORDER = '/category/update_order';
+    static API_MERGE = '/category/merge';
+    static API_IMPORT_DEFAULT = '/category/import_default';
+
     _data = reactive<Category[]>([]);
     _idMap = reactive<{ [key: string]: Category }>({});
     _childIdMap = reactive<{ [key: string]: SubCategory }>({});

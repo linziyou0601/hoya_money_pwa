@@ -3,9 +3,6 @@ import ReportGroupInterface from "~/models/db/report_group_interface";
 import ReportGenerator from "~/models/db/report_generator";
 
 export default class ReportCriterion {
-  static API_UPSERT = '/report_criterion/upsert';
-  static API_DELETE = '/report_criterion/delete';
-
   id: string | null;
   hierarchy: ReportGroupInterface;
   periodType: 'MONTHLY' | 'YEARLY' = 'YEARLY';

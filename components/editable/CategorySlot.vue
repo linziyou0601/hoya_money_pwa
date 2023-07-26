@@ -93,8 +93,8 @@ import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 
 import ModalData from "~/models/modal_data";
-import Category from "~/models/db/category";
-import SubCategory from "~/models/db/sub_category";
+import Category from "~/models/db/eo/category";
+import SubCategory from "~/models/db/eo/sub_category";
 
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 

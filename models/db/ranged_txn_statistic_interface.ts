@@ -1,5 +1,5 @@
 import TxnStatistic from "~/models/db/txn_statistic";
-import TxnHeader from "~/models/db/txn_header";
+import TxnHeader from "~/models/db/eo/txn_header";
 
 export default interface RangedTxnStatisticInterface {
   getTxnStatisticList: (

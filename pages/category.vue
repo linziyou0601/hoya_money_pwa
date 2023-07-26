@@ -88,11 +88,12 @@ const firebaseUser = useFirebaseUser();
 const db = useDb();
 
 import HeaderIcon from "~/models/header_icon";
-import Category from "~/models/db/category";
+import Category from "~/models/db/eo/category";
 import ModalData from "~/models/modal_data";
 import ChoiceItem from "~/models/choice_item";
 import GroupItem from "~/models/group_item";
 import DefaultCategoryItem from "~/models/default_category_item";
+import CategoryDao from "~/models/db/dao/category_dao";
 
 // -------------------- 頁面全域 --------------------
 const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
@@ -115,7 +116,7 @@ const doMoveCategoryOrder = async (event: any) => {
   );
   // 更新排序
   showLoadingModal!.value = true;
-  await useApiPost(Category.API_UPDATE_ORDER, {
+  await useApiPost(CategoryDao.API_UPDATE_ORDER, {
     categories: db.value.categoryDao.getAll().map((category) =>
       category.putUid(firebaseUser.value?.uid).toJson()
     ),
@@ -155,7 +156,7 @@ const doSubmitCategory = async () => {
   });
   // 建立/編輯類別
   showLoadingModal!.value = true;
-  await useApiPost(Category.API_UPSERT, {
+  await useApiPost(CategoryDao.API_UPSERT, {
     category: currentCategory
       .putGroup(categoryGroup.value)
       .putUid(firebaseUser.value?.uid)
@@ -177,7 +178,7 @@ const doSubmitCategory = async () => {
 const doDeleteCategory = async () => {
   // 刪除類別
   showLoadingModal!.value = true;
-  await useApiPost(Category.API_DELETE, {
+  await useApiPost(CategoryDao.API_DELETE, {
     category: currentCategory.putUid(firebaseUser.value?.uid).toJson(),
   });
   // 重新取得所有資料
@@ -196,7 +197,7 @@ const onConfirmDeleteCategory: () => void = () => {
 const doMergeCategory: (from: string, to: string) => void = async (from, to) => {
   // 合併類別
   showLoadingModal!.value = true;
-  await useApiPost(Category.API_MERGE, {
+  await useApiPost(CategoryDao.API_MERGE, {
     fromId: from,
     toId: to,
   });
@@ -249,7 +250,7 @@ const doConfirmImportCategory = async () => {
       Category.fromDefulatCategoryItem(item).putUid(firebaseUser.value?.uid)
   );
   showLoadingModal!.value = true;
-  await useApiPost(Category.API_IMPORT_DEFAULT, {
+  await useApiPost(CategoryDao.API_IMPORT_DEFAULT, {
     categories: defaultCategories.map((item) => item.toJsonWithChildren()),
   });
   // 重新取得所有資料

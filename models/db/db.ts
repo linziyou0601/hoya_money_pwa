@@ -15,6 +15,9 @@ import StatisticSettingDao from '~/models/db/dao/statistic_setting_dao';
 export default class DB {
     static API_GET_ALL_DATA = '/user/get_all_data';
     static API_IMPORT_DATA = '/user/import_data';
+    static API_DELETE_ALL_DATA = '/user/delete_all_data';
+    static API_DELETE_ALL_RECORD = '/user/delete_all_record';
+    static API_DELETE_USER = '/user/delete_user';
 
     cachedDao: CachedDao = new CachedDao();
     userDao: UserDao = new UserDao();
@@ -30,10 +33,13 @@ export default class DB {
             = async (dataPromise, exRatePromise, t) => {
         console.log('getData Start, now: ', new Date());
         const result = await dataPromise;
+        console.log('getData End, now: ', new Date());
         const exRate = await exRatePromise;
         if (!result.message) {
+            const data = result.data;
             this.cachedDao.putExRateData(exRate);
-            this.putAllDataFromDb(result.data, t);
+            this.cachedDao.putDbMeta(data.dbMeta ?? {});
+            this.putAllDataFromDb(data, t);
             console.log('All End, now: ', new Date());
         }
     }
@@ -67,5 +73,13 @@ export default class DB {
 
         // 初始化ReportCriterion
         this.reportCriterionDao.initDefaultCriterion(t);
+    }
+
+    getUserAgreementAgreed: () => string | null = () => {
+        return this.userDao.userData.agreementAgreed;
+    }
+
+    getDbAgreementVersion: () => string | null = () => {
+        return this.cachedDao.dbMetaMap.agreementVersion;
     }
 }

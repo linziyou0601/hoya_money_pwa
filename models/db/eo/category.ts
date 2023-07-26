@@ -1,19 +1,12 @@
 import { ComposerTranslation } from "vue-i18n";
 import Utils from "~/models/utils";
 import DefaultCategoryItem from "~/models/default_category_item";
-import SubCategory from "~/models/db/sub_category";
+import SubCategory from "~/models/db/eo/sub_category";
 import RangedTxnStatisticInterface from "~/models/db/ranged_txn_statistic_interface";
 import TxnStatistic from "~/models/db/txn_statistic";
-import TxnHeader from "~/models/db/txn_header";
+import TxnHeader from "~/models/db/eo/txn_header";
 
 export default class Category implements RangedTxnStatisticInterface {
-
-    static API_UPSERT = '/category/upsert';
-    static API_DELETE = '/category/delete';
-    static API_UPDATE_ORDER = '/category/update_order';
-    static API_MERGE = '/category/merge';
-    static API_IMPORT_DEFAULT = '/category/import_default';
-
     id: string | null;
     name: string;
     group: string;

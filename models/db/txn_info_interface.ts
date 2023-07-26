@@ -1,5 +1,5 @@
 import { ComposerTranslation } from "vue-i18n";
-import TxnHeader from "~/models/db/txn_header";
+import TxnHeader from "~/models/db/eo/txn_header";
 
 export default interface TxnInfoInterface {
     getTxnHeader: () => TxnHeader;

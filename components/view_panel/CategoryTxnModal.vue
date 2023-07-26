@@ -76,8 +76,8 @@ const { useDb } = useStates();
 const db = useDb();
 
 import TxnStatistic from "~/models/db/txn_statistic";
-import Category from "models/db/category";
-import TxnHeader from "~/models/db/txn_header";
+import Category from "~/models/db/category";
+import TxnHeader from "~/models/db/eo/txn_header";
 
 const props = withDefaults(
   defineProps<{

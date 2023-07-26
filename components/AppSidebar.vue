@@ -14,7 +14,7 @@
           class="mx-2"
           height="30"
         />
-        <span class="fs-h4 fw-700 mx-2">{{ t("app_name") }}</span>
+        <span class="logo-text">{{ t("app_name") }}</span>
       </NuxtLink>
     </div>
     <hr />
@@ -24,18 +24,16 @@
         <li class="nav-item" v-for="page in pages" :key="page.i18n">
           <NuxtLink
             :to="page.path"
-            class="nav-link mb-2"
+            class="d-flex flex-nowrap nav-link mb-2"
             :class="classByRouteName(page.routeName)"
             aria-current="page"
           >
-            <div>
-              <span>
-                <client-only>
-                  <font-awesome-icon class="me-3" :icon="page.icon" />
-                </client-only>
-              </span>
-              <span v-text="t(page.i18n)" />
-            </div>
+            <span>
+              <client-only>
+                <font-awesome-icon class="me-3" :icon="page.icon" />
+              </client-only>
+            </span>
+            <span class="link-text" v-text="t(page.i18n)" />
           </NuxtLink>
         </li>
       </ul>
@@ -106,7 +104,20 @@ const showDropdownUser = ref(false);
   .#{$mode}-mode {
     #sidebar {
       height: 100dvh;
+      width: 15rem;
       overflow: auto;
+    }
+
+    .logo-text {
+      margin: 0 0.5rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: map-get($colors, fg-content);
+      white-space: nowrap;
+    }
+
+    .link-text {
+      white-space: nowrap;
     }
 
     // ------------------ Sidebar DropdownUser ------------------

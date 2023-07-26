@@ -31,7 +31,7 @@ const { useDb } = useStates();
 const db = useDb();
 
 import ChoiceItem from "~/models/choice_item";
-import Project from "~/models/db/project";
+import Project from "~/models/db/eo/project";
 
 const props = withDefaults(
   defineProps<{

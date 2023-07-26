@@ -33,7 +33,7 @@
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 
-import StatisticSetting from "~/models/db/statistic_setting";
+import StatisticSetting from "~/models/db/eo/statistic_setting";
 
 const props = withDefaults(
   defineProps<{

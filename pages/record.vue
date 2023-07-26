@@ -171,7 +171,8 @@ const firebaseUser = useFirebaseUser();
 const db = useDb();
 
 import HeaderIcon from "~/models/header_icon";
-import TxnHeader from "~/models/db/txn_header";
+import TxnHeader from "~/models/db/eo/txn_header";
+import TxnDao from "~/models/db/dao/txn_dao";
 
 // -------------------- 頁面全域 --------------------
 const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
@@ -297,7 +298,7 @@ const doSubmitInsertTxn = async () => {
     currentTxn.periodic.savedTxnHeader = currentTxn.toJsonForPeriodic();
   }
   // 發送請求
-  await useApiPost(TxnHeader.API_UPSERT, {
+  await useApiPost(TxnDao.API_UPSERT, {
     txnHeader: currentTxn.putUid(firebaseUser.value?.uid).toJson(),
     deleteTxnDetailIds: currentTxn.deleteTxnDetails.map((item) => item.id),
     upsertTxnDetails: currentTxn.txnDetails.map((item) => item.toJson()),

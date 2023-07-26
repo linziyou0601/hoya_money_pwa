@@ -127,7 +127,7 @@ import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
 
 import ModalData from "~/models/modal_data";
-import TxnHeader from "~/models/db/txn_header";
+import TxnHeader from "~/models/db/eo/txn_header";
 import CurrencyItem from "~/models/currency_item";
 import ChoiceItem from "~/models/choice_item";
 

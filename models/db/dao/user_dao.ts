@@ -1,6 +1,8 @@
-import UserData from '~/models/db/user_data';
+import UserData from '~/models/db/eo/user_data';
 
 export default class UserDao {
+    static API_UPSERT = '/user/upsert';
+
     userData = reactive<UserData>(new UserData());
 
     putFromDb: (json: any) => void = (json) => {

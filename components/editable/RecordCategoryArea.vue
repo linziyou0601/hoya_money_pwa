@@ -42,8 +42,8 @@ const { useDb } = useStates();
 const db = useDb();
 
 import GroupItem from "~/models/group_item";
-import Category from "~/models/db/category";
-import TxnDetail from "~/models/db/txn_detail";
+import Category from "~/models/db/eo/category";
+import TxnDetail from "~/models/db/eo/txn_detail";
 
 const props = withDefaults(
   defineProps<{

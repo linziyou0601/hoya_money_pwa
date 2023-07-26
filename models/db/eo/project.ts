@@ -4,8 +4,8 @@ import ChartDataInterface from "~/models/chart_data_interface";
 import RangedTxnInfoInterface from "~/models/db/ranged_txn_info_interface";
 import ProjectInfoInterface from "~/models/db/project_info_interface";
 import TxnStatistic from "~/models/db/txn_statistic";
-import Category from "~/models/db/category";
-import TxnDetail from "~/models/db/txn_detail";
+import Category from "~/models/db/eo/category";
+import TxnDetail from "~/models/db/eo/txn_detail";
 
 interface ProjectPeriodic {
   type: '一次' | '每月' | '每年',
@@ -23,11 +23,6 @@ interface ProjectCashFlow {
 }
 
 export default class Project implements RangedTxnInfoInterface {
-
-  static API_UPSERT = '/project/upsert';
-  static API_DELETE = '/project/delete';
-  static API_UPDATE_ORDER = '/project/update_order';
-
   id: string | null;
   name: string;
   currency: string;

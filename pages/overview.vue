@@ -154,11 +154,12 @@ const db = useDb();
 
 import ChartDataInterface from "~/models/chart_data_interface";
 import HeaderIcon from "~/models/header_icon";
-import Account from "~/models/db/account";
+import Account from "~/models/db/eo/account";
 import AccountGroupItem from "~/models/account_group_item";
 import CurrencyItem from "~/models/currency_item";
 import ModalData from "~/models/modal_data";
 import ChoiceItem from "~/models/choice_item";
+import AccountDao from "~/models/db/dao/account_dao";
 
 // -------------------- 頁面全域 --------------------
 const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
@@ -189,7 +190,7 @@ const doMoveAccountOrder = async (event: any) => {
   );
   // 更新排序
   showLoadingModal!.value = true;
-  await useApiPost(Account.API_UPDATE_ORDER, {
+  await useApiPost(AccountDao.API_UPDATE_ORDER, {
     accounts: db.value.accountDao.getAll().map((account) =>
       account.putUid(firebaseUser.value?.uid).toJson()
     ),
@@ -264,7 +265,7 @@ const doSubmitAccount = async () => {
   if (message) return (confirmMessageText!.value = message);
   // 建立/編輯帳戶
   showLoadingModal!.value = true;
-  await useApiPost(Account.API_UPSERT, {
+  await useApiPost(AccountDao.API_UPSERT, {
     account: currentAccount.putUid(firebaseUser.value?.uid).toJson(),
   });
   // 重新取得所有資料
@@ -278,7 +279,7 @@ const doSubmitAccount = async () => {
 const doDeleteAccount = async () => {
   // 刪除帳戶
   showLoadingModal!.value = true;
-  await useApiPost(Account.API_DELETE, {
+  await useApiPost(AccountDao.API_DELETE, {
     account: currentAccount.putUid(firebaseUser.value?.uid).toJson(),
   });
   // 重新取得所有資料

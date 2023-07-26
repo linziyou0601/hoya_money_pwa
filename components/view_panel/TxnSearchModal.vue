@@ -85,7 +85,7 @@ const db = useDb();
 
 import TxnFilterCriterion from "~/models/db/txn_filter_criterion";
 import TxnStatistic from "~/models/db/txn_statistic";
-import TxnHeader from "~/models/db/txn_header";
+import TxnHeader from "~/models/db/eo/txn_header";
 
 const props = withDefaults(
   defineProps<{

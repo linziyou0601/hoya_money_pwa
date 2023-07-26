@@ -90,7 +90,7 @@
       ref="importFromV1El"
       type="file"
       class="d-none"
-      v-on:change="handleImportFromV1()"
+      v-on:change="onImportFromV1()"
     />
   </div>
 </template>
@@ -120,8 +120,11 @@ import ChoiceItem from "~/models/choice_item";
 // -------------------- 頁面全域 --------------------
 const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
-const confirmMessageText = inject<Ref<string>>("confirmMessageText");
 const upsertUserData = inject<() => void>("upsertUserData");
+const confirmMessageText = inject<Ref<string>>("confirmMessageText");
+const onShowConfirmToDoModal = inject<
+  (title: string, confirmAction: () => void) => void
+>("onShowConfirmToDoModal");
 
 // -------------------- 頁面元件資料 --------------------
 const importFromV1El = ref();
@@ -193,6 +196,21 @@ const settingItems: ComputedRef<{ [k: string]: ActionItem[] }> = computed(
           text: t("title.setting.import_from_v1"),
           style: "text-content fw-700",
           onClick: () => importFromV1El.value.click(),
+        },
+        {
+          text: t("title.setting.delete_all_record"),
+          style: "text-accent fw-700",
+          onClick: () => onDeleteAllRecord(),
+        },
+        {
+          text: t("title.setting.delete_all_data"),
+          style: "text-accent fw-700",
+          onClick: () => onDeleteAllData(),
+        },
+        {
+          text: t("title.setting.delete_user"),
+          style: "text-accent fw-700",
+          onClick: () => onDeleteUser(),
         },
       ],
       "title.setting.about": [
@@ -280,7 +298,7 @@ const openChooseThemeModal = () => {
 };
 
 // -------------------- Import From V1 --------------------
-const handleImportFromV1: () => void = () => {
+const onImportFromV1: () => void = () => {
   const file = importFromV1El.value.files[0];
   if (file) {
     // 讀入資料
@@ -302,7 +320,7 @@ const handleImportFromV1: () => void = () => {
         // 重新取得所有資料 / 顯示錯誤訊息
         showLoadingModal!.value = false;
         if (!message) {
-          await doGetAllData!();
+          doGetAllData!();
         } else {
           confirmMessageText!.value = message;
         }
@@ -311,6 +329,55 @@ const handleImportFromV1: () => void = () => {
       }
     });
   }
+};
+
+// -------------------- ===== DANGER - DELETE ALL RECORD ===== --------------------
+const onDeleteAllRecord: () => void = async () => {
+  onShowConfirmToDoModal?.(
+    t("message.confirm_delete_all_record"),
+    async () => {
+      showLoadingModal!.value = true;
+      const { data, message } = await useApiPost(DB.API_DELETE_ALL_RECORD, {});
+      showLoadingModal!.value = false;
+      if (!message) {
+        doGetAllData!();
+      } else {
+        confirmMessageText!.value = message;
+      }
+    }
+  );
+};
+
+const onDeleteAllData: () => void = async () => {
+  onShowConfirmToDoModal?.(
+    t("message.confirm_delete_all_data"),
+    async () => {
+      showLoadingModal!.value = true;
+      const { data, message } = await useApiPost(DB.API_DELETE_ALL_DATA, {});
+      showLoadingModal!.value = false;
+      if (!message) {
+        doGetAllData!();
+      } else {
+        confirmMessageText!.value = message;
+      }
+    }
+  );
+};
+
+const onDeleteUser: () => void = async () => {
+  onShowConfirmToDoModal?.(
+    t("message.confirm_delete_user"),
+    async () => {
+      showLoadingModal!.value = true;
+      const { data, message } = await useApiPost(DB.API_DELETE_USER, {});
+      showLoadingModal!.value = false;
+      if (!message) {
+        signOutUser();
+      } else {
+        confirmMessageText!.value = message;
+      }
+    }
+  );
 };
 
 // -------------------- PrivacyPolicyModal --------------------
@@ -349,7 +416,7 @@ const onCloseTermsOfServiceModal = () => {
         img {
           width: 90px;
           height: 90px;
-          border-radius: 2.5rem;
+          border-radius: 1.75rem;
         }
       }
 

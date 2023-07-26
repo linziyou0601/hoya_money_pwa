@@ -33,7 +33,7 @@
 
 <script lang="ts" setup>
 import Utils from "~/models/utils";
-import Account from "~/models/db/account";
+import Account from "~/models/db/eo/account";
 
 const props = withDefaults(
   defineProps<{

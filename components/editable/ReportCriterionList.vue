@@ -13,7 +13,7 @@
 </template>
   
 <script lang="ts" setup>
-import ReportCriterion from '~/models/db/report_criterion';
+import ReportCriterion from '~/models/db/eo/report_criterion';
 
 const props = withDefaults(
   defineProps<{

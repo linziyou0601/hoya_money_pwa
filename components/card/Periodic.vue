@@ -47,7 +47,7 @@ const { useDb } = useStates();
 const db = useDb();
 
 import TxnInfoInterface from "~/models/db/txn_info_interface";
-import Periodic from "~/models/db/periodic";
+import Periodic from "~/models/db/eo/periodic";
 import TagTextInterface from "~/models/tag_text_interface";
 
 const props = withDefaults(

@@ -173,14 +173,15 @@ const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
 const db = useDb();
 
-import StatisticSetting from "~/models/db/statistic_setting";
+import StatisticSetting from "~/models/db/eo/statistic_setting";
 import TxnStatistic from "~/models/db/txn_statistic";
-import TxnHeader from "~/models/db/txn_header";
-import Category from "~/models/db/category";
+import TxnHeader from "~/models/db/eo/txn_header";
+import Category from "~/models/db/eo/category";
 import HeaderIcon from "~/models/header_icon";
 import ChoiceItem from "~/models/choice_item";
 import ModalData from "~/models/modal_data";
 import DatePickerData from "~/models/date_picker_data";
+import StatisticSettingDao from "~/models/db/dao/statistic_setting_dao";
 
 // -------------------- 頁面全域 --------------------
 const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
@@ -376,7 +377,7 @@ const doSubmitStatisticSetting = async () => {
   if (message) return (confirmMessageText!.value = message);
   // 建立/編輯統計資料
   showLoadingModal!.value = true;
-  await useApiPost(StatisticSetting.API_UPSERT, {
+  await useApiPost(StatisticSettingDao.API_UPSERT, {
     statisticSetting: currentStatisticSetting
       .putUid(firebaseUser.value?.uid)
       .toJson(),
@@ -391,7 +392,7 @@ const doSubmitStatisticSetting = async () => {
 const doDeleteStatisticSetting = async () => {
   // 刪除帳戶
   showLoadingModal!.value = true;
-  await useApiPost(StatisticSetting.API_DELETE, {
+  await useApiPost(StatisticSettingDao.API_DELETE, {
     statisticSetting: currentStatisticSetting
       .putUid(firebaseUser.value?.uid)
       .toJson(),

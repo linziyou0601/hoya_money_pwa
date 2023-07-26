@@ -1,6 +1,9 @@
-import StatisticSetting from '~/models/db/statistic_setting';
+import StatisticSetting from '~/models/db/eo/statistic_setting';
 
 export default class StatisticSettingDao {
+  static API_UPSERT = '/statistic_setting/upsert';
+  static API_DELETE = '/statistic_setting/delete';
+
   _data = reactive<StatisticSetting[]>([]);
   _idMap = reactive<{ [key: string]: StatisticSetting }>({});
 

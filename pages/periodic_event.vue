@@ -81,8 +81,8 @@ const { useDb } = useStates();
 const db = useDb();
 
 import HeaderIcon from "~/models/header_icon";
-import TxnHeader from "~/models/db/txn_header";
-import Periodic from "~/models/db/periodic";
+import TxnHeader from "~/models/db/eo/txn_header";
+import Periodic from "~/models/db/eo/periodic";
 import GroupItem from "~/models/group_item";
 
 // -------------------- 頁面全域 --------------------

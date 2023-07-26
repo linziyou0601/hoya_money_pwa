@@ -1,4 +1,4 @@
-import TxnDetail from "~/models/db/txn_detail";
+import TxnDetail from "~/models/db/eo/txn_detail";
 import TxnInfoInterface from "~/models/db/txn_info_interface";
 
 export default interface TxnStatistic {

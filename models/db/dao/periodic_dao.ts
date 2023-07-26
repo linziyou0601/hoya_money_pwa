@@ -1,10 +1,13 @@
 import { ComposerTranslation } from 'vue-i18n';
 import DB from '~/models/db/db';
 import TxnDao from '~/models/db/dao/txn_dao';
-import TxnHeader from '~/models/db/txn_header';
-import Periodic from '~/models/db/periodic';
+import TxnHeader from '~/models/db/eo/txn_header';
+import Periodic from '~/models/db/eo/periodic';
 
 export default class PeriodicDao {
+    static API_UPSERT = '/periodic/upsert';
+    static API_DELETE = '/periodic/delete';
+
     db: DB;
     _data = reactive<Periodic[]>([]);
     _idMap = reactive<{ [key: string]: Periodic }>({});

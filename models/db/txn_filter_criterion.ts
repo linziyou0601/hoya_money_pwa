@@ -1,6 +1,6 @@
 import Utils from "~/models/utils";
 import RangedTxnStatisticInterface from "~/models/db/ranged_txn_statistic_interface";
-import TxnHeader from "~/models/db/txn_header";
+import TxnHeader from "~/models/db/eo/txn_header";
 import TxnStatistic from "~/models/db/txn_statistic";
 
 export default class TxnFilterCriterion implements RangedTxnStatisticInterface {

@@ -22,7 +22,7 @@ const { useDb } = useStates();
 const db = useDb();
 
 import ModalData from "~/models/modal_data";
-import Account from "~/models/db/account";
+import Account from "~/models/db/eo/account";
 
 const props = withDefaults(
   defineProps<{

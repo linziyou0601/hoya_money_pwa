@@ -118,13 +118,14 @@ const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
 const db = useDb();
 
-import ReportCriterion from "~/models/db/report_criterion";
+import ReportCriterion from "~/models/db/eo/report_criterion";
 import ReportData from "~/models/db/report_data";
 import ReportGroupData from "~/models/db/report_group_data";
 import ReportGenerator from "~/models/db/report_generator";
 import HeaderIcon from "~/models/header_icon";
 import ModalData from "~/models/modal_data";
 import ChoiceItem from "~/models/choice_item";
+import ReportCriterionDao from "~/models/db/dao/report_criterion_dao";
 
 // -------------------- 頁面全域 --------------------
 const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
@@ -262,7 +263,7 @@ const doSubmitReportCriterion = async () => {
   if (message) return (confirmMessageText!.value = message);
   // 建立/編輯報表
   showLoadingModal!.value = true;
-  await useApiPost(ReportCriterion.API_UPSERT, {
+  await useApiPost(ReportCriterionDao.API_UPSERT, {
     reportCriterion: currentReportCriterion
       .putUid(firebaseUser.value?.uid)
       .toJson(),
@@ -277,7 +278,7 @@ const doSubmitReportCriterion = async () => {
 const doDeleteReportCriterion = async () => {
   // 刪除報表
   showLoadingModal!.value = true;
-  await useApiPost(ReportCriterion.API_DELETE, {
+  await useApiPost(ReportCriterionDao.API_DELETE, {
     ReportCriterion: currentReportCriterion
       .putUid(firebaseUser.value?.uid)
       .toJson(),

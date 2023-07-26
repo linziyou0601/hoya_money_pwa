@@ -1,10 +1,13 @@
 import { ComposerTranslation } from 'vue-i18n';
 import Utils from '~/models/utils';
 import DB from '~/models/db/db';
-import ReportCriterion from '~/models/db/report_criterion';
+import ReportCriterion from '~/models/db/eo/report_criterion';
 import ReportGenerator from '~/models/db/report_generator';
 
 export default class ReportCriterionDao {
+  static API_UPSERT = '/report_criterion/upsert';
+  static API_DELETE = '/report_criterion/delete';
+
   db: DB;
   _data = reactive<ReportCriterion[]>([]);
   _idMap = reactive<{ [key: string]: ReportCriterion }>({});

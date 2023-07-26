@@ -39,7 +39,8 @@ const firebaseUser = useFirebaseUser();
 const db = useDb();
 
 import ActionItem from "~/models/action_item";
-import TxnHeader from "~/models/db/txn_header";
+import TxnHeader from "~/models/db/eo/txn_header";
+import TxnDao from "~/models/db/dao/txn_dao";
 
 const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
 const confirmMessageText = inject<Ref<string>>("confirmMessageText");
@@ -185,7 +186,7 @@ const doSubmitTxn = async (upsertPeriodic: boolean) => {
     currentTxn.periodic.savedTxnHeader = currentTxn.toJsonForPeriodic();
   }
   // 發送請求
-  await useApiPost(TxnHeader.API_UPSERT, {
+  await useApiPost(TxnDao.API_UPSERT, {
     txnHeader: currentTxn.putUid(firebaseUser.value?.uid).toJson(),
     deleteTxnDetailIds: currentTxn.deleteTxnDetails.map((item) => item.id),
     upsertTxnDetails: currentTxn.txnDetails.map((item) => item.toJson()),
@@ -220,7 +221,7 @@ const onConfirmUpsertTxnAndPeriodic: () => void = () => {
 const doDeleteTxn = async (deletePeriodic: boolean) => {
   // 刪除記帳紀錄
   showLoadingModal!.value = true;
-  await useApiPost(TxnHeader.API_DELETE, {
+  await useApiPost(TxnDao.API_DELETE, {
     txnHeader: currentTxn.putUid(firebaseUser.value?.uid).toJson(),
     deletePeriodic: deletePeriodic,
   });

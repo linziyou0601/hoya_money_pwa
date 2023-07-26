@@ -20,29 +20,7 @@
         },
         {
             "type": "headline",
-            "content": "二、應用程式內購買與退款",
-            "children": [
-                {
-                    "type": "list",
-                    "content": "本服務之相關金流皆由 Google 公司之 Google Play 服務負責。如果您同意 Google Play 服務之購買，即代表您個人同意使用該項服務進行消費，並遵守您個人與該服務商間消費機制設定與協議，我們不涉及您雙方之間的付款關係及與其有關的權利義務。"
-                },
-                {
-                    "type": "list",
-                    "content": "本服務提供之應用程式內購買或訂閱服務屬非以有形媒介提供之數位內容或一經提供即為完成之線上服務，經消費者事先同意始提供，依據行政院消費者保護處公告實施之「通訊交易解除權合理例外情事」，已排除消保法七日猶豫期無條件解除（七天鑑賞期）之適用。"
-                },
-                {
-                    "type": "list",
-                    "content": "如果您透過 Google Play 服務購買，請您參考並遵循該服務商之退款政策辦理，原則上消費者在購買後未滿 48 小時內可以透過 Google Play 申請退款。"
-                },
-                {
-                    "type": "list",
-                    "content": "您可以透過 Google Play 在訂閱期間隨時取消本服務，當期計費週期結束時即可完成取消訂閱。如果您在付款日的前一天或者付款日當天取消本服務，取消作業之手續將於下一個計費週期結束時完成。取消訂閱服務後，你仍可在已付費服務剩下的有效天數內使用本服務。取消訂閱並無法溯及既往退回訂閱費用，之前扣除的訂閱費用也無法根據取消日期按比例退回。惟刪除這個 App 並不會導致訂閱服務遭到取消，請確保有照上述流程取消訂閱。"
-                }
-            ]
-        },
-        {
-            "type": "headline",
-            "content": "三、免責聲明",
+            "content": "二、免責聲明",
             "children": [
                 {
                     "type": "list",
@@ -60,25 +38,7 @@
         },
         {
             "type": "headline",
-            "content": "四、您授與本服務的權利",
-            "children": [
-                {
-                    "type": "list",
-                    "content": "您充分了解當您使用本服務中所提供之台灣電子發票相關功能，即代表您授權本服務得依照您提供之登入資訊（包括但不限於手機條碼、驗證碼、發票號碼及所需相關資訊）存取財政部電子發票應用API提供的資訊；並且您也同意本服務可以儲存該資訊及串接軌跡記錄於本服務伺服器裡，以減少存取財政部電子發票應用API的頻率，避免流量超載導致本服務與財政部電子發票平台的連接中斷。您得隨時依據「個人資料保護法」及本服務之「隱私權政策第五點」之說明，要求刪除於本服務留存之記錄。"
-                },
-                {
-                    "type": "list",
-                    "content": "本服務作為您合法授權之代理人身份，透過財政部電子發票應用API取得您的發票資訊，以將發票資訊及明細下載至記帳資料中，但對於所存取內容之正確性不負任何之擔保責任，該內容之正確性應由財政部電子發票平台與第三方廠商負責。"
-                },
-                {
-                    "type": "list",
-                    "content": "若因財政部電子發票應用API服務中斷或是流量超載而無法存取資料，可能導致本服務所提供之內容不具即時性、最終性與有效性。"
-                }
-            ]
-        },
-        {
-            "type": "headline",
-            "content": "五、服務條款之修正",
+            "content": "三、服務條款之修正",
             "children": [
                 {
                     "type": "paragraph",
@@ -88,7 +48,7 @@
         },
         {
             "type": "headline",
-            "content": "六、聯繫我們",
+            "content": "四、聯繫我們",
             "children": [
                 {
                     "type": "paragraph",
@@ -104,7 +64,7 @@
         },
         {
             "type": "headline",
-            "content": "一、智慧财产权",
+            "content": "一、知识产权",
             "children": [
                 {
                     "type": "list",
@@ -118,29 +78,7 @@
         },
         {
             "type": "headline",
-            "content": "二、应用程序内购买与退款",
-            "children": [
-                {
-                    "type": "list",
-                    "content": "本服务之相关金流皆由 Google 公司之 Google Play 服务负责。如果您同意 Google Play 服务之购买，即代表您个人同意使用该项服务进行消费，并遵守您个人与该服务商间消费机制设置与协议，我们不涉及您双方之间的付款关系及与其有关的权利义务。"
-                },
-                {
-                    "type": "list",
-                    "content": "本服务提供之应用程序内购买或订阅服务属非以有形媒介提供之数字内容或一经提供即为完成之线上服务，经消费者事先同意始提供，依据行政院消费者保护处公告实施之「通讯交易解除权合理例外情事」，已排除消保法七日犹豫期无条件解除（七天鉴赏期）之适用。"
-                },
-                {
-                    "type": "list",
-                    "content": "如果您透过 Google Play 服务购买，请您参考并遵循该服务商之退款政策办理，原则上消费者在购买后未满 48 小时内可以透过 Google Play 申请退款。"
-                },
-                {
-                    "type": "list",
-                    "content": "您可以透过 Google Play 在订阅期间随时取消本服务，当期计费周期结束时即可完成取消订阅。如果您在付款日的前一天或者付款日当天取消本服务，取消操作之手续将于下一个计费周期结束时完成。取消订阅服务后，你仍可在已付费服务剩下的有效天数内使用本服务。取消订阅并无法溯及既往退回订阅费用，之前扣除的订阅费用也无法根据取消日期按比例退回。惟删除这个 App 并不会导致订阅服务遭到取消，请确保有照上述流程取消订阅。"
-                }
-            ]
-        },
-        {
-            "type": "headline",
-            "content": "三、免责声明",
+            "content": "二、免责声明",
             "children": [
                 {
                     "type": "list",
@@ -158,25 +96,7 @@
         },
         {
             "type": "headline",
-            "content": "四、您授予本服务的权利",
-            "children": [
-                {
-                    "type": "list",
-                    "content": "您充分了解当您使用本服务中所提供之台湾电子发票相关功能，即代表您授权本服务得依照您提供之登录资讯（包括但不限于手机条码、验证码、发票号码及所需相关资讯）存取财政部电子发票应用API提供的资讯；并且您也同意本服务可以储存该资讯及串接踪迹记录于本服务服务器里，以减少存取财政部电子发票应用API的频率，避免流量超载导致本服务与财政部电子发票平台的连接中断。您得随时依据「个人资料保护法」及本服务之「隐私权政策第五点」之说明，要求删除于本服务留存之记录。"
-                },
-                {
-                    "type": "list",
-                    "content": "本服务作为您合法授权之代理人身份，透过财政部电子发票应用API取得您的发票资讯，以将发票资讯及明细下载至记帐资料中，但对于所存取内容之正确性不负任何之担保责任，该内容之正确性应由财政部电子发票平台与第三方厂商负责。"
-                },
-                {
-                    "type": "list",
-                    "content": "若因财政部电子发票应用API服务中断或是流量超载而无法存取资料，可能导致本服务所提供之内容不具即时性、最终性与有效性。"
-                }
-            ]
-        },
-        {
-            "type": "headline",
-            "content": "五、服务条款之修正",
+            "content": "三、服务条款之修正",
             "children": [
                 {
                     "type": "paragraph",
@@ -186,7 +106,7 @@
         },
         {
             "type": "headline",
-            "content": "六、联系我们",
+            "content": "四、联系我们",
             "children": [
                 {
                     "type": "paragraph",
@@ -216,29 +136,7 @@
         },
         {
             "type": "headline",
-            "content": "2. In-app purchases and refunds",
-            "children": [
-                {
-                    "type": "list",
-                    "content": "The related transactions of this service is handled by Google Play Service of Google Inc. If you agree to the purchase from Google Play Service, it means that you personally agree to use the service for consumption, and to comply with the personal consumption mechanism settings and agreements between you and the service provider. We do not involve the payment relationship between you and the service provider and related rights and obligations."
-                },
-                {
-                    "type": "list",
-                    "content": "The in-app purchases or subscription services provided by this service are digital content that is the supply of digital content which is not supplied on a tangible medium, or online services which would be fully performed once begun, with the consumer’s prior consent. Pursuant to the “The Regulations on Reasonable Matters as Exceptions to Rescind the Distance Sales” announced by the Consumer Protection Committee of the Executive Yuan, the application of the unconditional cancellation of the seven-day hesitation period of the Consumer Protection Act has been excluded."
-                },
-                {
-                    "type": "list",
-                    "content": "If you purchase through Google Play Service, please refer to and follow the refund policy of the service provider. In principle, consumers can apply for a refund through Google Play within 48 hours after purchase."
-                },
-                {
-                    "type": "list",
-                    "content": "You can cancel this service at any time during the subscription period through Google Play, and you can cancel the subscription at the end of the current billing cycle. If you cancel this service on the day before or on the day of payment day, the handling fee of procedure for canceling the subscription will be completed at the end of the next billing cycle. After canceling the subscription service, you can still use the service during the remaining valid days of the paid service. Cancellation of the subscription cannot retroactively refund the subscription fee, and the previously deducted subscription fee cannot be refunded in proportion to the cancellation date. However, deleting this App will not cause the subscription service to be cancelled. Please make sure to cancel the subscription according to the above process."
-                }
-            ]
-        },
-        {
-            "type": "headline",
-            "content": "3. Disclaimer",
+            "content": "2. Disclaimer",
             "children": [
                 {
                     "type": "list",
@@ -256,25 +154,7 @@
         },
         {
             "type": "headline",
-            "content": "4. The rights you authorize to this service",
-            "children": [
-                {
-                    "type": "list",
-                    "content": "You fully understand that when you use the Taiwan electronic invoice-related functions provided in this service, it means that you authorize this service to access the information provided by the Ministry of Finance’s electronic invoice application API according to the login information (including but not limited to mobile barcode, verification code, invoice number and related infomation) provided by you; And you also agree that this service can store the information and connection track records in the server of this service, so as to reduce the frequency of accessing the electronic invoice application API of the Ministry of Finance, and avoid the interruption of the connection between this service and the electronic invoice platform of the Ministry of Finance due to network traffic overload. You may request to delete the records kept in this service at any time in accordance with the “Personal Data Protection Act” and “The Fifth Statement of the Privacy Policy” of this service."
-                },
-                {
-                    "type": "list",
-                    "content": "As your legally authorized agent, this service obtains your invoice information through the Ministry of Finance’s electronic invoice application API to download the invoice information and details to your personal money record data, but is not responsible for the correctness of the accessed content. The responsibility for the guarantee, the correctness of the content shall be the responsibility of the electronic invoice platform of the Ministry of Finance and third-party manufacturers."
-                },
-                {
-                    "type": "list",
-                    "content": "If the API service of the Ministry of Finance’s electronic invoice application is interrupted or the data is unavailable due to the network traffic overload, the content provided by this service may not be instant, final and valid."
-                }
-            ]
-        },
-        {
-            "type": "headline",
-            "content": "5. Amendment of this terms of this service",
+            "content": "3. Amendment of this terms of this service",
             "children": [
                 {
                     "type": "paragraph",
@@ -284,7 +164,7 @@
         },
         {
             "type": "headline",
-            "content": "6. Contact us",
+            "content": "4. Contact us",
             "children": [
                 {
                     "type": "paragraph",

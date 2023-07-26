@@ -10,6 +10,24 @@ export default defineNuxtConfig({
         { rel: 'stylesheet', href: 'https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css' },
         { rel: 'script', href: 'https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css', crossorigin: 'anonymous' }
       ],
+      script: [
+        {
+          hid: 'gtm-script1',
+          src: 'https://www.googletagmanager.com/gtag/js?id=G-0E07V45J8F',
+          defer: true
+        },
+        {
+          hid: 'gtm-script2',
+          innerHTML: `
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+          
+            gtag('config', 'G-0E07V45J8F');
+          `,
+          type: 'text/javascript',
+        },
+      ],
     },
   },
   css: [
@@ -57,7 +75,8 @@ export default defineNuxtConfig({
       name: 'Hoya Money',
     },
     manifest: {
-      id: '/?standalone=true',
+      id: 'com.hoyamoney.app',
+      start_url: '/overview?standalone=true',
       name: 'Hoya Money',
       short_name: 'Hoya Money',
       description: 'Hoya Money',

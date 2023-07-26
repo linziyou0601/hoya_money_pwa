@@ -1,12 +1,9 @@
 export default class UserData {
-
-    static API_UPSERT = '/user/upsert';
-
     id: string | null;
     currency: string;
     language: string;
     theme: string;
-    agreementAgreed: boolean = false;
+    agreementAgreed: string | null;
     user_id: string | null;
   
     constructor() {
@@ -14,7 +11,7 @@ export default class UserData {
       this.currency = 'TWD';
       this.language = 'zh-TW';
       this.theme = 'system';
-      this.agreementAgreed = false;
+      this.agreementAgreed = null;
       this.user_id = null;
     }
 
@@ -24,7 +21,7 @@ export default class UserData {
       user.currency = json.currency ?? 'TWD';
       user.language = json.language ?? 'zh-TW';
       user.theme = json.theme ?? 'system';
-      user.agreementAgreed = json.agreementAgreed ?? false;
+      user.agreementAgreed = json.agreementAgreed;
       user.user_id = json.user_id;
       return user;
     }

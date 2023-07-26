@@ -1,5 +1,5 @@
 export default {
-    app_name: "Hoya记帐",
+    app_name: "HOYA 记帐",
     navlink: {
         index: "主页",
         overview: "个人总览",
@@ -167,6 +167,9 @@ export default {
             theme: "主题 ({theme})",
             data: "资料",
             import_from_v1: "导入V1版资料",
+            delete_all_record: "删除所有纪录",
+            delete_all_data: "删除所有数据",
+            delete_user: "删除帐号",
             about: "关于",
             privacy_policy: "隐私政策",
             terms_of_service: "服务条款",
@@ -263,6 +266,9 @@ export default {
         account_has_records_cannot_change_currency: "帐户有记帐纪录，无法更改货币",
         hierarchy_invalid_children: "目录类型的层级至少要选择有一个以上的帐户",
         category_selected_by_others: "类别已被其他组别选择",
+        confirm_delete_all_record: "确定要删除所有纪录吗，此动作无法复原？",
+        confirm_delete_all_data: "确定要删除所有数据吗，此动作无法复原？",
+        confirm_delete_user: "确定要删除帐号吗，此动作无法复原？",
     },
     day_of_week: {
         d0: "周日",

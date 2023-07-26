@@ -20,7 +20,7 @@
 <script lang="ts" setup>
 import Utils from "~/models/utils";
 
-import TxnHeader from "~/models/db/txn_header";
+import TxnHeader from "~/models/db/eo/txn_header";
 
 const props = withDefaults(
   defineProps<{
