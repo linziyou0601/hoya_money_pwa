@@ -236,12 +236,15 @@ const currencyItems: ComputedRef<CurrencyItem[]> = computed(() =>
   )
 );
 const localeItems: LocaleItem[] = JsonDataBundle.localeList;
-const themeItems: ChoiceItem[] = JsonDataBundle.themeList.map((theme) => {
-  return {
-    text: t(theme.text),
-    value: theme.value,
-  };
-});
+const themeItems: ComputedRef<ChoiceItem[]> = computed(() => {
+  const _ = locale.value;
+  return JsonDataBundle.themeList.map((theme) => {
+    return {
+      text: t(theme.text),
+      value: theme.value,
+    };
+  })
+})
 
 // -------------------- Choose Modal --------------------
 const choiceModalData = reactive(new ModalData());
@@ -285,7 +288,7 @@ const openChooseThemeModal = () => {
   choiceModalData
     .withIcon(["fas", "palette"])
     .withTitle(t("dialog_title.choose_theme"))
-    .withItems(themeItems)
+    .withItems(themeItems.value)
     .withOnItemSelected((item) => {
       db.value.userDao.userData.theme = item.value ?? "system";
       showChooseModal.value = false;

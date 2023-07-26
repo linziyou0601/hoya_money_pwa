@@ -42,7 +42,7 @@
 import JsonDataBundle from "~/models/json_data_bundle";
 
 import { useI18n } from "vue-i18n";
-const { t } = useI18n();
+const { locale, t } = useI18n();
 const { useDb } = useStates();
 const db = useDb();
 
@@ -66,12 +66,15 @@ const headerIcons = computed(() => {
 
 // -------------------- Choose Data List --------------------
 const localeItems: LocaleItem[] = JsonDataBundle.localeList;
-const themeItems: ChoiceItem[] = JsonDataBundle.themeList.map((theme) => {
-  return {
-    text: t(theme.text),
-    value: theme.value,
-  };
-});
+const themeItems: ComputedRef<ChoiceItem[]> = computed(() => {
+  const _ = locale.value;
+  return JsonDataBundle.themeList.map((theme) => {
+    return {
+      text: t(theme.text),
+      value: theme.value,
+    };
+  })
+})
 
 // -------------------- Choose Modal --------------------
 const choiceModalData = reactive(new ModalData());
@@ -104,7 +107,7 @@ const showChooseLanguageModal = () => {
 const showChooseThemeModal = () => {
   choiceModalData.withIcon(["fas", "palette"])
   .withTitle(t("dialog_title.choose_theme"))
-  .withItems(themeItems)
+  .withItems(themeItems.value)
   .withOnItemSelected(onThemeSelected)
   .withOnModalClose(closeChooseModal)
   .withSearches("")
