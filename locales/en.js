@@ -35,7 +35,7 @@ export default {
         filter_criterion: "Filter",
     },
     theme: {
-        system: "System",
+        system: "Default",
         light: "Light",
         dark: "Dark",
     },
