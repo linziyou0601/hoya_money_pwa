@@ -23,7 +23,7 @@
         </div>
 
         <div class="mt-2 mb-4">
-          <span class="fs-h5 fw-400 text-content">{{ t("message.home_page_slogen") }}</span>
+          <span class="text-slogen fs-h5 fw-400 text-content">{{ t("message.home_page_slogen") }}</span>
         </div>
 
         <div class="my-4">
@@ -67,6 +67,12 @@ const startToUse = () => {
       flex-direction: column;
       align-items: center;
       justify-content: center;
+    }
+
+    .text-slogen {
+      text-align: justify;
+      word-wrap: break-word;
+      word-break: break-word;
     }
 
     .action-button {
