@@ -92,8 +92,10 @@ const chartOptions = computed(() => {
 const chartContainerEl = ref();
 const fullWidth: Ref<number> = ref(window.innerWidth);
 const chartWidth = computed(() => {
-  return Math.min(Math.max(props.data.labels.length * (props.eachWidth ?? 50), fullWidth.value), 10000);
+  const width = fullWidth.value >= 768 ? fullWidth.value - 240 : fullWidth.value;
+  return Math.min(Math.max(props.data.labels.length * (props.eachWidth ?? 50), width), 10000);
 });
+
 onMounted(() => {
   fullWidth.value = chartContainerEl.value.clientWidth - 10;
 });
