@@ -76,7 +76,7 @@ export default defineNuxtConfig({
     },
     manifest: {
       id: 'com.hoyamoney.app',
-      start_url: '/overview?standalone=true',
+      start_url: '/overview',
       name: 'Hoya Money',
       short_name: 'Hoya Money',
       description: 'Hoya Money',
