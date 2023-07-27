@@ -1,5 +1,6 @@
 import ChoiceItem from "~/models/choice_item";
 import CurrencyItem from "~/models/currency_item";
+import ThemeItem from "~/models/theme_item";
 import AccountGroupItem from "~/models/account_group_item";
 import GroupItem from "~/models/group_item";
 import DefaultCategoryItem from "~/models/default_category_item";
@@ -8,7 +9,7 @@ import sideMenus from "~/assets/side_menus.json";
 import bottomMenus from "~/assets/bottom_menus.json";
 import headerMenus from "~/assets/header_menus.json";
 import localeList from "~/assets/locales.json";
-import themeList from "~/assets/themes.json";
+import themeMap from "~/assets/themes.json";
 import accountIcons from "~/assets/account_icons.json";
 import typeIcons from "~/assets/type_icons.json";
 import colorableIcons from "~/assets/colorable_icons.json";
@@ -64,6 +65,9 @@ const accountGroupItemMap: { [k: string]: AccountGroupItem } = Object.fromEntrie
 const currencyItemMap: { [k: string]: CurrencyItem} = Object.fromEntries(Object.entries(currencyMap)
     .map(([key, value]) => [key, new CurrencyItem(key, value)])
 );
+const themeItemMap: { [k: string]: ThemeItem} = Object.fromEntries(Object.entries(themeMap)
+    .map(([key, value]) => [key, new ThemeItem(key, value)])
+);
 const categoryGroupItemMap: { [k: string]: GroupItem } = Object.fromEntries(Object.entries(categoryGroupMap)
     .map(([key, value]) => [key, new GroupItem(key, value)])
 );
@@ -80,7 +84,6 @@ export default {
     bottomMenus,
     headerMenus,
     localeList,
-    themeList,
     accountIconItems,
     typeIconItems,
     colorableIconItems,
@@ -93,6 +96,7 @@ export default {
     imageMap,
     accountGroupItemMap,
     currencyItemMap,
+    themeItemMap,
     categoryGroupItemMap,
     defaultCategoryItemList,
     projectGroupItemMap,

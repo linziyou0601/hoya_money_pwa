@@ -50,6 +50,7 @@ import HeaderIcon from "~/models/header_icon";
 import ModalData from "~/models/modal_data";
 import ChoiceItem from "~/models/choice_item";
 import LocaleItem from "~/models/locale_item";
+import ThemeItem from "~/models/theme_item";
 
 const upsertUserData = inject<() => void>("upsertUserData");
 
@@ -66,15 +67,11 @@ const headerIcons = computed(() => {
 
 // -------------------- Choose Data List --------------------
 const localeItems: LocaleItem[] = JsonDataBundle.localeList;
-const themeItems: ComputedRef<ChoiceItem[]> = computed(() => {
-  const _ = locale.value;
-  return JsonDataBundle.themeList.map((theme) => {
-    return {
-      text: t(theme.text),
-      value: theme.value,
-    };
-  })
-})
+const themeItems: ComputedRef<ThemeItem[]> = computed(() =>
+  Object.values(JsonDataBundle.themeItemMap).map((item) =>
+    item.withLocale(locale.value)
+  )
+);
 
 // -------------------- Choose Modal --------------------
 const choiceModalData = reactive(new ModalData());

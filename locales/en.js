@@ -34,11 +34,6 @@ export default {
         choose_report: "Choose Report",
         filter_criterion: "Filter",
     },
-    theme: {
-        system: "Default",
-        light: "Light",
-        dark: "Dark",
-    },
     title: {
         sign_in: "Sign In",
         sign_out: "Sign Out",

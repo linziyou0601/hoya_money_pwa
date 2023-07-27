@@ -55,7 +55,7 @@
       "
       :on-submit="doSubmitProject"
       :on-delete="!!currentProject.id ? () => onConfirmDeleteProject() : undefined"
-      :on-close="() => (showEditiableProjectModal = false)"
+      :on-close="closeEditProjectModal"
     >
       <EditableProjectSlot :project="currentProject" />
     </EditableModal>
@@ -149,6 +149,10 @@ const openCreateProjectModal = () => {
 };
 const openEditProjectModal = () => {
   showEditiableProjectModal.value = true;
+};
+const closeEditProjectModal = () => {
+  showEditiableProjectModal.value = false;
+  showViewPanelProjectModal.value = false;
 };
 const doSubmitProject = async () => {
   // 檢查資料

@@ -112,10 +112,10 @@ const db = useDb();
 
 import DB from "~/models/db/db";
 import ModalData from "~/models/modal_data";
+import LocaleItem from "~/models/locale_item";
 import ActionItem from "~/models/action_item";
 import CurrencyItem from "~/models/currency_item";
-import LocaleItem from "~/models/locale_item";
-import ChoiceItem from "~/models/choice_item";
+import ThemeItem from "~/models/theme_item";
 
 // -------------------- 頁面全域 --------------------
 const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
@@ -138,9 +138,9 @@ const localeMap: { [k: string]: string } = JsonDataBundle.localeList.reduce(
 );
 
 const themeMap: ComputedRef<{ [k: string]: string }> = computed(() => {
-  return JsonDataBundle.themeList.reduce(
-    (map: { [key: string]: string }, item: ChoiceItem) => {
-      map[item.value] = t(item.text);
+  return themeItems.value.reduce(
+    (map: { [key: string]: string }, item: ThemeItem) => {
+      map[item.value] = item.text;
       return map;
     },
     {}
@@ -236,15 +236,11 @@ const currencyItems: ComputedRef<CurrencyItem[]> = computed(() =>
   )
 );
 const localeItems: LocaleItem[] = JsonDataBundle.localeList;
-const themeItems: ComputedRef<ChoiceItem[]> = computed(() => {
-  const _ = locale.value;
-  return JsonDataBundle.themeList.map((theme) => {
-    return {
-      text: t(theme.text),
-      value: theme.value,
-    };
-  })
-})
+const themeItems: ComputedRef<ThemeItem[]> = computed(() =>
+  Object.values(JsonDataBundle.themeItemMap).map((item) =>
+    item.withLocale(locale.value)
+  )
+);
 
 // -------------------- Choose Modal --------------------
 const choiceModalData = reactive(new ModalData());

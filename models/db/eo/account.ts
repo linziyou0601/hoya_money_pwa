@@ -25,6 +25,10 @@ export default class Account implements RangedTxnInfoInterface {
   txnInDetails = reactive<TxnDetail[]>([]);
   txnOutDetails = reactive<TxnDetail[]>([]);
 
+  // cached
+  cachedCashFlowMap: { [key: string]: number } = {};
+  cachedTxnStatisticListMap: { [key: string]: TxnStatistic[] } = {};
+
   constructor() {
     this.id = null;
     this.name = '';
@@ -48,6 +52,12 @@ export default class Account implements RangedTxnInfoInterface {
 
   getCashFlow: (spcDate?: Date) => number = (spcDate) => {
     const until: Date = spcDate ?? new Date();
+    const cacheKey = `${until.getTime()}`;
+    if (this.cachedCashFlowMap[cacheKey]) {
+      console.log('getCashFlow cache hit');
+      return this.cachedCashFlowMap[cacheKey];
+    }
+
     const isBeforeOrEqualsUntilDate: (date: Date) => boolean = (date) => !Utils.isAfter(date, until)
     let result = 0;
     result += this.txnInDetails
@@ -56,6 +66,9 @@ export default class Account implements RangedTxnInfoInterface {
     result -= this.txnOutDetails
       .filter((item) => isBeforeOrEqualsUntilDate(item.txnHeader!.datetime))
       .reduce((acc, item) => acc + item.amount * item.exRateIn, 0); // exRate[txnD->account]
+  
+    // 儲存cache
+    this.cachedCashFlowMap[cacheKey] = result;
     return result;
   }
 
@@ -70,6 +83,12 @@ export default class Account implements RangedTxnInfoInterface {
     this.txnOutDetails.length = 0;
     this.txnInDetails.push(...txnDetails.filter((item) => item.in_account_id === this.id));
     this.txnOutDetails.push(...txnDetails.filter((item) => item.out_account_id === this.id));
+    this.resetCaches();
+  }
+
+  resetCaches = () => {
+    this.cachedCashFlowMap = {};
+    this.cachedTxnStatisticListMap = {};
   }
 
   // -------------------- RangedTxnInfoInterface --------------------
@@ -113,6 +132,12 @@ export default class Account implements RangedTxnInfoInterface {
    * @implements {RangedTxnInfoInterface}
    */
   getTxnStatisticList: (locale: string, start?: Date, end?: Date) => TxnStatistic[] = (locale, start, end) => {
+      const cacheKey = `${locale}-${start?.getTime() ?? ''}-${end?.getTime() ?? ''}`;
+      if (this.cachedTxnStatisticListMap[cacheKey]) {
+        console.log('getTxnStatisticList cache hit');
+        return this.cachedTxnStatisticListMap[cacheKey];
+      }
+
       // 依照日期倒序排序
       const txnDetails = [...this.txnOutDetails, ...this.txnInDetails].sort((a, b) =>
         Utils.isBefore(a.txnHeader?.datetime, b.txnHeader?.datetime) ? 1 : -1
@@ -169,6 +194,9 @@ export default class Account implements RangedTxnInfoInterface {
         // 計算給下一筆資料用的餘額
         balance = balance - revenue + expense - transferIn + transferOut;
       }
+
+      // 儲存cache
+      this.cachedTxnStatisticListMap[cacheKey] = result;
       return result;
   }
 
@@ -271,6 +299,8 @@ export default class Account implements RangedTxnInfoInterface {
     this.txnOutDetails.push(...account.txnOutDetails);
     this.txnInDetails.length = 0;
     this.txnInDetails.push(...account.txnInDetails);
+    // cached
+    this.resetCaches();
     return this;
   }
 

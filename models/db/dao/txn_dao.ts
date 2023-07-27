@@ -37,6 +37,7 @@ export default class TxnDao {
             this._data.push(txnHeader);
             this._childs.push(...txnHeader.txnDetails);
         });
+        this._data.sort((a, b) => b.datetime.getTime() - a.datetime.getTime());
     }
 
     initTxnDetailsRelation: (accountDao: AccountDao, categoryDao: CategoryDao, projectDao: ProjectDao) => void = (accountDao, categoryDao, projectDao) => {

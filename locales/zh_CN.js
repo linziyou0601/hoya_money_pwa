@@ -34,11 +34,6 @@ export default {
         choose_report: "选择报表",
         filter_criterion: "筛选条件",
     },
-    theme: {
-        system: "系统预设",
-        light: "明亮",
-        dark: "深色",
-    },
     title: {
         sign_in: "登入",
         sign_out: "登出",

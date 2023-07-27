@@ -269,6 +269,19 @@ const getRate: (exRateMap: { [key: string]: any }, from: string, to: string) => 
     }
 }
 
+// ---------------------------------------- Lazy Promise ----------------------------------------
+const lazyPromise: <T>(func: () => T, timeout?: number) => Promise<T> = (func, timeout) => {
+    return new Promise((resolve, reject) => {
+        setTimeout(() => {
+            try {
+                resolve(func());
+            } catch (error) {
+                reject(error);
+            }
+        }, timeout ?? 0);
+    });
+}
+
 export default {
     // Text Filter
     accountGroupTextFilter,
@@ -315,5 +328,7 @@ export default {
     daysBetweenContains,
     getDateWithoutTZ,
     getDateWithLocalTZ,
-    getRate
+    getRate,
+    // lazyPromise,
+    lazyPromise
 }
