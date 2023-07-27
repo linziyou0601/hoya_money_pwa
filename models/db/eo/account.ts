@@ -26,8 +26,7 @@ export default class Account implements RangedTxnInfoInterface {
   txnOutDetails = reactive<TxnDetail[]>([]);
 
   // cached
-  cachedCashFlowMap: { [key: string]: number } = {};
-  cachedTxnStatisticListMap: { [key: string]: TxnStatistic[] } = {};
+  _cachedTxnStatisticListMap = reactive<{ [key: string]: TxnStatistic[] }>({});
 
   constructor() {
     this.id = null;
@@ -53,10 +52,6 @@ export default class Account implements RangedTxnInfoInterface {
   getCashFlow: (spcDate?: Date) => number = (spcDate) => {
     const until: Date = spcDate ?? new Date();
     const cacheKey = `${until.getTime()}`;
-    if (this.cachedCashFlowMap[cacheKey]) {
-      console.log('getCashFlow cache hit');
-      return this.cachedCashFlowMap[cacheKey];
-    }
 
     const isBeforeOrEqualsUntilDate: (date: Date) => boolean = (date) => !Utils.isAfter(date, until)
     let result = 0;
@@ -67,8 +62,6 @@ export default class Account implements RangedTxnInfoInterface {
       .filter((item) => isBeforeOrEqualsUntilDate(item.txnHeader!.datetime))
       .reduce((acc, item) => acc + item.amount * item.exRateIn, 0); // exRate[txnD->account]
   
-    // 儲存cache
-    this.cachedCashFlowMap[cacheKey] = result;
     return result;
   }
 
@@ -87,8 +80,9 @@ export default class Account implements RangedTxnInfoInterface {
   }
 
   resetCaches = () => {
-    this.cachedCashFlowMap = {};
-    this.cachedTxnStatisticListMap = {};
+    for (let key in this._cachedTxnStatisticListMap) {
+      delete this._cachedTxnStatisticListMap[key];
+    }
   }
 
   // -------------------- RangedTxnInfoInterface --------------------
@@ -133,9 +127,9 @@ export default class Account implements RangedTxnInfoInterface {
    */
   getTxnStatisticList: (locale: string, start?: Date, end?: Date) => TxnStatistic[] = (locale, start, end) => {
       const cacheKey = `${locale}-${start?.getTime() ?? ''}-${end?.getTime() ?? ''}`;
-      if (this.cachedTxnStatisticListMap[cacheKey]) {
+      if (this._cachedTxnStatisticListMap[cacheKey]) {
         console.log('getTxnStatisticList cache hit');
-        return this.cachedTxnStatisticListMap[cacheKey];
+        return this._cachedTxnStatisticListMap[cacheKey];
       }
 
       // 依照日期倒序排序
@@ -196,7 +190,7 @@ export default class Account implements RangedTxnInfoInterface {
       }
 
       // 儲存cache
-      this.cachedTxnStatisticListMap[cacheKey] = result;
+      this._cachedTxnStatisticListMap[cacheKey] = result;
       return result;
   }
 

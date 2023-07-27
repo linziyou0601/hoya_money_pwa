@@ -31,17 +31,17 @@ export default class DB {
 
     getAllDataFromDb: (dataPromise: Promise<any>, exRatePromise: Promise<any>, t: ComposerTranslation) => Promise<void> 
             = async (dataPromise, exRatePromise, t) => {
-        console.log('getData Start, now: ', new Date());
-        const result = await dataPromise;
-        console.log('getData End, now: ', new Date());
-        const exRate = await exRatePromise;
+        console.time('getAllDataFromDb');
+        const [result, exRate] = await Promise.all([dataPromise, exRatePromise]);
+        console.timeEnd('getAllDataFromDb');
+        console.time('putAllDataFromDb');
         if (!result.message) {
             const data = result.data;
             this.cachedDao.putExRateData(exRate);
             this.cachedDao.putDbMeta(data.dbMeta ?? {});
             this.putAllDataFromDb(data, t);
-            console.log('All End, now: ', new Date());
         }
+        console.timeEnd('putAllDataFromDb');
     }
 
     putAllDataFromDb: (json: any, t: ComposerTranslation) => void = (json, t) => {

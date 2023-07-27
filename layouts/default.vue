@@ -82,11 +82,13 @@ const isShowSidebar = computed(() => {
 // -------------------- 取得所有資料 --------------------
 const doGetAllData = async (callback?: () => void) => {
   showLoadingModal!.value = true;
+  console.log("doGetAllData start")
   await db.value.getAllDataFromDb(
     useApiPost(DB.API_GET_ALL_DATA, {}),
     useExRate(),
     t
   );
+  console.log("doGetAllData end")
   showLoadingModal!.value = false;
   callback?.();
 };
