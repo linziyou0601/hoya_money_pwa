@@ -333,7 +333,7 @@ const chartEndDate = computed<Date>(() => {
 const chartStartDate = computed<Date>(() => {
   const endDate = Utils.getEndOfDate(new Date());
   return chartScaleGroup.value === '日'
-    ? Utils.getDateAddDays(endDate, -6)
+    ? Utils.getStartOfDate(Utils.getDateAddDays(endDate, -6))
     : chartScaleGroup.value === '月'
       ? Utils.getStartOfDate(new Date(endDate.getFullYear(), endDate.getMonth() - 6, 1))
       : Utils.getStartOfDate(new Date(endDate.getFullYear() - 6, 0, 1));
