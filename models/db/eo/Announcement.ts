@@ -65,8 +65,8 @@ export default class Announcement {
     announcement.zh_TW = Object.assign({}, json.zh_TW);
     announcement.type = json.type;
     announcement.level = json.level;
-    announcement.startDate = json.start_date;
-    announcement.endDate = json.end_date;
+    announcement.startDate = new Date(json.startDate);
+    announcement.endDate = new Date(json.endDate);
     announcement.user_id = json.user_id;
     return announcement;
   }
@@ -94,8 +94,8 @@ export default class Announcement {
       zh_TW: this.zh_TW,
       type: this.type,
       level: this.level,
-      start_date: this.startDate,
-      end_date: this.endDate,
+      startDate: this.startDate,
+      endDate: this.endDate,
       user_id: this.user_id,
     }
   }

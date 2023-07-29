@@ -29,7 +29,8 @@
 
 <script lang="ts" setup>
 import Utils from "~/models/utils";
-import Announcement from "~/models/db/eo/Announcement";
+import Announcement from "~/models/db/eo/announcement";
+
 
 const props = withDefaults(
   defineProps<{
