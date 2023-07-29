@@ -56,6 +56,7 @@
     <ViewPanelPeriodicModal
       v-if="showViewPanelPeriodicModal"
       :periodic="currentPeriodic"
+      :on-delete="onConfirmDeletePeriodic"
       :on-close="() => (showViewPanelPeriodicModal = false)"
     />
 
@@ -77,16 +78,23 @@ import JsonDataBundle from "~/models/json_data_bundle";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useDb } = useStates();
+const { useApiPost } = useApi();
+const { useFirebaseUser, useDb } = useStates();
+const firebaseUser = useFirebaseUser();
 const db = useDb();
 
 import HeaderIcon from "~/models/header_icon";
+import GroupItem from "~/models/group_item";
 import TxnHeader from "~/models/db/eo/txn_header";
 import Periodic from "~/models/db/eo/periodic";
-import GroupItem from "~/models/group_item";
+import PeriodicDao from "~/models/db/dao/periodic_dao";
 
 // -------------------- 頁面全域 --------------------
 const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
+const showLoadingModal = inject<Ref<boolean>>("showLoadingModal");
+const onShowConfirmToDoModal = inject<
+  (title: string, confirmAction: () => void) => void
+>("onShowConfirmToDoModal");
 
 // -------------------- Segmented Data List --------------------
 const periodicGroup: Ref<string> = ref("進行中");
@@ -110,6 +118,27 @@ const openViewPeriodicModal = () => {
   showViewPanelPeriodicModal.value = true;
 };
 
+// -------------------- 確認刪除未發生的週期事件 --------------------
+const doDeletePeriodic = async () => {
+  // 刪除記帳紀錄
+  showLoadingModal!.value = true;
+  await useApiPost(PeriodicDao.API_DELETE, {
+    periodic: currentPeriodic.putUid(firebaseUser.value?.uid).toJson(),
+  });
+  // 關閉視窗
+  showLoadingModal!.value = false;
+  showViewPanelPeriodicModal.value = false;
+  showViewPanelPeriodicHisModal.value = false;
+  // 重新取得所有資料
+  doGetAllData!();
+};
+const onConfirmDeletePeriodic: () => void = () => {
+  onShowConfirmToDoModal?.(
+    t("message.confirm_periodic_delete_text"),
+    () => doDeletePeriodic()
+  );
+};
+
 // -------------------- 顯示記帳紀錄資訊視窗 --------------------
 const currentTxn = reactive<TxnHeader>(new TxnHeader());
 const showViewPanelTxnEditableModal = ref(false);
@@ -119,12 +148,7 @@ const openViewPanelTxnEditableModal = (txn: TxnHeader) => {
 };
 
 // -------------------- Header List --------------------
-const headerButtonList: HeaderIcon[] = [
-  {
-    icon: ["fas", "arrows-rotate"],
-    onClick: () => doGetAllData!(),
-  },
-];
+const headerButtonList: HeaderIcon[] = [];
 </script>
 
 <style lang="scss" scoped>

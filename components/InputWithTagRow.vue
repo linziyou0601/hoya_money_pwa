@@ -75,6 +75,10 @@ const props = withDefaults(
         color: map-get($colors, fg-content) !important;
       }
 
+      #tag ~ div :deep(.slidable-font) {
+        padding: 0.1rem 0.5rem;
+      }
+
       #tag > div {
         align-items: center;
         min-width: 7rem !important;

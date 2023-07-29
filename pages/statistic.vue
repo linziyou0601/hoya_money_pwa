@@ -456,11 +456,7 @@ const headerButtonList: ComputedRef<HeaderIcon[]> = computed(() => {
     {
       icon: ["fas", "plus"],
       onClick: openCreateStatisticSettingModal,
-    },
-    {
-      icon: ["fas", "arrows-rotate"],
-      onClick: () => doPageGetAllData(),
-    },
+    }
   ];
   return [
     ...(!!currentStatisticSettingId.value ? editableList : []),

@@ -374,4 +374,13 @@ export default class TxnHeader implements TxnInfoInterface {
     });
     return json;
   }
+
+  toExportJson: () => any = () => {
+    const json = {
+      ...this.toJson(),
+      txnDetails: [...this.txnDetails.map((item) => item.toExportJson())],
+    }
+    delete json.user_id;
+    return json;
+  }
 }

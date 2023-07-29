@@ -73,14 +73,26 @@
     <!-- ChooseModal -->
     <ChoiceModal v-if="showChooseModal" :modal-data="choiceModalData" />
 
+    <!-- AboutModal -->
+    <InfoAboutModal
+      v-if="showAboutModal"
+      :on-close="onCloseAboutModal"
+    />
+
+    <!-- AnnouncementModal -->
+    <InfoAnnouncementModal
+      v-if="showAnnouncementModal"
+      :on-close="onCloseAnnouncementModal"
+    />
+
     <!-- PrivacyPolicyModal -->
-    <PrivacyPolicyModal
+    <InfoPrivacyPolicyModal
       v-if="showPrivacyPolicyModal"
       :on-close="onClosePrivacyPolicyModal"
     />
 
     <!-- TermsOfServiceModal -->
-    <TermsOfServiceModal
+    <InfoTermsOfServiceModal
       v-if="showTermsOfServiceModal"
       :on-close="onCloseTermsOfServiceModal"
     />
@@ -100,6 +112,7 @@ definePageMeta({
   middleware: ["direct-path-to", "auth"],
 });
 
+import Utils from "~/models/utils";
 import JsonDataBundle from "~/models/json_data_bundle";
 
 import { useI18n } from "vue-i18n";
@@ -112,10 +125,10 @@ const db = useDb();
 
 import DB from "~/models/db/db";
 import ModalData from "~/models/modal_data";
+import LocaleItem from "~/models/locale_item";
 import ActionItem from "~/models/action_item";
 import CurrencyItem from "~/models/currency_item";
-import LocaleItem from "~/models/locale_item";
-import ChoiceItem from "~/models/choice_item";
+import ThemeItem from "~/models/theme_item";
 
 // -------------------- 頁面全域 --------------------
 const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
@@ -138,9 +151,9 @@ const localeMap: { [k: string]: string } = JsonDataBundle.localeList.reduce(
 );
 
 const themeMap: ComputedRef<{ [k: string]: string }> = computed(() => {
-  return JsonDataBundle.themeList.reduce(
-    (map: { [key: string]: string }, item: ChoiceItem) => {
-      map[item.value] = t(item.text);
+  return themeItems.value.reduce(
+    (map: { [key: string]: string }, item: ThemeItem) => {
+      map[item.value] = item.text;
       return map;
     },
     {}
@@ -193,6 +206,16 @@ const settingItems: ComputedRef<{ [k: string]: ActionItem[] }> = computed(
       ],
       "title.setting.data": [
         {
+          text: t("title.setting.export_json"),
+          style: "text-content fw-700",
+          onClick: () => onExportJson(),
+        },
+        {
+          text: t("title.setting.export_csv"),
+          style: "text-content fw-700",
+          onClick: () => onExportCsv(),
+        },
+        {
           text: t("title.setting.import_from_v1"),
           style: "text-content fw-700",
           onClick: () => importFromV1El.value.click(),
@@ -215,6 +238,16 @@ const settingItems: ComputedRef<{ [k: string]: ActionItem[] }> = computed(
       ],
       "title.setting.about": [
         {
+          text: t("title.setting.about"),
+          style: "text-content fw-700",
+          onClick: () => onShowAboutModal(),
+        },
+        {
+          text: t("title.setting.announcement"),
+          style: "text-content fw-700",
+          onClick: () => onShowAnnouncementModal(),
+        },
+        {
           text: t("title.setting.privacy_policy"),
           style: "text-content fw-700",
           onClick: () => onShowPrivacyPolicyModal(),
@@ -236,15 +269,11 @@ const currencyItems: ComputedRef<CurrencyItem[]> = computed(() =>
   )
 );
 const localeItems: LocaleItem[] = JsonDataBundle.localeList;
-const themeItems: ComputedRef<ChoiceItem[]> = computed(() => {
-  const _ = locale.value;
-  return JsonDataBundle.themeList.map((theme) => {
-    return {
-      text: t(theme.text),
-      value: theme.value,
-    };
-  })
-})
+const themeItems: ComputedRef<ThemeItem[]> = computed(() =>
+  Object.values(JsonDataBundle.themeItemMap).map((item) =>
+    item.withLocale(locale.value)
+  )
+);
 
 // -------------------- Choose Modal --------------------
 const choiceModalData = reactive(new ModalData());
@@ -298,6 +327,30 @@ const openChooseThemeModal = () => {
     .withSearches("")
     .withShowSearch(true);
   showChooseModal.value = true;
+};
+
+// -------------------- Export Json --------------------
+const onExportJson: () => void = () => {
+  const data = db.value.getExportData();
+  const blob = new Blob([JSON.stringify(data, null, 4)], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = Utils.getFileName("json");
+  link.click();
+};
+
+// -------------------- Export Csv --------------------
+const onExportCsv: () => void = () => {
+  const csvRows = db.value.getExportCsvData(t);
+  const blob = new Blob([Utils.dataRowToCsvContent(csvRows)], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = Utils.getFileName("csv");
+  link.click();
 };
 
 // -------------------- Import From V1 --------------------
@@ -382,6 +435,23 @@ const onDeleteUser: () => void = async () => {
     }
   );
 };
+// -------------------- AboutModal --------------------
+const showAboutModal = ref(false);
+const onShowAboutModal = () => {
+  showAboutModal.value = true;
+};
+const onCloseAboutModal = () => {
+  showAboutModal.value = false;
+};
+
+// -------------------- AnnouncementModal --------------------
+const showAnnouncementModal = ref(false);
+const onShowAnnouncementModal = () => {
+  showAnnouncementModal.value = true;
+};
+const onCloseAnnouncementModal = () => {
+  showAnnouncementModal.value = false;
+};
 
 // -------------------- PrivacyPolicyModal --------------------
 const showPrivacyPolicyModal = ref(false);
@@ -400,6 +470,7 @@ const onShowTermsOfServiceModal = () => {
 const onCloseTermsOfServiceModal = () => {
   showTermsOfServiceModal.value = false;
 };
+
 </script>
 
 <style lang="scss" scoped>

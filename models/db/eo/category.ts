@@ -208,5 +208,14 @@ export default class Category implements RangedTxnStatisticInterface {
         deleteSubCategories: [...this.deleteSubCategories.map((item) => item.toJson())]
       }
     }
+
+    toExportJson: () => any = () => {
+      const json = {
+        ...this.toJson(),
+        subCategories: [...this.subCategories.map((item) => item.toExportJson())],
+      }
+      delete json.user_id;
+      return json;
+    }
   }
   

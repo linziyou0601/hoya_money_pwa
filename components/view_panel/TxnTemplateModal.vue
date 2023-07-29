@@ -39,6 +39,11 @@
 
             <!-- right toolbar -->
             <div class="col p-0 mx-0 my-1 text-end">
+              <div v-if="onDelete" class="d-inline fs-h5 ms-2 me-2 cursor-pointer" @click="onDelete">
+                <client-only>
+                  <font-awesome-icon :icon="['fas', 'trash-alt']" />
+                </client-only>
+              </div>
               <div v-if="onEdit" class="d-inline fs-h5 ms-2 me-2 cursor-pointer" @click="onEdit">
                 <client-only>
                   <font-awesome-icon :icon="['fas', 'pen-to-square']" />
@@ -210,6 +215,7 @@ const props = withDefaults(
     txnHeaders?: TxnHeader[];
     txnDetails?: TxnDetail[];
     onClose: () => void;
+    onDelete?: () => void;
     onEdit?: () => void;
     onCopy?: () => void;
     onTxnHeaderClick?: (txnHeader: TxnHeader) => void;

@@ -120,7 +120,7 @@
       "
       :on-submit="doSubmitAccount"
       :on-delete="!!currentAccount.id ? () => onConfirmDeleteAccount() : undefined"
-      :on-close="() => (showEditiableAccountModal = false)"
+      :on-close="closeEditAccountModal"
     >
       <EditableAccountSlot :account="currentAccount" />
     </EditableModal>
@@ -173,6 +173,7 @@ const onShowConfirmToDoModal = inject<
 // -------------------- 帳戶總覽資料 --------------------
 const userCurrency: Ref<string> = ref(db.value.userDao.userData.currency ?? "TWD");
 watch(db.value, (newValue, oldValue) => {
+  if (newValue.userDao.userData.currency === oldValue.userDao.userData.currency) return;
   userCurrency.value = db.value.userDao.userData.currency ?? "TWD";
 });
 const totalNetAmount: ComputedRef<number> = computed(() =>{
@@ -259,6 +260,10 @@ const openCreateAccountModal = () => {
 const openEditAccountModal = () => {
   showEditiableAccountModal.value = true;
 };
+const closeEditAccountModal = () => {
+  showViewPanelAccountModal.value = false;
+  showEditiableAccountModal.value = false;
+};
 const doSubmitAccount = async () => {
   // 檢查資料
   const message = currentAccount.validate(t);
@@ -300,11 +305,7 @@ const headerButtonList: HeaderIcon[] = [
   {
     icon: ["fas", "plus"],
     onClick: openCreateAccountModal,
-  },
-  {
-    icon: ["fas", "arrows-rotate"],
-    onClick: () => doGetAllData!(),
-  },
+  }
 ];
 
 // -------------------- Segmented Data List --------------------
@@ -326,34 +327,48 @@ const chartScaleGroupItems: ComputedRef<ChoiceItem[]> = computed(() => [
 // -------------------- 帳戶圖表資料 --------------------
 // 圖表時間跨度
 const chartScaleGroup: Ref<string> = ref("月");
-
-// 圖表資料
-const allAccountBalanceFlowChartData: ComputedRef<ChartDataInterface> = computed(() => {
-  // 計算時間跨度
+const chartEndDate = computed<Date>(() => {
+  return Utils.getEndOfDate(new Date());
+});
+const chartStartDate = computed<Date>(() => {
   const endDate = Utils.getEndOfDate(new Date());
-  const startDate = chartScaleGroup.value === '日'
+  return chartScaleGroup.value === '日'
     ? Utils.getDateAddDays(endDate, -6)
     : chartScaleGroup.value === '月'
       ? Utils.getStartOfDate(new Date(endDate.getFullYear(), endDate.getMonth() - 6, 1))
       : Utils.getStartOfDate(new Date(endDate.getFullYear() - 6, 0, 1));
+});
 
+// 圖表工具方法
+const chartKeyFunc = computed<(date: Date) => string>(() => {
+  return chartScaleGroup.value === "日"
+      ? Utils.yyyyMMddTextFilter
+      : chartScaleGroup.value === "月"
+          ? Utils.yyyyMMTextFilter
+          : Utils.yyyyTextFilter;
+});
+const chartAtMomentBalanceDateFunc = computed<(date: Date) => Date>(() => {
+  return chartScaleGroup.value === "日"
+      ? Utils.getEndOfDate
+      : chartScaleGroup.value === "月"
+          ? Utils.getEndDateOfMonth
+          : Utils.getEndDateOfYear;
+});
+const chartRateFunc = (accountCurrency: string) => {
+  return Utils.getRate(db.value.cachedDao.cacheRateMap, accountCurrency, userCurrency.value)
+}
+
+// 圖表資料
+const allAccountBalanceFlowChartData = computed<ChartDataInterface>(() => {
   // 初始化資料
   const keys: string[] = [];
   const keyDateMap: { [key: string]: Date } = {};
-  const keyFunc = chartScaleGroup.value === '日'
-    ? Utils.yyyyMMddTextFilter
-    : chartScaleGroup.value === '月'
-      ? Utils.yyyyMMTextFilter : Utils.yyyyTextFilter;
-  const atMomentBalanceDateFunc = chartScaleGroup.value === '日'
-    ? Utils.getEndOfDate
-    : chartScaleGroup.value === '月'
-      ? Utils.getEndDateOfMonth : Utils.getEndDateOfYear;
   const datas: { [key: string]: { [key: string]: number | null } } = {};
-  for (let iDate = new Date(startDate); iDate <= endDate; iDate.setDate(iDate.getDate() + 1)) {
-    const key = keyFunc(iDate);
+  for (let iDate = new Date(chartStartDate.value); iDate <= chartEndDate.value; iDate.setDate(iDate.getDate() + 1)) {
+    const key = chartKeyFunc.value(iDate);
     if (keys.includes(key)) continue;
     keys.push(key)
-    keyDateMap[key] = atMomentBalanceDateFunc(iDate); // 後續計算AtMomentBalance用
+    keyDateMap[key] = chartAtMomentBalanceDateFunc.value(iDate); // 後續計算AtMomentBalance用
     datas[key] = {
       balance: 0,
       expense: 0,
@@ -362,16 +377,13 @@ const allAccountBalanceFlowChartData: ComputedRef<ChartDataInterface> = computed
   }
 
   // 計算資料
-  const rateFunc = (accountCurrency: string) => {
-    return Utils.getRate(db.value.cachedDao.cacheRateMap, accountCurrency, userCurrency.value)
-  }
   for (const account of db.value.accountDao.getAll()) {
     if (!account.toBeCounted) continue;
-    const txnStatisticList = account.getTxnStatisticList(locale.value, startDate, endDate);
+    const txnStatisticList = account.getTxnStatisticList(locale.value, chartStartDate.value, chartEndDate.value);
     for (const txnStatistic of txnStatisticList) {
-      const key = keyFunc(txnStatistic.datetime);
-      datas[key].expense = (datas[key].expense ?? 0) + txnStatistic.expense * rateFunc(account.currency);
-      datas[key].revenue = (datas[key].revenue ?? 0) + txnStatistic.revenue * rateFunc(account.currency);
+      const key = chartKeyFunc.value(txnStatistic.datetime);
+      datas[key].expense = (datas[key].expense ?? 0) + txnStatistic.expense * chartRateFunc(account.currency);
+      datas[key].revenue = (datas[key].revenue ?? 0) + txnStatistic.revenue * chartRateFunc(account.currency);
     }
   }
 
@@ -379,7 +391,7 @@ const allAccountBalanceFlowChartData: ComputedRef<ChartDataInterface> = computed
   for (const key of keys) {
     for (const account of db.value.accountDao.getAll()) {
       if (!account.toBeCounted) continue;
-      datas[key].balance = (datas[key].balance ?? 0) + account.getAtMomentBalance(keyDateMap[key]) * rateFunc(account.currency);
+      datas[key].balance = (datas[key].balance ?? 0) + account.getAtMomentBalance(keyDateMap[key]) * chartRateFunc(account.currency);
     }
   }
 
@@ -399,7 +411,7 @@ const allAccountBalanceFlowChartData: ComputedRef<ChartDataInterface> = computed
 });
 
 // 較上一日/月/年的差異
-const withLastDelta: ComputedRef<number> = computed(() => {
+const withLastDelta = computed<number>(() => {
   const length = allAccountBalanceFlowChartData.value.datas.balance.length;
   const lastBalance = allAccountBalanceFlowChartData.value.datas.balance[length - 1];
   const lastSecondBalance = allAccountBalanceFlowChartData.value.datas.balance[length - 2];

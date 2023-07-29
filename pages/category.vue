@@ -279,11 +279,7 @@ const headerButtonList: HeaderIcon[] = [
   {
     icon: ["fas", "plus"],
     onClick: openCreateCategoryModal,
-  },
-  {
-    icon: ["fas", "arrows-rotate"],
-    onClick: () => doGetAllData!(),
-  },
+  }
 ];
 
 // -------------------- Text Formatter --------------------

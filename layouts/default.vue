@@ -27,8 +27,8 @@
       :modal-data="confirmToDoModalData"
     />
 
-    <!-- AgreementModal -->
-    <AgreementModal
+    <!-- InfoAgreementModal -->
+    <InfoAgreementModal
       v-if="showAgreementModal"
       :on-disagree="onDisagreeAgreement"
       :on-agree="onAgreeAgreement"
@@ -62,18 +62,13 @@ const { useKeyboardData } = useStates();
 const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
 
 onMounted(() => {
-  // window.addEventListener('beforeunload', (event) => {
-  //   // 此处可以执行一些代码，例如询问用户是否确定离开页面
-  //   event.preventDefault()
-  //   event.returnValue = ''
-  // })
-  if ('getDigitalGoodsService' in window) {
-    // Digital Goods API is supported!
-  } else {
-    console.log('DigitalGoodsService is not available.');
-    // Use another payment method
-  }
+  window.addEventListener('beforeunload', (event) => {
+    // 此处可以执行一些代码，例如询问用户是否确定离开页面
+    event.preventDefault()
+    event.returnValue = ''
+  })
 })
+
 
 const isShowSidebar = computed(() => {
   return !Object.keys(JsonDataBundle.headerMenus).includes(route.name?.toString() ?? "")
@@ -82,11 +77,13 @@ const isShowSidebar = computed(() => {
 // -------------------- 取得所有資料 --------------------
 const doGetAllData = async (callback?: () => void) => {
   showLoadingModal!.value = true;
+  console.log("doGetAllData start")
   await db.value.getAllDataFromDb(
     useApiPost(DB.API_GET_ALL_DATA, {}),
     useExRate(),
     t
   );
+  console.log("doGetAllData end")
   showLoadingModal!.value = false;
   callback?.();
 };

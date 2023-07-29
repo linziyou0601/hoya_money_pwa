@@ -414,6 +414,9 @@ export default class Project implements RangedTxnInfoInterface {
     const newTypeBudgets: { [key: string]: number } = {};
     for (const key of newKeys) {
       newTypeBudgets[key] = oldKeys.includes(key) ? this.typeBudgets[key] : 0;
+      if (newTypeBudgets[key] === 0) {
+        delete newTypeBudgets[key];
+      }
     }
     this.typeBudgets = newTypeBudgets;
   }
@@ -485,5 +488,11 @@ export default class Project implements RangedTxnInfoInterface {
       order: this.order,
       user_id: this.user_id
     }
+  }
+
+  toExportJson: () => any = () => {
+    const json = this.toJson();
+    delete json.user_id;
+    return json;
   }
 }

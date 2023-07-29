@@ -6,7 +6,7 @@
     </div>
 
     <!-- ---------------------------------------- Calendar ---------------------------------------- -->
-    <div class="row m-0">
+    <div class="d-flex d-lg-none row m-0">
       <div class="col-12 mt-2">
         <Calendar
           :key="forceUpdate"
@@ -20,7 +20,19 @@
 
     <!-- ---------------------------------------- Content ---------------------------------------- -->
     <div class="row flex-grow-1 m-0 px-2 py-3 list-view">
-      <div class="col-12 d-flex flex-column p-0 m-0 h-100">
+      <!-- -------------------- Content[LG] - Calendar Col -------------------- -->
+      <div class="d-none d-lg-block col-6 mt-2">
+        <Calendar
+          :key="forceUpdate"
+          :bi-week="biWeek"
+          :selected-date="selectedDate"
+          :on-bi-week-changed="onBiWeekChanged"
+          :on-selected-date-changed="onSelectedDateChanged"
+        />
+      </div>
+
+      <!-- -------------------- Content[LG] - Record Col -------------------- -->
+      <div class="col-12 col-lg-6 d-flex flex-column p-0 m-0 h-100">
         <!-- -------------------- Carousel Projects -------------------- -->
         <div v-if="carouselProjectList?.length > 0" class="row mx-3 mb-1">
           <div class="col fs-h6 fw-500 text-secondary p-0">
@@ -91,6 +103,12 @@
           <div class="col fs-h6 fw-500 text-secondary p-0">
             {{ t("title.record.record_of_the_day") }}
           </div>
+          <div class="col fs-h6 fw-500 text-end p-0">
+            <SlidableTagRow 
+              class="align-items-center justify-content-end"
+              :tags="todayTxnNetAmountTags"
+            />
+          </div>
         </div>
         <div ref="recordPageListEl" class="row flex-grow-1 p-0 m-0">
           <div class="col-12 p-0 m-0">
@@ -125,6 +143,12 @@
     </div>
 
     <!-- ------------------------------ Modal Area ------------------------------ -->
+    <!-- AnnouncementModal -->
+    <InfoAnnouncementModal
+      v-if="showAnnouncementModal"
+      :on-close="onCloseAnnouncementModal"
+    />
+
     <!-- EditiableTxnModal -->
     <EditableModal
       v-if="showEditiableTxnModal"
@@ -173,6 +197,7 @@ const db = useDb();
 import HeaderIcon from "~/models/header_icon";
 import TxnHeader from "~/models/db/eo/txn_header";
 import TxnDao from "~/models/db/dao/txn_dao";
+import TagTextInterface from "~/models/tag_text_interface";
 
 // -------------------- 頁面全域 --------------------
 const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
@@ -252,6 +277,16 @@ useSwipe(recordPageListEl, {
   onSwipeEnd: onSwipePage,
 });
 
+// -------------------- AnnouncementModal --------------------
+const showAnnouncementModal = ref(false);
+const onShowAnnouncementModal = () => {
+  showAnnouncementModal.value = true;
+};
+const onCloseAnnouncementModal = () => {
+  showAnnouncementModal.value = false;
+};
+
+
 // -------------------- 取得記帳紀錄 --------------------
 // 取得今天的記帳紀錄
 const todayTxnHeaders: ComputedRef<TxnHeader[]> = computed(() => {
@@ -266,6 +301,22 @@ const todayUnrealizedTxnHeaders: ComputedRef<TxnHeader[]> = computed(() => {
   const periodicIds = todayTxnHeaders.value?.map((item) => item.periodic_id).filter((item) => item !== null);
   return unrealizedTxnHeaders.filter((item) => !periodicIds?.includes(item.periodic_id));
 });
+// 今天的記帳紀錄的淨值
+const todayTxnNetAmount = computed(() => {
+  const currency: string = db.value.userDao.userData.currency ?? "TWD";
+  const rateFunc: (fromCurrency: string) => number = (fromCurrency) => Utils.getRate(db.value.cachedDao.cacheRateMap, fromCurrency, currency);
+  return todayTxnHeaders.value
+    ?.map((item) => item.getTotalAmount() * rateFunc(item.settlementCurrency))
+    .reduce((a, b) => a + b, 0) ?? 0;
+});
+const todayTxnNetAmountTags = computed<TagTextInterface[]>(() => {
+  return [{
+      type: 'text',
+      text: Utils.currencyWithAmountTextFilter(db.value.userDao.userData.currency ?? "TWD", todayTxnNetAmount.value),
+      style: `fs-h7 lh-7 fw-500 ${Utils.getAmountTagColorByAmount(todayTxnNetAmount.value)}`,
+  }]
+});
+
 
 // -------------------- 顯示記帳紀錄資訊視窗 --------------------
 const currentTxn = reactive<TxnHeader>(new TxnHeader());
@@ -336,12 +387,12 @@ const openViewPanelTxnSearchModal = () => {
 // -------------------- Header List --------------------
 const headerButtonList: HeaderIcon[] = [
   {
-    icon: ["fas", "search"],
-    onClick: openViewPanelTxnSearchModal,
+    icon: ["fas", "bell"],
+    onClick: onShowAnnouncementModal,
   },
   {
-    icon: ["fas", "arrows-rotate"],
-    onClick: () => doGetAllData!(),
+    icon: ["fas", "search"],
+    onClick: openViewPanelTxnSearchModal,
   },
 ];
 </script>

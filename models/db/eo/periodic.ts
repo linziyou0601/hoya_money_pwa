@@ -147,4 +147,11 @@ export default class Periodic {
       user_id: this.user_id,
     }
   }
+
+  toExportJson: () => any = () => {
+    const json = this.toJson();
+    json.savedTxnHeader.user_id = undefined;
+    json.savedTxnHeader.txnDetails.forEach((item: any) => item.user_id = undefined);
+    return json;
+  }
 }
