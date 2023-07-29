@@ -1,4 +1,4 @@
-import Announcement from '~/models/db/eo/Announcement';
+import Announcement from '~/models/db/eo/announcement';
 
 export default class AnnouncementDao {
     _data = reactive<Announcement[]>([]);

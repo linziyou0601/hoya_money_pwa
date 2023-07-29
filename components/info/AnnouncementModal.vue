@@ -39,7 +39,7 @@ const { locale, t } = useI18n();
 const { useDb } = useStates();
 const db = useDb();
 
-import Announcement from "~/models/db/eo/Announcement";
+import Announcement from "~/models/db/eo/announcement";
 import ModalData from "~/models/modal_data";
 
 const props = withDefaults(

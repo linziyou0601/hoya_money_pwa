@@ -34,7 +34,7 @@ import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 
 import ModalData from "~/models/modal_data";
-import Announcement from "~/models/db/eo/Announcement";
+import Announcement from "~/models/db/eo/announcement";
 
 const props = withDefaults(
   defineProps<{
