@@ -321,4 +321,10 @@ export default class Account implements RangedTxnInfoInterface {
       user_id: this.user_id
     }
   }
+
+  toExportJson: () => any = () => {
+    const json = this.toJson();
+    delete json.user_id;
+    return json;
+  }
 }

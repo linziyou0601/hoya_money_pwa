@@ -9,6 +9,7 @@
     :metric-amount-abs="Utils.metricPrefixFilter(txnHeader.getTotalAmountAbs())"
     :infomation-block-list="infomationBlockList"
     :txn-details="txnHeader.txnDetails"
+    :on-delete="onDelete"
     :on-close="onClose"
   />
 </template>
@@ -27,6 +28,7 @@ import Periodic from "~/models/db/eo/periodic";
 const props = withDefaults(
   defineProps<{
     periodic: Periodic;
+    onDelete: () => void;
     onClose: () => void;
   }>(),
   {}

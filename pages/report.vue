@@ -307,11 +307,7 @@ const headerButtonList: HeaderIcon[] = [
   {
     icon: ["fas", "plus"],
     onClick: openCreateReportCriterionModal,
-  },
-  {
-    icon: ["fas", "arrows-rotate"],
-    onClick: doPageGetAllData,
-  },
+  }
 ];
 </script>
 

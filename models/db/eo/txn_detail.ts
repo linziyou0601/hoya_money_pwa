@@ -219,4 +219,10 @@ export default class TxnDetail implements TxnInfoInterface {
       txn_header_id: this.txn_header_id,
     }
   }
+
+  toExportJson: () => any = () => {
+    const json = this.toJson();
+    json.user_id = undefined;
+    return json;
+  }
 }

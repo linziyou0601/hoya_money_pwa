@@ -23,7 +23,10 @@
             <!-- Modal Header -->
             <h5
               v-if="modalData.title"
-              class="modal-title text-content text-center fw-900 mb-3"
+              class="modal-title text-content text-center fw-900 px-4 mb-3"
+              :class="{
+                'mt-2': !!!modalData.icon,
+              }"
             >
               {{ modalData.title }}
             </h5>

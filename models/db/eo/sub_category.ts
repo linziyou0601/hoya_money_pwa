@@ -76,4 +76,10 @@ export default class SubCategory {
       category_id: this.category_id,
     }
   }
+
+  toExportJson: () => any = () => {
+    const json = this.toJson();
+    delete json.user_id;
+    return json;
+  }
 }

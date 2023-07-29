@@ -108,6 +108,12 @@ $color-theme: (
         table-yellow-fg-amount: #957B49,
         table-yellow-bg-total: #FFFBDC,
         table-yellow-fg-total: #926842,
+
+        announce-type-bg: #e0e0e0,
+        announce-level-normal: #607d8b,
+        announce-level-moderate: #2196f3,
+        announce-level-high: #f44336,
+        announce-level-critical: #ad77ee,
     ),
 
     // Dark Mode
@@ -175,5 +181,11 @@ $color-theme: (
         table-yellow-fg-amount: #D8C170,
         table-yellow-bg-total: #38341F,
         table-yellow-fg-total: #b8bf88,
+
+        announce-type-bg: #555,
+        announce-level-normal: #607d8b,
+        announce-level-moderate: #2196f3,
+        announce-level-high: #f44336,
+        announce-level-critical: #ad77ee,
     )
 );

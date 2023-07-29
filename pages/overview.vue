@@ -305,11 +305,7 @@ const headerButtonList: HeaderIcon[] = [
   {
     icon: ["fas", "plus"],
     onClick: openCreateAccountModal,
-  },
-  {
-    icon: ["fas", "arrows-rotate"],
-    onClick: () => doGetAllData!(),
-  },
+  }
 ];
 
 // -------------------- Segmented Data List --------------------

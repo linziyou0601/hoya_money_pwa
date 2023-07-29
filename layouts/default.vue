@@ -27,8 +27,8 @@
       :modal-data="confirmToDoModalData"
     />
 
-    <!-- AgreementModal -->
-    <AgreementModal
+    <!-- InfoAgreementModal -->
+    <InfoAgreementModal
       v-if="showAgreementModal"
       :on-disagree="onDisagreeAgreement"
       :on-agree="onAgreeAgreement"

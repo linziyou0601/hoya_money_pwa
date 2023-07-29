@@ -20,13 +20,13 @@
 
     <!-- ------------------------------ Modal Area ------------------------------ -->
     <!-- PrivacyPolicyModal -->
-    <PrivacyPolicyModal
+    <InfoPrivacyPolicyModal
       v-if="showPrivacyPolicyModal"
       :on-close="onClosePrivacyPolicyModal"
     />
 
     <!-- TermsOfServiceModal -->
-    <TermsOfServiceModal
+    <InfoTermsOfServiceModal
       v-if="showTermsOfServiceModal"
       :on-close="onCloseTermsOfServiceModal"
     />

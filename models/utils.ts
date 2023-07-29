@@ -74,6 +74,16 @@ const yyyyMMddEEEEHHmmTextFilter: (locale: string, date?: Date | null) => string
     const mm = dateObj.getMinutes().toString().padStart(2, "0");
     return `${yyyy}/${MM}/${dd} ${EEEE} ${HH}:${mm}`;
 };
+const yyyyMMddHHmmssTextFilter: (date?: Date | null) => string = (date) => {
+    const dateObj = date ?? new Date();
+    const yyyy = dateObj.getFullYear().toString().padStart(4, "0");
+    const MM = (dateObj.getMonth() + 1).toString().padStart(2, "0");
+    const dd = dateObj.getDate().toString().padStart(2, "0");
+    const HH = dateObj.getHours().toString().padStart(2, "0");
+    const mm = dateObj.getMinutes().toString().padStart(2, "0");
+    const ss = dateObj.getSeconds().toString().padStart(2, "0");
+    return `${yyyy}/${MM}/${dd} ${HH}:${mm}:${ss}`;
+};
 const yyyyMMddTextFilter: (date?: Date | null) => string = (date) => {
     const dateObj = date ?? new Date();
     const yyyy = dateObj.getFullYear().toString().padStart(4, "0");
@@ -110,14 +120,17 @@ const periodKeyTextFilter: (start: Date, end: Date) => string = (start, end) => 
 }
 
 // ---------------------------------------- Style ----------------------------------------
+const getAmountColorByGroup: (group: string) => string = (group) => {
+    return (group === '收入') ? "text-amount-green" : (group === '支出') ? "text-amount-red" : "text-amount-blue";
+}
 const getAmountBiColorByAmount: (value: number) => string = (value) => {
     return (value >= 0) ? "text-amount-blue" : "text-amount-red";
 }
 const getAmountColorByAmount: (value: number) => string = (value) => {
     return (value > 0) ? "text-amount-green" : (value < 0) ? "text-amount-red" : "text-amount-blue";
 }
-const getAmountColorByGroup: (group: string) => string = (group) => {
-    return (group === '收入') ? "text-amount-green" : (group === '支出') ? "text-amount-red" : "text-amount-blue";
+const getAmountTagColorByAmount: (value: number) => string = (value) => {
+    return (value > 0) ? "tag-green" : (value < 0) ? "tag-red" : "tag-blue";
 }
 const darkenColor: (color: string, amount: number) => string = (color, amount) => {
     // Convert hex to rgba if the input is in hex format
@@ -282,6 +295,27 @@ const lazyPromise: <T>(func: () => T, timeout?: number) => Promise<T> = (func, t
     });
 }
 
+// ---------------------------------------- Converter ----------------------------------------
+const getFileName = (ext: string) => {
+    const date = new Date();
+    const yyyy = date.getFullYear().toString().padStart(4, "0");
+    const MM = (date.getMonth() + 1).toString().padStart(2, "0");
+    const dd = date.getDate().toString().padStart(2, "0");
+    const HH = date.getHours().toString().padStart(2, "0");
+    const mm = date.getMinutes().toString().padStart(2, "0");
+    const ss = date.getSeconds().toString().padStart(2, "0");
+    const fff = date.getMilliseconds().toString().padStart(3, "0");
+    return `HoyaMoney${yyyy}${MM}${dd}_${HH}${mm}${ss}_${fff}.${ext}`;
+}
+const dataRowToCsvContent: (dataRow: any[]) => string = (dataRow) => {
+    let csvContent = "";
+    dataRow.forEach((dataRowArray) => {
+        const dataRowString = dataRowArray.map((field: any) => `"${field}"`).join(",");
+        csvContent += `${dataRowString}\r\n`;
+    });
+    return csvContent;
+}
+
 export default {
     // Text Filter
     accountGroupTextFilter,
@@ -298,6 +332,7 @@ export default {
     yyyyTextFilter,
     yyyyMMddEEEETextFilter,
     yyyyMMddEEEEHHmmTextFilter,
+    yyyyMMddHHmmssTextFilter,
     yyyyMMddTextFilter,
     yyyyMMTextFilter,
     MMTextFilter,
@@ -305,9 +340,10 @@ export default {
     HHmmssTextFilter,
     periodKeyTextFilter,
     // Style
+    getAmountColorByGroup,
     getAmountBiColorByAmount,
     getAmountColorByAmount,
-    getAmountColorByGroup,
+    getAmountTagColorByAmount,
     darkenColor,
     // Function
     getValidEndDayWithinDate,
@@ -330,5 +366,8 @@ export default {
     getDateWithLocalTZ,
     getRate,
     // lazyPromise,
-    lazyPromise
+    lazyPromise,
+    // Converter
+    getFileName,
+    dataRowToCsvContent,
 }

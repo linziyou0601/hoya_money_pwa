@@ -1,5 +1,5 @@
 <template>
-  <div ref="calendarEl" class="container-fluid">
+  <div ref="calendarEl" class="container-fluid d-flex flex-column h-100">
     <!-- Header -->
     <div class="row justify-content-center align-items-center mb-1 mx-0">
       <div class="col-auto text-start cursor-pointer" @click="previousMonth">
@@ -32,7 +32,7 @@
     </div>
 
     <!-- Date -->
-    <div class="row">
+    <div class="row flex-grow-1">
       <div
         v-for="(dateOfMonth, index) in datesOfMonth"
         :key="index"
@@ -44,7 +44,7 @@
         }"
         @click="() => onSelectedDate(dateOfMonth.date)"
       >
-        <div class="fs-h6 lh-5">{{ dateOfMonth.date.getDate() }}</div>
+        <div class="date-text">{{ dateOfMonth.date.getDate() }}</div>
         <div class="event-count">
           <div v-for="i in Math.min(5, dateOfMonth.eventCount)" :key="i" class="event-count-indocator" ></div>
         </div>
@@ -54,7 +54,10 @@
     <!-- BiWeek -->
     <div class="row">
       <div class="col-12 text-center">
-        <div class="rounded-bar" @click="onBiWeekChanged?.(!biWeek)" />
+        <div class="d-block d-lg-none rounded-bar" @click="onBiWeekChanged?.(!biWeek)" />
+        <div class="d-none d-lg-block switch-view-btn" @click="onBiWeekChanged?.(!biWeek)">
+          {{ biWeek ? t("title.view_bi_week") : t("title.view_month") }}
+        </div>
       </div>
     </div>
 
@@ -78,7 +81,6 @@ const { t } = useI18n();
 const { useDb } = useStates();
 const db = useDb();
 
-import TxnHeader from "~/models/db/eo/txn_header";
 import DatePickerData from "~/models/date_picker_data";
 
 interface DateOfMonth {
@@ -251,20 +253,33 @@ const openDatePickerModal = () => {
       &.weekend {
         color: map-get($colors, fg-accent) !important;
       }
+
+      @media screen and (min-width: 992px) {
+        font-size: 1rem;
+        height: 80px;
+      }
     }
 
     .date {
       display: flex;
       flex-direction: column;
       width: calc(1 / 7 * 100% - 0.4rem);
-      font-size: 0.85rem;
-      font-weight: 500;
       padding: 0.1rem 0;
       margin: 0.2rem;
       justify-content: center;
       align-items: center;
       color: map-get($colors, fg-content) !important;
       cursor: pointer;
+
+      .date-text {
+        font-size: 0.85rem;
+        font-weight: 500;
+        line-height: 1rem;
+
+        @media screen and (min-width: 992px) {
+          font-size: 1rem;
+        }
+      }
 
       .event-count {
         display: flex;
@@ -274,12 +289,22 @@ const openDatePickerModal = () => {
         justify-content: center;
         align-items: center;
 
+        @media screen and (min-width: 992px) {
+          height: 30px;
+        }
+
         .event-count-indocator {
           width: 4px;
           height: 4px;
           border-radius: 50%;
           background-color: map-get($colors, fg-primary) !important;
           margin: 0 0.5px;
+
+          @media screen and (min-width: 992px) {
+            width: 6px;
+            height: 6px;
+            margin: 0 1px;
+          }
         }
       }
 
@@ -314,6 +339,16 @@ const openDatePickerModal = () => {
       border-radius: 0.125rem;
       background-color: map-get($colors, fg-gray) !important;
       margin: 0.2rem auto;
+      cursor: pointer;
+    }
+
+    .switch-view-btn {
+      width: 10rem;
+      padding: 0.5rem 1rem;
+      margin: 0.2rem auto;
+      color: map-get($colors, fg-content) !important;
+      background-color: map-get($colors, bg-neutral) !important;
+      border-radius: 1rem;
       cursor: pointer;
     }
   }
