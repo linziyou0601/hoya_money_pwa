@@ -28,7 +28,7 @@
           </div>
           <div class="col-5 p-0 mx-0 mb-1">
             <SlidableFontRow
-              :text-style="'text-primary text-end df-h5 lh-5 fw-700'"
+              :text-style="`text-end df-h5 lh-5 fw-700 ${Utils.getAmountBiColorByAmount(projectInfo.balance)}`"
               :content="
                 Utils.currencyWithAmountTextFilter(
                   project.currency,
@@ -47,7 +47,7 @@
           </div>
           <div class="col p-0 m-0 tag-col">
             <SlidableFontRow
-              :text-style="'text-primary fs-h7 lh-6 fw-500 p-0 cursor-pointer'"
+              :text-style="`fs-h7 lh-6 fw-500 p-0 cursor-pointer ${Utils.getAmountBiColorByAmount(projectInfo.avgPerDay)}`"
               :content="`${Utils.currencyWithAmountTextFilter(
                 project.currency,
                 projectInfo.avgPerDay
