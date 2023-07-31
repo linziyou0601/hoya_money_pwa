@@ -5,11 +5,6 @@ export default function () {
     const { useFirebaseUser } = useStates();
     const firebaseUser = useFirebaseUser();
 
-    const mockData = {
-        message: null,
-        data: [],
-    }
-
     const useApiPost: (url: string, payload: any) => Promise<any> = async (url, payload) => {
         try {
             const data = await $fetch(`${config.public.API_BASE}${url}`, {
@@ -41,17 +36,7 @@ export default function () {
         }
     }
 
-    const useExRate: () => Promise<number> = async () => {
-        const result = await useApiPost("/getExRate", {});
-        if (!result.message) {
-            return result.data;
-        } else {
-            return {}
-        }
-    }
-
     return {
-        useApiPost,
-        useExRate
+        useApiPost
     }
 }

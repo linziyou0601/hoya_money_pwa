@@ -44,7 +44,7 @@ import JsonDataBundle from "~/models/json_data_bundle";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useApiPost, useExRate } = useApi();
+const { useApiPost } = useApi();
 const { signOutUser } = useFirebaseAuth();
 const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
@@ -62,11 +62,11 @@ const { useKeyboardData } = useStates();
 const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
 
 onMounted(() => {
-  window.addEventListener('beforeunload', (event) => {
-    // 此处可以执行一些代码，例如询问用户是否确定离开页面
-    event.preventDefault()
-    event.returnValue = ''
-  })
+  // window.addEventListener('beforeunload', (event) => {
+  //   // 此处可以执行一些代码，例如询问用户是否确定离开页面
+  //   event.preventDefault()
+  //   event.returnValue = ''
+  // })
 })
 
 
@@ -77,13 +77,17 @@ const isShowSidebar = computed(() => {
 // -------------------- 取得所有資料 --------------------
 const doGetAllData = async (callback?: () => void) => {
   showLoadingModal!.value = true;
-  console.log("doGetAllData start")
-  await db.value.getAllDataFromDb(
-    useApiPost(DB.API_GET_ALL_DATA, {}),
-    useExRate(),
-    t
-  );
-  console.log("doGetAllData end")
+
+  db.value.setUseApiPost(useApiPost);
+  await db.value.getAllDataFromDb();
+  db.value.initAllData(t);
+
+  // 如果隱私權政策未同意，則顯示隱私權政策
+  if (firebaseUser.value) {
+    if (db.value.getUserAgreementAgreed() !== db.value.getDbAgreementVersion()) {
+      onShowAgreementModal();
+    }
+  }
   showLoadingModal!.value = false;
   callback?.();
 };
@@ -92,9 +96,7 @@ const upsertUserData = async () => {
   if (!firebaseUser.value) {
     return;
   }
-  useApiPost(UserDao.API_UPSERT, {
-    user: db.value.userDao.userData.toJson(),
-  });
+  await db.value.userDao.upsert();
   db.value.reportCriterionDao.initDefaultCriterion(t);
 }
 
@@ -117,13 +119,6 @@ watch(db.value, (newValue, oldValue) => {
   // 如果有變更語系，則重新載入預設報表
   if (localeChangeFlag) {
     db.value.reportCriterionDao.initDefaultCriterion(t);
-  }
-
-  // 如果隱私權政策未同意，則顯示隱私權政策
-  if (firebaseUser.value) {
-    if (db.value.getUserAgreementAgreed() !== db.value.getDbAgreementVersion()) {
-      onShowAgreementModal();
-    }
   }
 });
 

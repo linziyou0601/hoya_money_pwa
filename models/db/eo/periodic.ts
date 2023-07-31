@@ -139,13 +139,17 @@ export default class Periodic {
   }
 
   toJson: () => any = () => {
-    return {
+    const json = {
       _id: this.id,
       rrule: this.rrule.toString(),
       startDate: this.startDate,
       savedTxnHeader: this.savedTxnHeader,
       user_id: this.user_id,
-    }
+    } as any;
+    json.startDate = json.startDate.getTime();
+    json.savedTxnHeader.user_id = undefined;
+    json.savedTxnHeader.txnDetails.forEach((item: any) => item.user_id = undefined);
+    return JSON.parse(JSON.stringify(json));
   }
 
   toExportJson: () => any = () => {

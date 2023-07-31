@@ -189,14 +189,11 @@ import type { UseSwipeDirection } from "@vueuse/core";
 
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
-const { useApiPost } = useApi();
-const { useFirebaseUser, useDb } = useStates();
-const firebaseUser = useFirebaseUser();
+const { useDb } = useStates();
 const db = useDb();
 
 import HeaderIcon from "~/models/header_icon";
 import TxnHeader from "~/models/db/eo/txn_header";
-import TxnDao from "~/models/db/dao/txn_dao";
 import TagTextInterface from "~/models/tag_text_interface";
 
 // -------------------- 頁面全域 --------------------
@@ -349,14 +346,7 @@ const doSubmitInsertTxn = async () => {
     currentTxn.periodic.savedTxnHeader = currentTxn.toJsonForPeriodic();
   }
   // 發送請求
-  await useApiPost(TxnDao.API_UPSERT, {
-    txnHeader: currentTxn.putUid(firebaseUser.value?.uid).toJson(),
-    deleteTxnDetailIds: currentTxn.deleteTxnDetails.map((item) => item.id),
-    upsertTxnDetails: currentTxn.txnDetails.map((item) => item.toJson()),
-    periodic:
-      currentTxn.periodic === null ? undefined : currentTxn.periodic.toJson(),
-    upsertPeriodic: false,
-  });
+  await db.value.txnDao.upsert(currentTxn, false);
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showEditiableTxnModal.value = false;

@@ -113,9 +113,7 @@ definePageMeta({
 
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
-const { useApiPost } = useApi();
-const { useFirebaseUser, useDb } = useStates();
-const firebaseUser = useFirebaseUser();
+const { useDb } = useStates();
 const db = useDb();
 
 import ReportCriterion from "~/models/db/eo/report_criterion";
@@ -125,7 +123,6 @@ import ReportGenerator from "~/models/db/report_generator";
 import HeaderIcon from "~/models/header_icon";
 import ModalData from "~/models/modal_data";
 import ChoiceItem from "~/models/choice_item";
-import ReportCriterionDao from "~/models/db/dao/report_criterion_dao";
 
 // -------------------- 頁面全域 --------------------
 const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
@@ -263,11 +260,7 @@ const doSubmitReportCriterion = async () => {
   if (message) return (confirmMessageText!.value = message);
   // 建立/編輯報表
   showLoadingModal!.value = true;
-  await useApiPost(ReportCriterionDao.API_UPSERT, {
-    reportCriterion: currentReportCriterion
-      .putUid(firebaseUser.value?.uid)
-      .toJson(),
-  });
+  await db.value.reportCriterionDao.upsert(currentReportCriterion);
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showEditiableReportCriterionModal.value = false;
@@ -278,11 +271,7 @@ const doSubmitReportCriterion = async () => {
 const doDeleteReportCriterion = async () => {
   // 刪除報表
   showLoadingModal!.value = true;
-  await useApiPost(ReportCriterionDao.API_DELETE, {
-    ReportCriterion: currentReportCriterion
-      .putUid(firebaseUser.value?.uid)
-      .toJson(),
-  });
+  await db.value.reportCriterionDao.delete(currentReportCriterion);
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showEditiableReportCriterionModal.value = false;

@@ -186,14 +186,7 @@ const doSubmitTxn = async (upsertPeriodic: boolean) => {
     currentTxn.periodic.savedTxnHeader = currentTxn.toJsonForPeriodic();
   }
   // 發送請求
-  await useApiPost(TxnDao.API_UPSERT, {
-    txnHeader: currentTxn.putUid(firebaseUser.value?.uid).toJson(),
-    deleteTxnDetailIds: currentTxn.deleteTxnDetails.map((item) => item.id),
-    upsertTxnDetails: currentTxn.txnDetails.map((item) => item.toJson()),
-    periodic:
-      currentTxn.periodic === null ? undefined : currentTxn.periodic.toJson(),
-    upsertPeriodic: upsertPeriodic,
-  });
+  await db.value.txnDao.upsert(currentTxn, upsertPeriodic);
   // 關閉視窗
   showLoadingModal!.value = false;
   showEditiableTxnModal.value = false;
@@ -221,10 +214,7 @@ const onConfirmUpsertTxnAndPeriodic: () => void = () => {
 const doDeleteTxn = async (deletePeriodic: boolean) => {
   // 刪除記帳紀錄
   showLoadingModal!.value = true;
-  await useApiPost(TxnDao.API_DELETE, {
-    txnHeader: currentTxn.putUid(firebaseUser.value?.uid).toJson(),
-    deletePeriodic: deletePeriodic,
-  });
+  await db.value.txnDao.delete(currentTxn, deletePeriodic);
   // 關閉視窗
   showLoadingModal!.value = false;
   showEditiableTxnModal.value = false;

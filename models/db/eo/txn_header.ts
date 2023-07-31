@@ -295,6 +295,13 @@ export default class TxnHeader implements TxnInfoInterface {
     return ''
   }
 
+  // -------------------- 設定連結 --------------------
+  setTxnDetails(txnDetails: TxnDetail[]): void {
+    this.txnDetails.length = 0;
+    this.txnDetails.push(...txnDetails);
+    this.txnDetails.forEach((item) => item.setTxnHeader(this));
+  }
+
   // -------------------- 必要方法 [讀入、複製、寫入id、寫入uid、輸出] --------------------
   static fromJson(json: any): TxnHeader {
     const txnHeader = new TxnHeader();
@@ -347,7 +354,7 @@ export default class TxnHeader implements TxnInfoInterface {
   }
 
   toJson: () => any = () => {
-    return {
+    const json = {
       _id: this.id,
       name: this.name,
       iconPath: this.iconPath,
@@ -358,7 +365,9 @@ export default class TxnHeader implements TxnInfoInterface {
       exRateMap: this.exRateMap,
       user_id: this.user_id,
       periodic_id: this.periodic_id,
-    }
+    } as any;
+    json.datetime = json.datetime.getTime();
+    return JSON.parse(JSON.stringify(json));
   }
 
   toJsonForPeriodic: () => any = () => {

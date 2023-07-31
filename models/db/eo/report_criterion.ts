@@ -111,12 +111,13 @@ export default class ReportCriterion {
   }
 
   toJson: () => any = () => {
-    return {
+    const json = {
       _id: this.id,
       hierarchy: this.hierarchy,
       periodType: this.periodType,
       groupType: this.groupType,
       user_id: this.user_id
     };
+    return JSON.parse(JSON.stringify(json));
   }
 }

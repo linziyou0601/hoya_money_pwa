@@ -168,7 +168,6 @@ import "vue-virtual-scroller/dist/vue-virtual-scroller.css";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useApiPost } = useApi();
 const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
 const db = useDb();
@@ -181,7 +180,6 @@ import HeaderIcon from "~/models/header_icon";
 import ChoiceItem from "~/models/choice_item";
 import ModalData from "~/models/modal_data";
 import DatePickerData from "~/models/date_picker_data";
-import StatisticSettingDao from "~/models/db/dao/statistic_setting_dao";
 
 // -------------------- 頁面全域 --------------------
 const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
@@ -377,11 +375,7 @@ const doSubmitStatisticSetting = async () => {
   if (message) return (confirmMessageText!.value = message);
   // 建立/編輯統計資料
   showLoadingModal!.value = true;
-  await useApiPost(StatisticSettingDao.API_UPSERT, {
-    statisticSetting: currentStatisticSetting
-      .putUid(firebaseUser.value?.uid)
-      .toJson(),
-  });
+  await db.value.statisticSettingDao.upsert(currentStatisticSetting);
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showEditiableStatisticSettingModal.value = false;
@@ -392,11 +386,7 @@ const doSubmitStatisticSetting = async () => {
 const doDeleteStatisticSetting = async () => {
   // 刪除帳戶
   showLoadingModal!.value = true;
-  await useApiPost(StatisticSettingDao.API_DELETE, {
-    statisticSetting: currentStatisticSetting
-      .putUid(firebaseUser.value?.uid)
-      .toJson(),
-  });
+  await db.value.statisticSettingDao.delete(currentStatisticSetting);
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showEditiableStatisticSettingModal.value = false;

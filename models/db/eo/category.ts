@@ -136,6 +136,13 @@ export default class Category implements RangedTxnStatisticInterface {
       return ''
     }
 
+    // -------------------- 設定連結 --------------------
+    setSubCategories(subCategories: SubCategory[]): void {
+      this.subCategories.length = 0;
+      this.subCategories.push(...subCategories);
+      this.subCategories.forEach((item) => item.category_id = this.id);
+    }
+
     // -------------------- 必要方法 [讀入、複製、寫入id、寫入uid、輸出] --------------------
     static fromDefulatCategoryItem: (item: DefaultCategoryItem) => Category = (item) => {
       const category = new Category();
@@ -190,7 +197,7 @@ export default class Category implements RangedTxnStatisticInterface {
     }
   
     toJson: () => any = () => {
-      return {
+      const json = {
         _id: this.id,
         name: this.name,
         group: this.group,
@@ -199,6 +206,7 @@ export default class Category implements RangedTxnStatisticInterface {
         order: this.order,
         user_id: this.user_id
       }
+      return JSON.parse(JSON.stringify(json));
     }
   
     toJsonWithChildren: () => any = () => {
@@ -217,5 +225,5 @@ export default class Category implements RangedTxnStatisticInterface {
       delete json.user_id;
       return json;
     }
-  }
+}
   

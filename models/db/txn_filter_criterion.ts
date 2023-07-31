@@ -217,7 +217,7 @@ export default class TxnFilterCriterion implements RangedTxnStatisticInterface {
   }
 
   toJson: () => any = () => {
-    return {
+    const json = {
       isRange: this.isRange,
       dayRange: this.dayRange,
       startDate: this.startDate,
@@ -227,6 +227,9 @@ export default class TxnFilterCriterion implements RangedTxnStatisticInterface {
       accountIds: this.accountIds,
       categoryIds: this.categoryIds,
       projectIds: this.projectIds
-    };
+    } as any;
+    if (json.startDate) json.startDate = json.startDate.getTime();
+    if (json.endDate) json.endDate = json.endDate.getTime();
+    return json;
   }
 }

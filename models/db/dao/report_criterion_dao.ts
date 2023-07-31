@@ -1,6 +1,7 @@
+import DB from '~/models/db/db';
+
 import { ComposerTranslation } from 'vue-i18n';
 import Utils from '~/models/utils';
-import DB from '~/models/db/db';
 import ReportCriterion from '~/models/db/eo/report_criterion';
 import ReportGenerator from '~/models/db/report_generator';
 
@@ -8,30 +9,72 @@ export default class ReportCriterionDao {
   static API_UPSERT = '/report_criterion/upsert';
   static API_DELETE = '/report_criterion/delete';
 
-  db: DB;
-  _data = reactive<ReportCriterion[]>([]);
-  _idMap = reactive<{ [key: string]: ReportCriterion }>({});
+  private _data = reactive<ReportCriterion[]>([]);
+  private _idMap = reactive<{ [key: string]: ReportCriterion }>({});
 
-  constructor(db: DB) {
-    this.db = db;
+  constructor(private db: DB) {}
+
+  /* ====================================================================================================
+  * DB操作
+  * ==================================================================================================== */
+  async upsert(data: ReportCriterion): Promise<void> {
+      await this.db.useApiPost(ReportCriterionDao.API_UPSERT, {
+          reportCriterion: data.putUid(this.db.getUserId()!).toJson(),
+      });
   }
 
-  putFromDb: (reportCriterionJson: any) => void = (reportCriterionJson) => {
+  async delete(data: ReportCriterion): Promise<void> {
+      await this.db.useApiPost(ReportCriterionDao.API_DELETE, {
+          reportCriterion: data.putUid(this.db.getUserId()!).toJson(),
+      });
+  }
+
+  /* ====================================================================================================
+  * 快取操作
+  * ==================================================================================================== */
+  initCache(): void {
     // 清空temp map
     for (let key in this._idMap) {
       delete this._idMap[key];
     }
     this._data.length = 0;
     // 建立物件
-    if (reportCriterionJson === undefined || reportCriterionJson.length === 0) return;
-    reportCriterionJson.forEach((item: any) => {
+    // const reportCriteria = await this.db.getDB().getAll('reportCriteria');
+    const reportCriteria = this.db.cachedDao.dbCache.reportCriteria ?? [];
+    reportCriteria.forEach((item: any) => {
       const reportCriterion = ReportCriterion.fromJson(item);
       this._idMap[reportCriterion.id!] = reportCriterion;
       this._data.push(reportCriterion);
     });
   }
 
-  _createDefaultAccountReportCriterion: (t: ComposerTranslation) => ReportCriterion = (t) => {
+  initDefaultCriterion(t: ComposerTranslation): void {
+    // 移除所有預設報表
+    this._data = this._data.filter((item) => !item.id?.startsWith('DEFAULT'));
+
+    // 新增預設類別報表
+    const categoryReportCriterion = this._createDefaultCategoryReportCriterion(t);
+    this._idMap[categoryReportCriterion.id!] = categoryReportCriterion;
+    this._data.unshift(categoryReportCriterion);
+
+    // 新增預設帳戶報表
+    const accountReportCriterion = this._createDefaultAccountReportCriterion(t);
+    this._idMap[accountReportCriterion.id!] = accountReportCriterion;
+    this._data.unshift(accountReportCriterion);
+  }
+
+  getAll(): ReportCriterion[] {
+    return this._data;
+  }
+
+  get(id: string): ReportCriterion | undefined {
+    return this._idMap[id];
+  }
+
+  /* ====================================================================================================
+  * 其他操作
+  * ==================================================================================================== */
+  _createDefaultAccountReportCriterion(t: ComposerTranslation): ReportCriterion {
     const reportCriterion = new ReportCriterion();
     reportCriterion.id = 'DEFAULT_ACCOUNT_REPORT';
     reportCriterion.periodType = 'YEARLY';
@@ -55,7 +98,7 @@ export default class ReportCriterionDao {
     return reportCriterion;
   }
 
-  _createDefaultCategoryReportCriterion: (t: ComposerTranslation) => ReportCriterion = (t) => {
+  _createDefaultCategoryReportCriterion(t: ComposerTranslation): ReportCriterion {
     const reportCriterion = new ReportCriterion();
     reportCriterion.id = 'DEFAULT_CATEGORY_REPORT';
     reportCriterion.periodType = 'YEARLY';
@@ -84,30 +127,7 @@ export default class ReportCriterionDao {
     return reportCriterion;
   }
 
-  initDefaultCriterion: (t: ComposerTranslation) => void = (t) => {
-    // 移除所有預設報表
-    this._data = this._data.filter((item) => !item.id?.startsWith('DEFAULT'));
-
-    // 新增預設類別報表
-    const categoryReportCriterion = this._createDefaultCategoryReportCriterion(t);
-    this._idMap[categoryReportCriterion.id!] = categoryReportCriterion;
-    this._data.unshift(categoryReportCriterion);
-
-    // 新增預設帳戶報表
-    const accountReportCriterion = this._createDefaultAccountReportCriterion(t);
-    this._idMap[accountReportCriterion.id!] = accountReportCriterion;
-    this._data.unshift(accountReportCriterion);
-  }
-
-  getAll(): ReportCriterion[] {
-    return this._data;
-  }
-
-  get(id: string): ReportCriterion | undefined {
-    return this._idMap[id];
-  }
-
-  getGenerator: (id: string | null, t: ComposerTranslation) => ReportGenerator = (id, t) => {
+  getGenerator(id: string | null, t: ComposerTranslation): ReportGenerator {
     const reportCriterion: ReportCriterion = id ? this.get(id ?? '') ?? this._data[0] : this._data[0];
     const rateFunc: (fromCurrency: string) => number = (fromCurrency) => Utils.getRate(this.db.cachedDao.cacheRateMap, fromCurrency, this.db.userDao.userData.currency);
     return new ReportGenerator(reportCriterion, this.db.accountDao, this.db.categoryDao, this.db.txnDao, rateFunc, t!);

@@ -82,15 +82,12 @@ import draggable from "vuedraggable";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useApiPost } = useApi();
-const { useFirebaseUser, useDb } = useStates();
-const firebaseUser = useFirebaseUser();
+const { useDb } = useStates();
 const db = useDb();
 
 import HeaderIcon from "~/models/header_icon";
 import Project from "~/models/db/eo/project";
 import GroupItem from "~/models/group_item";
-import ProjectDao from "~/models/db/dao/project_dao";
 
 // -------------------- 頁面全域 --------------------
 const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
@@ -103,18 +100,13 @@ const onShowConfirmToDoModal = inject<
 // -------------------- 拖動排序 --------------------
 const doMoveProjectOrder = async (event: any) => {
   if (!event.moved) return;
-  db.value.projectDao.updateGroupedOrder(
+  // 更新排序
+  showLoadingModal!.value = true;
+  await db.value.projectDao.updateGroupedOrder(
     event.moved.element.id,
     event.moved.oldIndex,
     event.moved.newIndex
   );
-  // 更新排序
-  showLoadingModal!.value = true;
-  await useApiPost(ProjectDao.API_UPDATE_ORDER, {
-    projects: db.value.projectDao.getAll().map((project) =>
-      project.putUid(firebaseUser.value?.uid).toJson()
-    ),
-  });
   showLoadingModal!.value = false;
 };
 
@@ -160,9 +152,7 @@ const doSubmitProject = async () => {
   if (message) return (confirmMessageText!.value = message);
   // 建立/編輯專案
   showLoadingModal!.value = true;
-  await useApiPost(ProjectDao.API_UPSERT, {
-    project: currentProject.putUid(firebaseUser.value?.uid).toJson(),
-  });
+  await db.value.projectDao.upsert(currentProject);
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showViewPanelProjectModal.value = false;
@@ -174,9 +164,7 @@ const doSubmitProject = async () => {
 const doDeleteProject = async () => {
   // 刪除專案
   showLoadingModal!.value = true;
-  await useApiPost(ProjectDao.API_DELETE, {
-    project: currentProject.putUid(firebaseUser.value?.uid).toJson(),
-  });
+  await db.value.projectDao.delete(currentProject);
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showViewPanelProjectModal.value = false;
