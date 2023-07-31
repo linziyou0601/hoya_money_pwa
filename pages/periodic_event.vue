@@ -78,16 +78,13 @@ import JsonDataBundle from "~/models/json_data_bundle";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useApiPost } = useApi();
-const { useFirebaseUser, useDb } = useStates();
-const firebaseUser = useFirebaseUser();
+const { useDb } = useStates();
 const db = useDb();
 
 import HeaderIcon from "~/models/header_icon";
 import GroupItem from "~/models/group_item";
 import TxnHeader from "~/models/db/eo/txn_header";
 import Periodic from "~/models/db/eo/periodic";
-import PeriodicDao from "~/models/db/dao/periodic_dao";
 
 // -------------------- 頁面全域 --------------------
 const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
@@ -122,9 +119,7 @@ const openViewPeriodicModal = () => {
 const doDeletePeriodic = async () => {
   // 刪除記帳紀錄
   showLoadingModal!.value = true;
-  await useApiPost(PeriodicDao.API_DELETE, {
-    periodic: currentPeriodic.putUid(firebaseUser.value?.uid).toJson(),
-  });
+  await db.value.periodicDao.delete(currentPeriodic);
   // 關閉視窗
   showLoadingModal!.value = false;
   showViewPanelPeriodicModal.value = false;

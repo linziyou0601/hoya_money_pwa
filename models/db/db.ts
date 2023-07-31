@@ -11,72 +11,101 @@ import TxnDao from '~/models/db/dao/txn_dao';
 import ReportCriterionDao from '~/models/db/dao/report_criterion_dao';
 import StatisticSettingDao from '~/models/db/dao/statistic_setting_dao';
 
-/* ====================================================================================================
- * ALL
- * ==================================================================================================== */
 export default class DB {
+    static API_SYNC_DATA = '/user/sync_data';
     static API_GET_ALL_DATA = '/user/get_all_data';
     static API_IMPORT_DATA = '/user/import_data';
-    static API_DELETE_ALL_DATA = '/user/delete_all_data';
     static API_DELETE_ALL_RECORD = '/user/delete_all_record';
+    static API_DELETE_ALL_DATA = '/user/delete_all_data';
     static API_DELETE_USER = '/user/delete_user';
+    static API_GET_EX_RATE = '/getExRate';
 
     cachedDao: CachedDao = new CachedDao();
-    announcementDao: AnnouncementDao = new AnnouncementDao();
-    userDao: UserDao = new UserDao();
+    announcementDao: AnnouncementDao = new AnnouncementDao(this);
+    userDao: UserDao = new UserDao(this);
     accountDao: AccountDao = new AccountDao(this);
-    categoryDao: CategoryDao = new CategoryDao();
+    categoryDao: CategoryDao = new CategoryDao(this);
     projectDao: ProjectDao = new ProjectDao(this);
     periodicDao: PeriodicDao = new PeriodicDao(this);
-    txnDao: TxnDao = new TxnDao();
+    txnDao: TxnDao = new TxnDao(this);
     reportCriterionDao: ReportCriterionDao = new ReportCriterionDao(this);
-    statisticSettingDao: StatisticSettingDao = new StatisticSettingDao();
+    statisticSettingDao: StatisticSettingDao = new StatisticSettingDao(this);
 
-    getAllDataFromDb: (dataPromise: Promise<any>, exRatePromise: Promise<any>, t: ComposerTranslation) => Promise<void> 
-            = async (dataPromise, exRatePromise, t) => {
-        console.time('getAllDataFromDb');
-        const [result, exRate] = await Promise.all([dataPromise, exRatePromise]);
-        console.timeEnd('getAllDataFromDb');
-        console.time('putAllDataFromDb');
-        if (!result.message) {
-            const data = result.data;
-            this.cachedDao.putExRateData(exRate);
-            this.cachedDao.putDbMeta(data.dbMeta ?? {});
-            this.putAllDataFromDb(data, t);
-        }
-        console.timeEnd('putAllDataFromDb');
+    localCache: any = {};
+    useApiPost: (url: string, payload: any) => Promise<any> = async (url, payload) => { };
+
+    setUseApiPost(useApiPost: (url: string, payload: any) => Promise<any>): void {
+        this.useApiPost = useApiPost;
     }
 
-    putAllDataFromDb: (json: any, t: ComposerTranslation) => void = (json, t) => {
+    initAllData(t: ComposerTranslation): void {
         // 建立資料物件
-        this.announcementDao.putFromDb(json.announcements);
-        this.userDao.putFromDb(json.user);
-        this.accountDao.putFromDb(json.accounts);
-        this.categoryDao.putFromDb(json.categories);
-        this.projectDao.putFromDb(json.projects);
-        this.periodicDao.putFromDb(json.periodics);
-        this.txnDao.putFromDb(json.txnHeaders);
-        this.reportCriterionDao.putFromDb(json.reportCriteria);
-        this.statisticSettingDao.putFromDb(json.statisticSettings);
+        console.time('initCache');
+        this.announcementDao.initCache()
+        this.userDao.initCache()
+        this.accountDao.initCache()
+        this.categoryDao.initCache()
+        this.projectDao.initCache()
+        this.periodicDao.initCache()
+        this.txnDao.initCache()
+        this.reportCriterionDao.initCache()
+        this.statisticSettingDao.initCache()
+        console.timeEnd('initCache');
 
-        // 重新計算類別預算
-        this.projectDao.initCategoryBudgets(this.categoryDao);
-
+        // 初始化關聯
+        console.time('initRelation');
         // 將Account、Category、SubCategory、Project放入TxnDetails
-        this.txnDao.initTxnDetailsRelation(this.accountDao, this.categoryDao, this.projectDao);
-
+        this.txnDao.initDetailsRelation();
         // 將TxnDetails放入Account、Project
-        this.accountDao.initTxnDetailsRelation(this.txnDao);
-        this.projectDao.initTxnDetailsRelation(this.txnDao);
-
+        this.accountDao.initRelation();
+        this.projectDao.initRelation();
         // 將Periodic放入TxnHeaders、並初始化meta
-        this.txnDao.initPeriodicsRelation(this.periodicDao, t);
-
+        this.txnDao.initHeadersRelation(t);
         // 將TxnHeaders放入Periodic
-        this.periodicDao.initTxnHeadersRelation(this.txnDao);
-
+        this.periodicDao.initRelation();
         // 初始化ReportCriterion
         this.reportCriterionDao.initDefaultCriterion(t);
+        console.timeEnd('initRelation');
+    }
+
+    async getAllDataFromDb(): Promise<void> {
+        console.time('getAllDataFromDb');
+        const [resultExRate, resultDbData] = await Promise.all([
+            this.useApiPost(DB.API_GET_EX_RATE, {}),
+            this.useApiPost(DB.API_GET_ALL_DATA, {}),
+        ]);
+        console.timeEnd('getAllDataFromDb');
+
+        console.time('putDbCache');
+        this.cachedDao.putExRateData((resultExRate.message) ? {} : resultExRate.data);
+        this.cachedDao.putDbCache((resultDbData.message) ? {} : resultDbData.data);
+        console.timeEnd('putDbCache');
+    }
+
+    async importData(json: any): Promise<any> {
+        return await this.useApiPost(DB.API_IMPORT_DATA, {
+            accounts: json.accounts,
+            categories: json.categories,
+            projects: json.projects,
+            periodics: json.periodics,
+            txnHeaders: json.txnHeaders,
+        });
+    }
+
+    async deleteAllRecord(): Promise<any> {
+        return await this.useApiPost(DB.API_DELETE_ALL_RECORD, {});
+    }
+
+    async deleteAllData(): Promise<any> {
+        return await this.useApiPost(DB.API_DELETE_ALL_DATA, {});
+    }
+
+    async deleteUser(): Promise<any> {
+        return await this.useApiPost(DB.API_DELETE_USER, {});
+    }
+
+    getUserId: () => string | null = () => {
+        return this.userDao.userData.id;
     }
 
     getUserAgreementAgreed: () => string | null = () => {
@@ -107,18 +136,18 @@ export default class DB {
 
         // 標題列
         const headers = [
-          t("csv_header.currency"),
-          t("csv_header.amount"),
-          t("csv_header.category"),
-          t("csv_header.sub_category"),
-          t("csv_header.out_account"),
-          t("csv_header.in_account"),
-          t("csv_header.ex_rate_to_out"),
-          t("csv_header.ex_rate_to_in"),
-          t("csv_header.comment"),
-          t("csv_header.project"),
-          t("csv_header.date"),
-          t("csv_header.total_to_be_counted")
+            t("csv_header.currency"),
+            t("csv_header.amount"),
+            t("csv_header.category"),
+            t("csv_header.sub_category"),
+            t("csv_header.out_account"),
+            t("csv_header.in_account"),
+            t("csv_header.ex_rate_to_out"),
+            t("csv_header.ex_rate_to_in"),
+            t("csv_header.comment"),
+            t("csv_header.project"),
+            t("csv_header.date"),
+            t("csv_header.total_to_be_counted")
         ];
         rows.push(headers);
 

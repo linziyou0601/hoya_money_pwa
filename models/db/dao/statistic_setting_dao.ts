@@ -1,21 +1,44 @@
+import DB from '~/models/db/db';
+
 import StatisticSetting from '~/models/db/eo/statistic_setting';
 
 export default class StatisticSettingDao {
   static API_UPSERT = '/statistic_setting/upsert';
   static API_DELETE = '/statistic_setting/delete';
 
-  _data = reactive<StatisticSetting[]>([]);
-  _idMap = reactive<{ [key: string]: StatisticSetting }>({});
+  private _data = reactive<StatisticSetting[]>([]);
+  private _idMap = reactive<{ [key: string]: StatisticSetting }>({});
 
-  putFromDb: (statisticSettingJson: any) => void = (statisticSettingJson) => {
+  constructor(private db: DB) {}
+
+  /* ====================================================================================================
+  * DB操作
+  * ==================================================================================================== */
+  async upsert(data: StatisticSetting): Promise<void> {
+      await this.db.useApiPost(StatisticSettingDao.API_UPSERT, {
+          statisticSetting: data.putUid(this.db.getUserId()!).toJson(),
+      });
+  }
+
+  async delete(data: StatisticSetting): Promise<void> {
+      await this.db.useApiPost(StatisticSettingDao.API_DELETE, {
+          statisticSetting: data.putUid(this.db.getUserId()!).toJson(),
+      });
+  }
+
+  /* ====================================================================================================
+  * 快取操作
+  * ==================================================================================================== */
+  initCache(): void {
     // 清空temp map
     for (let key in this._idMap) {
       delete this._idMap[key];
     }
     this._data.length = 0;
     // 建立物件
-    if (statisticSettingJson === undefined || statisticSettingJson.length === 0) return;
-    statisticSettingJson.forEach((item: any) => {
+    // const statisticSettings = await this.db.getDB().getAll('statisticSettings');
+    const statisticSettings = this.db.cachedDao.dbCache.statisticSettings ?? [];
+    statisticSettings.forEach((item: any) => {
       const statisticSetting = StatisticSetting.fromJson(item);
       this._idMap[statisticSetting.id!] = statisticSetting;
       this._data.push(statisticSetting);

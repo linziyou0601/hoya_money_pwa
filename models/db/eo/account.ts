@@ -70,21 +70,6 @@ export default class Account implements RangedTxnInfoInterface {
     return this.initialBalance + this.getCashFlow(until);
   }
 
-  // -------------------- 設定連結 --------------------
-  setTxnDetails: (txnDetails: TxnDetail[]) => void = (txnDetails) => {
-    this.txnInDetails.length = 0;
-    this.txnOutDetails.length = 0;
-    this.txnInDetails.push(...txnDetails.filter((item) => item.in_account_id === this.id));
-    this.txnOutDetails.push(...txnDetails.filter((item) => item.out_account_id === this.id));
-    this.resetCaches();
-  }
-
-  resetCaches = () => {
-    for (let key in this._cachedTxnStatisticListMap) {
-      delete this._cachedTxnStatisticListMap[key];
-    }
-  }
-
   // -------------------- RangedTxnInfoInterface --------------------
   /**
    * @implements {RangedTxnInfoInterface}
@@ -253,6 +238,21 @@ export default class Account implements RangedTxnInfoInterface {
     return ''
   }
 
+  // -------------------- 設定連結 --------------------
+  setTxnDetails: (txnDetails: TxnDetail[]) => void = (txnDetails) => {
+    this.txnInDetails.length = 0;
+    this.txnOutDetails.length = 0;
+    this.txnInDetails.push(...txnDetails.filter((item) => item.in_account_id === this.id));
+    this.txnOutDetails.push(...txnDetails.filter((item) => item.out_account_id === this.id));
+    this.resetCaches();
+  }
+
+  resetCaches = () => {
+    for (let key in this._cachedTxnStatisticListMap) {
+      delete this._cachedTxnStatisticListMap[key];
+    }
+  }
+
   // -------------------- 必要方法 [讀入、複製、寫入id、寫入uid、輸出] --------------------
   static fromJson(json: any): Account {
     const account = new Account();
@@ -304,7 +304,7 @@ export default class Account implements RangedTxnInfoInterface {
   }
 
   toJson: () => any = () => {
-    return {
+    const json = {
       _id: this.id,
       name: this.name,
       currency: this.currency,
@@ -320,6 +320,7 @@ export default class Account implements RangedTxnInfoInterface {
       order: this.order,
       user_id: this.user_id
     }
+    return JSON.parse(JSON.stringify(json));
   }
 
   toExportJson: () => any = () => {

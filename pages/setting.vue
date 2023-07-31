@@ -117,13 +117,11 @@ import JsonDataBundle from "~/models/json_data_bundle";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useApiPost } = useApi();
 const { signOutUser } = useFirebaseAuth();
 const { useFirebaseUser, useDb } = useStates();
 const firebaseUser = useFirebaseUser();
 const db = useDb();
 
-import DB from "~/models/db/db";
 import ModalData from "~/models/modal_data";
 import LocaleItem from "~/models/locale_item";
 import ActionItem from "~/models/action_item";
@@ -366,13 +364,7 @@ const onImportFromV1: () => void = () => {
         const resultJson = JSON.parse(event?.target?.result as string);
         // 轉換成新版資料
         showLoadingModal!.value = true;
-        const { data, message } = await useApiPost(DB.API_IMPORT_DATA, {
-          accounts: resultJson.accounts,
-          categories: resultJson.categories,
-          projects: resultJson.projects,
-          periodics: resultJson.periodics,
-          txnHeaders: resultJson.txnHeaders,
-        });
+        const { data, message } = await db.value.importData(resultJson);
         // 重新取得所有資料 / 顯示錯誤訊息
         showLoadingModal!.value = false;
         if (!message) {
@@ -393,7 +385,7 @@ const onDeleteAllRecord: () => void = async () => {
     t("message.confirm_delete_all_record"),
     async () => {
       showLoadingModal!.value = true;
-      const { data, message } = await useApiPost(DB.API_DELETE_ALL_RECORD, {});
+      const { data, message } = await db.value.deleteAllRecord();
       showLoadingModal!.value = false;
       if (!message) {
         doGetAllData!();
@@ -409,7 +401,7 @@ const onDeleteAllData: () => void = async () => {
     t("message.confirm_delete_all_data"),
     async () => {
       showLoadingModal!.value = true;
-      const { data, message } = await useApiPost(DB.API_DELETE_ALL_DATA, {});
+      const { data, message } = await db.value.deleteAllData();
       showLoadingModal!.value = false;
       if (!message) {
         doGetAllData!();
@@ -425,7 +417,7 @@ const onDeleteUser: () => void = async () => {
     t("message.confirm_delete_user"),
     async () => {
       showLoadingModal!.value = true;
-      const { data, message } = await useApiPost(DB.API_DELETE_USER, {});
+      const { data, message } = await db.value.deleteUser();
       showLoadingModal!.value = false;
       if (!message) {
         signOutUser();

@@ -222,19 +222,6 @@ export default class Project implements RangedTxnInfoInterface {
     return Utils.currencyWithAmountTextFilter(this.currency, this._getSumCategoriesBudget());
   }
 
-  // -------------------- 設定連結 --------------------
-  setCacheRateMap: (cacheRateMap: { [key: string]: number }) => void = (cacheRateMap) => {
-    for (let key in this.cacheRateMap) {
-      delete this.cacheRateMap[key];
-    }
-    Object.assign(this.cacheRateMap, cacheRateMap);
-  }
-
-  setTxnDetails: (txnDetails: TxnDetail[]) => void = (txnDetails) => {
-    this.txnDetails.length = 0;
-    this.txnDetails.push(...txnDetails.filter((item) => item.project_id === this.id));
-  }
-
   // -------------------- RangedTxnInfoInterface --------------------
   /**
    * @implements {RangedTxnInfoInterface}
@@ -421,6 +408,19 @@ export default class Project implements RangedTxnInfoInterface {
     this.typeBudgets = newTypeBudgets;
   }
 
+  // -------------------- 設定連結 --------------------
+  setCacheRateMap: (cacheRateMap: { [key: string]: number }) => void = (cacheRateMap) => {
+    for (let key in this.cacheRateMap) {
+      delete this.cacheRateMap[key];
+    }
+    Object.assign(this.cacheRateMap, cacheRateMap);
+  }
+
+  setTxnDetails: (txnDetails: TxnDetail[]) => void = (txnDetails) => {
+    this.txnDetails.length = 0;
+    this.txnDetails.push(...txnDetails.filter((item) => item.project_id === this.id));
+  }
+
   // -------------------- 必要方法 [讀入、複製、寫入id、寫入uid、輸出] --------------------
   static fromJson(json: any): Project {
     const project = new Project();
@@ -473,7 +473,7 @@ export default class Project implements RangedTxnInfoInterface {
   }
 
   toJson: () => any = () => {
-    return {
+    const json = {
       _id: this.id,
       name: this.name,
       currency: this.currency,
@@ -487,7 +487,10 @@ export default class Project implements RangedTxnInfoInterface {
       toBeShown: this.toBeShown,
       order: this.order,
       user_id: this.user_id
-    }
+    } as any;
+    if (json.periodic.start) json.periodic.start = json.periodic.start.getTime();
+    if (json.periodic.end) json.periodic.end = json.periodic.end.getTime();
+    return JSON.parse(JSON.stringify(json));
   }
 
   toExportJson: () => any = () => {

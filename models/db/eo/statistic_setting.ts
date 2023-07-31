@@ -105,12 +105,13 @@ export default class StatisticSetting implements RangedTxnStatisticInterface {
   }
 
   toJson: () => any = () => {
-    return {
+    const json = {
       _id: this.id,
       name: this.name,
       searchText: this.searchText,
       txnFilterCriterion: this.txnFilterCriterion.toJson(),
       user_id: this.user_id
     };
+    return JSON.parse(JSON.stringify(json));
   }
 }

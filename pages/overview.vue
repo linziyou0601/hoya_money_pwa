@@ -147,9 +147,7 @@ import draggable from "vuedraggable";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useApiPost } = useApi();
-const { useFirebaseUser, useDb } = useStates();
-const firebaseUser = useFirebaseUser();
+const { useDb } = useStates();
 const db = useDb();
 
 import ChartDataInterface from "~/models/chart_data_interface";
@@ -159,7 +157,6 @@ import AccountGroupItem from "~/models/account_group_item";
 import CurrencyItem from "~/models/currency_item";
 import ModalData from "~/models/modal_data";
 import ChoiceItem from "~/models/choice_item";
-import AccountDao from "~/models/db/dao/account_dao";
 
 // -------------------- 頁面全域 --------------------
 const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
@@ -184,18 +181,13 @@ const totalNetAmount: ComputedRef<number> = computed(() =>{
 // -------------------- 拖動排序 --------------------
 const doMoveAccountOrder = async (event: any) => {
   if (!event.moved) return;
-  db.value.accountDao.updateGroupedOrder(
+  // 更新排序
+  showLoadingModal!.value = true;
+  await db.value.accountDao.updateGroupedOrder(
     event.moved.element.id,
     event.moved.oldIndex,
     event.moved.newIndex
   );
-  // 更新排序
-  showLoadingModal!.value = true;
-  await useApiPost(AccountDao.API_UPDATE_ORDER, {
-    accounts: db.value.accountDao.getAll().map((account) =>
-      account.putUid(firebaseUser.value?.uid).toJson()
-    ),
-  });
   showLoadingModal!.value = false;
 };
 
@@ -270,9 +262,7 @@ const doSubmitAccount = async () => {
   if (message) return (confirmMessageText!.value = message);
   // 建立/編輯帳戶
   showLoadingModal!.value = true;
-  await useApiPost(AccountDao.API_UPSERT, {
-    account: currentAccount.putUid(firebaseUser.value?.uid).toJson(),
-  });
+  await db.value.accountDao.upsert(currentAccount);
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showViewPanelAccountModal.value = false;
@@ -284,9 +274,7 @@ const doSubmitAccount = async () => {
 const doDeleteAccount = async () => {
   // 刪除帳戶
   showLoadingModal!.value = true;
-  await useApiPost(AccountDao.API_DELETE, {
-    account: currentAccount.putUid(firebaseUser.value?.uid).toJson(),
-  });
+  await db.value.accountDao.delete(currentAccount);
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showViewPanelAccountModal.value = false;

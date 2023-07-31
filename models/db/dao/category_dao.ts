@@ -1,5 +1,6 @@
+import DB from '~/models/db/db';
+
 import JsonDataBundle from '~/models/json_data_bundle';
-import TxnDao from '~/models/db/dao/txn_dao';
 import Category from '~/models/db/eo/category';
 import SubCategory from '~/models/db/eo/sub_category';
 
@@ -10,11 +11,71 @@ export default class CategoryDao {
     static API_MERGE = '/category/merge';
     static API_IMPORT_DEFAULT = '/category/import_default';
 
-    _data = reactive<Category[]>([]);
-    _idMap = reactive<{ [key: string]: Category }>({});
-    _childIdMap = reactive<{ [key: string]: SubCategory }>({});
+    private _data = reactive<Category[]>([]);
+    private _idMap = reactive<{ [key: string]: Category }>({});
+    private _childIdMap = reactive<{ [key: string]: SubCategory }>({});
 
-    putFromDb: (categoryJson: any) => void = (categoryJson) => {
+    constructor(private db: DB) {}
+
+    /* ====================================================================================================
+    * DB操作
+    * ==================================================================================================== */
+    async upsert(data: Category): Promise<void> {
+        await this.db.useApiPost(CategoryDao.API_UPSERT, {
+            category: data.putUid(this.db.getUserId()!).toJson(),
+            deleteSubCategoryIds: data.deleteSubCategories.map((item) => item.id),
+            upsertSubCategories: data.subCategories.map((item) => item.putUid(this.db.getUserId()!).toJson()),
+        });
+    }
+
+    async updateGroupedOrder(id: string, oldIndex: number, newIndex: number): Promise<void> {
+        const foundCategory: Category | undefined = this.get(id);
+        const group: string | undefined = foundCategory?.group;
+        if (group) {
+            // 交換順序
+            const categories = [...this.getGrouped()[group]];
+            // 從oldIndex開始刪除1個元素後取出，再從newIndex開始刪除0個元素，並插入剛剛取出的元素
+            categories.splice(newIndex, 0, categories.splice(oldIndex, 1)[0]);
+            // 重新排序
+            let orderIndex = 1;
+            const categoryOrderMap = categories.reduce((acc: { [key: string]: number }, item: Category) => {
+                acc[item.id!] = orderIndex++;
+                return acc;
+            }, {});
+            // 更新資料庫
+            await this.db.useApiPost(CategoryDao.API_UPSERT, {
+                categories : categories.map((item) => {
+                    item.user_id = this.db.getUserId()!;
+                    item.order = categoryOrderMap[item.id!] ?? item.order;
+                    return item.toJson();
+                })
+            });
+        }
+    }
+
+    async delete(data: Category): Promise<void> {
+        await this.db.useApiPost(CategoryDao.API_DELETE, {
+            category: data.putUid(this.db.getUserId()!).toJson(),
+        });
+    }
+
+    async importDefault(defaultCategories: Category[]): Promise<void> {
+        await this.db.useApiPost(CategoryDao.API_IMPORT_DEFAULT, {
+            categories: defaultCategories.map((item) => item.putUid(this.db.getUserId()!).toJsonWithChildren()),
+        });
+    }
+
+    async merge(fromId: string, toId: string): Promise<void> {
+        await this.db.useApiPost(CategoryDao.API_MERGE, {
+            fromId,
+            toId,
+        });
+    }
+
+    /* ====================================================================================================
+    * 快取操作
+    * ==================================================================================================== */
+    initCache(): void {
         // 清空temp map
         for (let key in this._idMap) {
             delete this._idMap[key];
@@ -24,8 +85,8 @@ export default class CategoryDao {
         }
         this._data.length = 0;
         // 建立物件
-        if (categoryJson === undefined || categoryJson.length === 0) return;
-        categoryJson.forEach((item: any) => {
+        const categories = this.db.cachedDao.dbCache.categories ?? [];
+        categories.forEach((item: any) => {
             const category = Category.fromJson(item);
             this._idMap[category.id!] = category;
             this._data.push(category);
@@ -47,6 +108,9 @@ export default class CategoryDao {
         return this._childIdMap[id];
     }
 
+    /* ====================================================================================================
+    * 其他操作
+    * ==================================================================================================== */
     checkExists(id: string): boolean {
         const mainOrSub = id?.replace('_NOSUB', '');
         return !!this._childIdMap[mainOrSub] || !!this._idMap[mainOrSub];
@@ -76,7 +140,7 @@ export default class CategoryDao {
         return main ? main.group : '轉移';
     }
 
-    getGrouped: () => { [key: string]: Category[] } = () => {
+    getGrouped(): { [key: string]: Category[] } {
         const map = this._data.reduce((acc: { [key: string]: Category[] }, item: Category) => {
             acc[item.group] ??= [];
             acc[item.group].push(item);
@@ -89,22 +153,5 @@ export default class CategoryDao {
             }
             return acc;
         }, {});
-    }
-
-    updateGroupedOrder: (id: string, oldIndex: number, newIndex: number) => void = (id, oldIndex, newIndex) => {
-        const group = this._data.find((item) => item.id === id)?.group;
-        if (group) {
-            // 交換順序
-            const categories = [...this.getGrouped()[group]];
-            // 從oldIndex開始刪除1個元素後取出，再從newIndex開始刪除0個元素，並插入剛剛取出的元素
-            categories.splice(newIndex, 0, categories.splice(oldIndex, 1)[0]);
-            // 重新排序
-            let orderIndex = 1;
-            const categoryOrderMap = categories.reduce((acc: { [key: string]: number }, item: Category) => {
-                acc[item.id!] = orderIndex++;
-                return acc;
-            }, {});
-            this._data.forEach((item) => item.order = categoryOrderMap[item.id!] ?? item.order);
-        }
     }
 }

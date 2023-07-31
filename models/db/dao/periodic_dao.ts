@@ -1,6 +1,6 @@
-import { ComposerTranslation } from 'vue-i18n';
 import DB from '~/models/db/db';
-import TxnDao from '~/models/db/dao/txn_dao';
+
+import { ComposerTranslation } from 'vue-i18n';
 import TxnHeader from '~/models/db/eo/txn_header';
 import Periodic from '~/models/db/eo/periodic';
 
@@ -8,31 +8,46 @@ export default class PeriodicDao {
     static API_UPSERT = '/periodic/upsert';
     static API_DELETE = '/periodic/delete';
 
-    db: DB;
-    _data = reactive<Periodic[]>([]);
-    _idMap = reactive<{ [key: string]: Periodic }>({});
+    private _data = reactive<Periodic[]>([]);
+    private _idMap = reactive<{ [key: string]: Periodic }>({});
 
-    constructor(db: DB) {
-        this.db = db;
+    constructor(private db: DB) { }
+
+    /* ====================================================================================================
+    * DB操作
+    * ==================================================================================================== */
+    async upsert(data: Periodic): Promise<void> {
+        await this.db.useApiPost(PeriodicDao.API_UPSERT, {
+            periodic: data.putUid(this.db.getUserId()!).toJson(),
+        });
     }
 
-    putFromDb: (periodicJson: any) => void = (periodicJson) => {
+    async delete(data: Periodic): Promise<void> {
+        await this.db.useApiPost(PeriodicDao.API_DELETE, {
+            periodic: data.putUid(this.db.getUserId()!).toJson(),
+        });
+    }
+
+    /* ====================================================================================================
+    * 快取操作
+    * ==================================================================================================== */
+    initCache(): void {
         // 清空temp map
         for (let key in this._idMap) {
             delete this._idMap[key];
         }
         this._data.length = 0;
         // 建立物件
-        if (periodicJson === undefined || periodicJson.length === 0) return;
-        periodicJson.forEach((item: any) => {
+        const periodics = this.db.cachedDao.dbCache.periodics ?? [];
+        periodics.forEach((item: any) => {
             const periodic = Periodic.fromJson(item);
             this._idMap[periodic.id!] = periodic;
             this._data.push(periodic);
-        });
+        })
     }
 
-    initTxnHeadersRelation: (txnDao: TxnDao) => void = (txnDao) => {
-        this._data.forEach((item) => item.setTxnHeaders(txnDao.getAll()));
+    initRelation(): void {
+        this._data.forEach((item) => item.setTxnHeaders(this.db.txnDao.getAll()));
     }
 
     getAll(): Periodic[] {
@@ -43,7 +58,10 @@ export default class PeriodicDao {
         return this._idMap[id];
     }
 
-    getGrouped: (spcDate?: Date) => { [key: string]: Periodic[] } = (spcDate) => {
+    /* ====================================================================================================
+    * 其他操作
+    * ==================================================================================================== */
+    getGrouped(spcDate?: Date): { [key: string]: Periodic[] } {
         const today = spcDate ?? new Date();
         return this._data.reduce((acc: { [key: string]: Periodic[] }, item: Periodic) => {
             const group: string = item.getGroup(today);
@@ -53,7 +71,7 @@ export default class PeriodicDao {
         }, {});
     };
 
-    getUnrealizedTxnHeaders: (spcDate?: Date, t?: ComposerTranslation) => TxnHeader[] = (spcDate, t) => {
+    getUnrealizedTxnHeaders(spcDate?: Date, t?: ComposerTranslation): TxnHeader[] {
         const today = spcDate ?? new Date();
         return this._data.filter((periodic) => {
             const nextDate = periodic.getNextDate(today);
@@ -63,7 +81,7 @@ export default class PeriodicDao {
         });
     }
 
-    getSavedTxnHeaderFromPeriodic: (periodic: Periodic, t?: ComposerTranslation) => TxnHeader = (periodic, t) => {
+    getSavedTxnHeaderFromPeriodic(periodic: Periodic, t?: ComposerTranslation): TxnHeader {
         const savedTxnHeader = TxnHeader.fromJson(periodic.savedTxnHeader);
         // 將Account、Category、SubCategory、Project放入TxnDetails
         savedTxnHeader.txnDetails.forEach((detail) => {

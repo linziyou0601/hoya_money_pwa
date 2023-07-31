@@ -63,7 +63,7 @@
         )
       "
       :on-submit="doSubmitCategory"
-      :on-delete="!!currentCategory.id ? () => onConfirmDeleteCategory : undefined"
+      :on-delete="!!currentCategory.id ? () => onConfirmDeleteCategory() : undefined"
       :on-close="() => (showEditiableCategoryModal = false)"
     >
       <EditableCategorySlot :category="currentCategory" />
@@ -82,9 +82,7 @@ import draggable from "vuedraggable";
 
 import { useI18n } from "vue-i18n";
 const { locale, t } = useI18n();
-const { useApiPost } = useApi();
-const { useFirebaseUser, useDb } = useStates();
-const firebaseUser = useFirebaseUser();
+const { useDb } = useStates();
 const db = useDb();
 
 import HeaderIcon from "~/models/header_icon";
@@ -93,7 +91,6 @@ import ModalData from "~/models/modal_data";
 import ChoiceItem from "~/models/choice_item";
 import GroupItem from "~/models/group_item";
 import DefaultCategoryItem from "~/models/default_category_item";
-import CategoryDao from "~/models/db/dao/category_dao";
 
 // -------------------- 頁面全域 --------------------
 const doGetAllData = inject<(callback?: () => void) => void>("doGetAllData");
@@ -109,18 +106,13 @@ const onShowQuestionToDoModal = inject<
 // -------------------- 拖動排序 --------------------
 const doMoveCategoryOrder = async (event: any) => {
   if (!event.moved) return;
-  db.value.categoryDao.updateGroupedOrder(
+  // 更新排序
+  showLoadingModal!.value = true;
+  await db.value.categoryDao.updateGroupedOrder(
     event.moved.element.id,
     event.moved.oldIndex,
     event.moved.newIndex
   );
-  // 更新排序
-  showLoadingModal!.value = true;
-  await useApiPost(CategoryDao.API_UPDATE_ORDER, {
-    categories: db.value.categoryDao.getAll().map((category) =>
-      category.putUid(firebaseUser.value?.uid).toJson()
-    ),
-  });
   showLoadingModal!.value = false;
 };
 
@@ -150,24 +142,12 @@ const doSubmitCategory = async () => {
   // 設定子類別排序
   let orderIndex = 1;
   currentCategory.subCategories.forEach((item) => {
-    item.putUid(firebaseUser.value?.uid);
     item.order = orderIndex++;
     item.withSwitchTempId();
   });
   // 建立/編輯類別
   showLoadingModal!.value = true;
-  await useApiPost(CategoryDao.API_UPSERT, {
-    category: currentCategory
-      .putGroup(categoryGroup.value)
-      .putUid(firebaseUser.value?.uid)
-      .toJson(),
-    deleteSubCategoryIds: currentCategory.deleteSubCategories.map(
-      (item) => item.id
-    ),
-    upsertSubCategories: currentCategory.subCategories.map((item) =>
-      item.toJson()
-    ),
-  });
+  await db.value.categoryDao.upsert(currentCategory.putGroup(categoryGroup.value));
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showEditiableCategoryModal.value = false;
@@ -178,9 +158,7 @@ const doSubmitCategory = async () => {
 const doDeleteCategory = async () => {
   // 刪除類別
   showLoadingModal!.value = true;
-  await useApiPost(CategoryDao.API_DELETE, {
-    category: currentCategory.putUid(firebaseUser.value?.uid).toJson(),
-  });
+  await db.value.categoryDao.delete(currentCategory);
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showEditiableCategoryModal.value = false;
@@ -197,10 +175,7 @@ const onConfirmDeleteCategory: () => void = () => {
 const doMergeCategory: (from: string, to: string) => void = async (from, to) => {
   // 合併類別
   showLoadingModal!.value = true;
-  await useApiPost(CategoryDao.API_MERGE, {
-    fromId: from,
-    toId: to,
-  });
+  await db.value.categoryDao.merge(from, to);
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showChooseModal.value = false;
@@ -246,13 +221,10 @@ const defaultCategoryItemList: ComputedRef<DefaultCategoryItem[]> = computed(
 const doConfirmImportCategory = async () => {
   // 匯入類別
   const defaultCategories: Category[] = defaultCategoryItemList.value.map(
-    (item) =>
-      Category.fromDefulatCategoryItem(item).putUid(firebaseUser.value?.uid)
+    (item) => Category.fromDefulatCategoryItem(item)
   );
   showLoadingModal!.value = true;
-  await useApiPost(CategoryDao.API_IMPORT_DEFAULT, {
-    categories: defaultCategories.map((item) => item.toJsonWithChildren()),
-  });
+  await db.value.categoryDao.importDefault(defaultCategories);
   // 重新取得所有資料
   showLoadingModal!.value = false;
   doGetAllData!();

@@ -1,3 +1,5 @@
+import DB from '~/models/db/db';
+
 import UserData from '~/models/db/eo/user_data';
 
 export default class UserDao {
@@ -5,8 +7,30 @@ export default class UserDao {
 
     userData = reactive<UserData>(new UserData());
 
-    putFromDb: (json: any) => void = (json) => {
-        if (json === undefined || json.length === 0) return;
-        this.userData.cloneFrom(UserData.fromJson(json));
+    constructor(private db: DB) {}
+
+    /* ====================================================================================================
+    * DB操作
+    * ==================================================================================================== */
+    initCache(): void {
+        const data = this.db.cachedDao.dbCache.user;
+        if (data) {
+            this.userData.cloneFrom(UserData.fromJson(data));
+        }
     }
+
+    async upsert(): Promise<void> {
+        await this.db.useApiPost(UserDao.API_UPSERT, {
+            user: this.userData.toJson(),
+        });
+    }
+
+    /* ====================================================================================================
+    * 快取操作
+    * ==================================================================================================== */
+
+    /* ====================================================================================================
+    * 其他操作
+    * ==================================================================================================== */
+
 }

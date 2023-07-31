@@ -1,4 +1,3 @@
-
 import { ComposerTranslation } from "vue-i18n";
 
 import Utils from "~/models/utils";
@@ -47,37 +46,6 @@ export default class TxnDetail implements TxnInfoInterface {
     this.in_account_id = null;
     this.out_account_id = null;
     this.txn_header_id = null;
-  }
-
-  // -------------------- 設定連結 --------------------
-  setCategory: (category: Category) => void = (category) => {
-    this.category = category;
-    this.category_id = category.id;
-  }
-
-  setSubCategory: (subCategory: SubCategory) => void = (subCategory) => {
-    this.subCategory = subCategory;
-    this.sub_category_id = subCategory.id;
-  }
-
-  setProject: (project: Project) => void = (project) => {
-    this.project = project;
-    this.project_id = project.id;
-  }
-
-  setInAccount: (inAccount: Account) => void = (inAccount) => {
-    this.inAccount = inAccount;
-    this.in_account_id = inAccount.id;
-  }
-
-  setOutAccount: (outAccount: Account) => void = (outAccount) => {
-    this.outAccount = outAccount;
-    this.out_account_id = outAccount.id;
-  }
-
-  setTxnHeader: (txnHeader: TxnHeader) => void = (txnHeader) => {
-    this.txnHeader = txnHeader;
-    this.txn_header_id = txnHeader.id;
   }
 
   // -------------------- TxnInfoInterface --------------------
@@ -148,6 +116,37 @@ export default class TxnDetail implements TxnInfoInterface {
     return [this.outAccount, this.inAccount].filter((item) => item !== null).map((item) => item!.name);
   }
 
+  // -------------------- 設定連結 --------------------
+  setCategory: (category: Category) => void = (category) => {
+    this.category = category;
+    this.category_id = category.id;
+  }
+
+  setSubCategory: (subCategory: SubCategory) => void = (subCategory) => {
+    this.subCategory = subCategory;
+    this.sub_category_id = subCategory.id;
+  }
+
+  setProject: (project: Project) => void = (project) => {
+    this.project = project;
+    this.project_id = project.id;
+  }
+
+  setInAccount: (inAccount: Account) => void = (inAccount) => {
+    this.inAccount = inAccount;
+    this.in_account_id = inAccount.id;
+  }
+
+  setOutAccount: (outAccount: Account) => void = (outAccount) => {
+    this.outAccount = outAccount;
+    this.out_account_id = outAccount.id;
+  }
+
+  setTxnHeader: (txnHeader: TxnHeader) => void = (txnHeader) => {
+    this.txnHeader = txnHeader;
+    this.txn_header_id = txnHeader.id;
+  }
+
   // -------------------- 必要方法 [讀入、複製、寫入id、寫入uid、輸出] --------------------
   static fromJson(json: any): TxnDetail {
     const txnDetail = new TxnDetail();
@@ -203,7 +202,7 @@ export default class TxnDetail implements TxnInfoInterface {
   }
 
   toJson: () => any = () => {
-    return {
+    const json = {
       _id: this.id,
       amount: this.amount,
       currency: this.currency,
@@ -218,6 +217,7 @@ export default class TxnDetail implements TxnInfoInterface {
       out_account_id: this.out_account_id,
       txn_header_id: this.txn_header_id,
     }
+    return JSON.parse(JSON.stringify(json));
   }
 
   toExportJson: () => any = () => {

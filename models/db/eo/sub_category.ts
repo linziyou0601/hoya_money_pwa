@@ -68,13 +68,14 @@ export default class SubCategory {
   }
 
   toJson: () => any = () => {
-    return {
+    const json = {
       _id: this.id,
       name: this.name,
       order: this.order,
       user_id: this.user_id,
       category_id: this.category_id,
     }
+    return JSON.parse(JSON.stringify(json));
   }
 
   toExportJson: () => any = () => {

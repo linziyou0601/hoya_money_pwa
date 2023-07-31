@@ -1,18 +1,25 @@
+import DB from '~/models/db/db';
+
 import Announcement from '~/models/db/eo/announcement';
 
 export default class AnnouncementDao {
-    _data = reactive<Announcement[]>([]);
-    _idMap = reactive<{ [key: string]: Announcement }>({});
+    private _data = reactive<Announcement[]>([]);
+    private _idMap = reactive<{ [key: string]: Announcement }>({});
 
-    putFromDb: (announcementJson: any) => void = (announcementJson) => {
+    constructor(private db: DB) {}
+
+    /* ====================================================================================================
+    * DB操作
+    * ==================================================================================================== */
+    initCache(): void {
         // 清空temp map
         for (let key in this._idMap) {
             delete this._idMap[key];
         }
         this._data.length = 0;
         // 建立物件
-        if (announcementJson === undefined || announcementJson.length === 0) return;
-        announcementJson.forEach((item: any) => {
+        const announcements = this.db.cachedDao.dbCache.announcements ?? [];
+        announcements.forEach((item: any) => {
             const announcement = Announcement.fromJson(item);
             this._idMap[announcement.id!] = announcement;
             this._data.push(announcement);
@@ -26,6 +33,9 @@ export default class AnnouncementDao {
         });
     }
 
+    /* ====================================================================================================
+    * 快取操作
+    * ==================================================================================================== */
     getAll(): Announcement[] {
         return this._data;
     }
