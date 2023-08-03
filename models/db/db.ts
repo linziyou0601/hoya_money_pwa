@@ -92,26 +92,39 @@ export default class DB {
         if (resultDbData !== undefined) this.cachedDao.putDbCache((resultDbData.message) ? {} : resultDbData.data, queryDocs);
     }
 
+    async returnOrSyncData(message: any): Promise<any> {
+        if (!message) {
+            await this.getAllDataFromDb();
+            return undefined;
+        } else {
+            return message;
+        }
+    }
+
     async importData(json: any): Promise<any> {
-        return this.useApiPost(DB.API_IMPORT_DATA, {
+        const { data, message } = await this.useApiPost(DB.API_IMPORT_DATA, {
             accounts: json.accounts,
             categories: json.categories,
             projects: json.projects,
             periodics: json.periodics,
             txnHeaders: json.txnHeaders,
         });
+        return this.returnOrSyncData(message);
     }
 
     async deleteAllRecord(): Promise<any> {
-        return this.useApiPost(DB.API_DELETE_ALL_RECORD, {});
+        const { data, message } = await this.useApiPost(DB.API_DELETE_ALL_RECORD, {});
+        return this.returnOrSyncData(message);
     }
 
     async deleteAllData(): Promise<any> {
-        return this.useApiPost(DB.API_DELETE_ALL_DATA, {});
+        const { data, message } = await this.useApiPost(DB.API_DELETE_ALL_DATA, {});
+        return this.returnOrSyncData(message);
     }
 
     async deleteUser(): Promise<any> {
-        return this.useApiPost(DB.API_DELETE_USER, {});
+        const { data, message } = await this.useApiPost(DB.API_DELETE_USER, {});
+        return this.returnOrSyncData(message);
     }
 
     getUserId: () => string | null = () => {

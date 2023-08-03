@@ -270,6 +270,7 @@ export default {
         confirm_delete_all_record: "Are you sure you want to delete all records, this action cannot be undone?",
         confirm_delete_all_data: "Are you sure you want to delete all data, this action cannot be undone?",
         confirm_delete_user: "Are you sure you want to delete the entire user, this action cannot be undone?",
+        import_from_v1_error: "Import failed, please confirm that the imported JSON file is correct",
     },
     day_of_week: {
         d0: "Sun",

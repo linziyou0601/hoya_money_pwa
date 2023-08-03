@@ -270,6 +270,7 @@ export default {
         confirm_delete_all_record: "确定要删除所有纪录吗，此动作无法复原？",
         confirm_delete_all_data: "确定要删除所有数据吗，此动作无法复原？",
         confirm_delete_user: "确定要删除帐号吗，此动作无法复原？",
+        import_from_v1_error: "汇入失败，请确认汇入的JSON档案是否正确",
     },
     day_of_week: {
         d0: "周日",

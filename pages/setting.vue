@@ -364,9 +364,9 @@ const onImportFromV1: () => void = () => {
         const resultJson = JSON.parse(event?.target?.result as string);
         // 轉換成新版資料
         showLoadingModal!.value = true;
-        const { data, message } = await db.value.importData(resultJson);
-        // 重新取得所有資料 / 顯示錯誤訊息
+        const message = await db.value.importData(resultJson);
         showLoadingModal!.value = false;
+        // 重新取得所有資料 / 顯示錯誤訊息
         if (!message) {
           doGetAllData!();
         } else {
@@ -374,6 +374,7 @@ const onImportFromV1: () => void = () => {
         }
       } catch (e) {
         console.error(e);
+        confirmMessageText!.value = t("message.import_from_v1_error");
       }
     });
   }
@@ -385,7 +386,7 @@ const onDeleteAllRecord: () => void = async () => {
     t("message.confirm_delete_all_record"),
     async () => {
       showLoadingModal!.value = true;
-      const { data, message } = await db.value.deleteAllRecord();
+      const message = await db.value.deleteAllRecord();
       showLoadingModal!.value = false;
       if (!message) {
         doGetAllData!();
@@ -401,7 +402,7 @@ const onDeleteAllData: () => void = async () => {
     t("message.confirm_delete_all_data"),
     async () => {
       showLoadingModal!.value = true;
-      const { data, message } = await db.value.deleteAllData();
+      const message = await db.value.deleteAllData();
       showLoadingModal!.value = false;
       if (!message) {
         doGetAllData!();
@@ -417,7 +418,7 @@ const onDeleteUser: () => void = async () => {
     t("message.confirm_delete_user"),
     async () => {
       showLoadingModal!.value = true;
-      const { data, message } = await db.value.deleteUser();
+      const message = await db.value.deleteUser();
       showLoadingModal!.value = false;
       if (!message) {
         signOutUser();
