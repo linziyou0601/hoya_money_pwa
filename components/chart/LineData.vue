@@ -12,6 +12,9 @@
 <script lang="ts" setup>
 import Utils from "~/models/utils";
 
+import { useWindowSize } from '@vueuse/core'
+const { width } = useWindowSize()
+
 import { LineChart } from "vue-chart-3";
 import { Chart, registerables } from "chart.js";
 import ChartDataLabels from 'chartjs-plugin-datalabels';
@@ -89,12 +92,12 @@ const chartOptions = computed(() => {
 const chartContainerEl = ref();
 const fullWidth: Ref<number> = ref(window.innerWidth);
 const chartWidth = computed(() => {
-  const width = fullWidth.value >= 768 ? fullWidth.value - 240 : fullWidth.value;
+  const width = fullWidth.value >= 768 ? fullWidth.value - 300 : fullWidth.value - 60;
   return Math.min(Math.max(props.data.labels.length * (props.eachWidth ?? 50), width), 10000);
 });
 
-onMounted(() => {
-  fullWidth.value = chartContainerEl.value.clientWidth - 10;
+watch(width, (newWidth, oldWidth) => {
+  fullWidth.value = newWidth;
 });
 
 const cssvar: (name: string) => string = (name) => {
