@@ -70,7 +70,7 @@ export default class DB {
 
     async getAllDataFromDb(queryDocs?: string[]): Promise<void> {
         const exRateGetter = async () => {
-            if (this.cachedDao.cacheRateMap === undefined) {
+            if (Object.keys(this.cachedDao.cacheRateMap).length === 0) {
                 return this.useApiPost(DB.API_GET_EX_RATE, {});
             } else {
                 return undefined;
