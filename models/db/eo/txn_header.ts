@@ -59,13 +59,9 @@ export default class TxnHeader implements TxnInfoInterface {
     return [...new Set(list)];
   }
 
-  _getCategoryNameList: () => string[] = () => {
+  getCategoryNameList: () => string[] = () => {
     const list = this.txnDetails.filter((item) => item.category !== null).map((item) => item.category!.name);
     return [...new Set(list)];
-  }
-
-  getCategoryNameList: () => string[] = () => {
-    return this._getCategoryNameList();
   }
 
   // -------------------- SubCategory Related --------------------
@@ -139,12 +135,13 @@ export default class TxnHeader implements TxnInfoInterface {
   }
 
   // -------------------- 格式化 --------------------
-  initMetaAttr: (t: ComposerTranslation) => void = (t) => {
-    const isTxnHeaderAttrChanged = this._isTxnHeaderAttrChanged(t);
-    this._setMetaAttr(t, isTxnHeaderAttrChanged);
+  initMetaAttr(t: ComposerTranslation): void {
+    const categoryNameList = this.getCategoryNameList();
+    const isTxnHeaderAttrChanged = this._isTxnHeaderAttrChanged(t, categoryNameList);
+    this._setMetaAttr(t, categoryNameList, isTxnHeaderAttrChanged);
   }
 
-  _setMetaAttr: (t: ComposerTranslation, customNamed?: boolean) => void = (t, customNamed) => {
+  _setMetaAttr(t: ComposerTranslation, categoryNameList: string[], customNamed?: boolean): void {
     const groupName = this._getGroup();
     const groupNameMap: { [key: string]: string } = {
       '支出': t('title.record.category_name.expense'),
@@ -152,7 +149,6 @@ export default class TxnHeader implements TxnInfoInterface {
       '轉移': t('title.record.category_name.transfer'),
       '多類別': t('title.record.category_name.multi'),
     }
-    const categoryNameList = this._getCategoryNameList();
     // 設定名稱、圖示
     if (categoryNameList.length <= 1) {
       // 單紀錄或單類別
@@ -168,7 +164,7 @@ export default class TxnHeader implements TxnInfoInterface {
   }
 
   // For Editing 檢查是否改過name、icon
-  _isTxnHeaderAttrChanged: (t: ComposerTranslation) => boolean = (t) => {
+  _isTxnHeaderAttrChanged(t: ComposerTranslation, categoryNameList: string[]): boolean {
     const groupName = this._getGroup();
     const groupNameMap: { [key: string]: string } = {
       '支出': t('title.record.category_name.expense'),
@@ -176,7 +172,7 @@ export default class TxnHeader implements TxnInfoInterface {
       '轉移': t('title.record.category_name.transfer'),
       '多類別': t('title.record.category_name.multi'),
     }
-    if (this._getCategoryNameList().length <= 1)
+    if (categoryNameList.length <= 1)
       return false;
     if (this.name !== groupNameMap[groupName])
       return true;
@@ -233,11 +229,12 @@ export default class TxnHeader implements TxnInfoInterface {
   getFullCategoryOrNameText: (t: ComposerTranslation) => string = (t) => {
     const noCtgText = t('title.record.no_category');
     const noSubCtgText = t('title.record.no_sub_category');
-    if (this._getCategoryNameList().length <= 1) {
+    const categoryNameList = this.getCategoryNameList();
+    if (categoryNameList.length <= 1) {
       if (this._getSubCategoryNameList().length <= 1) {
-        return `${this._getCategoryNameList()[0] ?? noCtgText} - ${this._getSubCategoryNameList()[0] ?? noSubCtgText}`;
+        return `${categoryNameList[0] ?? noCtgText} - ${this._getSubCategoryNameList()[0] ?? noSubCtgText}`;
       } else {
-        return `${this._getCategoryNameList()[0] ?? noCtgText}`;
+        return `${categoryNameList[0] ?? noCtgText}`;
       }
     } else {
       return this.name;

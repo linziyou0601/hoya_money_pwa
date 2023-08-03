@@ -20,12 +20,14 @@ export default class PeriodicDao {
         await this.db.useApiPost(PeriodicDao.API_UPSERT, {
             periodic: data.putUid(this.db.getUserId()!).toJson(),
         });
+        await this.db.getAllDataFromDb(['periodics']);
     }
 
     async delete(data: Periodic): Promise<void> {
         await this.db.useApiPost(PeriodicDao.API_DELETE, {
             periodic: data.putUid(this.db.getUserId()!).toJson(),
         });
+        await this.db.getAllDataFromDb(['periodics', 'txnHeaders']);
     }
 
     /* ====================================================================================================

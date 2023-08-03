@@ -21,12 +21,14 @@ export default class ReportCriterionDao {
       await this.db.useApiPost(ReportCriterionDao.API_UPSERT, {
           reportCriterion: data.putUid(this.db.getUserId()!).toJson(),
       });
+      await this.db.getAllDataFromDb(['reportCriteria']);
   }
 
   async delete(data: ReportCriterion): Promise<void> {
       await this.db.useApiPost(ReportCriterionDao.API_DELETE, {
           reportCriterion: data.putUid(this.db.getUserId()!).toJson(),
       });
+      await this.db.getAllDataFromDb(['reportCriteria']);
   }
 
   /* ====================================================================================================

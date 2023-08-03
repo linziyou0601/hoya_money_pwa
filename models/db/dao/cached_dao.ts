@@ -3,7 +3,7 @@ export default class CachedDao {
     dbMetaMap = reactive<{ [key: string]: any }>({});
     dbCache: any = {};
 
-    putDbCache(json: any): void {
+    putDbCache(json: any, queryDocs?: string[]): void {
         // 計算dbMetaMap
         for (let key in this.dbMetaMap) {
             delete this.dbMetaMap[key];
@@ -12,7 +12,13 @@ export default class CachedDao {
 
         // 計算dbCache
         delete json.dbMeta;
-        this.dbCache = json;
+        // 若有queryDocs，則僅取得該資料；否則取得全部資料；但忽略user及announcements
+        const ignoreKeys = ['user', 'announcements'];
+        for (let key in json) {
+            if (queryDocs === undefined || queryDocs.includes(key) || ignoreKeys.includes(key)) {
+                this.dbCache[key] = json[key];
+            }
+        }
     }        
 
     putExRateData: (exRate: { [key: string]: any }) => void = (exRate) => {

@@ -107,13 +107,11 @@ const onShowQuestionToDoModal = inject<
 const doMoveCategoryOrder = async (event: any) => {
   if (!event.moved) return;
   // 更新排序
-  showLoadingModal!.value = true;
-  await db.value.categoryDao.updateGroupedOrder(
+  db.value.categoryDao.updateGroupedOrder(
     event.moved.element.id,
     event.moved.oldIndex,
     event.moved.newIndex
   );
-  showLoadingModal!.value = false;
 };
 
 // -------------------- Segmented Data List --------------------

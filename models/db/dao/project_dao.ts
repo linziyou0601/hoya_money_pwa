@@ -20,6 +20,7 @@ export default class ProjectDao {
         await this.db.useApiPost(ProjectDao.API_UPSERT, {
             project: data.putUid(this.db.getUserId()!).toJson(),
         });
+        await this.db.getAllDataFromDb(['projects']);
     }
 
     async updateGroupedOrder(id: string, oldIndex: number, newIndex: number): Promise<void> {
@@ -37,7 +38,7 @@ export default class ProjectDao {
                 return acc;
             }, {});
             // 更新資料庫
-            await this.db.useApiPost(ProjectDao.API_UPSERT, {
+            await this.db.useApiPost(ProjectDao.API_UPDATE_ORDER, {
                 projects : projects.map((item) => {
                     item.user_id = this.db.getUserId()!;
                     item.order = projectOrderMap[item.id!] ?? item.order;
@@ -45,12 +46,14 @@ export default class ProjectDao {
                 })
             });
         }
+        await this.db.getAllDataFromDb(['projects']);
     }
 
     async delete(data: Project): Promise<void> {
         await this.db.useApiPost(ProjectDao.API_DELETE, {
             project: data.putUid(this.db.getUserId()!).toJson(),
         });
+        await this.db.getAllDataFromDb(['projects', 'txnHeaders', 'periodics']);
     }
 
     /* ====================================================================================================
