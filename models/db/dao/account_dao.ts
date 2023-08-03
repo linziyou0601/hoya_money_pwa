@@ -26,6 +26,7 @@ export default class AccountDao {
         await this.db.useApiPost(AccountDao.API_UPSERT, {
             account: data.putUid(this.db.getUserId()!).toJson(),
         });
+        await this.db.getAllDataFromDb(['accounts']);
     }
 
     async updateGroupedOrder(id: string, oldIndex: number, newIndex: number): Promise<void> {
@@ -43,7 +44,7 @@ export default class AccountDao {
                 return acc;
             }, {});
             // 更新資料庫
-            await this.db.useApiPost(AccountDao.API_UPSERT, {
+            await this.db.useApiPost(AccountDao.API_UPDATE_ORDER, {
                 accounts : accounts.map((item) => {
                     item.user_id = this.db.getUserId()!;
                     item.order = accountOrderMap[item.id!] ?? item.order;
@@ -51,12 +52,14 @@ export default class AccountDao {
                 })
             });
         }
+        await this.db.getAllDataFromDb(['accounts']);
     }
 
     async delete(data: Account): Promise<void> {
         await this.db.useApiPost(AccountDao.API_DELETE, {
             account: data.putUid(this.db.getUserId()!).toJson(),
         });
+        await this.db.getAllDataFromDb(['accounts', 'txnHeaders', 'periodics']);
     }
 
     /* ====================================================================================================

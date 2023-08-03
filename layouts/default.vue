@@ -53,20 +53,18 @@ const colorMode = useColorMode();
 
 const route = useRoute();
 
-import DB from "~/models/db/db";
 import ModalData from "~/models/modal_data";
-import UserDao from "~/models/db/dao/user_dao";
 
 import KeyboardData from "~/models/keyboard_data";
 const { useKeyboardData } = useStates();
 const keyboardData: globalThis.Ref<KeyboardData> = useKeyboardData();
 
 onMounted(() => {
-  // window.addEventListener('beforeunload', (event) => {
-  //   // 此处可以执行一些代码，例如询问用户是否确定离开页面
-  //   event.preventDefault()
-  //   event.returnValue = ''
-  // })
+  window.addEventListener('beforeunload', (event) => {
+    // 此处可以执行一些代码，例如询问用户是否确定离开页面
+    event.preventDefault()
+    event.returnValue = ''
+  })
 })
 
 
@@ -76,10 +74,13 @@ const isShowSidebar = computed(() => {
 
 // -------------------- 取得所有資料 --------------------
 const doGetAllData = async (callback?: () => void) => {
-  showLoadingModal!.value = true;
 
   db.value.setUseApiPost(useApiPost);
-  await db.value.getAllDataFromDb();
+  if (Object.keys(db.value.cachedDao.dbCache).length === 0) {
+    showLoadingModal!.value = true;
+    await db.value.getAllDataFromDb();
+    showLoadingModal!.value = false;
+  }
   db.value.initAllData(t);
 
   // 如果隱私權政策未同意，則顯示隱私權政策
@@ -88,7 +89,6 @@ const doGetAllData = async (callback?: () => void) => {
       onShowAgreementModal();
     }
   }
-  showLoadingModal!.value = false;
   callback?.();
 };
 

@@ -68,44 +68,67 @@ export default class DB {
         console.timeEnd('initRelation');
     }
 
-    async getAllDataFromDb(): Promise<void> {
+    async getAllDataFromDb(queryDocs?: string[]): Promise<void> {
+        const exRateGetter = async () => {
+            if (this.cachedDao.cacheRateMap === undefined) {
+                return this.useApiPost(DB.API_GET_EX_RATE, {});
+            } else {
+                return undefined;
+            }
+        }
+        const queryData = queryDocs ? { queryDocs } : {};
+
         console.time('getAllDataFromDb');
-        const [resultExRate, resultDbData] = await Promise.all([
-            this.useApiPost(DB.API_GET_EX_RATE, {}),
-            this.useApiPost(DB.API_GET_ALL_DATA, {}),
+        const [
+            resultExRate, 
+            resultDbData
+        ] = await Promise.all([
+            exRateGetter(),
+            this.useApiPost(DB.API_GET_ALL_DATA, queryData)
         ]);
         console.timeEnd('getAllDataFromDb');
 
-        console.time('putDbCache');
-        this.cachedDao.putExRateData((resultExRate.message) ? {} : resultExRate.data);
-        this.cachedDao.putDbCache((resultDbData.message) ? {} : resultDbData.data);
-        console.timeEnd('putDbCache');
+        if (resultExRate !== undefined) this.cachedDao.putExRateData((resultExRate.message) ? {} : resultExRate.data);
+        if (resultDbData !== undefined) this.cachedDao.putDbCache((resultDbData.message) ? {} : resultDbData.data, queryDocs);
+    }
+
+    async returnOrSyncData(message: any): Promise<any> {
+        if (!message) {
+            await this.getAllDataFromDb();
+            return undefined;
+        } else {
+            return message;
+        }
     }
 
     async importData(json: any): Promise<any> {
-        return await this.useApiPost(DB.API_IMPORT_DATA, {
+        const { data, message } = await this.useApiPost(DB.API_IMPORT_DATA, {
             accounts: json.accounts,
             categories: json.categories,
             projects: json.projects,
             periodics: json.periodics,
             txnHeaders: json.txnHeaders,
         });
+        return this.returnOrSyncData(message);
     }
 
     async deleteAllRecord(): Promise<any> {
-        return await this.useApiPost(DB.API_DELETE_ALL_RECORD, {});
+        const { data, message } = await this.useApiPost(DB.API_DELETE_ALL_RECORD, {});
+        return this.returnOrSyncData(message);
     }
 
     async deleteAllData(): Promise<any> {
-        return await this.useApiPost(DB.API_DELETE_ALL_DATA, {});
+        const { data, message } = await this.useApiPost(DB.API_DELETE_ALL_DATA, {});
+        return this.returnOrSyncData(message);
     }
 
     async deleteUser(): Promise<any> {
-        return await this.useApiPost(DB.API_DELETE_USER, {});
+        const { data, message } = await this.useApiPost(DB.API_DELETE_USER, {});
+        return this.returnOrSyncData(message);
     }
 
     getUserId: () => string | null = () => {
-        return this.userDao.userData.id;
+        return this.userDao.userData.user_id;
     }
 
     getUserAgreementAgreed: () => string | null = () => {

@@ -26,6 +26,7 @@ export default class CategoryDao {
             deleteSubCategoryIds: data.deleteSubCategories.map((item) => item.id),
             upsertSubCategories: data.subCategories.map((item) => item.putUid(this.db.getUserId()!).toJson()),
         });
+        await this.db.getAllDataFromDb(['categories']);
     }
 
     async updateGroupedOrder(id: string, oldIndex: number, newIndex: number): Promise<void> {
@@ -43,7 +44,7 @@ export default class CategoryDao {
                 return acc;
             }, {});
             // 更新資料庫
-            await this.db.useApiPost(CategoryDao.API_UPSERT, {
+            await this.db.useApiPost(CategoryDao.API_UPDATE_ORDER, {
                 categories : categories.map((item) => {
                     item.user_id = this.db.getUserId()!;
                     item.order = categoryOrderMap[item.id!] ?? item.order;
@@ -51,18 +52,21 @@ export default class CategoryDao {
                 })
             });
         }
+        await this.db.getAllDataFromDb(['categories']);
     }
 
     async delete(data: Category): Promise<void> {
         await this.db.useApiPost(CategoryDao.API_DELETE, {
             category: data.putUid(this.db.getUserId()!).toJson(),
         });
+        await this.db.getAllDataFromDb(['categories', 'txnHeaders', 'periodics']);
     }
 
     async importDefault(defaultCategories: Category[]): Promise<void> {
         await this.db.useApiPost(CategoryDao.API_IMPORT_DEFAULT, {
             categories: defaultCategories.map((item) => item.putUid(this.db.getUserId()!).toJsonWithChildren()),
         });
+        await this.db.getAllDataFromDb(['categories']);
     }
 
     async merge(fromId: string, toId: string): Promise<void> {
@@ -70,6 +74,7 @@ export default class CategoryDao {
             fromId,
             toId,
         });
+        await this.db.getAllDataFromDb(['categories', 'txnHeaders', 'periodics']);
     }
 
     /* ====================================================================================================

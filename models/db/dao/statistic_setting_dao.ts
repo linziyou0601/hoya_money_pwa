@@ -18,12 +18,14 @@ export default class StatisticSettingDao {
       await this.db.useApiPost(StatisticSettingDao.API_UPSERT, {
           statisticSetting: data.putUid(this.db.getUserId()!).toJson(),
       });
+      await this.db.getAllDataFromDb(['statisticSettings']);
   }
 
   async delete(data: StatisticSetting): Promise<void> {
       await this.db.useApiPost(StatisticSettingDao.API_DELETE, {
           statisticSetting: data.putUid(this.db.getUserId()!).toJson(),
       });
+      await this.db.getAllDataFromDb(['statisticSettings']);
   }
 
   /* ====================================================================================================

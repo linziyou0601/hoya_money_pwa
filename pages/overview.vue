@@ -182,13 +182,11 @@ const totalNetAmount: ComputedRef<number> = computed(() =>{
 const doMoveAccountOrder = async (event: any) => {
   if (!event.moved) return;
   // 更新排序
-  showLoadingModal!.value = true;
-  await db.value.accountDao.updateGroupedOrder(
+  db.value.accountDao.updateGroupedOrder(
     event.moved.element.id,
     event.moved.oldIndex,
     event.moved.newIndex
   );
-  showLoadingModal!.value = false;
 };
 
 // -------------------- Choose Data List --------------------

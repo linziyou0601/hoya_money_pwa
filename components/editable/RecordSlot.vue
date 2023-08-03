@@ -285,6 +285,7 @@ const props = withDefaults(
 );
 
 onMounted(() => {
+  _setupTxnHeaderAttr();
   adjustDisplayHeight();
   adjustInputHeight();
 });
