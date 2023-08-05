@@ -212,14 +212,14 @@ export default class TxnHeader implements TxnInfoInterface {
    * @implements {TxnInfoInterface}
    */
   getIconPath: () => string = () => {
-    return this.iconPath;
+    return this.txnDetails.length === 1 ? this._getCategoryIconPathList()[0] : this.iconPath;
   }
 
   /**
    * @implements {TxnInfoInterface}
    */
   getIconColor: () => string = () => {
-    return this.iconColor;
+    return this.txnDetails.length === 1 ? this._getCategoryIconColorList()[0] : this.iconColor;
   }
 
   /**

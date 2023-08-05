@@ -67,6 +67,7 @@
               :txn-statistic-list="txnStatisticList"
               :on-txn-info-click="(txnInfo) => openViewPanelTxnEditableModal(txnInfo.getTxnHeader())"
             />
+            <CardBottomPlaceholder />
           </div>
         </div>
 

@@ -80,6 +80,13 @@ export default class AccountDao {
         });
     }
 
+    clearCache(): void {
+        this._data.length = 0;
+        for (let key in this._idMap) {
+            delete this._idMap[key];
+        }
+    }
+
     initRelation(): void {
         this._data.forEach((item) => item.setTxnDetails(this.db.txnDao.getAllDetails()));
     }

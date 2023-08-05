@@ -36,6 +36,13 @@ export default class AnnouncementDao {
     /* ====================================================================================================
     * 快取操作
     * ==================================================================================================== */
+    clearCache(): void {
+        this._data.length = 0;
+        for (let key in this._idMap) {
+            delete this._idMap[key];
+        }
+    }
+
     getAll(): Announcement[] {
         return this._data;
     }

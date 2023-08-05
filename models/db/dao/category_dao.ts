@@ -101,6 +101,16 @@ export default class CategoryDao {
         });
     }
 
+    clearCache(): void {
+        this._data.length = 0;
+        for (let key in this._idMap) {
+            delete this._idMap[key];
+        }
+        for (let key in this._childIdMap) {
+            delete this._childIdMap[key];
+        }
+    }
+
     getAll(): Category[] {
         return this._data;
     }

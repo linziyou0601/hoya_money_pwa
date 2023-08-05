@@ -184,8 +184,9 @@ definePageMeta({
 
 import Utils from "~/models/utils";
 import { Controller } from "swiper";
-import { usePointerSwipe, useSwipe } from "@vueuse/core";
+import { usePointerSwipe, useSwipe, useWindowSize } from "@vueuse/core";
 import type { UseSwipeDirection } from "@vueuse/core";
+const { width } = useWindowSize()
 
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
@@ -207,7 +208,7 @@ const onShowQuestionToDoModal = inject<
 const forceUpdate = ref(0);
 
 // -------------------- 日曆所需資料 --------------------
-const biWeek = ref(true);
+const biWeek = ref(width.value >= 992 ? false : true);
 const selectedDate = ref(new Date());
 const onBiWeekChanged = (b: boolean) => biWeek.value = b;
 const onSelectedDateChanged = (d: Date) => selectedDate.value = d;
@@ -287,7 +288,11 @@ const onCloseAnnouncementModal = () => {
 // -------------------- 取得記帳紀錄 --------------------
 // 取得今天的記帳紀錄
 const todayTxnHeaders: ComputedRef<TxnHeader[]> = computed(() => {
-  return db.value.txnDao.getByDate(Utils.yyyyMMddTextFilter(selectedDate.value));
+  return [
+    ...db.value.txnDao.getByDate(Utils.yyyyMMddTextFilter(selectedDate.value)),
+  ].sort(
+    (before, after) => after.datetime.getTime() - before.datetime.getTime()
+  );
 });
 // 取得今天未實現的週期性記帳紀錄
 const todayUnrealizedTxnHeaders: ComputedRef<TxnHeader[]> = computed(() => {

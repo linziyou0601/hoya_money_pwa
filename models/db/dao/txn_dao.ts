@@ -65,6 +65,17 @@ export default class TxnDao {
         this._data.sort((a, b) => b.datetime.getTime() - a.datetime.getTime());
     }
 
+    clearCache(): void {
+        this._data.length = 0;
+        this._childs.length = 0;
+        for (let key in this._idMap) {
+            delete this._idMap[key];
+        }
+        for (let key in this._dateMap) {
+            delete this._dateMap[key];
+        }
+    }
+
     initDetailsRelation(): void {
         this._childs.forEach((detail) => {
             if (detail.in_account_id) detail.setInAccount(this.db.accountDao.get(detail.in_account_id)!);
@@ -99,7 +110,7 @@ export default class TxnDao {
     }
 
     getByDate(dateKey: string): TxnHeader[] {
-        return this._dateMap[dateKey];
+        return this._dateMap[dateKey] ?? [];
     }
 
     getInDateRange: (start?: Date | null, end?: Date | null) => TxnHeader[] = (start, end) => {

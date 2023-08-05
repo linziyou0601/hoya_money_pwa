@@ -74,10 +74,17 @@ export default class ProjectDao {
         });
     }
 
+    clearCache(): void {
+        this._data.length = 0;
+        for (let key in this._idMap) {
+            delete this._idMap[key];
+        }
+    }
+
     initRelation(): void {
         this._data.forEach((item) => item.setTxnDetails(this.db.txnDao.getAllDetails()));
         // 重新計算類別預算
-        const expenseCategories = this.db.categoryDao.getGrouped()['支出'];
+        const expenseCategories = this.db.categoryDao.getGrouped()['支出'] ?? [];
         this._data.forEach((item) => {
             item.initCategoryBudgets(expenseCategories)
             item.setCacheRateMap(this.db.cachedDao.cacheRateMap);

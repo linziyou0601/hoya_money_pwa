@@ -90,14 +90,9 @@ const chartOptions = computed(() => {
 
 // -------------------- 圖表寬度 --------------------
 const chartContainerEl = ref();
-const fullWidth: Ref<number> = ref(window.innerWidth);
 const chartWidth = computed(() => {
-  const width = fullWidth.value >= 768 ? fullWidth.value - 300 : fullWidth.value - 60;
-  return Math.min(Math.max(props.data.labels.length * (props.eachWidth ?? 50), width), 10000);
-});
-
-watch(width, (newWidth, oldWidth) => {
-  fullWidth.value = newWidth;
+  const finalWidth = width.value >= 768 ? width.value - 300 : width.value - 60;
+  return Math.min(Math.max(props.data.labels.length * (props.eachWidth ?? 50), finalWidth), 10000);
 });
 
 const cssvar: (name: string) => string = (name) => {

@@ -21,11 +21,23 @@ export default class CachedDao {
         }
     }        
 
-    putExRateData: (exRate: { [key: string]: any }) => void = (exRate) => {
+    putExRateData(exRate: { [key: string]: any }): void {
         // 計算cacheRateMap
         for (let key in this.cacheRateMap) {
             delete this.cacheRateMap[key];
         }
         Object.assign(this.cacheRateMap, exRate);
+    }
+
+    clearAll(): void {
+        for (let key in this.cacheRateMap) {
+            delete this.cacheRateMap[key];
+        }
+        for (let key in this.dbMetaMap) {
+            delete this.dbMetaMap[key];
+        }
+        for (let key in this.dbCache) {
+            delete this.dbCache[key];
+        }
     }
 }
