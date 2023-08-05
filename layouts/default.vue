@@ -104,6 +104,8 @@ const upsertUserData = async () => {
 watch(firebaseUser, async (newValue, oldValue) => {
   if (newValue !== null) {
     doGetAllData();
+  } else {
+    db.value.clearAllCache();
   }
 });
 

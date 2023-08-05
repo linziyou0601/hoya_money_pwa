@@ -92,8 +92,22 @@ export default class DB {
         if (resultDbData !== undefined) this.cachedDao.putDbCache((resultDbData.message) ? {} : resultDbData.data, queryDocs);
     }
 
+    clearAllCache(): void {
+        this.cachedDao.clearAll();
+        this.announcementDao.clearCache()
+        this.userDao.clearCache()
+        this.accountDao.clearCache()
+        this.categoryDao.clearCache()
+        this.projectDao.clearCache()
+        this.periodicDao.clearCache()
+        this.txnDao.clearCache()
+        this.reportCriterionDao.clearCache()
+        this.statisticSettingDao.clearCache()
+    }
+
     async returnOrSyncData(message: any): Promise<any> {
         if (!message) {
+            this.clearAllCache();
             await this.getAllDataFromDb();
             return undefined;
         } else {

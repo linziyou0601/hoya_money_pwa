@@ -48,6 +48,13 @@ export default class PeriodicDao {
         })
     }
 
+    clearCache(): void {
+        this._data.length = 0;
+        for (let key in this._idMap) {
+            delete this._idMap[key];
+        }
+    }
+
     initRelation(): void {
         this._data.forEach((item) => item.setTxnHeaders(this.db.txnDao.getAll()));
     }

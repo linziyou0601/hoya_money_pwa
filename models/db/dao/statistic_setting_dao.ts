@@ -47,6 +47,13 @@ export default class StatisticSettingDao {
     });
   }
 
+  clearCache(): void {
+      this._data.length = 0;
+      for (let key in this._idMap) {
+          delete this._idMap[key];
+      }
+  }
+
   getAll(): StatisticSetting[] {
     return this._data;
   }

@@ -50,6 +50,13 @@ export default class ReportCriterionDao {
     });
   }
 
+  clearCache(): void {
+      this._data.length = 0;
+      for (let key in this._idMap) {
+          delete this._idMap[key];
+      }
+  }
+
   initDefaultCriterion(t: ComposerTranslation): void {
     // 移除所有預設報表
     this._data = this._data.filter((item) => !item.id?.startsWith('DEFAULT'));
