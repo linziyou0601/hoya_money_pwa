@@ -271,6 +271,9 @@ export default {
         confirm_delete_all_data: "Are you sure you want to delete all data, this action cannot be undone?",
         confirm_delete_user: "Are you sure you want to delete the entire user, this action cannot be undone?",
         import_from_v1_error: "Import failed, please confirm that the imported JSON file is correct",
+        budget_overspend_whole_budget: "Whole Budget",
+        budget_overspend_project_content_text: "{project_name}({overspends})", 
+        budget_overspend_alert_content_text: "Project {project_concat_str} has reached the reminder amount!",
     },
     day_of_week: {
         d0: "Sun",

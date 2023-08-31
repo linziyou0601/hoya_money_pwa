@@ -86,6 +86,7 @@ const { useDb } = useStates();
 const db = useDb();
 
 import HeaderIcon from "~/models/header_icon";
+import TxnHeader from "~/models/db/eo/txn_header";
 import Project from "~/models/db/eo/project";
 import GroupItem from "~/models/group_item";
 
@@ -122,12 +123,15 @@ const openViewPanelProjectModal = (project: Project) => {
   currentProject.cloneFrom(project);
   showViewPanelProjectModal.value = true;
 };
-const onTxnChange = async () => {
+const onTxnChange = async (txnHeader?: TxnHeader) => {
   doGetAllData!(() => {
     const project: Project | undefined = db.value.projectDao.get(currentProject.id ?? '');
     if (project) {
       currentProject.cloneFrom(project);
     }
+    // 檢查是否超支
+    if (!txnHeader) return;
+    confirmMessageText!.value = db.value.projectDao.getOverspendMessage(t, txnHeader);
   });
 };
 

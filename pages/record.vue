@@ -164,14 +164,14 @@
       v-if="showViewPanelTxnEditableModal"
       :txn-header="currentTxn"
       :on-close="() => (showViewPanelTxnEditableModal = false)"
-      :on-txn-change="!!currentTxn.id ? doGetAllData : undefined"
+      :on-txn-change="!!currentTxn.id ? onTxnChanged : undefined"
       :on-realize="!!currentTxn.id ? undefined : onConfirmRealizeTxn"
     />
 
     <!-- ViewPanelRangedTxnInfoModal -->
     <ViewPanelTxnSearchModal
       v-if="showViewPanelTxnSearchModal"
-      :on-txn-change="doGetAllData"
+      :on-txn-change="onTxnChanged"
       :on-close="() => (showViewPanelTxnSearchModal = false)"
     />
   </div>
@@ -355,7 +355,16 @@ const doSubmitInsertTxn = async () => {
   // 重新取得所有資料
   showLoadingModal!.value = false;
   showEditiableTxnModal.value = false;
-  doGetAllData!();
+  onTxnChanged(currentTxn);
+};
+
+// -------------------- onTxnChanged --------------------
+const onTxnChanged = (txnHeader?: TxnHeader) => {
+  doGetAllData!(() => {
+    // 檢查是否超支
+    if (!txnHeader) return;
+    confirmMessageText!.value = db.value.projectDao.getOverspendMessage(t, txnHeader);
+  });
 };
 
 // -------------------- 實現記帳紀錄 --------------------

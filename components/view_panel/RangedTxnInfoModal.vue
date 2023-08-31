@@ -138,7 +138,7 @@ const props = withDefaults(
   defineProps<{
     rangedTxnInfoInterface: RangedTxnInfoInterface;
     onEdit?: () => void;
-    onTxnChange?: () => void;
+    onTxnChange?: (txnHeader?: TxnHeader) => void;
     onClose: () => void;
   }>(),
   {}

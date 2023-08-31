@@ -90,7 +90,7 @@ import TxnHeader from "~/models/db/eo/txn_header";
 const props = withDefaults(
   defineProps<{
     txnFilterCriterion?: TxnFilterCriterion;
-    onTxnChange?: () => void;
+    onTxnChange?: (txnHeader?: TxnHeader) => void;
     onClose: () => void;
   }>(),
   {}
