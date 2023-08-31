@@ -152,6 +152,7 @@ const db = useDb();
 
 import ChartDataInterface from "~/models/chart_data_interface";
 import HeaderIcon from "~/models/header_icon";
+import TxnHeader from "~/models/db/eo/txn_header";
 import Account from "~/models/db/eo/account";
 import AccountGroupItem from "~/models/account_group_item";
 import CurrencyItem from "~/models/currency_item";
@@ -232,12 +233,15 @@ const openViewPanelAccountModal = (account: Account) => {
   currentAccount.cloneFrom(account);
   showViewPanelAccountModal.value = true;
 };
-const onTxnChange = async () => {
+const onTxnChange = async (txnHeader?: TxnHeader) => {
   doGetAllData!(() => {
     const account: Account | undefined = db.value.accountDao.get(currentAccount.id ?? '');
     if (account) {
       currentAccount.cloneFrom(account);
     }
+    // 檢查是否超支
+    if (!txnHeader) return;
+    confirmMessageText!.value = db.value.projectDao.getOverspendMessage(t, txnHeader);
   });
 };
 

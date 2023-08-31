@@ -88,7 +88,7 @@ export default class TxnDao {
 
     initHeadersRelation(t?: ComposerTranslation): void {
         this._data.forEach((item) => {
-            if (t) item.initMetaAttr(t) // 影響效能，暫時不用
+            // if (t) item.initMetaAttr(t) // 影響效能
             if (item.periodic_id) item.setPeriodic(this.db.periodicDao.get(item.periodic_id)!);
         });
     }

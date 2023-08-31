@@ -55,7 +55,7 @@ const props = withDefaults(
   defineProps<{
     txnHeader: TxnHeader;
     onClose: () => void;
-    onTxnChange?: () => void;
+    onTxnChange?: (txnHeader?: TxnHeader) => void;
     onRealize?: () => void;
   }>(),
   {}
@@ -192,7 +192,7 @@ const doSubmitTxn = async (upsertPeriodic: boolean) => {
   showEditiableTxnModal.value = false;
   // 執行後續動作
   props.onClose();
-  props.onTxnChange?.();
+  props.onTxnChange?.(currentTxn);
 };
 const onConfirmUpsertTxnAndPeriodic: () => void = () => {
   // 檢查資料

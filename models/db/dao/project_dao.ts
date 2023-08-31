@@ -1,7 +1,9 @@
+import { ComposerTranslation } from 'vue-i18n';
 import DB from '~/models/db/db';
 
 import JsonDataBundle from '~/models/json_data_bundle';
 import Project from '~/models/db/eo/project';
+import TxnHeader from '~/models/db/eo/txn_header';
 
 export default class ProjectDao {
     static API_UPSERT = '/project/upsert';
@@ -118,4 +120,48 @@ export default class ProjectDao {
             return acc;
         }, {});
     };
+
+    getOverspendMessage(t: ComposerTranslation, currentTxn: TxnHeader) {
+        const alertContentTexts = [];
+        for (const txnD of currentTxn.txnDetails) {
+            if (!txnD.project_id) continue;
+
+            const project = this.get(txnD.project_id);
+            if (!project || project.totalBudget === 0) continue;
+
+            const projectInfo = project.getProjectInfo(currentTxn.datetime);
+            if (!projectInfo) continue;
+
+            // ---------- overspends ----------
+            const projectContentTexts = [];
+            if (projectInfo.balance <= projectInfo.lowerBoundBalance) {
+                projectContentTexts.push(t("message.budget_overspend_whole_budget"));
+            }
+
+            for (const key in projectInfo.typeSpent) {
+                if (!project.typeBudgets[key] || project.typeBudgets[key] === 0) continue;
+                if (!this.db.categoryDao.checkExists(key)) continue;
+                if (projectInfo.typeSpent[key] >= project.typeBudgets[key]! * (1 - project.threshold)) {
+                    projectContentTexts.push(this.db.categoryDao.get(key)?.name ?? "");
+                }
+            }
+            if (projectContentTexts.length !== 0) {
+                alertContentTexts.push(
+                    t("message.budget_overspend_project_content_text", {
+                    project_name: project.name,
+                    overspends: projectContentTexts.join(", "),
+                    })
+                );
+            }
+        }
+
+        // ---------- low budget ----------
+        if (alertContentTexts.length !== 0) {
+            return t("message.budget_overspend_alert_content_text", {
+                project_concat_str: alertContentTexts.join(", "),
+            });
+        } else {
+            return "";
+        }
+    }
 }

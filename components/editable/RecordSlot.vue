@@ -246,7 +246,6 @@
 </template>
 
 <script lang="ts" setup>
-import { RRule } from "rrule";
 import Utils from "~/models/utils";
 import JsonDataBundle from "~/models/json_data_bundle";
 
@@ -537,6 +536,7 @@ const onSubmitRRule: (rruleString: string | null) => void = (rruleString) => {
 };
 
 // -------------------- Open TxnHeader Modal --------------------
+const isTxnHeaderAttrChanged = ref(props.txnHeader.isTxnHeaderAttrChanged(t));
 const showTxnHeaderModal = ref(false);
 const onCloseTxnHeader: () => void = () => {
   showTxnHeaderModal.value = false;
@@ -545,6 +545,11 @@ const onOpenTxnHeaderModal: () => void = () => {
   showTxnHeaderModal.value = true;
 };
 const onSubmitTxnHeader: (txnH: TxnHeader) => void = (txnH) => {
+  if (props.txnHeader.name !== txnH.name
+      || props.txnHeader.iconPath !== txnH.iconPath
+      || props.txnHeader.iconColor !== txnH.iconColor) {
+    isTxnHeaderAttrChanged.value = true;
+  }
   showLoadingModal!.value = true;
   props.txnHeader.iconColor = txnH.iconColor;
   props.txnHeader.iconPath = txnH.iconPath;
@@ -583,6 +588,12 @@ const openDatePickerModal: () => void = () => {
       props.txnHeader.datetime.setFullYear(value.year);
       props.txnHeader.datetime.setMonth(value.month);
       props.txnHeader.datetime.setDate(value.day);
+      // 若不是今天，則時間設為00:00:00
+      if (!Utils.isSameDate(new Date(), props.txnHeader.datetime)) {
+        props.txnHeader.datetime.setHours(0);
+        props.txnHeader.datetime.setMinutes(0);
+        props.txnHeader.datetime.setSeconds(0);
+      }
       props.txnHeader.datetime = new Date(props.txnHeader.datetime); // 重建物件
       showDatePickerModal.value = false;
     });
@@ -712,7 +723,7 @@ const _setupTxnDetailAttr: () => void = () => {
  */
 const _setupTxnHeaderAttr: () => void = () => {
   // 設定名稱、圖示
-  props.txnHeader.initMetaAttr(t);
+  props.txnHeader.setMetaAttr(t, isTxnHeaderAttrChanged.value);
 
   // 設定結算貨幣 [該交易所有紀錄的的貨幣及使用到的帳戶的貨幣都可以當作結算貨幣]
   // 但如果該交易的結算貨幣不在該交易的貨幣列表中，則設定第一筆紀錄的貨幣為結算貨幣

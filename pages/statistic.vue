@@ -416,12 +416,15 @@ const openViewPanelTxnEditableModal = (txn?: TxnHeader | null) => {
   currentTxn.cloneFrom(txn);
   showViewPanelTxnEditableModal.value = true;
 };
-const onTxnChange = async () => {
+const onTxnChange = async (txnHeader?: TxnHeader) => {
   doPageGetAllData(() => {
     const category: Category | undefined = db.value.categoryDao.get(currentCategory.id ?? '');
     if (category) {
       currentCategory.cloneFrom(category);
     }
+    // 檢查是否超支
+    if (!txnHeader) return;
+    confirmMessageText!.value = db.value.projectDao.getOverspendMessage(t, txnHeader);
   })
 };
 

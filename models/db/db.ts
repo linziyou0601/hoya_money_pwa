@@ -60,7 +60,9 @@ export default class DB {
         this.accountDao.initRelation();
         this.projectDao.initRelation();
         // 將Periodic放入TxnHeaders、並初始化meta
+        console.time('initHeadersRelation');
         this.txnDao.initHeadersRelation(t);
+        console.timeEnd('initHeadersRelation');
         // 將TxnHeaders放入Periodic
         this.periodicDao.initRelation();
         // 初始化ReportCriterion

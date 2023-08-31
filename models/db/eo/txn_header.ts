@@ -137,11 +137,12 @@ export default class TxnHeader implements TxnInfoInterface {
   // -------------------- 格式化 --------------------
   initMetaAttr(t: ComposerTranslation): void {
     const categoryNameList = this.getCategoryNameList();
-    const isTxnHeaderAttrChanged = this._isTxnHeaderAttrChanged(t, categoryNameList);
-    this._setMetaAttr(t, categoryNameList, isTxnHeaderAttrChanged);
+    const isTxnHeaderAttrChanged = this.isTxnHeaderAttrChanged(t, categoryNameList);
+    this.setMetaAttr(t, isTxnHeaderAttrChanged, categoryNameList);
   }
 
-  _setMetaAttr(t: ComposerTranslation, categoryNameList: string[], customNamed?: boolean): void {
+  setMetaAttr(t: ComposerTranslation, customNamed?: boolean, categoryNameList?: string[]): void {
+    categoryNameList ??= this.getCategoryNameList();
     const groupName = this._getGroup();
     const groupNameMap: { [key: string]: string } = {
       '支出': t('title.record.category_name.expense'),
@@ -164,7 +165,8 @@ export default class TxnHeader implements TxnInfoInterface {
   }
 
   // For Editing 檢查是否改過name、icon
-  _isTxnHeaderAttrChanged(t: ComposerTranslation, categoryNameList: string[]): boolean {
+  isTxnHeaderAttrChanged(t: ComposerTranslation, categoryNameList?: string[]): boolean {
+    categoryNameList ??= this.getCategoryNameList();
     const groupName = this._getGroup();
     const groupNameMap: { [key: string]: string } = {
       '支出': t('title.record.category_name.expense'),

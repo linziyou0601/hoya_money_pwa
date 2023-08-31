@@ -271,6 +271,9 @@ export default {
         confirm_delete_all_data: "確定要刪除所有資料嗎，此動作無法復原？",
         confirm_delete_user: "確定要刪除帳號嗎，此動作無法復原？",
         import_from_v1_error: "匯入失敗，請確認匯入的JSON檔案是否正確",
+        budget_overspend_whole_budget: "整體預算",
+        budget_overspend_project_content_text: "{project_name}({overspends})", 
+        budget_overspend_alert_content_text: "專案{project_concat_str}已達提醒額度！", 
     },
     day_of_week: {
         d0: "週日",
