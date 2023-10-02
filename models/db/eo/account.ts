@@ -60,7 +60,7 @@ export default class Account implements RangedTxnInfoInterface {
       .reduce((acc, item) => acc + item.amount * item.exRateIn, 0); // exRate[txnD->account]
     result -= this.txnOutDetails
       .filter((item) => isBeforeOrEqualsUntilDate(item.txnHeader!.datetime))
-      .reduce((acc, item) => acc + item.amount * item.exRateIn, 0); // exRate[txnD->account]
+      .reduce((acc, item) => acc + item.amount * item.exRateOut, 0); // exRate[txnD->account]
   
     return result;
   }
