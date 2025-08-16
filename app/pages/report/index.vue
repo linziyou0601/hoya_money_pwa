@@ -78,9 +78,10 @@
       <!-- Report Edit View -->
       <PanelReportEdit
         v-if="isEditing" 
-        v-model="editingReportCriterion!"
         :readonly="isReadonlyReport"
         :date="atMoment"
+        :model-value="editingReportCriterion ?? {}"
+        @update:model-value="editingReportCriterion = $event"
       />
 
       <!-- Report Info View -->

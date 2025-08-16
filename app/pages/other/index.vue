@@ -38,6 +38,8 @@
           </div>
         </div>
 
+        <SyncStatusIndicator />
+
         <!-- Backup Info -->
         <div class="flex flex-col gap-2">
           <h2 class="text-lg font-semibold">{{ $t('other.data.backup') }}</h2>

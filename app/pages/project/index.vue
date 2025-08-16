@@ -87,8 +87,9 @@
     <template #detail>
       <PanelProjectEdit
         v-if="showProjectEdit" 
-        v-model="selectedProject!"
         :date="atMoment"
+        :model-value="selectedProject ?? {}"
+        @update:model-value="selectedProject = $event"
       />
       <PanelProjectInfo
         v-else-if="showProjectDetail"

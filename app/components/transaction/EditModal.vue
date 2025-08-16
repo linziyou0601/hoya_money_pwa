@@ -119,8 +119,9 @@
 
   <ChoiceSubcategoryModal
     v-if="showSubcategorySelector"
-    v-model="selectedDetail.subcategoryId!"
     :category-id="selectedDetail.categoryId!"
+    :model-value="selectedDetail.subcategoryId ?? undefined"
+    @update:model-value="selectedDetail.subcategoryId = ($event as string | undefined)"
     @close="showSubcategorySelector = false"
   />
 

@@ -151,8 +151,9 @@
       <!--  Statistic Setting Edit View -->
       <PanelStatisticSettingEdit
         v-if="isEditing"
-        v-model="editingStatisticSetting!"
         :editable="true"
+        :model-value="editingStatisticSetting ?? {}"
+        @update:model-value="editingStatisticSetting = $event"
       />
 
       <!-- Transaction Detail View -->

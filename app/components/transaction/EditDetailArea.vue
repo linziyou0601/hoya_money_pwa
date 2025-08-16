@@ -141,7 +141,7 @@
   <ChoiceAccountModal
     v-if="showAccountOutSelector"
     :date="endOfDate"
-    :model-value="formData.accountOutId!"
+    :model-value="formData.accountOutId ?? undefined"
     @update:model-value="updateAccountOut($event as string)"
     @close="showAccountOutSelector = false"
   />
@@ -149,21 +149,23 @@
   <ChoiceAccountModal
     v-if="showAccountInSelector"
     :date="endOfDate"
-    :model-value="formData.accountInId!"
+    :model-value="formData.accountInId ?? undefined"
     @update:model-value="updateAccountIn($event as string)"
     @close="showAccountInSelector = false"
   />
 
   <ChoiceCurrencyModal
     v-if="showCurrencySelector"
-    v-model="formData.currency!"
+    :model-value="formData.currency ?? undefined"
+    @update:model-value="formData.currency = ($event as string)"
     @close="showCurrencySelector = false"
   />
 
   <ChoiceProjectModal
     v-if="showProjectSelector"
-    v-model="formData.projectId!"
+    :model-value="formData.projectId ?? undefined"
     :date="endOfDate"
+    @update:model-value="formData.projectId = ($event as string | null)"
     @close="showProjectSelector = false"
   />
 </template>

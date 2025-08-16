@@ -1,5 +1,5 @@
 <template>
-  <div class="sync-status-indicator" @click="handleClick">
+  <div ref="syncStatusIndicatorRef" class="sync-status-indicator" @click="handleClick">
     <div class="status-icon" :class="statusClass">
       {{ getSyncStatusIcon }}
     </div>
@@ -43,6 +43,8 @@
 </template>
 
 <script setup lang="ts">
+import { onClickOutside } from '@vueuse/core'
+
 const {
   syncStatus,
   getSyncStatusText,
@@ -51,6 +53,7 @@ const {
   performSmartSync
 } = useCrossDeviceSync()
 
+const syncStatusIndicatorRef = ref<HTMLElement | null>(null)
 const showMenu = ref(false)
 
 const statusClass = computed(() => ({
@@ -74,7 +77,7 @@ const formatTime = (date: Date) => {
 }
 
 // 點擊外部關閉選單
-onClickOutside(() => {
+onClickOutside(syncStatusIndicatorRef, () => {
   showMenu.value = false
 })
 </script>

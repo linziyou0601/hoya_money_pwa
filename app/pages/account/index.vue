@@ -168,8 +168,9 @@
     <template #detail>
       <PanelAccountEdit
         v-if="showAccountEdit" 
-        v-model="selectedAccount!"
         :date="atMoment"
+        :model-value="selectedAccount ?? {}"
+        @update:model-value="selectedAccount = $event"
       />
       <PanelAccountInfo
         v-else-if="showAccountDetail"

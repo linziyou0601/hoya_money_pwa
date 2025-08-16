@@ -98,8 +98,9 @@
         <!-- Category Info Section -->
         <div class="border-b border-default">
           <PanelCategoryEdit
-            v-model="selectedCategory!"
             :editable="!isSubcategoryEditing"
+            :model-value="selectedCategory ?? {}"
+            @update:model-value="selectedCategory = $event"
           />
         </div>
         

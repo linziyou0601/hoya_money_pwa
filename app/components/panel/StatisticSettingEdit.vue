@@ -30,7 +30,8 @@
       <div class="text-lg font-semibold">{{ $t('statistic.criteria') }}</div>
     </div>
     <TransactionFilterComponent
-      v-model="formData.txnFilterCriterion!"
+      :model-value="(formData.txnFilterCriterion as TransactionFilterCriteria)"
+      @update:model-value="formData.txnFilterCriterion = $event"
     />
 
     <!-- Bottom spacing for mobile navigation -->
@@ -40,6 +41,7 @@
 
 <script lang="ts" setup>
 import type { StatisticSetting } from '~/database/schemas'
+import type { TransactionFilterCriteria } from '~/types/transaction';
 
 // ---------- Properties ----------
 interface Props {

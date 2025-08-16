@@ -77,7 +77,8 @@
     <template #detail>
       <PanelPeriodicEdit
         v-if="showPeriodicEdit" 
-        v-model="selectedPeriodic!"
+        :model-value="selectedPeriodic ?? {}"
+        @update:model-value="selectedPeriodic = $event"
       />
       <PanelPeriodicInfo
         v-else-if="showPeriodicDetail"

@@ -81,8 +81,9 @@
 
   <ChoiceCurrencyModal
     v-if="showCurrencySelector"
-    v-model="formData.settlementCurrency!"
     :limit-currencies="currencyList"
+    :model-value="formData.settlementCurrency ?? undefined"
+    @update:model-value="formData.settlementCurrency = ($event as string | undefined)"
     @close="showCurrencySelector = false"
   />
 </template>

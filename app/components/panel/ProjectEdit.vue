@@ -7,10 +7,12 @@
     <!-- Project Icon -->
     <div class="flex justify-center items-center">
       <ColorableIcon
-        v-model:icon-color-value="formData.iconColor!"
-        v-model:icon-path-value="formData.iconPath!"
         :editable="true"
         :size="16"
+        :icon-path-value="formData.iconPath ?? undefined"
+        :icon-color-value="formData.iconColor ?? undefined"
+        @update:icon-color-value="formData.iconColor = $event"
+        @update:icon-path-value="formData.iconPath = $event"
       />
     </div>
 
@@ -149,11 +151,12 @@
     <!-- Form Fields - Daily Budget -->
     <InputFieldGroup :label="$t('project.daily_budget')">
       <USelect 
-        v-model="formData.avgPerDay!"
         :items="dailyBudgets"
         :placeholder="$t('project.daily_budget')"
         class="flex-1"
         :ui="{  base: 'ring-input!', value: 'flex-1' }" 
+        :model-value="formData.avgPerDay ?? undefined"
+        @update:model-value="formData.avgPerDay = ($event as typeof formData.avgPerDay)"
       />
     </InputFieldGroup>
 
@@ -227,7 +230,8 @@
 
   <ChoiceCurrencyModal
     v-if="showCurrencySelector"
-    v-model="formData.currency!"
+    :model-value="formData.currency ?? undefined"
+    @update:model-value="formData.currency = ($event as string)"
     @close="showCurrencySelector = false"
   />
 

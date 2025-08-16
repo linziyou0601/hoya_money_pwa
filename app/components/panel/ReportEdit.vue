@@ -43,10 +43,11 @@
       <!-- 群組類型選擇 -->
       <div>
         <UTabs
-          v-model="groupType!"
           :ui="{ list: 'py-0.5' }"
           :content="false"
           :items="groupTypeOptions"
+          :model-value="(groupType as string)"
+          @update:model-value="groupType = ($event as typeof groupType)"
         >
           <template #content="{ item }">
             <div class="hidden"> {{ item.label }} </div>
@@ -57,10 +58,11 @@
       <!-- 週期類型選擇 -->
       <div>
         <UTabs
-          v-model="formData.periodType!"
           :ui="{ list: 'py-0.5' }"
           :content="false"
           :items="periodTypeOptions"
+          :model-value="(formData.periodType as string)"
+          @update:model-value="formData.periodType = ($event as typeof formData.periodType)"
         >
           <template #content="{ item }">
             <div class="hidden"> {{ item.label }} </div>
@@ -76,11 +78,12 @@
     
     <div class="bottom-nav-spacing">
       <ReportHierarchyEditor
-        v-model="formData.hierarchy!"
         :readonly="readonly"
         :selected-data-ids="selectedDataIds"
         :group-type="(formData.groupType as ReportGroupType)"
         :depth="0"
+        :model-value="(formData.hierarchy as HierarchyNodeType)"
+        @update:model-value="formData.hierarchy = ($event as HierarchyNodeType)"
       />
     </div>
   </div>
