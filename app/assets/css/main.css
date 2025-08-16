@@ -1,0 +1,427 @@
+/* Tailwind CSS v4 層級順序聲明 */
+@layer theme, base, components, utilities;
+
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+/* Tailwind CSS v4 主題設定 */
+@theme static {
+  /* 自定義字體 */
+  --font-sans: SweiGothicCJKtc, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+
+  /* 自定義字體大小 */
+  --text-3xs: 0.5rem;
+  --text-2xs: 0.625rem;
+  
+  /* 自定義中斷點 */
+  --breakpoint-3xl: 1920px;
+  
+  /* 圓角系統 */
+  --radius-xs: 0.375rem;   /* 6px - 小元件 */
+  --radius-sm: 0.5rem;     /* 8px - 按鈕 */
+  --radius-md: 0.75rem;    /* 12px - 卡片 */
+  --radius-lg: 1rem;       /* 16px - 大卡片 */
+  --radius-xl: 1.25rem;    /* 20px - 面板 */
+  
+  /* 主色調 - 基於 hoya_money_pwa 的深藍色系 */
+  --color-primary-50: #f0f8ff;
+  --color-primary-100: #e0f1fe;
+  --color-primary-200: #bae2fd;
+  --color-primary-300: #7ccffc;
+  --color-primary-400: #36b7f8;
+  --color-primary-500: #2DA8CF;  /* 深色模式預設 */
+  --color-primary-600: #143E5A;  /* 淺色模式預設 */
+  --color-primary-700: #0f3248;
+  --color-primary-800: #0c2938;
+  --color-primary-900: #091f28;
+  --color-primary-950: #041218;
+  
+  /* 強調色 - 基於 hoya_money_pwa 的紅色系 */
+  --color-highlight-50: #fef2f4;
+  --color-highlight-100: #fde4e7;
+  --color-highlight-200: #fbced4;
+  --color-highlight-300: #f7a8b4;
+  --color-highlight-400: #f17a8a;
+  --color-highlight-500: #e1406d;  /* 深色模式預設 */
+  --color-highlight-600: #c81e4e;  /* 淺色模式預設 */
+  --color-highlight-700: #a61540;
+  --color-highlight-800: #8b1237;
+  --color-highlight-900: #751233;
+  --color-highlight-950: #420718;
+
+  /* 金額相關顏色主題變數 */
+  --color-amount-success-light: #088286;
+  --color-amount-success-dark: #09ab77;
+  --color-amount-negative-light: #de123e;
+  --color-amount-negative-dark: #d32e52;
+  --color-amount-primary-light: #0b758d;
+  --color-amount-primary-dark: #0aaec0;
+  --color-amount-neutral-light: #8d6e63;
+  --color-amount-neutral-dark: #8d6e63;
+  --color-amount-warning-light: #d58a07;
+  --color-amount-warning-dark: #f6ad1a;
+}
+
+:root {
+  /* 文字顏色系統 */
+  /* --ui-text-dimmed: var(--color-primary-300);
+  --ui-text-muted: var(--color-primary-400);
+  --ui-text-toned: var(--color-primary-500);
+  --ui-text: var(--color-primary-600);
+  --ui-text-highlighted: var(--color-primary-800);
+  --ui-text-inverted: var(--color-primary-50); */
+  
+  /* 背景顏色系統 */
+  --ui-bg: color-mix(in srgb, var(--color-primary-50) 50%, var(--color-gray-200) 75%);
+  --ui-bg-muted: var(--color-primary-50);
+  --ui-bg-elevated: var(--color-primary-100);
+  --ui-bg-accented: var(--color-primary-200);
+  --ui-bg-inverted: var(--color-primary-900);
+  
+  /* 主要語義顏色 */
+  --ui-primary: var(--color-primary-600);
+  --ui-secondary: var(--color-highlight-600);
+  
+  /* 金額專用顏色 */
+  --color-amount-success: var(--color-amount-success-light);
+  --color-amount-negative: var(--color-amount-negative-light);
+  --color-amount-primary: var(--color-amount-primary-light);
+  --color-amount-neutral: var(--color-amount-neutral-light);
+  --color-amount-warning: var(--color-amount-warning-light);
+}
+
+.dark {
+  /* 文字顏色系統 */
+  /* --ui-text-dimmed: var(--color-primary-700);
+  --ui-text-muted: var(--color-primary-600);
+  --ui-text-toned: var(--color-primary-400);
+  --ui-text: var(--color-primary-500);
+  --ui-text-highlighted: var(--color-primary-200);
+  --ui-text-inverted: var(--color-primary-900); */
+  
+  /* 背景顏色系統  */
+  --ui-bg: var(--color-primary-950);
+  --ui-bg-muted: var(--color-primary-900);
+  --ui-bg-elevated: var(--color-primary-900);
+  --ui-bg-accented: var(--color-primary-800);
+  --ui-bg-inverted: var(--color-primary-100);
+  
+  /* 主要語義顏色 */
+  --ui-primary: var(--color-primary-500);
+  --ui-secondary: var(--color-highlight-500);
+  
+  /* 金額專用顏色 */
+  --color-amount-success: var(--color-amount-success-dark);
+  --color-amount-negative: var(--color-amount-negative-dark);
+  --color-amount-primary: var(--color-amount-primary-dark);
+  --color-amount-neutral: var(--color-amount-neutral-dark);
+  --color-amount-warning: var(--color-amount-warning-dark);
+}
+
+/* 全域字體和基本設定 */
+body {
+  font-family: var(--font-sans);
+  /* word-break: break-all; */
+  overscroll-behavior-y: contain;
+  /* 避免雙擊放大 */
+  touch-action: manipulation !important;
+}
+
+.bg-mesh {
+  /* 淺色模式 - 基於 --ui-bg 色系 */
+  background: 
+    /* 第一層光源群組 - 這些會移動 */
+    radial-gradient(circle at var(--orb1-x, 15%) var(--orb1-y, 25%), color-mix(in srgb, var(--color-primary-50) 80%, var(--color-gray-200) 20%) 0%, transparent 35%),
+    radial-gradient(circle at var(--orb2-x, 85%) var(--orb2-y, 15%), color-mix(in srgb, var(--color-primary-100) 60%, var(--color-gray-200) 40%) 0%, transparent 40%),
+    radial-gradient(circle at var(--orb3-x, 60%) var(--orb3-y, 10%), color-mix(in srgb, var(--color-primary-50) 70%, var(--color-gray-200) 30%) 0%, transparent 38%),
+    radial-gradient(circle at var(--orb4-x, 30%) var(--orb4-y, 45%), color-mix(in srgb, var(--color-primary-200) 50%, var(--color-gray-200) 50%) 0%, transparent 42%),
+    radial-gradient(circle at var(--orb5-x, 40%) var(--orb5-y, 80%), color-mix(in srgb, var(--color-primary-50) 85%, var(--color-gray-200) 15%) 0%, transparent 45%),
+    radial-gradient(circle at var(--orb6-x, 75%) var(--orb6-y, 85%), color-mix(in srgb, var(--color-gray-200) 70%, var(--color-primary-50) 30%) 0%, transparent 30%),
+    
+    /* 靜態光源群組 - 這些不移動，提供穩定的基底 */
+    radial-gradient(circle at 25% 75%, color-mix(in srgb, var(--color-primary-100) 65%, var(--color-gray-200) 35%) 0%, transparent 45%),
+    radial-gradient(circle at 90% 60%, color-mix(in srgb, var(--color-primary-50) 75%, var(--color-primary-100) 25%) 0%, transparent 35%),
+    radial-gradient(circle at 10% 80%, color-mix(in srgb, var(--color-primary-100) 55%, var(--color-gray-200) 45%) 0%, transparent 40%),
+    radial-gradient(circle at 50% 20%, color-mix(in srgb, var(--color-primary-50) 90%, var(--color-gray-200) 10%) 0%, transparent 50%),
+    radial-gradient(circle at 70% 40%, color-mix(in srgb, var(--color-gray-200) 60%, var(--color-primary-50) 40%) 0%, transparent 38%),
+    radial-gradient(circle at 5% 30%, color-mix(in srgb, var(--color-primary-50) 80%, var(--color-primary-200) 20%) 0%, transparent 32%),
+    radial-gradient(circle at 95% 20%, color-mix(in srgb, var(--color-gray-200) 80%, var(--color-primary-100) 20%) 0%, transparent 28%),
+    
+    /* 基底色 */
+    var(--ui-bg);
+  background-attachment: fixed;
+}
+
+.dark .bg-mesh {
+  /* 深色模式 */
+  background: 
+    /* 動態光源群組 */
+    radial-gradient(circle at var(--orb1-x, 15%) var(--orb1-y, 25%), var(--color-primary-950) 0%, transparent 35%),
+    radial-gradient(circle at var(--orb2-x, 85%) var(--orb2-y, 15%), var(--color-primary-900) 0%, transparent 40%),
+    radial-gradient(circle at var(--orb3-x, 60%) var(--orb3-y, 10%), color-mix(in srgb, var(--color-primary-950) 70%, var(--color-primary-800) 30%) 0%, transparent 38%),
+    radial-gradient(circle at var(--orb4-x, 30%) var(--orb4-y, 45%), color-mix(in srgb, var(--color-primary-900) 60%, var(--color-primary-700) 40%) 0%, transparent 42%),
+    radial-gradient(circle at var(--orb5-x, 40%) var(--orb5-y, 80%), color-mix(in srgb, var(--color-primary-950) 80%, var(--color-primary-800) 20%) 0%, transparent 45%),
+    radial-gradient(circle at var(--orb6-x, 75%) var(--orb6-y, 85%), var(--color-primary-900) 0%, transparent 30%),
+    
+    /* 靜態深色光源群組 */
+    radial-gradient(circle at 25% 75%, color-mix(in srgb, var(--color-primary-950) 85%, var(--color-primary-900) 15%) 0%, transparent 45%),
+    radial-gradient(circle at 90% 60%, color-mix(in srgb, var(--color-primary-900) 70%, var(--color-primary-800) 30%) 0%, transparent 35%),
+    radial-gradient(circle at 10% 80%, color-mix(in srgb, var(--color-primary-950) 50%, var(--color-primary-800) 50%) 0%, transparent 40%),
+    radial-gradient(circle at 50% 20%, color-mix(in srgb, var(--color-primary-950) 95%, var(--color-primary-900) 5%) 0%, transparent 50%),
+    radial-gradient(circle at 70% 40%, color-mix(in srgb, var(--color-primary-900) 65%, var(--color-primary-700) 35%) 0%, transparent 38%),
+    radial-gradient(circle at 5% 30%, color-mix(in srgb, var(--color-primary-950) 75%, var(--color-primary-800) 25%) 0%, transparent 32%),
+    radial-gradient(circle at 95% 20%, var(--color-primary-800) 0%, transparent 28%),
+    radial-gradient(circle at 22% 8%, color-mix(in srgb, var(--color-primary-900) 80%, var(--color-primary-700) 20%) 0%, transparent 36%),
+    radial-gradient(circle at 78% 92%, color-mix(in srgb, var(--color-primary-950) 90%, var(--color-primary-800) 10%) 0%, transparent 33%),
+    radial-gradient(circle at 55% 65%, color-mix(in srgb, var(--color-primary-900) 75%, var(--color-primary-700) 25%) 0%, transparent 29%),
+    radial-gradient(circle at 35% 15%, color-mix(in srgb, var(--color-primary-950) 85%, var(--color-primary-800) 15%) 0%, transparent 31%),
+    radial-gradient(circle at 80% 35%, var(--color-primary-900) 0%, transparent 27%),
+    radial-gradient(circle at 15% 95%, color-mix(in srgb, var(--color-primary-950) 80%, var(--color-primary-700) 20%) 0%, transparent 34%),
+    
+    /* 基底色 */
+    var(--color-primary-950);
+  background-attachment: fixed;
+}
+
+/* 滾動條樣式 */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ui-surface-highlight);
+  border-radius: 2.5px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ui-text-muted);
+  border-radius: 2.5px;
+}
+
+@utility no-scrollbar {
+  @apply [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
+}
+
+/* 顏色選擇器 */
+input[type="color"] {
+  -webkit-appearance: none;
+}
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+input[type="color"]::-webkit-color-swatch {
+  border: none;
+}
+
+/* 金額顏色工具類  */
+@utility text-amount-primary {
+  color: var(--color-amount-primary);
+}
+
+@utility text-amount-negative {
+  color: var(--color-amount-negative);
+}
+
+@utility text-amount-success {
+  color: var(--color-amount-success);
+}
+
+@utility text-amount-neutral {
+  color: var(--color-amount-neutral);
+}
+
+@utility text-amount-warning {
+  color: var(--color-amount-warning);
+}
+
+@utility bg-amount-primary {
+  background-color: var(--color-amount-primary);
+}
+
+@utility bg-amount-negative {
+  background-color: var(--color-amount-negative);
+}
+
+@utility bg-amount-success {
+  background-color: var(--color-amount-success);
+}
+
+@utility bg-amount-neutral {
+  background-color: var(--color-amount-neutral);
+}
+
+@utility bg-amount-warning {
+  background-color: var(--color-amount-warning);
+}
+
+/* 輸入框樣式 */
+@utility ring-input {
+  @apply ring-1 ring-primary/10 focus-visible:ring-primary/20;
+  @apply bg-neutral-200/20 dark:bg-neutral-800/20
+}
+
+/* 玻璃效果 */
+@utility glass-sm {
+  @apply backdrop-blur-xs;
+  @apply transition-[backdrop-filter,opacity] duration-500 ease-in-out;
+  @apply bg-white/30;
+  box-shadow:
+    0 0 1px 0px rgba(64, 64, 64, 0.25),
+    inset -2px -2px 0px -1px rgba(255, 255, 255, 0.6),
+    inset 2px 2px 0px -1px rgba(255, 255, 255, 0.6);
+
+  :where(.dark) & {
+    @apply bg-gray-800/30;
+    box-shadow:
+      0 0 1px 0px rgba(16, 16, 16, 0.25),
+      inset -2px -2px 0px -1px rgba(64, 64, 64, 0.4),
+      inset 2px 2px 0px -1px rgba(64, 64, 64, 0.4);
+  }
+
+  &.active {
+    background-color: color-mix(in srgb, color-mix(in srgb, white 35%, transparent), white 25%);
+
+    :where(.dark) & {
+      background-color: color-mix(in srgb, color-mix(in srgb, var(--color-gray-800) 40%, transparent), white 2%);
+    }
+  }
+
+  &.glass-hoverable {
+    &:hover {
+      background-color: color-mix(in srgb, color-mix(in srgb, white 30%, transparent), white 25%);
+
+      :where(.dark) & {
+        background-color: color-mix(in srgb, color-mix(in srgb, var(--color-gray-800) 30%, transparent), white 2%);
+      }
+    }
+  }
+}
+
+@utility glass {
+  @apply glass-sm;
+  @apply bg-white/30;
+  box-shadow:
+    0 0 2px 0px rgba(128, 128, 128, 0.25),
+    inset -2px -2px 0px -1px rgba(255, 255, 255, 0.8),
+    inset 2px 2px 0px -1px rgba(255, 255, 255, 0.8);
+
+  :where(.dark) & {
+    @apply bg-gray-800/30;
+    box-shadow:
+      0 0 2px 0px rgba(16, 16, 16, 0.25),
+      inset -2px -2px 0px -1px rgba(64, 64, 64, 0.6),
+      inset 2px 2px 0px -1px rgba(64, 64, 64, 0.6);
+  }
+
+  &.active {
+    background-color: color-mix(in srgb, color-mix(in srgb, white 45%, transparent), white 20%);
+
+    :where(.dark) & {
+      background-color: color-mix(in srgb, color-mix(in srgb, var(--color-gray-800) 45%, transparent), white 5%);
+    }
+  }
+
+  &.glass-hoverable {
+    &:hover {
+      background-color: color-mix(in srgb, color-mix(in srgb, white 40%, transparent), white 5%);
+
+      :where(.dark) & {
+        background-color: color-mix(in srgb, color-mix(in srgb, var(--color-gray-800) 40%, transparent), white 2%);
+      }
+    }
+  }
+}
+
+@utility glass-lg {
+  @apply glass-sm;
+  @apply bg-white/60;
+  box-shadow:
+    0 0 3px 0px rgba(128, 128, 128, 0.25),
+    inset -2px -2px 1px -1px rgba(255, 255, 255, 0.8),
+    inset 2px 2px 1px -1px rgba(255, 255, 255, 0.8);
+
+  :where(.dark) & {
+    @apply bg-gray-800/60;
+    box-shadow:
+      0 0 3px 0px rgba(16, 16, 16, 0.25),
+      inset -2px -2px 1px -1px rgba(64, 64, 64, 0.6),
+      inset 2px 2px 1px -1px rgba(64, 64, 64, 0.6);
+  }
+
+  &.active {
+    background-color: color-mix(in srgb, color-mix(in srgb, white 60%, transparent), white 60%);
+
+    :where(.dark) & {
+      background-color: color-mix(in srgb, color-mix(in srgb, var(--color-gray-800) 60%, transparent), white 10%);
+    }
+  }
+
+  &.glass-hoverable {
+    &:hover {
+      background-color: color-mix(in srgb, color-mix(in srgb, white 60%, transparent), white 40%);
+
+      :where(.dark) & {
+        background-color: color-mix(in srgb, color-mix(in srgb, var(--color-gray-800) 60%, transparent), white 5%);
+      }
+    }
+  }
+}
+
+/* 導航空間 */
+@utility top-nav-spacing {
+  @apply pt-20 lg:pt-16;
+}
+@utility top-inner-nav-spacing {
+  @apply pt-20 md:pt-0;
+}
+@utility bottom-nav-spacing {
+  @apply pb-20 lg:pb-0;
+}
+@utility bottom-inner-nav-spacing {
+  @apply pb-20 md:pb-0;
+}
+
+/* 底部導航 */
+@utility bottom-nav-item-container {
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(225, 225, 225, 0.5));
+
+  :where(.dark) & {
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(32, 32, 32, 0.5));
+  }
+}
+@utility bottom-nav-item {
+  @apply flex-1 flex flex-col items-center justify-center h-full;
+  @apply text-3xs font-medium;
+  @apply transition-all duration-200;
+  @apply rounded-full;
+  @apply p-1;
+  color: var(--ui-text-muted);
+
+  &.active {
+    color: var(--ui-primary);
+    @apply bg-neutral-500/20 dark:bg-neutral-500/20;
+  }
+
+  &:hover {
+    @apply bg-neutral-500/10 dark:bg-neutral-500/10;
+  }
+}
+
+/* 側邊欄 */
+@utility sidebar-item {
+  @apply flex-1 flex items-center justify-start gap-4;
+  @apply transition-all duration-200;
+  @apply rounded-lg;
+  @apply py-2 px-4;
+  color: var(--ui-text-muted);
+
+  &:hover {
+    @apply bg-neutral-400/10 dark:bg-neutral-500/10;
+  }
+
+  &.active {
+    color: var(--ui-primary);
+    @apply glass-sm;
+  }
+}

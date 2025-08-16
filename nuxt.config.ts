@@ -1,41 +1,66 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
+  compatibilityDate: '2025-07-15',
+
+  // SPA 模式設定
   ssr: false,
+
+  // Modules 設定
+  modules: [
+    '@nuxt/eslint',
+    '@nuxt/image',
+    '@nuxt/ui',
+    '@nuxt/test-utils',
+    '@nuxtjs/i18n',
+    '@nuxtjs/color-mode',
+    'nuxt-color-picker',
+    '@vite-pwa/nuxt',
+  ],
+
+  // Proxy 設定
+  nitro: {
+    devProxy: {
+      '/rate': {
+        target: 'https://tw.rter.info/capi.php', 
+        changeOrigin: true, 
+      }
+    },
+    routeRules: {
+      '/**': {
+        headers: {
+          'Cross-Origin-Opener-Policy': 'same-origin-allow-popups'
+        }
+      }
+    }
+  },
+
+  // Vite 設定
+  vite: {
+    optimizeDeps: {
+      // 排除 PGlite 避免預建構問題
+      exclude: ['@electric-sql/pglite'],
+    },
+    // worker: {
+    //   format: 'es',
+    // },
+  },
+
+  // App 設定
   app: {
     head: {
-      charset: 'utf-8',
-      viewport: 'width=device-width, initial-scale=1',
+      title: 'Hoya Money',
+      meta: [
+        { name: 'description', content: 'Personal finance management app' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'theme-color', content: '#3b82f6' }
+      ],
       link: [
-        { rel: "icon", type: "image/png", href: "/favicon.ico" },
-        { rel: 'stylesheet', href: 'https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css' },
-        { rel: 'script', href: 'https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css', crossorigin: 'anonymous' }
-      ],
-      script: [
-        {
-          hid: 'gtm-script1',
-          src: 'https://www.googletagmanager.com/gtag/js?id=G-0E07V45J8F',
-          defer: true
-        },
-        {
-          hid: 'gtm-script2',
-          innerHTML: `
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-          
-            gtag('config', 'G-0E07V45J8F');
-          `,
-          type: 'text/javascript',
-        },
-      ],
-    },
+        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }
+      ]
+    }
   },
-  css: [
-    '@fortawesome/fontawesome-svg-core/styles.css'
-  ],
+
   runtimeConfig: {
-    // The private keys which are only available server-side
-    // Keys within public are also exposed client-side
     public: {
       // API
       API_BASE: process.env.API_BASE,
@@ -49,34 +74,76 @@ export default defineNuxtConfig({
       FIREBASE_MEASUREMENT_ID: process.env.FIREBASE_MEASUREMENT_ID,
     }
   },
-  modules: [
-    '@nuxtjs/color-mode',
-    '@vueuse/nuxt',
-    'nuxt-swiper',
-    '@kevinmarrec/nuxt-pwa',
+
+  // CSS 設定
+  css: [
+    '~/assets/css/fonts.css',
+    '~/assets/css/main.css'
   ],
-  vite: {
-    css: {
-      preprocessorOptions: {
-        scss: {
-          additionalData: `
-            @use "@/assets/_variables.scss" as *;
-          `
-        }
-      }
+
+  // Nuxt UI 設定
+  ui: {
+    theme: {
+      colors: [
+        'primary',
+        'secondary',
+        'success',
+        'info',
+        'warning',
+        'error',
+        'neutral'
+      ],
+    },
+  },
+
+  // 顏色模式設定
+  colorMode: {
+    preference: 'system',
+    fallback: 'light',
+    hid: 'nuxt-color-mode-script',
+    globalName: '__NUXT_COLOR_MODE__',
+    componentName: 'ColorScheme',
+    classPrefix: '',
+    classSuffix: '',
+    storageKey: 'nuxt-color-mode'
+  },
+
+  // i18n 設定
+  i18n: {
+    locales: [
+      { code: 'en', name: 'English', file: 'en.json' },
+      { code: 'zh-TW', name: '繁體中文', file: 'zh-TW.json' },
+      { code: 'zh-CN', name: '简体中文', file: 'zh-CN.json' }
+    ],
+    defaultLocale: 'zh-TW',
+    langDir: 'locales/',
+    strategy: 'no_prefix',
+    bundle: {
+      optimizeTranslationDirective: false
     }
   },
-  pwa: {
-    icon: false, // disables the icon module
-    workbox: {
+
+  // TypeScript 設定
+  typescript: {
+    typeCheck: true,  // 啟用類型檢查
+    strict: true      // 啟用嚴格模式
+  },
+
+  // 開發體驗優化
+  devtools: { 
+    enabled: true,
+    timeline: {
       enabled: true
-    },
-    meta: {
-      name: 'Hoya Money',
-    },
+    }
+  },
+
+  // PWA 設定（使用 @vite-pwa/nuxt）
+  // @ts-expect-error: pwa 設定由 @vite-pwa/nuxt 模組提供
+  pwa: {
+    registerType: 'autoUpdate',
+    strategies: 'generateSW',
     manifest: {
       id: 'com.hoyamoney.app',
-      start_url: '/overview',
       name: 'Hoya Money',
       short_name: 'Hoya Money',
       description: 'Hoya Money',
@@ -84,50 +151,23 @@ export default defineNuxtConfig({
       background_color: '#151B23',
       display: 'standalone',
       orientation: 'portrait-primary',
+      start_url: '/dashboard',
       icons: [
-        {
-          src: '/icons/icon-64.png',
-          type: 'image/png',
-          sizes: '64x64',
-          purpose: 'any'
-        },
-        {
-          src: '/icons/icon-120.png',
-          type: 'image/png',
-          sizes: '120x120',
-          purpose: 'any'
-        },
-        {
-          src: '/icons/icon-144.png',
-          type: 'image/png',
-          sizes: '144x144',
-          purpose: 'any'
-        },
-        {
-          src: '/icons/icon-152.png',
-          type: 'image/png',
-          sizes: '152x152',
-          purpose: 'any'
-        },
-        {
-          src: '/icons/icon-192.png',
-          type: 'image/png',
-          sizes: '192x192',
-          purpose: 'any'
-        },
-        {
-          src: '/icons/icon-384.png',
-          type: 'image/png',
-          sizes: '384x384',
-          purpose: 'any'
-        },
-        {
-          src: '/icons/icon-512.png',
-          type: 'image/png',
-          sizes: '512x512',
-          purpose: 'any'
-        },
-      ],
+        { src: '/icons/icon-64.png',  sizes: '64x64',   type: 'image/png', purpose: 'any' },
+        { src: '/icons/icon-120.png', sizes: '120x120', type: 'image/png', purpose: 'any' },
+        { src: '/icons/icon-144.png', sizes: '144x144', type: 'image/png', purpose: 'any' },
+        { src: '/icons/icon-152.png', sizes: '152x152', type: 'image/png', purpose: 'any' },
+        { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: '/icons/icon-384.png', sizes: '384x384', type: 'image/png', purpose: 'any' },
+        { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      ]
     },
-  }
+    workbox: {
+      globPatterns: ['**/*.{js,css,html,ico,png,svg,json}']
+    },
+    devOptions: {
+      enabled: true
+    }
+  },
+
 })
