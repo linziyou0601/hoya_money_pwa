@@ -1,0 +1,106 @@
+<template>
+  <!--  border-b border-accented last:border-b-0 -->
+  <div
+    class="glass-sm rounded-lg glass-hoverable py-2.5 px-3 flex items-center justify-between gap-2"
+    :class="{
+      active: selected,
+      'border-2 border-dashed border-primary/30': selected
+    }"
+  >
+
+    <div class="flex-1 flex flex-col gap-1 min-w-0">
+      <!-- 上半邊 -->
+      <div class="flex-1 flex items-center gap-1">
+        <!-- 左半邊 -->
+        <div class="flex-1 min-w-0 overflow-x-auto no-scrollbar">
+          <p class="font-semibold whitespace-nowrap">{{ formatYYYYMMDDText(transactionInfo.txnHeader.datetime) }}</p>
+        </div>
+
+        <!-- 右半邊 -->
+        <p
+          class="flex-1 font-semibold whitespace-nowrap text-right"
+          :class="amountClass"
+        >
+          {{ formatAmount({
+            amount: transactionInfo.amount,
+            currency: transactionInfo.currency!,
+            withSymbol: true,
+          }) }}
+        </p>
+      </div>
+
+      <!-- 下半邊 -->
+      <div class="flex-1 min-w-0 overflow-x-auto no-scrollbar flex gap-1" style="direction: rtl">
+        <UBadge
+          v-for="tag in tags"
+          :key="tag.name"
+          variant="soft"
+          class="whitespace-nowrap py-0.5"
+          :class="`badge-${tag.type}`"
+        >
+          {{ tag.name }}
+        </UBadge>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script lang="ts" setup>
+import type { TransactionInfo } from '~/types/transaction'
+
+interface Tag {
+  name: string,
+  type: 'project' | 'account' | 'arrow',
+}
+
+// ---------- Properties ----------
+interface Props {
+  transactionInfo: TransactionInfo,
+  selected: boolean,
+}
+
+const props =defineProps<Props>()
+
+// ---------- Data ----------
+const tags = computed(() => {
+  const result: Tag[] = []
+  if (props.transactionInfo.accountNames.length === 2 && props.transactionInfo.amountType === '轉移') {
+    result.push({ name: props.transactionInfo.accountNames[0]!, type: 'account' })
+    result.push({ name: '→', type: 'arrow' })
+    result.push({ name: props.transactionInfo.accountNames[1]!, type: 'account' })
+  } else {
+    props.transactionInfo.accountNames.forEach(name => {
+      result.push({ name, type: 'account' })
+    })
+  }
+  props.transactionInfo.projectNames.forEach(name => {
+    result.push({ name, type: 'project' })
+  })
+  return result.reverse()
+})
+const amountClass = computed(() => {
+  return props.transactionInfo.amountType === '轉移'
+    ? 'text-amount-primary'
+    : props.transactionInfo.amountType === '收入'
+      ? 'text-amount-success'
+      : 'text-amount-negative'
+})
+</script>
+
+<style scoped>
+@import '~/assets/css/main.css';
+
+.badge-project {
+  @apply bg-warning-500/10 dark:bg-warning-500/10;
+  @apply text-warning-800 dark:text-warning-500;
+}
+
+.badge-account {
+  @apply bg-primary-600/10 dark:bg-primary-500/10;
+}
+
+.badge-arrow {
+  @apply bg-transparent;
+  @apply p-0
+}
+</style>
