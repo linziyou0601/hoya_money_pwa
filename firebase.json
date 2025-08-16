@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "site": "hoyamoney",
+    "site": "uat-hoyamoney",
     "public": ".output/public",
     "ignore": [
       "firebase.json",
