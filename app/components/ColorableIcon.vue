@@ -37,14 +37,13 @@
       <div>
         <color-picker
           v-slot="{ color, show }"
+          v-model="iconColor"
           :with-alpha="true"
           :with-hex-input="true"
           :with-rgb-input="true"
           :with-eye-dropper="true"
           :storage-key="`color-picker`"
           :with-colors-history="true"
-          :color="iconColor"
-          @update:color="iconColor = ($event as string)"
         >
           <div
             class="w-5 h-5 border border-neutral-200 rounded-sm cursor-pointer"
