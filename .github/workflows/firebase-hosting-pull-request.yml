@@ -11,6 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     env:
       API_BASE: ${{ secrets[format('{0}_API_BASE', github.ref_name)] }}
+      # Cloud Env: uat 分支 -> uat，其餘(含 main) -> prod
+      CLOUD_ENV: ${{ github.ref_name == 'uat' && 'uat' || 'prod' }}
+      # Hosting 站台: uat 分支 -> uat-hoyamoney，其餘(含 main) -> hoyamoney
+      HOSTING_SITE_ID: ${{ github.ref_name == 'uat' && 'uat-hoyamoney' || 'hoyamoney' }}
       FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
       FIREBASE_AUTH_DOMAIN: ${{ secrets[format('{0}_FIREBASE_AUTH_DOMAIN', github.ref_name)] }}
       FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
@@ -23,6 +27,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Set hosting site in firebase.json
+        run: |
+          node -e "const fs=require('fs');const p='firebase.json';const j=JSON.parse(fs.readFileSync(p,'utf8'));if(!j.hosting) j.hosting={};j.hosting.site=process.env.HOSTING_SITE_ID;fs.writeFileSync(p,JSON.stringify(j,null,2));"
       - run: npm ci
       - run: npm run generate
       - uses: FirebaseExtended/action-hosting-deploy@v0

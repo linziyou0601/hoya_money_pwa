@@ -64,6 +64,8 @@ export default defineNuxtConfig({
     public: {
       // API
       API_BASE: process.env.API_BASE,
+      // Cloud Env (uat|prod)
+      CLOUD_ENV: process.env.CLOUD_ENV,
       // Firebase
       FIREBASE_API_KEY: process.env.FIREBASE_API_KEY,
       FIREBASE_AUTH_DOMAIN: process.env.FIREBASE_AUTH_DOMAIN,
@@ -138,7 +140,6 @@ export default defineNuxtConfig({
   },
 
   // PWA 設定（使用 @vite-pwa/nuxt）
-  // @ts-expect-error: pwa 設定由 @vite-pwa/nuxt 模組提供
   pwa: {
     registerType: 'autoUpdate',
     strategies: 'generateSW',
@@ -166,7 +167,7 @@ export default defineNuxtConfig({
       globPatterns: ['**/*.{js,css,html,ico,png,svg,json}']
     },
     devOptions: {
-      enabled: true
+      enabled: false
     }
   },
 

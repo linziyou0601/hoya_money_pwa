@@ -32,6 +32,8 @@ type FirestoreFileDoc = {
  */
 export function useFirestoreApi(): CloudStorageApi {
   const { authUser } = useAuth()
+  const config = useRuntimeConfig()
+  const cloudEnv = (config.public.CLOUD_ENV as string | undefined)?.trim()
 
   /**
    * 取得 Firestore 實例
@@ -58,7 +60,10 @@ export function useFirestoreApi(): CloudStorageApi {
    */
   const _collectionRef = () => {
     const uid = _getUidOrThrow()
-    return collection(_getDb(), 'users', uid, 'appDataFiles')
+    const basePath = cloudEnv
+      ? `env/${cloudEnv}/users/${uid}/appDataFiles`
+      : `env/local/users/${uid}/appDataFiles`
+    return collection(_getDb(), basePath)
   }
 
   /**

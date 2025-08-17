@@ -18,6 +18,8 @@ import { ensureFirebaseApp } from './useFirebase'
  */
 export function useFirebaseStorageApi(): CloudStorageApi {
   const { authUser } = useAuth()
+  const config = useRuntimeConfig()
+  const cloudEnv = (config.public.CLOUD_ENV as string | undefined)?.trim()
 
   /**
    * 取得 Storage 實例
@@ -45,7 +47,10 @@ export function useFirebaseStorageApi(): CloudStorageApi {
    */
   const _getFolderPath = (filename: string): string => {
     const uid = _getUidOrThrow()
-    return `users/${uid}/appDataFiles/${filename}`
+    const base = cloudEnv
+      ? `env/${cloudEnv}/users/${uid}/appDataFiles`
+      : `env/local/users/${uid}/appDataFiles`
+    return `${base}/${filename}`
   }
 
   /**

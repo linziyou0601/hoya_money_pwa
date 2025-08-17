@@ -574,7 +574,10 @@ const doSaveTransaction = async (shouldUpdatePeriodic: boolean, rruleString?: st
 
     // 儲存後：專案超支檢查（依各明細 projectId 當期餘額）
     // 不阻擋後續流程，僅提示
-    showNotify({ text: getOverspendNotifyMessage(editingTransaction.value) })
+    const overspendNotifyMessage = getOverspendNotifyMessage(editingTransaction.value)
+    if (overspendNotifyMessage) {
+      showNotify({ text: overspendNotifyMessage })
+    }
 
     // 清理狀態
     currentPeriodicId.value = null
