@@ -1,7 +1,5 @@
 import type { DrizzleDatabase } from '~/database'
 import { schema } from '~/database'
-import { useBrowserSync } from './useBrowserSync'
-import { useDriveApi } from './useDriveApi'
 import { eventBus, APP_EVENTS } from '~/utils/events'
 import type {
   Ledger,
@@ -16,6 +14,7 @@ import type {
   TxnDetail,
   Profile
 } from '~/database/schemas'
+import type { FileMeta } from '~/types/cloudStorage'
 
 /**
  * 備份快照元數據介面
@@ -43,16 +42,6 @@ interface BackupSnapshot {
   owner: string
   startedAt: string
   ttlMs: number
-}
-
-/**
- * 檔案 metadata 介面
- */
-export interface FileMeta {
-  id: string
-  name: string
-  modifiedTime: string
-  size: string
 }
 
 /**
@@ -90,13 +79,12 @@ export function useBackup() {
 
   const { db, isInitialized, resetDatabase } = useDatabase()
   const { accessToken, authUser } = useAuth()
-  const { driveFetch } = useDriveApi()
+  const { uploadFile, getFiles, getFirstFile, downloadFile, deleteFile } = useFirebaseStorageApi()
   const { getCurrentProfile } = useProfile()
   const { broadcastDataChange } = useBrowserSync()
 
   const BACKUP_VERSION = 3
   const SCHEMA_VERSION = 1
-
 
 
   /* ====================================================================================================
@@ -392,10 +380,6 @@ export function useBackup() {
   /* ====================================================================================================
   * Google Drive (appDataFolder) 專用
   * ==================================================================================================== */
-  const DRIVE_UPLOAD_URL = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart'
-  const DRIVE_LIST_URL = 'https://www.googleapis.com/drive/v3/files'
-  const DRIVE_DOWNLOAD_URL = (id: string) => `https://www.googleapis.com/drive/v3/files/${id}?alt=media`
-
   /**
    * 取得目前使用者 UID，若未登入則拋出錯誤
    * 
@@ -445,100 +429,6 @@ export function useBackup() {
     return id
   }
 
-  /**
-   * 檢查是否已有檔案
-   * 
-   * @param filename - 要檢查的檔案名稱
-   * @returns 若有檔案則回傳，否則回傳空列表，排序為從新到舊
-   */
-  const _findExistingFiles = async (filename: string): Promise<FileMeta[]> => {
-    const q = encodeURIComponent(`name='${filename}' and 'appDataFolder' in parents and trashed=false`)
-    const res = await driveFetch(`${DRIVE_LIST_URL}?spaces=appDataFolder&q=${q}&fields=files(id,name,size,modifiedTime)`, {})
-
-    if (!res.ok) {
-      console.error('Failed to list files:', res.status, await res.text())
-      return [];
-    }
-    // 排序為從新到舊
-    const data = await res.json()
-    return (data.files ?? [])
-      .sort((a: FileMeta, b: FileMeta) => new Date(b.modifiedTime).getTime() - new Date(a.modifiedTime).getTime())
-  }
-
-  /**
-   * 檢查是否已有檔案
-   * 
-   * @param filename - 要檢查的檔案名稱
-   * @returns 若有檔案則回傳第一筆，否則回傳 null
-   */
-  const _findFirstExistingFile = async (filename: string): Promise<FileMeta | null> => {
-    const files = await _findExistingFiles(filename)
-    return files?.[0] ?? null
-  }
-
-  /**
-   * 下載檔案
-   * 
-   * @param fileId - 要下載的檔案的 id
-   * @returns 下載的 Response
-   */
-  const _fetchFile = async (fileId: string): Promise<Response> => {
-    return await driveFetch(DRIVE_DOWNLOAD_URL(fileId), {})
-  }
-
-  /**
-   * 建立檔案
-   * @param filename - 檔案名稱
-   * @param payload - 檔案的內容
-   * @returns 上傳的 Response
-   */
-  const _createFile = async (filename: string, payload: unknown): Promise<Response> => {
-    // 建立檔案的 metadata
-    const metadata = {
-      name: filename,
-      parents: ['appDataFolder']
-    }
-
-    // 建立 multipart/related 的 body
-    const boundary = `----formBoundary${Date.now()}${Math.random().toString(36)}`
-    const body = [
-      `--${boundary}`,
-      'Content-Type: application/json; charset=UTF-8',
-      '',
-      JSON.stringify(metadata),
-      `--${boundary}`,
-      'Content-Type: application/json',
-      '',
-      JSON.stringify(payload),
-      `--${boundary}--`
-    ].join('\r\n')
-
-    // 上傳檔案
-    return await driveFetch(DRIVE_UPLOAD_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
-      body,
-    });
-  }
-
-  /**
-   * 刪除備份檔案
-   * 
-   * @param fileId - 要刪除的備份檔案的 id
-   * @returns 無回傳值
-   */
-  const _deleteBackupFile = async (fileId: string): Promise<void> => {
-    const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}`, {
-      method: 'DELETE',
-    })
-
-    if (!res.ok) {
-      const errorText = await res.text()
-      console.warn('Failed to delete existing file:', res.status, errorText)
-      // 不拋出錯誤，繼續建立新檔案
-    }
-  }
-
 
   /* --------------------------------------------------
    * RAII (Resource Acquisition Is Initialization) 處理
@@ -550,14 +440,13 @@ export function useBackup() {
    * @returns 鎖定檔案的 payload，若讀取失敗則回傳 null
    */
   const _readLockPayload = async (fileId: string): Promise<CloudLockPayload | null> => {
-    const res = await _fetchFile(fileId)
-    if (!res.ok) {
+    const res = await downloadFile(fileId)
+    if (!res.content) {
       return null;
     }
 
     try {
-      const json = await res.json()
-      return json as CloudLockPayload
+      return res.content as CloudLockPayload
     } catch {
       return null
     }
@@ -571,7 +460,7 @@ export function useBackup() {
    */
   const _createLockFile = async (payload: CloudLockPayload): Promise<void> => {
     // 上傳檔案
-    const res = await _createFile(_getLockFileName(), payload)
+    const res = await uploadFile(_getLockFileName(), payload)
 
     // 上傳失敗則拋出錯誤
     if (!res.ok) {
@@ -587,7 +476,7 @@ export function useBackup() {
    * @throws 當鎖定檔案已存在且未過期時拋出錯誤
    */
   const _acquireCloudLock = async (ttlMs = 2 * 60 * 1000, force = false): Promise<void> => {
-    const existings = await _findExistingFiles(_getLockFileName())
+    const existings = await getFiles(_getLockFileName())
     const deviceId = _getDeviceId()
 
     // 如果鎖定檔案已存在，則檢查是否過期或被其他裝置持有
@@ -600,7 +489,7 @@ export function useBackup() {
       // 如果鎖定檔案已過期、或強制取得鎖定、或沒有被持有，則刪除鎖定檔案
       if (expired || force || owned) {
         for (const existing of existings) {
-          await _deleteBackupFile(existing.id)
+          await deleteFile(existing.id)
         }
       }
       // 如果鎖定檔案未過期且被其他裝置持有，則拋出錯誤
@@ -620,7 +509,7 @@ export function useBackup() {
    * @param force - 是否強制釋放鎖定
    */
   const _releaseCloudLock = async (force = false): Promise<void> => {
-    const existings = await _findExistingFiles(_getLockFileName())
+    const existings = await getFiles(_getLockFileName())
     if (existings.length === 0) {
       return;
     }
@@ -631,7 +520,7 @@ export function useBackup() {
     // 如果鎖定檔案被持有、或強制釋放，則刪除鎖定檔案
     if (owned || force) {
       for (const existing of existings) {
-        await _deleteBackupFile(existing.id)
+        await deleteFile(existing.id)
       }
     }
   }
@@ -662,7 +551,7 @@ export function useBackup() {
    * @returns 備份檔案的 metadata，排序為從新到舊
    */
   const getBackupMetas = async (): Promise<FileMeta[]> => {
-    return await _findExistingFiles(_getBackupFileName())
+    return await getFiles(_getBackupFileName())
   }
 
   /**
@@ -675,17 +564,17 @@ export function useBackup() {
       console.log('✓ 產生備份檔案')
 
       // 刪除已存在的最大於5筆的備份檔案 (從最舊的開始刪除)
-      const existings = await _findExistingFiles(_getBackupFileName())
+      const existings = await getFiles(_getBackupFileName())
       if (existings.length > 5) {
         const oldExistings = existings.slice(-5)
         for (const existing of oldExistings) {
-          await _deleteBackupFile(existing.id)
+          await deleteFile(existing.id)
         }
       }
       console.log('✓ 刪除已存在的備份檔案')
 
       // 上傳檔案
-      const res = await _createFile(_getBackupFileName(), snapshot);
+      const res = await uploadFile(_getBackupFileName(), snapshot);
 
       // 上傳失敗則拋出錯誤
       if (!res.ok) {
@@ -696,7 +585,7 @@ export function useBackup() {
 
       // 更新本地備份檔案的修改時間
       try {
-        const info = await _findFirstExistingFile(_getBackupFileName())
+        const info = await getFirstFile(_getBackupFileName())
         console.log('Upload to Drive success, update backup meta')
         if (info?.modifiedTime) {
           localStorage.setItem(_getBackupMetaKey(), info.modifiedTime)
@@ -714,30 +603,27 @@ export function useBackup() {
    */
   const downloadFromDrive = async (): Promise<BackupSnapshot | null> => {
     // 檢查是否已有備份檔案
-    const existing = await _findFirstExistingFile(_getBackupFileName())
+    const existing = await getFirstFile(_getBackupFileName())
     if (!existing) {
       console.log('No backup file found')
       return null;
     }
 
     // 下載檔案
-    const res = await _fetchFile(existing.id)
+    const res = await downloadFile(existing.id)
 
     // 下載失敗則拋出錯誤
-    if (!res.ok) {
-      const errorText = await res.text()
-      console.error('Download failed:', res.status, errorText)
-      throw new Error(`Download from Google Drive failed: ${res.status} ${errorText}`)
+    if (!res.content) {
+      console.error('Download failed:', res.status, res.errorText)
+      throw new Error(`Download from Google Drive failed: ${res.status} ${res.errorText}`)
     }
 
     // 解析備份檔案並更新本地備份檔案的修改時間
-    const json = await res.json()
-
     console.log('Download from Drive success, update backup meta')
     if (existing.modifiedTime) {
       localStorage.setItem(_getBackupMetaKey(), existing.modifiedTime)
     }
-    return json as BackupSnapshot
+    return res.content as BackupSnapshot
   }
 
   /**
@@ -749,7 +635,7 @@ export function useBackup() {
   const checkRemoteNewer = async (): Promise<boolean> => {
     try {
       // 檢查是否已有備份檔案
-      const existing = await _findFirstExistingFile(_getBackupFileName())
+      const existing = await getFirstFile(_getBackupFileName())
       if (!existing) {
         return false;
       }

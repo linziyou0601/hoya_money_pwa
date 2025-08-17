@@ -1,9 +1,9 @@
 import { getAnalytics } from "firebase/analytics";
-import { initializeApp } from "firebase/app";
 import type { Auth } from "firebase/auth";
 import { getAuth, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
 import { useBrowserSync } from './useBrowserSync'
 import { eventBus, APP_EVENTS } from '~/utils/events'
+import { ensureFirebaseApp as ensureFirebaseAppSingleton } from './useFirebase'
 
 /**
  * 使用者資訊介面
@@ -20,7 +20,7 @@ interface AuthUserLite {
 }
 
 // -------------------- Firebase --------------------
-const firebaseAppRef = shallowRef<ReturnType<typeof initializeApp> | null>(null)
+const firebaseAppRef = shallowRef<ReturnType<typeof ensureFirebaseAppSingleton> | null>(null)
 const authRef = shallowRef<ReturnType<typeof getAuth> | null>(null)
 const analyticsRef = shallowRef<ReturnType<typeof getAnalytics> | null>(null)
 
@@ -36,25 +36,11 @@ const isAuthReady = useState<boolean>('auth.ready', () => ref(false))
  * @returns 無回傳值，會更新 firebaseAppRef、authRef 和 analyticsRef
  */
 function ensureFirebaseApp(): void {
-  // 如果已經初始化則直接返回
   if (firebaseAppRef.value && authRef.value) return
-  
-  // 從執行環境取得 Firebase 配置
-  const config = useRuntimeConfig()
-  const firebaseConfig = {
-    apiKey: config.public.FIREBASE_API_KEY,
-    authDomain: config.public.FIREBASE_AUTH_DOMAIN,
-    projectId: config.public.FIREBASE_PROJECT_ID,
-    storageBucket: config.public.FIREBASE_STORAGE_BUCKET,
-    messagingSenderId: config.public.FIREBASE_MESSAGING_SENDER_ID,
-    appId: config.public.FIREBASE_APP_ID,
-    measurementId: config.public.FIREBASE_MEASUREMENT_ID,
-  }
-  
-  // 初始化 Firebase 服務
-  firebaseAppRef.value = initializeApp(firebaseConfig)
-  authRef.value = getAuth(firebaseAppRef.value)
-  analyticsRef.value = getAnalytics(firebaseAppRef.value)
+  const app = ensureFirebaseAppSingleton()
+  firebaseAppRef.value = app
+  authRef.value = getAuth(app)
+  analyticsRef.value = getAnalytics(app)
 }
 
 /**

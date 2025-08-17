@@ -1,0 +1,174 @@
+import {
+  deleteObject,
+  getBytes,
+  getMetadata,
+  getStorage,
+  listAll,
+  ref as storageRef,
+  uploadString,
+} from 'firebase/storage'
+import type { CloudStorageApi, FileMeta } from '~/types/cloudStorage'
+import { ensureFirebaseApp } from './useFirebase'
+
+/**
+ * Firebase Storage 版雲端儲存 API
+ *
+ * - 物件路徑：users/{uid}/appDataFiles/{filename}/{epochMillis}.json
+ * - metadata：使用 Storage 內建 metadata（size、updated/timeCreated）
+ */
+export function useFirebaseStorageApi(): CloudStorageApi {
+  const { authUser } = useAuth()
+
+  /**
+   * 取得 Storage 實例
+   * 
+   * @returns Storage 實例
+   */
+  const _getStorage = () => getStorage(ensureFirebaseApp())
+
+  /**
+   * 取得使用者 UID
+   * 
+   * @returns 使用者 UID
+   */
+  const _getUidOrThrow = (): string => {
+    const uid = authUser.value?.uid
+    if (!uid) throw new Error('auth.not_signed_in')
+    return uid
+  }
+
+  /**
+   * 取得檔案所在資料夾路徑
+   * 
+   * @param filename - 檔案名稱
+   * @returns 資料夾路徑
+   */
+  const _getFolderPath = (filename: string): string => {
+    const uid = _getUidOrThrow()
+    return `users/${uid}/appDataFiles/${filename}`
+  }
+
+  /**
+   * 將 ArrayBuffer 轉字串
+   * 
+   * @param buf - ArrayBuffer
+   * @returns 字串
+   */
+  const _arrayBufferToString = (buf: ArrayBuffer): string => {
+    if (typeof TextDecoder !== 'undefined') {
+      return new TextDecoder().decode(buf)
+    }
+    // 簡化回退：不支援舊環境
+    let s = ''
+    const view = new Uint8Array(buf)
+    for (let i = 0; i < view.length; i++) s += String.fromCharCode(view[i]!)
+    return decodeURIComponent(escape(s))
+  }
+
+  /**
+   * 上傳檔案
+   * @param filename - 檔案名稱
+   * @param payload - 檔案的內容
+   * @returns 上傳的 Response
+   */
+  const uploadFile = async (filename: string, payload: unknown): Promise<Response> => {
+    try {
+      const folder = _getFolderPath(filename)
+      const objectKey = `${Date.now()}.json`
+      const objRef = storageRef(_getStorage(), `${folder}/${objectKey}`)
+      const json = JSON.stringify(payload)
+      await uploadString(objRef, json, undefined, {
+        contentType: 'application/json; charset=utf-8',
+      })
+      return new Response('', { status: 200 })
+    } catch (e) {
+      const message = (e as Error)?.message || 'upload_failed'
+      return new Response(message, { status: 500 })
+    }
+  }
+
+  /**
+   * 取得檔案列表
+   * @param filename - 檔案名稱
+   * @returns 檔案列表
+   */
+  const getFiles = async (filename: string): Promise<FileMeta[]> => {
+    const folder = _getFolderPath(filename)
+    const folderRef = storageRef(_getStorage(), folder)
+    const listed = await listAll(folderRef)
+
+    const metas = await Promise.all(
+      listed.items.map(async (item) => {
+        const md = await getMetadata(item)
+        const modifiedISO = (md.updated || md.timeCreated) ?? new Date().toISOString()
+        const meta: FileMeta = {
+          id: item.fullPath,
+          name: filename,
+          modifiedTime: new Date(modifiedISO).toISOString(),
+          size: String(md.size || 0),
+        }
+        return meta
+      })
+    )
+
+    // 與其他實作一致：前端排序由新到舊
+    return metas.sort((a, b) => new Date(b.modifiedTime).getTime() - new Date(a.modifiedTime).getTime())
+  }
+
+  /**
+   * 取得第一筆檔案
+   * @param filename - 檔案名稱
+   * @returns 第一筆檔案
+   */
+  const getFirstFile = async (filename: string): Promise<FileMeta | null> => {
+    const files = await getFiles(filename)
+    return files?.[0] ?? null
+  }
+
+  /**
+   * 下載檔案
+   * @param fileId - 檔案 id（Storage 物件 fullPath）
+   * @returns 下載的內容、狀態、錯誤訊息
+   */
+  const downloadFile = async (fileId: string): Promise<{
+    content: unknown | null,
+    status: number,
+    errorText: string
+  }> => {
+    try {
+      const objRef = storageRef(_getStorage(), fileId)
+      const bytes = await getBytes(objRef)
+      const text = _arrayBufferToString(bytes)
+      const content = JSON.parse(text)
+      return { content, status: 200, errorText: '' }
+    } catch (e) {
+      const message = (e as Error)?.message || 'download_failed'
+      return { content: null, status: 500, errorText: message }
+    }
+  }
+
+  /**
+   * 刪除備份檔案
+   * 
+   * @param fileId - 要刪除的備份檔案的 id（Storage 物件 fullPath）
+   * @returns 無回傳值
+   */
+  const deleteFile = async (fileId: string): Promise<void> => {
+    try {
+      const objRef = storageRef(_getStorage(), fileId)
+      await deleteObject(objRef)
+    } catch (e) {
+      console.warn('delete failed', e)
+    }
+  }
+
+  return {
+    uploadFile,
+    getFiles,
+    getFirstFile,
+    downloadFile,
+    deleteFile,
+  }
+}
+
+

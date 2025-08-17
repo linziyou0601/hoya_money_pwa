@@ -152,6 +152,7 @@
 </template>
 
 <script lang="ts" setup>
+import type { FileMeta } from '~/types/cloudStorage'
 import { eventBus, APP_EVENTS } from '~/utils/events'
 
 const router = useRouter()
