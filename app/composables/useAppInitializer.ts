@@ -28,15 +28,40 @@ export const useAppInitializer = () => {
    */
   const initializeRateMap = async (): Promise<void> => {
     try {
-      const data = await $fetch<string>('/rate', { headers: { 'Content-Type': 'application/json' } })
-      const jsonData = JSON.parse(data ?? '{}') as { [key: string]: { Exrate: number, UTC: string } }
-      
-      // 轉換匯率資料格式
-      const newRateMap = Object.entries(jsonData).reduce((acc, [key, value]) => {
-        acc[key] = value.Exrate
-        return acc
-      }, {} as { [key: string]: number })
-      
+      let newRateMap: { [key: string]: number } = {}
+
+      if (false && import.meta.dev) {
+        // 開發環境：沿用 devProxy 的 /rate
+        const data = await $fetch<string>('/rate', { headers: { 'Content-Type': 'application/json' } })
+        const jsonData = JSON.parse(data ?? '{}') as { [key: string]: { Exrate: number, UTC: string } }
+        newRateMap = Object.entries(jsonData).reduce((acc, [key, value]) => {
+          acc[key] = value.Exrate
+          return acc
+        }, {} as { [key: string]: number })
+      } else {
+        // 生產環境：改用支援 CORS 的公開 API（open.er-api.com）
+        // 文件: https://www.er-api.com/ 支援直接跨域
+        const base = 'USD'
+        const res = await $fetch<{ result: string, base_code: string, rates: Record<string, number> }>(
+          'https://open.er-api.com/v6/latest/USD',
+          { method: 'GET' }
+        )
+
+        // 構建 pair 形式的 rateMap，例如 USDTWD
+        const rates = { ...res.rates, [base]: 1 }
+        const currencies = Object.keys(rates)
+        for (const from of currencies) {
+          const fromRate = rates[from as keyof typeof rates]
+          if (!fromRate) continue
+          for (const to of currencies) {
+            if (from === to) continue
+            const toRate = rates[to as keyof typeof rates]
+            if (!toRate) continue
+            newRateMap[`${from}${to}`] = toRate / fromRate
+          }
+        }
+      }
+
       rateMap.value = newRateMap
       console.log('✓ 匯率資料初始化完成')
     } catch (error) {
