@@ -86,8 +86,23 @@ export const useTransactionStatistics = () => {
     }
     // 有啟用搜尋文字過濾時
     if (searchText) {
-      // 若搜尋文字不在交易備註中，則不符合過濾條件
-      if (!txnHeader?.comment?.includes(searchText)) {
+      // 關鍵字前處理
+      const keywordsOfTarget = searchText.trim().split(' ');
+      const keywordsOfTxn: string[] = [];
+      keywordsOfTxn.push(txnHeader?.comment ?? '');
+      if (txnDetail.accountInId) keywordsOfTxn.push(allAccountMap.value[txnDetail.accountInId]?.name ?? '');
+      if (txnDetail.accountOutId) keywordsOfTxn.push(allAccountMap.value[txnDetail.accountOutId]?.name ?? '');
+      if (txnDetail.categoryId) keywordsOfTxn.push(allCategoryMap.value[txnDetail.categoryId]?.name ?? '');
+      if (txnDetail.subcategoryId) keywordsOfTxn.push(allSubCategoryMap.value[txnDetail.subcategoryId]?.name ?? '');
+      if (txnDetail.projectId) keywordsOfTxn.push(allProjectMap.value[txnDetail.projectId]?.name ?? '');
+      // 關鍵字篩選
+      const result = keywordsOfTarget.some((keywordOfTarget) => {
+        return keywordsOfTxn.filter(Boolean).some((keywordOfTxn) => {
+          return keywordOfTxn?.toLowerCase().includes(keywordOfTarget.toLowerCase());
+        });
+      });
+      // 若關鍵字不在交易中，則不符合過濾條件
+      if (!result) {
         return false
       }
     }
