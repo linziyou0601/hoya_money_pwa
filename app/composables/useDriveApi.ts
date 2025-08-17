@@ -1,3 +1,10 @@
+import type { FileMeta } from "~/types/cloudStorage";
+
+const DRIVE_UPLOAD_URL = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart'
+const DRIVE_LIST_URL = 'https://www.googleapis.com/drive/v3/files'
+const DRIVE_DOWNLOAD_URL = (id: string) => `https://www.googleapis.com/drive/v3/files/${id}?alt=media`
+const DRIVE_DELETE_URL = (id: string) => `https://www.googleapis.com/drive/v3/files/${id}`
+
 /**
  * Google Drive API 封裝
  *
@@ -16,7 +23,7 @@ export function useDriveApi() {
    * @param options.force 是否強制重新取得 token
    * @returns 可用的 Drive Access Token
    */
-  const ensureDriveAccessToken = async (options?: { interactive?: boolean; force?: boolean }): Promise<string> => {
+  const _ensureDriveAccessToken = async (options?: { interactive?: boolean; force?: boolean }): Promise<string> => {
     const interactive = options?.interactive ?? false
     const force = options?.force ?? false
 
@@ -44,7 +51,7 @@ export function useDriveApi() {
    * @param options.retryOnAuthError 收到 401/403 時是否重試一次
    * @returns 已帶授權頭的 fetch，若重試一次仍失敗則拋出錯誤
    */
-  const driveFetch = async (
+  const _driveFetch = async (
     url: string,
     init?: RequestInit,
     options?: { interactive?: boolean; retryOnAuthError?: boolean }
@@ -52,20 +59,133 @@ export function useDriveApi() {
     const interactive = options?.interactive ?? false
     const retryOnAuthError = options?.retryOnAuthError ?? true
 
-    let token = await ensureDriveAccessToken({ interactive })
+    let token = await _ensureDriveAccessToken({ interactive })
     const headers = new Headers(init?.headers || {})
     headers.set('Authorization', `Bearer ${token}`)
 
     let res = await fetch(url, { ...init, headers })
     if (!token && (res.status === 401 || res.status === 403) && retryOnAuthError) {
-      token = await ensureDriveAccessToken({ interactive: true, force: true })
+      token = await _ensureDriveAccessToken({ interactive: true, force: true })
       headers.set('Authorization', `Bearer ${token}`)
       res = await fetch(url, { ...init, headers })
     }
     return res
   }
 
-  return { ensureDriveAccessToken, driveFetch }
+  /**
+   * 上傳檔案
+   * @param filename - 檔案名稱
+   * @param payload - 檔案的內容
+   * @returns 上傳的 Response
+   */
+  const uploadFile = async (filename: string, payload: unknown): Promise<Response> => {
+    // 建立檔案的 metadata
+    const metadata = {
+      name: filename,
+      parents: ['appDataFolder']
+    }
+
+    // 建立 multipart/related 的 body
+    const boundary = `----formBoundary${Date.now()}${Math.random().toString(36)}`
+    const body = [
+      `--${boundary}`,
+      'Content-Type: application/json; charset=UTF-8',
+      '',
+      JSON.stringify(metadata),
+      `--${boundary}`,
+      'Content-Type: application/json',
+      '',
+      JSON.stringify(payload),
+      `--${boundary}--`
+    ].join('\r\n')
+
+    // 上傳檔案
+    return await _driveFetch(DRIVE_UPLOAD_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+      body,
+    });
+  }
+
+  /**
+   * 取得檔案列表
+   * @param filename - 檔案名稱
+   * @returns 檔案列表
+   */
+  const getFiles = async (filename: string): Promise<FileMeta[]> => {
+    const q = encodeURIComponent(`name='${filename}' and 'appDataFolder' in parents and trashed=false`)
+    const res = await _driveFetch(`${DRIVE_LIST_URL}?spaces=appDataFolder&q=${q}&fields=files(id,name,size,modifiedTime)`, {})
+
+    if (!res.ok) {
+      console.error('Failed to list files:', res.status, await res.text())
+      return [];
+    }
+    // 排序為從新到舊
+    const data = await res.json()
+    return (data.files ?? [])
+      .sort((a: FileMeta, b: FileMeta) => new Date(b.modifiedTime).getTime() - new Date(a.modifiedTime).getTime())
+  }
+
+  /**
+   * 取得第一筆檔案
+   * @param filename - 檔案名稱
+   * @returns 第一筆檔案
+   */
+  const getFirstFile = async (filename: string): Promise<FileMeta | null> => {
+    const files = await getFiles(filename)
+    return files?.[0] ?? null
+  }
+
+  /**
+   * 下載檔案
+   * @param fileId - 檔案 id
+   * @returns 下載的內容、狀態、錯誤訊息
+   */
+  const downloadFile = async (fileId: string): Promise<{
+    content: unknown | null,
+    status: number,
+    errorText: string
+  }> => {
+    const resp = await _driveFetch(DRIVE_DOWNLOAD_URL(fileId), {})
+    if (!resp.ok) {
+      return {
+        content: null,
+        status: resp.status,
+        errorText: await resp.text()
+      }
+    }
+    return {
+      content: await resp.json(),
+      status: resp.status,
+      errorText: ''
+    }
+  }
+
+  /**
+   * 刪除備份檔案
+   * 
+   * @param fileId - 要刪除的備份檔案的 id
+   * @returns 無回傳值
+   */
+  const deleteFile = async (fileId: string): Promise<void> => {
+    const res = await _driveFetch(DRIVE_DELETE_URL(fileId), {
+      method: 'DELETE',
+    })
+
+    if (!res.ok) {
+      const errorText = await res.text()
+      console.warn('Failed to delete existing file:', res.status, errorText)
+      // 不拋出錯誤，繼續建立新檔案
+    }
+  }
+
+  return {
+    uploadFile,
+    getFiles,
+    getFirstFile,
+    downloadFile,
+    deleteFile
+  }
 }
 
 
