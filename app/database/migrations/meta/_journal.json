@@ -8,6 +8,13 @@
       "when": 1755328021761,
       "tag": "0000_polite_star_brand",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1755523005957,
+      "tag": "0001_blue_vector",
+      "breakpoints": true
     }
   ]
 }

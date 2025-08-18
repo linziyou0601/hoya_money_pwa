@@ -15,7 +15,7 @@ export const useLedgers = () => {
    * 
    * @param ledger - 帳本
    */
-  const change = (ledger: Ledger) => {
+  const change = (ledger: Ledger | null) => {
     currentLedger.value = ledger
   }
 
@@ -34,10 +34,17 @@ export const useLedgers = () => {
 
     // 設定目前帳本
     if (!currentLedger.value) {
-      currentLedger.value = fetchedLedgers[0] ?? null
+      currentLedger.value = fetchedLedgers?.[0] ?? null
     } else {
       currentLedger.value = fetchedLedgers.find(ledger => ledger.id === currentLedger.value?.id) ?? null
     }
+
+    // 如果帳本為空，嘗試切換到第一個帳本
+    if (!currentLedger.value && fetchedLedgers.length > 0) {
+      currentLedger.value = fetchedLedgers?.[0] ?? null
+    }
+
+    // 回傳所有帳本
     return fetchedLedgers
   }
 

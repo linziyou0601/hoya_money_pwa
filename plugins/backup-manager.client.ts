@@ -58,7 +58,7 @@ export default defineNuxtPlugin((nuxtApp) => {
           })
         }, 10 * 60 * 1000) // 每 10 分鐘備份一次
         
-        console.log('✓ 定期備份已啟動（每 10 分鐘）')
+        console.log('✓ Periodic backup started (every 10 minutes)')
       }
     }
 
@@ -138,6 +138,6 @@ export default defineNuxtPlugin((nuxtApp) => {
     // 監聽頁面關閉事件
     window.addEventListener('beforeunload', handleBeforeUnload)
 
-    console.log('✓ 整合備份管理器已啟動')
+    console.log('✓ Backup manager plugin initialized')
   })
 })

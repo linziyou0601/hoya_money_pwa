@@ -1,23 +1,9 @@
 import { getAnalytics } from "firebase/analytics";
 import type { Auth } from "firebase/auth";
-import { getAuth, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
-import { useBrowserSync } from './useBrowserSync'
-import { eventBus, APP_EVENTS } from '~/utils/events'
-import { ensureFirebaseApp as ensureFirebaseAppSingleton } from './useFirebase'
-
-/**
- * 使用者資訊介面
- */
-interface AuthUserLite {
-  /** 使用者唯一識別碼 */
-  uid: string
-  /** 電子信箱 */
-  email: string
-  /** 顯示名稱 */
-  displayName?: string
-  /** 個人照片網址 */
-  photoURL?: string
-}
+import { browserLocalPersistence, getAuth, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, setPersistence, signInWithPopup, signOut } from "firebase/auth";
+import { APP_EVENTS, eventBus } from '~/utils/events';
+import { useBrowserSync } from './useBrowserSync';
+import { ensureFirebaseApp as ensureFirebaseAppSingleton } from './useFirebase';
 
 // -------------------- Firebase --------------------
 const firebaseAppRef = shallowRef<ReturnType<typeof ensureFirebaseAppSingleton> | null>(null)
@@ -25,9 +11,10 @@ const authRef = shallowRef<ReturnType<typeof getAuth> | null>(null)
 const analyticsRef = shallowRef<ReturnType<typeof getAnalytics> | null>(null)
 
 // -------------------- States --------------------
-const authUser = useState<AuthUserLite | null>('auth.user', () => ref<AuthUserLite | null>(null))
-const accessToken = useState<string | null>('auth.accessToken', () => ref<string | null>(null))
-const isAuthReady = useState<boolean>('auth.ready', () => ref(false))
+const { useAuthUserState, useAccessTokenState, useIsAuthReadyState } = useStates()
+const authUser = useAuthUserState()
+const accessToken = useAccessTokenState()
+const isAuthReady = useIsAuthReadyState()
 
 /**
  * 確保 Firebase 應用程式已初始化
@@ -64,6 +51,13 @@ export function useAuth() {
 
     ensureFirebaseApp()
 
+    // 明確設定持久化為 local，避免重開頁面時短暫掉成匿名
+    try {
+      await setPersistence(authRef.value as Auth, browserLocalPersistence)
+    } catch (e) {
+      console.warn('using default because setPersistence failed:', e)
+    }
+
     // 檢查是否有 redirect 回來的登入結果（備用方案，目前主要使用 popup）
     try {
       const result = await getRedirectResult(authRef.value!)
@@ -97,6 +91,8 @@ export function useAuth() {
           // 切換到對應使用者的資料庫（實體隔離）
           await eventBus.emitAsync(APP_EVENTS.SWITCH_DATABASE_USER, {
             userKey: user?.uid ?? 'anon',
+            // 如果是首次登入，則還不需要重新載入資料，因為資料庫會進行首次初始化
+            needToReload: isAuthReady.value,
           })
 
           // 通知其他分頁使用者狀態已變更
@@ -104,10 +100,10 @@ export function useAuth() {
             const { broadcastDataChange } = useBrowserSync() // 延遲載入避免循環依賴
             broadcastDataChange()
           } catch (e) {
-            console.warn('廣播使用者變更失敗:', e)
+            console.warn('Broadcasting user change failed:', e)
           }
         } catch (error) {
-          console.warn('同步使用者狀態失敗:', error)
+          console.warn('Synchronizing user state failed:', error)
         }
 
         // 標記認證系統已就緒
@@ -157,7 +153,7 @@ export function useAuth() {
       .catch(error => {
         const errorCode = error.code
         const errorMessage = error.message
-        console.error('Google 登出失敗:', errorCode, errorMessage)
+        console.error('Google sign out failed:', errorCode, errorMessage)
       })
 
     // 清除儲存的 access token

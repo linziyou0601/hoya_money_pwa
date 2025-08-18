@@ -25,6 +25,14 @@ function computeDatabasePath(userKey: string): string {
 }
 
 /**
+ * 取得目前使用者 key
+ * @returns 使用者 key
+ */
+export function getCurrentUserKey(): string {
+  return currentUserKey ?? 'anon'
+}
+
+/**
  * 設定目前使用者的 DB 路徑
  * 若與現有不同，會關閉目前 DB，等待下次 getDatabase() 時重新初始化
  * @param userKey 使用者 key

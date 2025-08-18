@@ -34,7 +34,6 @@ export const useCrossDeviceSync = () => {
 
   const { authUser } = useAuth()
   const { uploadToDrive, downloadFromDrive, importFromJson, checkRemoteNewer } = useBackup()
-  const { broadcastDataChange } = useBrowserSync()
 
   /**
    * 檢測並監聽網路狀態變化
@@ -51,13 +50,13 @@ export const useCrossDeviceSync = () => {
     // 監聽網路恢復連線事件
     window.addEventListener('online', () => {
       syncStatus.value.isOnline = true
-      console.log('網路已連接，可以同步')
+      console.log('✓ Network connected, can sync')
     })
     
     // 監聽網路斷線事件
     window.addEventListener('offline', () => {
       syncStatus.value.isOnline = false
-      console.log('網路已斷開')
+      console.log('✗ Network disconnected')
     })
   }
 
@@ -74,31 +73,29 @@ export const useCrossDeviceSync = () => {
     try {
       // 如果要進行完整同步，則先備份本地資料
       if (fullSync) {
-        console.log('開始執行完整同步...')
+        console.log('Start full sync...')
         await uploadToDrive()
-        console.log('✓ 本地資料已備份到雲端')
+        console.log('✓ Local data has been backed up to cloud')
       } else {
-        console.log('開始執行智慧型同步...')
+        console.log('Start smart sync...')
       }
 
       // 檢查並下載雲端最新資料
       let result = false;
       const hasRemoteUpdates = await checkRemoteNewer()
       if (hasRemoteUpdates) {
-        console.log('雲端資料較新，正在更新本地資料...')
+        console.log('Cloud data is newer, updating local data...')
         const cloudData = await downloadFromDrive()
         if (cloudData) {
           // 清除並匯入本地資料
           await importFromJson(cloudData)
-          // 通知其他分頁資料已更新
-          broadcastDataChange()
-          console.log('✓ 已從雲端更新本地資料')
+          console.log('✓ Local data has been updated from cloud')
           // 更新最後同步時間
           syncStatus.value.lastSyncTime = new Date()
           result = true;
         }
       } else {
-        console.log('本地和雲端資料一致，無需更新')
+        console.log('Local and cloud data are the same, no need to update')
         result = true;
       }
 
@@ -110,8 +107,8 @@ export const useCrossDeviceSync = () => {
       // 回傳結果
       return result;
     } catch (error) {
-      console.error('同步失敗:', error)
-      syncStatus.value.syncError = error instanceof Error ? error.message : '同步失敗'
+      console.error('✗ Sync failed:', error)
+      syncStatus.value.syncError = error instanceof Error ? error.message : 'Sync failed'
       return false
     } finally {
       // 確保同步狀態被重置

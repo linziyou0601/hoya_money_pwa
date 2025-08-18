@@ -80,3 +80,12 @@ const { list, containerProps, wrapperProps } = useVirtualList(comments, {
   itemHeight: 1,
 })
 </script>
+
+<style>
+textarea {
+  resize: none;
+  /* 禁用自動縮放 */
+  -webkit-user-select: none;
+  user-select: none;
+}
+</style>

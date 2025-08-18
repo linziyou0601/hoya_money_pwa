@@ -4,7 +4,7 @@
     <div v-if="isInitializing" class="h-full flex items-center justify-center">
       <div class="flex flex-col items-center gap-3">
         <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
-        <p class="text-gray-600">{{ $t('common.initializing_app') }}</p>
+        <p class="text-gray-600">{{ initializingText || $t('common.initializing_app') }}</p>
       </div>
     </div>
     
@@ -232,10 +232,11 @@ const { showNotify, showYesNo, hideYesNo } = useDialog()
 
 // 初始化應用程式
 const { 
-  isAppInitialized, 
-  isInitializing, 
-  initializationError, 
-  initializeApp 
+  isAppInitialized,
+  isInitializing,
+  initializationError,
+  initializeApp,
+  initializingText
 } = useAppInitializer()
 
 // auth 按鈕

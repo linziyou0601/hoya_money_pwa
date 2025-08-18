@@ -119,7 +119,7 @@ const date = computed({
   }
 })
 // 是否雙週
-const biWeek = ref(false)
+const biWeek = ref(true)
 // 交易統計資訊列表
 const transactionStatisticInfo = computed(() => {
   return getHeaderTransactionStatisticInfo(() => true, getStartOfDate(date.value), getEndOfDate(date.value)).value

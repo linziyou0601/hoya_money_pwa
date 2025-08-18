@@ -17,10 +17,11 @@ export const useProfile = () => {
   const ensureProfile = async (): Promise<Profile> => {
     if (!isInitialized.value || !db.value) throw new Error('Database not initialized')
     
+    const targetUid = authUser.value?.uid || 'anon'
     const targetEmail = authUser.value?.email || 'anon@local'
     
     // 嘗試從資料庫找到個人檔案
-    const existingProfile = await db.value.select().from(drizzleSchema.profile).where(eq(drizzleSchema.profile.email, targetEmail)).limit(1)
+    const existingProfile = await db.value.select().from(drizzleSchema.profile).where(eq(drizzleSchema.profile.id, targetUid)).limit(1)
     
     if (existingProfile.length > 0) {
       currentProfile.value = existingProfile[0]!
@@ -29,6 +30,7 @@ export const useProfile = () => {
     
     // 個人檔案不存在，建立新的
     const newProfile: NewProfile = {
+      id: targetUid,
       email: targetEmail,
       displayName: authUser.value?.displayName || 'Anonymous',
       photoURL: authUser.value?.photoURL ?? null,
