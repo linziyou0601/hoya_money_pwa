@@ -113,7 +113,7 @@ import draggable from "vuedraggable";
 import type { Project, NewProject } from '~/database/schemas';
 
 const { t: $t } = useI18n()
-const { showNotify, showYesNo, hideYesNo } = useDialog()
+const { showLoading, hideLoading, showNotify, showYesNo, hideYesNo } = useDialog()
 
 const { getCurrency } = useProfile()
 const { currentLedger } = useLedgers()
@@ -251,6 +251,7 @@ const handleEditProject = (): void => {
  */
 const handleSaveProject = async (): Promise<void> => {
   try {
+    showLoading()
     if (selectedProject.value?.id) {
       await update(selectedProject.value.id!, selectedProject.value)
     } else {
@@ -261,6 +262,8 @@ const handleSaveProject = async (): Promise<void> => {
   } catch (error) {
     const msg = String(error instanceof Error ? error.message : error)
     showNotify({ text: msg })
+  } finally {
+    hideLoading()
   }
 }
 
@@ -292,7 +295,7 @@ const handleDeleteProject = async (): Promise<void> => {
 /**
  * 移動專案順序
  */
-const handleMoveProjectOrder = (event: { moved: { element: Project, oldIndex: number, newIndex: number } }): void => {
+const handleMoveProjectOrder = async (event: { moved: { element: Project, oldIndex: number, newIndex: number } }): Promise<void> => {
   if (!event.moved) return;
   // 取得oldIndex和newIndex
   const oldIndex = event.moved.oldIndex
@@ -313,6 +316,14 @@ const handleMoveProjectOrder = (event: { moved: { element: Project, oldIndex: nu
     return order
   })
   // 更新順序
-  updateOrders(newOrders)
+  try {
+    showLoading()
+    await updateOrders(newOrders)
+  } catch (error) {
+    const msg = String(error instanceof Error ? error.message : error)
+    showNotify({ text: msg })
+  } finally {
+    hideLoading()
+  }
 }
 </script>

@@ -35,8 +35,7 @@
     "periodic": "Periodic",
     "report": "Report",
     "statistic": "Statistics",
-    "other": "Other",
-    "login": "Login"
+    "other": "Other"
   },
   "select": {
     "select_icon": "Select Icon",
@@ -311,6 +310,9 @@
       }
     },
     "data": {
+      "backup_last_modified": "Last Backup",
+      "backup_size": "Data Size",
+      "backup_none": "No Backup",
       "management": "Data Management",
       "backup": "Backup Data",
       "backup_desc": "Backup data to cloud",

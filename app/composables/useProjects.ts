@@ -3,9 +3,6 @@ import { eventBus, APP_EVENTS } from '~/utils/events'
 import type { NewProject, Periodic, Project } from '~/database/schemas'
 import { useBrowserSync } from './useBrowserSync'
 
-const { useRateMapState, useAccountMapState, useProjectMapState, useTxnHeaderMapState, useTxnDetailMapState } = useStates()
-const { broadcastDataChange } = useBrowserSync();
-
 export interface ProjectPeriodCashFlow {
   [periodKey: string]: {
     [dateKey: string]: {
@@ -26,12 +23,14 @@ export interface ProjectPeriodInfo {
 }
 
 export const useProjects = () => {
+  const { broadcastDataChange } = useBrowserSync();
   const { db, isInitialized, drizzleSchema } = useDatabase()
-  const { currentLedger } = useLedgers()
 
+  const { useRateMapState, useAccountMapState, useProjectMapState, useTxnHeaderMapState, useTxnDetailMapState } = useStates()
   const allProjectMap = useProjectMapState()
 
   // Related data
+  const { currentLedger } = useLedgers()
   const allAccountMap = useAccountMapState();
   const allTxnHeaderMap = useTxnHeaderMapState();
   const allTxnDetailMap = useTxnDetailMapState();

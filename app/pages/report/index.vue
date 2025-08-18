@@ -107,7 +107,7 @@ import type { ReportCriterion, NewReportCriterion, Account, Category, Subcategor
 import type { ReportNodeColorType } from '~/types/report'
 
 const { t: $t } = useI18n()
-const { showNotify, showYesNo, hideYesNo } = useDialog()
+const { showLoading, hideLoading, showNotify, showYesNo, hideYesNo } = useDialog()
 
 const { currentLedger } = useLedgers()
 const { allAccountMap, getGroup } = useAccounts()
@@ -279,6 +279,7 @@ const handleAddReportCriterion = (): void => {
  */
 const handleSaveReportCriterion = async (): Promise<void> => {
   try {
+    showLoading()
     if (editingReportCriterion.value?.id) {
       await updateReportCriterion(editingReportCriterion.value.id!, editingReportCriterion.value)
     } else {
@@ -288,6 +289,8 @@ const handleSaveReportCriterion = async (): Promise<void> => {
   } catch (error) {
     const msg = String(error instanceof Error ? error.message : error)
     showNotify({ text: msg })
+  } finally {
+    hideLoading()
   }
 }
 

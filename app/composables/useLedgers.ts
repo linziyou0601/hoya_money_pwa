@@ -2,13 +2,14 @@ import { eq } from 'drizzle-orm'
 import type { Ledger, NewLedger } from '~/database/schemas'
 import { useBrowserSync } from './useBrowserSync'
 
-const { useLedgerCurrentState, useLedgerMapState } = useStates()
-const { broadcastDataChange } = useBrowserSync();
-
 export const useLedgers = () => {
+  const { broadcastDataChange } = useBrowserSync();
   const { db, isInitialized, drizzleSchema } = useDatabase()
-  const currentLedger = useLedgerCurrentState()
+
+  const { useLedgerCurrentState, useLedgerMapState } = useStates()
   const allLedgerMap = useLedgerMapState()
+
+  const currentLedger = useLedgerCurrentState()
 
   /**
    * 切換帳本

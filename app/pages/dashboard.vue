@@ -149,7 +149,7 @@ import { useMediaQuery } from '@vueuse/core'
 import type { Periodic } from '~/database/schemas'
 
 const { t: $t } = useI18n()
-const { showNotify } = useDialog()
+const { showLoading, hideLoading, showNotify } = useDialog()
 
 const { getCurrency } = useProfile()
 const { currentLedger } = useLedgers()
@@ -221,11 +221,14 @@ const handleRealizePeriodic = async (periodic: Periodic, realizationDate: Date):
     }
 
     // 儲存新交易
+    showLoading()
     await addOrUpdateTransaction(newTransaction)
   } catch (error) {
     const msg = String(error instanceof Error ? error.message : error)
     showNotify({ text: msg })
-  }
+  } finally {
+    hideLoading()
+  } 
 }
 
 /**

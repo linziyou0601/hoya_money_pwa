@@ -35,8 +35,7 @@
     "periodic": "週期性",
     "report": "報表",
     "statistic": "統計",
-    "other": "其他",
-    "login": "登入"
+    "other": "其他"
   },
   "select": {
     "select_icon": "選擇圖示",
@@ -311,6 +310,9 @@
       }
     },
     "data": {
+      "backup_last_modified": "上次備份",
+      "backup_size": "資料大小",
+      "backup_none": "尚未備份",
       "management": "資料管理",
       "backup": "備份資料",
       "backup_desc": "將資料備份到雲端",

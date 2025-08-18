@@ -5,9 +5,6 @@ import { eventBus, APP_EVENTS } from '~/utils/events'
 import type { NewPeriodic, Periodic } from '~/database/schemas'
 import { useBrowserSync } from './useBrowserSync'
 
-const { usePeriodicMapState } = useStates();
-const { broadcastDataChange } = useBrowserSync();
-
 export interface PeriodicFrequency {
   frequency: 'once' | 'daily' | 'weekly' | 'monthly' | 'yearly',
   interval: number,
@@ -17,10 +14,13 @@ export interface PeriodicFrequency {
 }
 
 export const usePeriodics = () => {
+  const { broadcastDataChange } = useBrowserSync();
   const { db, isInitialized, drizzleSchema } = useDatabase()
-  const { currentLedger } = useLedgers()
 
+  const { usePeriodicMapState } = useStates();
   const allPeriodicMap = usePeriodicMapState()
+
+  const { currentLedger } = useLedgers()
 
   /**
    * 取得所有週期性交易

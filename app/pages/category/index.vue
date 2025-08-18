@@ -405,6 +405,7 @@ const handleEditCategory = (): void => {
  */
 const handleSaveCategory = async (): Promise<void> => {
   try {
+    showLoading()
     if (selectedCategory.value?.id) {
       await update(selectedCategory.value.id!, selectedCategory.value)
     } else {
@@ -416,6 +417,8 @@ const handleSaveCategory = async (): Promise<void> => {
   } catch (error) {
     const msg = String(error instanceof Error ? error.message : error)
     showNotify({ text: msg })
+  } finally {
+    hideLoading()
   }
 }
 
@@ -452,7 +455,7 @@ const handleDeleteCategory = async (): Promise<void> => {
 /**
  * 移動分類順序
  */
-const handleMoveCategoryOrder = (event: { moved: { element: Category, oldIndex: number, newIndex: number } }): void => {
+const handleMoveCategoryOrder = async (event: { moved: { element: Category, oldIndex: number, newIndex: number } }): Promise<void> => {
   if (!event.moved) return;
   // 取得oldIndex和newIndex
   const oldIndex = event.moved.oldIndex
@@ -471,7 +474,15 @@ const handleMoveCategoryOrder = (event: { moved: { element: Category, oldIndex: 
     return order
   })
   // 更新順序
-  updateOrders(newOrders)
+  try {
+    showLoading()
+    await updateOrders(newOrders)
+  } catch (error) {
+    const msg = String(error instanceof Error ? error.message : error)
+    showNotify({ text: msg })
+  } finally {
+    hideLoading()
+  }
 }
 
 /**
@@ -562,6 +573,7 @@ const handleSaveSubcategory = async (): Promise<void> => {
     return;
   }
   try {
+    showLoading()
     if (selectedSubcategory.value?.id) {
       await updateChild(selectedSubcategory.value.id, selectedSubcategory.value)
     } else {
@@ -571,6 +583,8 @@ const handleSaveSubcategory = async (): Promise<void> => {
   } catch (error) {
     const msg = String(error instanceof Error ? error.message : error)
     showNotify({ text: msg })
+  } finally {
+    hideLoading()
   }
 }
 
@@ -608,7 +622,7 @@ const handleDeleteSubcategory = async (subcategory: Subcategory): Promise<void> 
 /**
  * 移動子分類順序
  */
-const handleMoveSubcategoryOrder = (event: { moved: { element: Subcategory, oldIndex: number, newIndex: number } }): void => {
+const handleMoveSubcategoryOrder = async (event: { moved: { element: Subcategory, oldIndex: number, newIndex: number } }): Promise<void> => {
   if (!event.moved) return;
   // 取得oldIndex和newIndex
   const oldIndex = event.moved.oldIndex
@@ -627,6 +641,14 @@ const handleMoveSubcategoryOrder = (event: { moved: { element: Subcategory, oldI
     return order
   })
   // 更新順序
-  updateChildOrders(newOrders)
+  try {
+    showLoading()
+    await updateChildOrders(newOrders)
+  } catch (error) {
+    const msg = String(error instanceof Error ? error.message : error)
+    showNotify({ text: msg })
+  } finally {
+    hideLoading()
+  }
 }
 </script>

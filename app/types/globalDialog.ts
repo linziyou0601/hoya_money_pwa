@@ -1,4 +1,11 @@
 /**
+ * 同步中資料介面
+ */
+export interface GlobalSyncingData {  
+  show?: boolean
+  text?: string
+}
+/**
  * 全域的載入視窗資料
  */
 export interface GlobalLoadingData {

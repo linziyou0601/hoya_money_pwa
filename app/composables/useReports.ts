@@ -2,15 +2,14 @@ import { eq } from 'drizzle-orm'
 import type { NewReportCriterion, NewStatisticSetting, ReportCriterion, StatisticSetting } from '~/database/schemas'
 import { useBrowserSync } from './useBrowserSync'
 
-const { useReportCriterionMapState, useStatisticSettingMapState } = useStates()
-const { broadcastDataChange } = useBrowserSync();
-
 export const useReports = () => {
+  const { broadcastDataChange } = useBrowserSync();
   const { db, isInitialized, drizzleSchema } = useDatabase()
-  const { currentLedger } = useLedgers()
-
+  const { useReportCriterionMapState, useStatisticSettingMapState } = useStates()
   const allReportCriterionMap = useReportCriterionMapState()
   const allStatisticSettingMap = useStatisticSettingMapState()
+
+  const { currentLedger } = useLedgers()
 
   /**
    * 取得所有報表設定

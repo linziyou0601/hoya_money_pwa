@@ -16,7 +16,8 @@ import type { AuthUserLite } from "~/types/cloudStorage"
 import type {
   GlobalLoadingData,
   GlobalNotifyData,
-  GlobalYesNoData
+  GlobalYesNoData,
+  GlobalSyncingData
 } from "~/types/globalDialog"
 
 export const useStates = () => {
@@ -24,6 +25,7 @@ export const useStates = () => {
     useAuthUserState: () => useState<AuthUserLite | null>('auth.user', () => ref<AuthUserLite | null>(null)),
     useAccessTokenState: () => useState<string | null>('auth.accessToken', () => ref<string | null>(null)),
     useIsAuthReadyState: () => useState<boolean>('auth.ready', () => ref(false)),
+    useGlobalSyncingState: () => useState<GlobalSyncingData>('global.syncing', () => ref<GlobalSyncingData>({ show: false })),
     useGlobalLoadingState: () => useState<GlobalLoadingData>("global.loading", () => ref({})),
     useGlobalNotifyState: () => useState<GlobalNotifyData>("global.notify", () => ref({})),
     useGlobalYesNoState: () => useState<GlobalYesNoData>("global.yesNo", () => ref({})),

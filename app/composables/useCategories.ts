@@ -4,15 +4,15 @@ import type { Category, NewCategory, NewSubcategory, Periodic, StatisticSetting,
 import type { HierarchyNodeType } from '~/types/report'
 import { useBrowserSync } from './useBrowserSync'
 
-const { useCategoryMapState, useSubCategoryMapState } = useStates()
-const { broadcastDataChange } = useBrowserSync();
-
 export const useCategories = () => {
+  const { broadcastDataChange } = useBrowserSync();
   const { db, isInitialized, drizzleSchema } = useDatabase()
-  const { currentLedger } = useLedgers()
 
+  const { useCategoryMapState, useSubCategoryMapState } = useStates()
   const allCategoryMap = useCategoryMapState()
   const allSubcategoryMap = useSubCategoryMapState()
+
+  const { currentLedger } = useLedgers()
 
   /**
    * 在 hierarchy 中移除 ids

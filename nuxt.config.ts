@@ -154,10 +154,6 @@ export default defineNuxtConfig({
       orientation: 'portrait-primary',
       start_url: '/dashboard',
       icons: [
-        { src: '/icons/icon-64.png',  sizes: '64x64',   type: 'image/png', purpose: 'any' },
-        { src: '/icons/icon-120.png', sizes: '120x120', type: 'image/png', purpose: 'any' },
-        { src: '/icons/icon-144.png', sizes: '144x144', type: 'image/png', purpose: 'any' },
-        { src: '/icons/icon-152.png', sizes: '152x152', type: 'image/png', purpose: 'any' },
         { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
         { src: '/icons/icon-384.png', sizes: '384x384', type: 'image/png', purpose: 'any' },
         { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

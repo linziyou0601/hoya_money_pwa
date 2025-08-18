@@ -2,17 +2,16 @@ import type { ComposerTranslation } from 'vue-i18n';
 import type { Account, ReportCriterion, TxnDetail } from '~/database/schemas';
 import type { HierarchyNodeType, ReportCellData, ReportData, ReportGroupType, ReportNode, ReportPeriodType } from '~/types/report';
 
-const {
-  useRateMapState,
-  useAccountMapState,
-  useCategoryMapState,
-  useTxnHeaderMapState,
-  useTxnDetailMapState
-} = useStates();
-
 export const useReportData = () => {
 
   // Related data
+  const {
+    useRateMapState,
+    useAccountMapState,
+    useCategoryMapState,
+    useTxnHeaderMapState,
+    useTxnDetailMapState
+  } = useStates();
   const { getCurrency } = useProfile();
   const allAccountMap = useAccountMapState();
   const allCategoryMap = useCategoryMapState();

@@ -1,13 +1,37 @@
-import type { GlobalLoadingData, GlobalNotifyData, GlobalYesNoData } from "~/types/globalDialog"
+import type { GlobalSyncingData, GlobalLoadingData, GlobalNotifyData, GlobalYesNoData } from "~/types/globalDialog"
 
 /**
  * 統一的全域對話框管理 Composable
  */
 export function useDialog() {
-  const { useGlobalLoadingState, useGlobalNotifyState, useGlobalYesNoState } = useStates()
+  const { useGlobalSyncingState, useGlobalLoadingState, useGlobalNotifyState, useGlobalYesNoState } = useStates()
+  
+  const globalSyncingState = useGlobalSyncingState()
   const globalLoadingState = useGlobalLoadingState()
   const globalNotifyState = useGlobalNotifyState()
   const globalYesNoState = useGlobalYesNoState()
+
+  /**
+   * 顯示全域同步中視窗
+   * @param options 同步中視窗的選項
+   * @param options.text 同步中視窗的文字
+   */
+  const showSyncing = (options?: GlobalSyncingData) => {
+    globalSyncingState.value = {
+      ...options,
+      show: true,
+      text: options?.text ?? 'common.processing'
+    }
+  }
+
+  /**
+   * 隱藏全域同步中視窗
+   */
+  const hideSyncing = () => {
+    globalSyncingState.value = {
+      show: false,
+    }
+  }
 
   /**
    * 顯示全域載入視窗
@@ -106,6 +130,8 @@ export function useDialog() {
   }
 
   return {
+    showSyncing,
+    hideSyncing,
     showLoading,
     updateLoading,
     hideLoading,
