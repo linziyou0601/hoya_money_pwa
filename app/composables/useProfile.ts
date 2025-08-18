@@ -1,12 +1,11 @@
 import { eq } from 'drizzle-orm'
 import type { NewProfile, Profile, UserPreferences } from '~/database/schemas'
 
-const { useCurrentProfileState } = useStates()
-
 export const useProfile = () => {
   const { db, isInitialized, drizzleSchema } = useDatabase()
   const { authUser } = useAuth()
 
+  const { useCurrentProfileState } = useStates()
   const currentProfile = useCurrentProfileState()
 
   /**

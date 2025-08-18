@@ -12,9 +12,8 @@
     </template>
 
     <template #header-right>
-      <UButton v-if="!authUser" variant="solid" color="primary" size="sm" class="p-2" @click="login">
+      <UButton v-if="!authUser" variant="ghost" size="sm" class="p-2" @click="login">
         <UIcon name="i-heroicons-arrow-right-end-on-rectangle-solid" class="w-5 h-5" />
-        {{ $t('pages.login') }}
       </UButton>
       <UButton v-else variant="ghost" size="sm" class="p-2" @click="logout">
         <UIcon name="i-heroicons-arrow-left-start-on-rectangle-solid" class="w-5 h-5" />
@@ -26,7 +25,7 @@
       <div class="flex flex-col gap-4 h-full px-2 md:px-4 top-nav-spacing">
 
         <!-- User Info -->
-        <div class="flex justify-center items-center gap-2 py-4">
+        <div v-if="authUser" class="flex justify-center items-center gap-2 py-4">
           <UAvatar
             :src="authUser?.photoURL"
             :alt="authUser?.displayName"
@@ -37,16 +36,25 @@
             <span class="text-sm text-muted">{{ authUser?.email }}</span>
           </div>
         </div>
-
-        <SyncStatusIndicator />
+        <div v-else class="flex justify-center items-center gap-2 py-4">
+          <UAvatar
+            icon="i-heroicons-user-solid"
+            class="w-16 h-16 text-3xl"
+          />
+        </div>
 
         <!-- Backup Info -->
         <div class="flex flex-col gap-2">
-          <h2 class="text-lg font-semibold">{{ $t('other.data.backup') }}</h2>
-          <div class="flex flex-col gap-2">
-            <div v-for="meta in backupMetas" :key="meta.id">
-              <span>{{ meta.modifiedTime }}</span>
-              <span>({{ formatFileSize(meta.size) }})</span>
+          <div class="glass-sm rounded-xl p-4">
+            <div class="flex items-center gap-3">
+              <UIcon name="i-heroicons-cloud-arrow-up-solid" class="w-10 h-10 text-muted" />
+              <div v-if="backupMeta">
+                <p class="text-sm text-muted">{{ $t('other.data.backup_last_modified') }} {{ formatYYYYMMDDHHmmssText(getDateFromIsoString(backupMeta.modifiedTime)) }}</p>
+                <p class="text-sm text-muted">{{ $t('other.data.backup_size') }} {{ formatFileSize(backupMeta.size) }}</p>
+              </div>
+              <div v-else>
+                <p class="text-sm text-muted">{{ $t('other.data.backup_none') }}</p>
+              </div>
             </div>
           </div>
         </div>
@@ -164,7 +172,7 @@ const { showLoading, updateLoading, hideLoading, showNotify, hideNotify, showYes
 const { isInitialized, importLegacyData, resetDatabase } = useDatabase()
 const { signInWithGoogle, signOutFromGoogle, authUser } = useAuth()
 const { getCurrency, updateCurrency } = useProfile()
-const { currentLedger, change: changeCurrentLedger, allLedgerMap, fetchAll: fetchLedgers } = useLedgers()
+const { currentLedger, change: changeCurrentLedger, allLedgerMap } = useLedgers()
 const { downloadAsFile, getBackupMetas, uploadToDrive, downloadFromDrive, importFromJson, exportAsJson } = useBackup()
 const { broadcastDataChange } = useBrowserSync()
 
@@ -191,7 +199,7 @@ interface SettingGroup {
 
 // ---------- Data for Setting ----------
 // 備份檔案的 metadata
-const backupMetas = ref<FileMeta[]>([])
+const backupMeta = ref<FileMeta>()
 // 語言
 const languageValue = computed({
   get: () => {
@@ -217,10 +225,9 @@ const currencyValue = computed({
     updateCurrency(value)
   }
 })
+// 是否顯示貨幣選擇器
+const showCurrencySelector = ref(false)
 // 帳本
-const ledgerOptions = computed<ChoiceItem[]>(() => {
-  return Object.values(allLedgerMap.value ?? {}).map(l => ({ value: l.id, label: l.name }))
-})
 const ledgerValue = computed({
   get: () => currentLedger.value?.id,
   set: (value: string | undefined) => {
@@ -229,12 +236,10 @@ const ledgerValue = computed({
     if (next) {
       changeCurrentLedger(next)
       eventBus.emit(APP_EVENTS.RELOAD_TRANSACTION_DATA)
-      try { broadcastDataChange() } catch (e) { console.warn('broadcastDataChange failed', e) }
+      broadcastDataChange()
     }
   }
 })
-// 是否顯示貨幣選擇器
-const showCurrencySelector = ref(false)
 // 用來處理一般檔案的輸入器
 const fileInput = ref<HTMLInputElement>()
 // 用來處理舊版檔案的輸入器
@@ -256,6 +261,10 @@ const COLOR_MODES: ChoiceItem[] = [
   { value: 'light', label: $t('option.light') },
   { value: 'dark', label: $t('option.dark') }
 ] as const
+// 帳本選項
+const ledgerOptions = computed<ChoiceItem[]>(() => {
+  return Object.values(allLedgerMap.value ?? {}).map(l => ({ value: l.id, label: l.name }))
+})
 // 設定項目及群組
 const settingGroups = computed<SettingGroup[]>(() => [
   {
@@ -294,18 +303,6 @@ const settingGroups = computed<SettingGroup[]>(() => [
     title: 'other.setting.general.title',
     settings: [
       {
-        title: 'other.setting.general.ledger',
-        description: 'other.setting.general.ledger_desc',
-        icon: 'i-heroicons-rectangle-stack-solid',
-        iconColorClass: 'bg-blue-500',
-        type: 'select',
-        value: ledgerValue.value,
-        updateValue: (value: unknown) => {
-          ledgerValue.value = (value as string)
-        },
-        options: ledgerOptions.value
-      },
-      {
         title: 'other.setting.general.language',
         description: 'other.setting.general.language_desc',
         icon: 'i-heroicons-language-solid',
@@ -339,6 +336,18 @@ const settingGroups = computed<SettingGroup[]>(() => [
         action: () => {
           showCurrencySelector.value = true
         }
+      },
+      {
+        title: 'other.setting.general.ledger',
+        description: 'other.setting.general.ledger_desc',
+        icon: 'i-heroicons-rectangle-stack-solid',
+        iconColorClass: 'bg-blue-500',
+        type: 'select',
+        value: ledgerValue.value,
+        updateValue: (value: unknown) => {
+          ledgerValue.value = (value as string)
+        },
+        options: ledgerOptions.value
       },
       {
         title: 'other.setting.general.notifications',
@@ -725,15 +734,10 @@ const handleClearAllData = async () => {
   })
 }
 
-// 初始化：若尚未載入帳本，嘗試抓取一次
-onMounted(async () => {
-  try {
-    if (Object.keys(allLedgerMap.value ?? {}).length === 0) {
-      await fetchLedgers()
-    }
-    backupMetas.value = await getBackupMetas()
-  } catch (e) {
-    console.warn('fetchLedgers failed', e)
-  }
-})
+
+// ---------- Life Cycles ----------
+// 監聽使用者登入狀態，若登入則更新備份資料
+watch(authUser, async () => {
+  backupMeta.value = (await getBackupMetas())?.[0] ?? undefined
+}, { immediate: true })
 </script>

@@ -1,9 +1,9 @@
 import { defineNuxtPlugin } from 'nuxt/app'
 import { watch } from 'vue'
-import { useAppInitializer } from '../app/composables/useAppInitializer'
-import { useAuth } from '../app/composables/useAuth'
-import { useBackup } from '../app/composables/useBackup'
-import { useStates } from '../app/composables/useStates'
+import { useAppInitializer } from '../composables/useAppInitializer'
+import { useAuth } from '../composables/useAuth'
+import { useBackup } from '../composables/useBackup'
+import { useStates } from '../composables/useStates'
 
 /**
  * 整合備份管理插件
@@ -15,9 +15,11 @@ import { useStates } from '../app/composables/useStates'
  * - 頁面關閉前的最後一次備份
  */
 export default defineNuxtPlugin((nuxtApp) => {
+  console.log('backup-manager plugin loaded1')
   // 僅在客戶端執行
   if (!import.meta.client) return
 
+  console.log('backup-manager plugin loaded2')
   nuxtApp.hook('app:mounted', () => {
     const { isAppInitialized } = useAppInitializer()
     const { authUser } = useAuth()

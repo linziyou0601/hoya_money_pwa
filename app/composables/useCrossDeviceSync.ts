@@ -24,6 +24,9 @@ interface SyncStatus {
  * 4. 同步狀態文字和圖示
  */
 export const useCrossDeviceSync = () => {
+  const { authUser } = useAuth()
+  const { uploadToDrive, downloadFromDrive, importFromJson, checkRemoteNewer } = useBackup()
+
   const syncStatus = ref<SyncStatus>({
     isOnline: false,
     lastSyncTime: null,
@@ -31,9 +34,6 @@ export const useCrossDeviceSync = () => {
     hasConflict: false,
     syncError: null
   })
-
-  const { authUser } = useAuth()
-  const { uploadToDrive, downloadFromDrive, importFromJson, checkRemoteNewer } = useBackup()
 
   /**
    * 檢測並監聽網路狀態變化

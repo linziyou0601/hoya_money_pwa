@@ -2,16 +2,15 @@ import { eq, or } from 'drizzle-orm';
 import type { Account, NewAccount } from '~/database/schemas';
 import { useBrowserSync } from './useBrowserSync';
 
-const { useRateMapState, useAccountMapState, useTxnHeaderMapState, useTxnDetailMapState } = useStates();
-const { broadcastDataChange } = useBrowserSync();
-
 export const useAccounts = () => {
+  const { broadcastDataChange } = useBrowserSync();
   const { db, isInitialized, drizzleSchema } = useDatabase()
-  const { currentLedger } = useLedgers()
 
+  const { useRateMapState, useAccountMapState, useTxnHeaderMapState, useTxnDetailMapState } = useStates();
   const allAccountMap = useAccountMapState();
 
   // Related data
+  const { currentLedger } = useLedgers()
   const allTxnHeaderMap = useTxnHeaderMapState();
   const allTxnDetailMap = useTxnDetailMapState();
   const rateMap = useRateMapState()

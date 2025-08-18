@@ -2,23 +2,23 @@ import type { Account, Category, Project, Subcategory, TxnDetail, TxnHeader } fr
 import type { ChartDateset } from '~/types/chart';
 import type { CategoryStat, TransactionAmountInfo, TransactionFilterCriteria, TransactionInfo, TransactionStatisticInfo } from '~/types/transaction';
 
-const {
-  useRateMapState,
-  useAccountMapState,
-  useCategoryMapState,
-  useSubCategoryMapState,
-  useProjectMapState,
-  usePeriodicMapState,
-  useTxnHeaderMapState,
-  useTxnDetailMapState
-} = useStates();
-
 export const useTransactionStatistics = () => {
+
   // 動態取得避免在模組載入階段觸發 useDatabase()
   const { getAtMomentBalance } = useAccounts();
   const { getPeriod, getPeriodInfo } = useProjects();
 
   // Related data
+  const {
+    useRateMapState,
+    useAccountMapState,
+    useCategoryMapState,
+    useSubCategoryMapState,
+    useProjectMapState,
+    usePeriodicMapState,
+    useTxnHeaderMapState,
+    useTxnDetailMapState
+  } = useStates();
   const { getCurrency } = useProfile();
   const allAccountMap = useAccountMapState();
   const allCategoryMap = useCategoryMapState();

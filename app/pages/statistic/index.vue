@@ -199,7 +199,7 @@ import type { NewStatisticSetting, StatisticSetting } from '~/database/schemas'
 import type { CategoryStat } from '~/types/transaction'
 
 const { t: $t } = useI18n()
-const { showNotify, showYesNo, hideYesNo } = useDialog()
+const { showLoading, hideLoading, showNotify, showYesNo, hideYesNo } = useDialog()
 
 const { getCurrency } = useProfile()
 const { currentLedger } = useLedgers()
@@ -409,6 +409,7 @@ const handleAddStatisticSetting = () => {
  */
 const handleSaveStatisticSetting = async (): Promise<void> => {
   try {
+    showLoading()
     if (editingStatisticSetting.value?.id) {
       await updateStatisticSetting(editingStatisticSetting.value.id!, editingStatisticSetting.value)
     } else {
@@ -418,6 +419,8 @@ const handleSaveStatisticSetting = async (): Promise<void> => {
   } catch (error) {
     const msg = String(error instanceof Error ? error.message : error)
     showNotify({ text: msg })
+  } finally {
+    hideLoading()
   }
 }
 

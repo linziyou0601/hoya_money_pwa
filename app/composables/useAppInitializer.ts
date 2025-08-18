@@ -1,8 +1,5 @@
 import { eventBus, APP_EVENTS } from '~/utils/events'
 
-const { authUser, initAuth } = useAuth()
-const { useRateMapState, useAppInitializedState } = useStates()
-
 // 確保事件監聽只註冊一次
 let hasRegisteredSwitchUserListener = false
 // 確保定期雲端檢查用的暫存變數
@@ -15,6 +12,9 @@ let stopPeriodicCloudCheck: (() => void) | undefined = undefined
  * @returns 包含初始化狀態和方法的物件
  */
 export const useAppInitializer = () => {
+  const { authUser, initAuth } = useAuth()
+  const { useRateMapState, useAppInitializedState } = useStates()
+
   const rateMap = useRateMapState()
   const isAppInitialized = useAppInitializedState()
   const isInitializing = ref(false)

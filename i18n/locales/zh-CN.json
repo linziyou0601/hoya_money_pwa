@@ -35,8 +35,7 @@
     "periodic": "周期性",
     "report": "报表",
     "statistic": "统计",
-    "other": "其他",
-    "login": "登录"
+    "other": "其他"
   },
   "select": {
     "select_icon": "选择图示",
@@ -311,6 +310,9 @@
       }
     },
     "data": {
+      "backup_last_modified": "上次备份",
+      "backup_size": "数据大小",
+      "backup_none": "尚未备份",
       "management": "数据管理",
       "backup": "备份数据",
       "backup_desc": "将数据备份到云",

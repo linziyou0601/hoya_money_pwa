@@ -204,7 +204,7 @@ import type { Account, NewAccount } from '~/database/schemas';
 import type { ChartData, ChartDateset } from '~/types/chart';
 
 const { t: $t } = useI18n()
-const { showNotify, showYesNo, hideYesNo } = useDialog()
+const { showLoading, hideLoading, showNotify, showYesNo, hideYesNo } = useDialog()
 
 const { getCurrency, updateCurrency, getShowBalance, updateShowBalance } = useProfile()
 const { currentLedger } = useLedgers()
@@ -394,6 +394,7 @@ const handleEditAccount = (): void => {
  */
 const handleSaveAccount = async (): Promise<void> => {
   try {
+    showLoading()
     if (selectedAccount.value?.id) {
       await update(selectedAccount.value.id!, selectedAccount.value)
     } else {
@@ -404,6 +405,8 @@ const handleSaveAccount = async (): Promise<void> => {
   } catch (error) {
     const msg = String(error instanceof Error ? error.message : error)
     showNotify({ text: msg })
+  } finally {
+    hideLoading()
   }
 }
 
@@ -436,7 +439,7 @@ const handleDeleteAccount = async (): Promise<void> => {
 /**
  * 移動帳戶順序
  */
-const handleMoveAccountOrder = (event: { moved: { element: Account, oldIndex: number, newIndex: number } }): void => {
+const handleMoveAccountOrder = async (event: { moved: { element: Account, oldIndex: number, newIndex: number } }): Promise<void> => {
   if (!event.moved) return;
   // 取得oldIndex和newIndex
   const oldIndex = event.moved.oldIndex
@@ -456,7 +459,15 @@ const handleMoveAccountOrder = (event: { moved: { element: Account, oldIndex: nu
     return order
   })
   // 更新順序
-  updateOrders(newOrders)
+  try {
+    showLoading()
+    await updateOrders(newOrders)
+  } catch (error) {
+    const msg = String(error instanceof Error ? error.message : error)
+    showNotify({ text: msg })
+  } finally {
+    hideLoading()
+  }
 }
 
 // ---------- Charts ----------

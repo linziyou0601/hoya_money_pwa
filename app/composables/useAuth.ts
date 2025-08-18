@@ -10,12 +10,6 @@ const firebaseAppRef = shallowRef<ReturnType<typeof ensureFirebaseAppSingleton> 
 const authRef = shallowRef<ReturnType<typeof getAuth> | null>(null)
 const analyticsRef = shallowRef<ReturnType<typeof getAnalytics> | null>(null)
 
-// -------------------- States --------------------
-const { useAuthUserState, useAccessTokenState, useIsAuthReadyState } = useStates()
-const authUser = useAuthUserState()
-const accessToken = useAccessTokenState()
-const isAuthReady = useIsAuthReadyState()
-
 /**
  * 確保 Firebase 應用程式已初始化
  * 
@@ -37,6 +31,10 @@ function ensureFirebaseApp(): void {
  * @returns 包含認證狀態和方法的物件
  */
 export function useAuth() {
+  const { useAuthUserState, useAccessTokenState, useIsAuthReadyState } = useStates()
+  const authUser = useAuthUserState()
+  const accessToken = useAccessTokenState()
+  const isAuthReady = useIsAuthReadyState()
 
   /**
    * 初始化 Firebase 認證並監聽登入狀態變化

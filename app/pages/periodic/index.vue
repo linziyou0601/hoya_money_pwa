@@ -101,7 +101,7 @@ import { useI18n } from 'vue-i18n'
 import type { Periodic, NewPeriodic, TxnDetail } from '~/database/schemas'
 
 const { t: $t } = useI18n()
-const { showNotify, showYesNo, hideYesNo } = useDialog()
+const { showLoading, hideLoading, showNotify, showYesNo, hideYesNo } = useDialog()
 
 const { getCurrency } = useProfile()
 const { currentLedger } = useLedgers()
@@ -242,6 +242,7 @@ const handleEditPeriodic = (): void => {
  */
 const handleSavePeriodic = async (): Promise<void> => {
   try {
+    showLoading()
     if (selectedPeriodic.value?.id) {
       await update(selectedPeriodic.value.id!, selectedPeriodic.value)
     } else {
@@ -252,6 +253,8 @@ const handleSavePeriodic = async (): Promise<void> => {
   } catch (error) {
     const msg = String(error instanceof Error ? error.message : error)
     showNotify({ text: msg })
+  } finally {
+    hideLoading()
   }
 }
 

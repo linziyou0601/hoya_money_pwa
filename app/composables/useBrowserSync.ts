@@ -1,8 +1,6 @@
 import { eventBus, APP_EVENTS } from '~/utils/events'
 import { useAuth } from "./useAuth"
 
-const { authUser } = useAuth()
-
 /**
  * 同步訊息介面
  */
@@ -20,6 +18,8 @@ interface SyncMessage {
  * @returns 包含同步相關方法的物件
  */
 export const useBrowserSync = () => {
+  const { authUser } = useAuth()
+
   const channel = ref<BroadcastChannel | null>(null)
   const tabId = `tab_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`
   const isReloading = ref(false)

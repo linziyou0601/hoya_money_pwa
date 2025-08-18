@@ -77,6 +77,7 @@ async function fetchUserSliceTableData(db: DrizzleDatabase) {
  */
 export function useBackup() {
 
+  const { showSyncing, hideSyncing } = useDialog()
   const { db, isInitialized, resetDatabase } = useDatabase()
   const { accessToken, authUser } = useAuth()
   const { uploadFile, getFiles, getFirstFile, downloadFile, deleteFile } = useFirebaseStorageApi()
@@ -302,7 +303,7 @@ export function useBackup() {
 
     // 觸發目前分頁的資料重新載入
     try {
-      await eventBus.emitAsync(APP_EVENTS.RELOAD_LEDGER_DATA)
+      eventBus.emitAsync(APP_EVENTS.RELOAD_LEDGER_DATA)
     } catch (e) {
       console.warn('Imported data, trigger reload ledger data failed:', e)
     }
@@ -572,8 +573,8 @@ export function useBackup() {
       // 刪除已存在的最大於5筆的備份檔案 (從最舊的開始刪除)
       const existings = await getFiles(_getBackupFileName())
       if (existings.length > 5) {
-        const oldExistings = existings.slice(-5)
-        for (const existing of oldExistings) {
+        const needToDeleteCount = existings.length - 5
+        for (const existing of existings.slice(needToDeleteCount * -1)) {
           await deleteFile(existing.id)
         }
       }
@@ -667,7 +668,12 @@ export function useBackup() {
     let timer: ReturnType<typeof setTimeout> | null = null
     return () => {
       if (timer) clearTimeout(timer)
-      timer = setTimeout(() => { uploadToDrive().catch(console.error) }, 3000)
+      timer = setTimeout(async () => { 
+        showSyncing({ text: '同步中...' })
+        console.log('uploadToDriveAfterDebounce')
+        await uploadToDrive().catch(console.error)
+        hideSyncing()
+      }, 3000)
     }
   })()
 
@@ -688,6 +694,7 @@ export function useBackup() {
     const checkAndSync = async () => {
       try {
         // 檢查雲端備份是否比本地更新
+        showSyncing({ text: '同步中...' })
         const newer = await checkRemoteNewer()
         if (newer) {
           // 雲端備份比本地更新，則自動同步
@@ -708,6 +715,8 @@ export function useBackup() {
         }
       } catch (error) {
         console.warn('✗ Periodic check cloud update failed:', error)
+      } finally {
+        hideSyncing()
       }
     }
 

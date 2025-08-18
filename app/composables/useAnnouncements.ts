@@ -1,10 +1,10 @@
 import { eq } from 'drizzle-orm'
 import type { Announcement, NewAnnouncement } from '~/database/schemas'
 
-const { useAnnouncementMapState } = useStates()
-
 export const useAnnouncements = () => {
   const { db, isInitialized, drizzleSchema } = useDatabase()
+
+  const { useAnnouncementMapState } = useStates()
   const allAnnouncementMap = useAnnouncementMapState()
 
   /**

@@ -10,11 +10,11 @@
     
     <!-- Error State -->
     <div v-else-if="initializationError" class="h-full flex items-center justify-center">
-      <div class="flex flex-col items-center gap-3">
+      <div class="flex flex-col items-center gap-3 p-4">
         <div class="text-secondary text-6xl">⚠️</div>
         <p class="text-secondary">{{ $t('common.initialization_error') }}</p>
         <p class="text-gray-600 text-sm">{{ initializationError.message }}</p>
-        <UButton variant="solid" color="primary" class="w-full flex items-center justify-center" @click="initializeApp()">
+        <UButton variant="solid" color="primary" class="w-full flex items-center justify-center" @click="reloadApp">
           <UIcon name="i-heroicons-arrow-path-solid" class="w-5 h-5" />
           {{ $t('common.retry') }}
         </UButton>
@@ -39,7 +39,7 @@
         </header>
 
         <!-- Main Content -->
-        <main class="h-full px-4">
+        <main class="h-full px-2">
           <slot />
         </main>
 
@@ -228,7 +228,7 @@ import type { Periodic, TxnDetail } from '~/database/schemas'
 import type { TransactionInfo } from '~/types/transaction'
 
 const { t: $t } = useI18n()
-const { showNotify, showYesNo, hideYesNo } = useDialog()
+const { showLoading, hideLoading, showNotify, showYesNo, hideYesNo } = useDialog()
 
 // 初始化應用程式
 const { 
@@ -558,6 +558,7 @@ const doSaveTransaction = async (shouldUpdatePeriodic: boolean, rruleString?: st
     }
 
     // 儲存交易
+    showLoading()
     await addOrUpdateTransaction(editingTransaction.value)
 
     // 如果需要更新週期性模板 (如果是新建的交易則不會進來)
@@ -589,6 +590,7 @@ const doSaveTransaction = async (shouldUpdatePeriodic: boolean, rruleString?: st
     showNotify({ text: msg })
   } finally {
     hideYesNo()
+    hideLoading()
   }
 }
 
@@ -603,6 +605,7 @@ const handleDeleteTransaction = async (): Promise<void> => {
     confirmAction: async () => {
       if (editingTransaction.value?.id) {
         try {
+          showLoading()
           await deleteTransaction(editingTransaction.value.id!)
           editingTransaction.value = null
           selectedTransactionId.value = undefined
@@ -611,6 +614,7 @@ const handleDeleteTransaction = async (): Promise<void> => {
           showNotify({ text: msg })
         } finally {
           hideYesNo()
+          hideLoading()
         }
       }
     }
@@ -670,12 +674,15 @@ const handleCancelMergeTransaction = async (): Promise<void> => {
 const handleConfirmMergeTransaction = async (): Promise<void> => {
   if (pendingMergeTransactionId.value) {
     try {
+      showLoading()
       await mergeHeaders(selectedTransactionId.value!, pendingMergeTransactionId.value)
       selectedTransactionId.value = undefined
       pendingMergeTransactionId.value = null
     } catch (error) {
       const msg = String(error instanceof Error ? error.message : error)
       showNotify({ text: msg })
+    } finally {
+      hideLoading()
     }
   }
 }
@@ -748,5 +755,12 @@ const handleConfirmUpdatePeriodic = async (): Promise<void> => {
  */
 const handleCancelUpdatePeriodic = async (): Promise<void> => {
   await doSaveTransaction(false, tempRruleString.value)
+}
+
+/**
+ * 重新載入應用程式
+ */
+const reloadApp = (): void => {
+  window.location.reload()
 }
 </script>

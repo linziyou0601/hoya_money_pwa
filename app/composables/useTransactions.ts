@@ -3,9 +3,6 @@ import type { NewTxnDetail, NewTxnHeader, TxnDetail, TxnHeader } from '~/databas
 import type { TransactionInfo } from '~/types/transaction'
 import { useBrowserSync } from './useBrowserSync'
 
-const { useTxnHeaderMapState, useTxnDetailMapState } = useStates()
-const { broadcastDataChange } = useBrowserSync();
-
 // 定義一個包含標頭和詳細資訊的完整交易類型
 export type FullTransaction = TxnHeader & { details: TxnDetail[] }
 
@@ -28,11 +25,14 @@ export type UpsertFullTransaction = {
 } & NewTxnHeader // 包含所有 header 欄位，但 id 是可選的
 
 export const useTransactions = () => {
+  const { broadcastDataChange } = useBrowserSync();
   const { db, isInitialized, drizzleSchema } = useDatabase()
-  const { currentLedger } = useLedgers()
 
+  const { useTxnHeaderMapState, useTxnDetailMapState } = useStates()
   const allTxnHeaderMap = useTxnHeaderMapState()
   const allTxnDetailMap = useTxnDetailMapState()
+
+  const { currentLedger } = useLedgers()
 
   /**
    * 取得所有交易
@@ -112,9 +112,8 @@ export const useTransactions = () => {
 
     if (!skipFetchAll) {
       await fetchAll()
-      broadcastDataChange();
     }
-
+    broadcastDataChange();
     return results
   }
 
