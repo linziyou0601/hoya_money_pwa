@@ -79,7 +79,7 @@ export const eventBus = new EventBus()
 
 // 常用事件常數
 export const APP_EVENTS = {
+  RELOAD_LEDGER_DATA: 'database:reloadLedgerData',
   RELOAD_TRANSACTION_DATA: 'data:reloadTransactionData',
   SWITCH_DATABASE_USER: 'database:switchUser',
-  DATABASE_SWITCHED: 'database:switched',
 } as const

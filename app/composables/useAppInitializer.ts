@@ -19,6 +19,16 @@ export const useAppInitializer = () => {
   const isAppInitialized = useAppInitializedState()
   const isInitializing = ref(false)
   const initializationError = ref<Error | null>(null)
+  const initializingText = ref<string>('')
+  let initAppPromise: Promise<void> | null = null
+
+  const _showLoading = (text: string) => {
+    initializingText.value = text
+  }
+
+  const _hideLoading = () => {
+    initializingText.value = ''
+  }
 
   /**
    * 初始化匯率資料
@@ -28,42 +38,32 @@ export const useAppInitializer = () => {
    */
   const initializeRateMap = async (): Promise<void> => {
     try {
-      let newRateMap: { [key: string]: number } = {}
+      const newRateMap: { [key: string]: number } = {}
 
-      if (false && import.meta.dev) {
-        // 開發環境：沿用 devProxy 的 /rate
-        const data = await $fetch<string>('/rate', { headers: { 'Content-Type': 'application/json' } })
-        const jsonData = JSON.parse(data ?? '{}') as { [key: string]: { Exrate: number, UTC: string } }
-        newRateMap = Object.entries(jsonData).reduce((acc, [key, value]) => {
-          acc[key] = value.Exrate
-          return acc
-        }, {} as { [key: string]: number })
-      } else {
-        // 生產環境：改用支援 CORS 的公開 API（open.er-api.com）
-        // 文件: https://www.er-api.com/ 支援直接跨域
-        const base = 'USD'
-        const res = await $fetch<{ result: string, base_code: string, rates: Record<string, number> }>(
-          'https://open.er-api.com/v6/latest/USD',
-          { method: 'GET' }
-        )
+      // 使用支援 CORS 的公開 API（open.er-api.com）
+      // 文件: https://www.er-api.com/ 支援直接跨域
+      const base = 'USD'
+      const res = await $fetch<{ result: string, base_code: string, rates: Record<string, number> }>(
+        'https://open.er-api.com/v6/latest/USD',
+        { method: 'GET' }
+      )
 
-        // 構建 pair 形式的 rateMap，例如 USDTWD
-        const rates = { ...res.rates, [base]: 1 }
-        const currencies = Object.keys(rates)
-        for (const from of currencies) {
-          const fromRate = rates[from as keyof typeof rates]
-          if (!fromRate) continue
-          for (const to of currencies) {
-            if (from === to) continue
-            const toRate = rates[to as keyof typeof rates]
-            if (!toRate) continue
-            newRateMap[`${from}${to}`] = toRate / fromRate
-          }
+      // 構建 pair 形式的 rateMap，例如 USDTWD
+      const rates = { ...res.rates, [base]: 1 }
+      const currencies = Object.keys(rates)
+      for (const from of currencies) {
+        const fromRate = rates[from as keyof typeof rates]
+        if (!fromRate) continue
+        for (const to of currencies) {
+          if (from === to) continue
+          const toRate = rates[to as keyof typeof rates]
+          if (!toRate) continue
+          newRateMap[`${from}${to}`] = toRate / fromRate
         }
       }
 
       rateMap.value = newRateMap
-      console.log('✓ 匯率資料初始化完成')
+      _showLoading('✓ 匯率資料初始化完成')
     } catch (error) {
       console.warn('匯率載入失敗，將使用預設值:', error)
       // 匯率載入失敗不應該阻止應用初始化
@@ -82,7 +82,7 @@ export const useAppInitializer = () => {
 
     // 確保個人檔案存在
     await getCurrentProfile()
-    console.log('✓ 個人檔案確認完成')
+    _showLoading('✓ 個人檔案確認完成')
 
     // 檢查並建立預設帳本
     const ledgers = await fetchLedgers()
@@ -95,9 +95,9 @@ export const useAppInitializer = () => {
         updatedAt: new Date(),
       })
       await fetchLedgers()
-      console.log('✓ 已建立預設帳本')
+      _showLoading('✓ 已建立預設帳本')
     } else {
-      console.log('✓ 帳本資料已存在')
+      _showLoading('✓ 帳本資料已存在')
     }
   }
 
@@ -126,7 +126,7 @@ export const useAppInitializer = () => {
       fetchReports(),
       fetchAnnouncements()
     ])
-    console.log('✓ 交易相關資料載入完成')
+    _showLoading('✓ 交易相關資料載入完成')
   }
 
   /**
@@ -142,9 +142,11 @@ export const useAppInitializer = () => {
 
     // 匿名資料遷移
     try {
-      console.log('匿名資料遷移檢查開始...')
-      await migrateAnonToCurrentUser()
-      console.log('✓ 匿名資料遷移檢查完成')
+      _showLoading('匿名資料遷移檢查開始...')
+      await migrateAnonToCurrentUser((completed, total) => {
+        _showLoading(`匿名資料遷移檢查中... (${completed}/${total})`)
+      })
+      _showLoading('✓ 匿名資料遷移檢查完成')
     } catch (e) {
       console.warn('匿名資料遷移跳過或失敗:', e)
     }
@@ -153,14 +155,14 @@ export const useAppInitializer = () => {
     try {
       const hasNewerBackup = await checkRemoteNewer()
       if (hasNewerBackup) {
-        console.log('檢測到雲端備份較新，自動還原中...')
+        _showLoading('檢測到雲端備份較新，自動還原中...')
         const cloudSnapshot = await downloadFromDrive()
         if (cloudSnapshot) {
           await importFromJson(cloudSnapshot)
-          console.log('✓ 雲端備份還原完成')
+          _showLoading('✓ 雲端備份還原完成')
         }
       } else {
-        console.log('✓ 雲端備份檢查完成（無更新）')
+        _showLoading('✓ 雲端備份檢查完成（無更新）')
       }
     } catch (e) {
       console.warn('雲端備份檢查失敗:', e)
@@ -183,13 +185,13 @@ export const useAppInitializer = () => {
     // 初始化瀏覽器分頁間同步
     const { initSync } = useBrowserSync()
     initSync()
-    console.log('✓ 瀏覽器分頁同步已啟動')
+    _showLoading('✓ 瀏覽器分頁同步已啟動')
 
     // 啟動定期雲端檢查（僅限登入使用者）
     if (authUser.value) {
       const { startPeriodicCloudCheck } = useBackup()
       stopPeriodicCloudCheck = startPeriodicCloudCheck()
-      console.log('✓ 定期雲端檢查已啟動')
+      _showLoading('✓ 定期雲端檢查已啟動')
     }
   }
 
@@ -217,9 +219,11 @@ export const useAppInitializer = () => {
    * @returns 無回傳值
    */
   const resetInitialization = (): void => {
+    const { change: changeCurrentLedger } = useLedgers()
     isAppInitialized.value = false
     isInitializing.value = false
     initializationError.value = null
+    changeCurrentLedger(null)
   }
 
   /**
@@ -230,41 +234,57 @@ export const useAppInitializer = () => {
    * @throws 當初始化過程發生嚴重錯誤時拋出錯誤
    */
   const initializeApp = async (): Promise<void> => {
-    // 防止重複初始化
-    if (isAppInitialized.value || isInitializing.value) {
+    // 若已完成初始化，直接返回
+    if (isAppInitialized.value) return
+
+    // 如已有初始化進行中，則排隊：等待當前初始化完成
+    if (initAppPromise) {
+      console.log('initializeApp: waiting for ongoing init to finish')
+      await initAppPromise
       return
     }
 
-    // 設定初始化狀態
-    resetInitialization()
+    // 開始新的初始化流程
+    initAppPromise = (async () => {
+      // 設定初始化狀態
+      resetInitialization()
 
+      try {
+        isInitializing.value = true
+        _showLoading('應用程式初始化開始...')
+
+        // 1：初始化認證系統
+        await initAuth()
+        _showLoading('✓ 認證系統初始化完成')
+
+        // 2：初始化資料庫
+        const { initDatabasePromise } = useDatabase()
+        await initDatabasePromise
+        _showLoading('✓ 資料庫初始化完成')
+
+        // 3：初始化匯率資料（非阻塞）
+        await initializeRateMap()
+
+        // 4：初始化帳本相關資料
+        await initializeLedgerRelatedData()
+
+        isAppInitialized.value = true
+        _showLoading('✓ 應用程式初始化完成')
+      } catch (error) {
+        console.error('應用程式初始化失敗:', error)
+        initializationError.value = error as Error
+        throw error
+      } finally {
+        isInitializing.value = false
+        _hideLoading()
+      }
+    })()
+
+    // 執行初始化流程
     try {
-      isInitializing.value = true
-      console.log('應用程式初始化開始...')
-
-      // 1：初始化認證系統
-      await initAuth()
-      console.log('✓ 認證系統初始化完成')
-
-      // 2：初始化資料庫
-      const { initDatabasePromise } = useDatabase()
-      await initDatabasePromise
-      console.log('✓ 資料庫初始化完成')
-
-      // 3：初始化匯率資料（非阻塞）
-      await initializeRateMap()
-
-      // 4：初始化帳本相關資料
-      await initializeLedgerRelatedData()
-
-      isAppInitialized.value = true
-      console.log('✓ 應用程式初始化完成')
-    } catch (error) {
-      console.error('應用程式初始化失敗:', error)
-      initializationError.value = error as Error
-      throw error
+      await initAppPromise
     } finally {
-      isInitializing.value = false
+      initAppPromise = null
     }
   }
 
@@ -275,27 +295,54 @@ export const useAppInitializer = () => {
    * @returns 無回傳值
    */
   const reinitializeApp = async (): Promise<void> => {
-    resetInitialization()
+    // 若有主初始化進行中
+    if (initAppPromise) {
+      // 等待完成後再執行重新初始化
+      const current = initAppPromise
+      console.log('reinitializeApp: waiting for ongoing init to finish')
+      await current
+
+      // 若期間已有其他重新初始化開始，直接等待該流程結束即可
+      if (initAppPromise && initAppPromise !== current) {
+        console.log('reinitializeApp: another reinit already started, awaiting it')
+        await initAppPromise
+        return
+      }
+    }
+
+    // 將重新初始化流程也序列化到共用的 initAppPromise
+    initAppPromise = (async () => {
+      // 重設初始化狀態
+      resetInitialization()
+      try {
+        isInitializing.value = true
+        _showLoading('應用程式重新初始化開始...')
+
+        // 初始化帳本相關資料
+        await initializeLedgerRelatedData()
+
+        isAppInitialized.value = true
+        _showLoading('✓ 應用程式重新初始化完成')
+      } catch (error) {
+        console.error('應用程式重新初始化失敗:', error)
+        initializationError.value = error as Error
+      } finally {
+        isInitializing.value = false
+        _hideLoading()
+      }
+    })()
+
+    // 執行重新初始化流程
     try {
-      isInitializing.value = true
-      console.log('應用程式重新初始化開始...')
-
-      // 初始化帳本相關資料
-      await initializeLedgerRelatedData()
-
-      isAppInitialized.value = true
-      console.log('✓ 應用程式重新初始化完成')
-    } catch (error) {
-      console.error('應用程式重新初始化失敗:', error)
-      initializationError.value = error as Error
+      await initAppPromise
     } finally {
-      isInitializing.value = false
+      initAppPromise = null
     }
   }
 
   if (!hasRegisteredSwitchUserListener) {
     // 監聽資料庫切換事件，執行初始化流程
-    eventBus.on(APP_EVENTS.DATABASE_SWITCHED, async () => {
+    eventBus.on(APP_EVENTS.RELOAD_LEDGER_DATA, async () => {
       await reinitializeApp()
     })
 
@@ -310,5 +357,6 @@ export const useAppInitializer = () => {
     isInitializing: computed(() => isInitializing.value),
     initializationError: computed(() => initializationError.value),
     initializeApp,
+    initializingText: computed(() => initializingText.value),
   }
 }

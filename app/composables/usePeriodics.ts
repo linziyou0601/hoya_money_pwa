@@ -272,7 +272,6 @@ export const usePeriodics = () => {
       }
 
       if (frequency === 'monthly') {
-        console.log('rruleDescription monthly', monthday)
         const monthdayText = monthday === -1
           ? $t('periodic.frequency_text.last_day')
           : $t('periodic.frequency_text.on_day', { day: monthday })

@@ -2,7 +2,7 @@ import type { PgTransaction } from 'drizzle-orm/pg-core'
 import { computed, readonly, ref, shallowRef } from 'vue'
 import type { DrizzleDatabase } from '~/database'
 import { closeDatabase, executeSql, getDatabase, schema, setDatabaseUserKey } from '~/database'
-import { MIGRATION_SQL } from '~/database/migrate'
+import { runAllMigrations } from '~/database/migrate'
 import type { LegacyData, LegacyTxnHeader } from '~/types/legacyData'
 import { APP_EVENTS, eventBus } from '~/utils/events'
 import type { CategoryMap, SubCategoryMap } from '~/utils/options'
@@ -42,10 +42,10 @@ async function initializeDatabase(): Promise<void> {
     dbInstance.value = database
     await checkMigrations()
     isInitialized.value = true
-    console.log('Database initialized for user:', currentUserKey.value)
+    console.log('✓ Database initialized for user:', currentUserKey.value)
   } catch (err) {
     error.value = err as Error
-    console.error('Failed to initialize database:', err)
+    console.error('✗ Failed to initialize database:', err)
     throw err
   } finally {
     isLoading.value = false
@@ -69,12 +69,12 @@ async function switchDatabaseForUser(userKey: string): Promise<void> {
   if (currentUserKey.value === userKey) {
     // 已初始化：不需要切換
     if (isInitialized.value) {
-      console.log('已經是同一個使用者，且資料庫已經初始化，直接返回')
+      console.log('Already the same user, and database is already initialized, return')
       return
     }
     // 尚在初始化中：等待當前初始化完成，避免關閉中的競態
     if (initPromise) {
-      console.log('已經是同一個使用者，等待現有初始化完成')
+      console.log('Already the same user, waiting for existing initialization to complete')
       await initPromise
       return
     }
@@ -114,33 +114,17 @@ async function switchDatabaseForUser(userKey: string): Promise<void> {
  * @returns Promise<boolean> 是否已經遷移
  */
 async function checkMigrations(): Promise<boolean> {
-  // 檢查資料庫是否已經遷移
-  const result = await executeSql<{ rows: { exists: boolean }[] }[]>(`
-    SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'accounts')
-  `)
-  console.log('checkMigration', result)
-  const exists = result[0]?.rows?.[0]?.exists ?? false
-
-  // 若不存在，確保同一時間只有一個遷移流程在執行
-  if (!exists) {
-    if (!migrationPromise) {
-      migrationPromise = (async () => {
-        try {
-          await executeMigrations()
-        } finally {
-          migrationPromise = null
-        }
-      })()
-    }
-    await migrationPromise
-    return true
+  // 確保同一時間只有一個遷移流程在執行
+  if (!migrationPromise) {
+    migrationPromise = (async () => {
+      try {
+        await executeMigrations()
+      } finally {
+        migrationPromise = null
+      }
+    })()
   }
-
-  // 若已存在但仍有遷移在進行，等待完成（避免競態）
-  if (migrationPromise) {
-    await migrationPromise
-  }
-
+  await migrationPromise
   return true
 }
 
@@ -154,10 +138,10 @@ async function executeMigrations(): Promise<void> {
   try {
     console.log('Running database migrations...')
     await getDatabase()
-    await executeSql(MIGRATION_SQL)
-    console.log('Database migrations completed successfully')
+    await runAllMigrations(executeSql)
+    console.log('✓ Database migrations completed successfully')
   } catch (error) {
-    console.error('Failed to run migrations:', error)
+    console.error('✗ Failed to run migrations:', error)
     throw error
   }
 }
@@ -199,9 +183,9 @@ async function resetDatabase({
     if (includeProfile) await dbTxn.delete(schema.profile)
     if (includeAnnouncements) await dbTxn.delete(schema.announcements)
     
-    console.log('Database reset completed successfully')
+    console.log('✓ Database reset completed successfully')
   } catch (error) {
-    console.error('Failed to reset database:', error)
+    console.error('✗ Failed to reset database:', error)
     throw error
   }
 }
@@ -220,8 +204,7 @@ async function resetDatabase({
 async function importDefaultCategories(ledgerId: string, locale: string): Promise<void> {
   if (!isInitialized.value || !dbInstance.value) throw new Error('Database not initialized')
 
-  console.log(`開始匯入預設分類 (語言: ${locale})...`)
-
+  console.log('Importing default categories...')
   // 動態匯入以避免循環依賴
   const { useCategories: _useCategories } = await import('~/composables/useCategories')
   const { add: addCategory, addChild: addSubcategory } = useCategories()
@@ -237,7 +220,7 @@ async function importDefaultCategories(ledgerId: string, locale: string): Promis
       order: categoryData.order
     })
 
-    if (!categoryId) throw new Error(`建立分類失敗: ${categoryData.zh_TW}`)
+    if (!categoryId) throw new Error(`Failed to create category: ${categoryData.zh_TW}`)
 
     // 建立子分類
     for (const subCategory of categoryData.child) {
@@ -247,11 +230,10 @@ async function importDefaultCategories(ledgerId: string, locale: string): Promis
         order: subCategory.order
       })
       
-      if (!subCategoryId) throw new Error(`建立子分類失敗: ${subCategory.zh_TW}`)
+      if (!subCategoryId) throw new Error(`Failed to create subcategory: ${subCategory.zh_TW}`)
     }
   }
-
-  console.log('✓ 預設分類匯入完成')
+  console.log('✓ Import default categories completed')
 }
 
 /**
@@ -293,14 +275,14 @@ async function importLegacyData({
   })
 
   // 確保個人檔案存在
-  console.log('匯入舊版資料 [1/7] 確保個人檔案存在')
+  console.log('Import legacy data [1/7] Ensure profile exists')
   await getCurrentProfile()
 
   // 建立預設帳本
-  console.log('匯入舊版資料 [2/7] 建立帳本')
+  console.log('Import legacy data [2/7] Create ledger')
   const ledgerId: string | undefined = await addLedger({
-    name: '匯入的帳本',
-    description: '從舊版 Android 資料匯入',
+    name: 'Imported ledger',
+    description: 'Imported from legacy Android data',
     currency: 'TWD',
     isDefault: true
   })
@@ -358,7 +340,7 @@ async function importLegacyData({
   }
 
   // 匯入帳戶
-  console.log('匯入舊版資料 [3/7] 匯入帳戶')
+  console.log('Import legacy data [3/7] Import accounts')
   if (legacyData.accounts) {
     for (const account of legacyData.accounts) {
       const accountId = await addAccount({
@@ -384,7 +366,7 @@ async function importLegacyData({
   onProgress?.(15, 100)
 
   // 匯入分類和子分類
-  console.log('匯入舊版資料 [4/7] 匯入分類和子分類')
+  console.log('Import legacy data [4/7] Import categories and subcategories')
   if (legacyData.categories) {
     for (const category of legacyData.categories) {
       const categoryId = await addCategory({
@@ -412,7 +394,7 @@ async function importLegacyData({
   onProgress?.(40, 100)
 
   // 匯入專案
-  console.log('匯入舊版資料 [5/7] 匯入專案')
+  console.log('Import legacy data [5/7] Import projects')
   if (legacyData.projects) {
     for (const project of legacyData.projects) {
       const projectId = await addProject({
@@ -444,7 +426,7 @@ async function importLegacyData({
   onProgress?.(50, 100)
 
   // 匯入週期性交易
-  console.log('匯入舊版資料 [6/7] 匯入週期性交易')
+  console.log('Import legacy data [6/7] Import periodic transactions')
   if (legacyData.periodics) {
     for (const periodic of legacyData.periodics) {
       const periodicId = await addPeriodic({
@@ -479,7 +461,7 @@ async function importLegacyData({
 
 
   // 匯入交易
-  console.log('匯入舊版資料 [7/7] 匯入交易資料')
+  console.log('Import legacy data [7/7] Import transaction data')
   if (legacyData.txnHeaders) {
     const txnHeaderIds = await addBatchTransaction(legacyData.txnHeaders.map(txnHeader => ({
       ledgerId,
@@ -504,7 +486,7 @@ async function importLegacyData({
     })), {
       batchSize: 1000,
       onProgress: (completed: number, totalCount: number) => {
-        console.log(`匯入舊版資料 [7/7] 匯入交易資料 (${completed}/${totalCount})`)
+        console.log(`Import legacy data [7/7] Import transaction data (${completed}/${totalCount})`)
         onProgress?.(60 + (completed / totalCount) * 40, 100)
       }
     })
@@ -515,8 +497,8 @@ async function importLegacyData({
   }
   onProgress?.(100, 100)
 
-  console.log('舊版資料匯入完成')
-  eventBus.emit(APP_EVENTS.RELOAD_TRANSACTION_DATA)
+  console.log('✓ Import legacy data completed')
+  eventBus.emit(APP_EVENTS.RELOAD_LEDGER_DATA)
 }
 
 
@@ -540,13 +522,14 @@ export function useDatabase() {
   if (!hasRegisteredSwitchUserListener) {
     eventBus.on(APP_EVENTS.SWITCH_DATABASE_USER, async (...args: unknown[]) => {
       const { userKey, needToReload } = args[0] as { userKey: string, needToReload?: boolean }
+      const isSameUser = currentUserKey.value === userKey
       await switchDatabaseForUser(userKey)
 
-      if (needToReload !== false) {
-        console.log('資料庫切換完成，重新載入資料')
-        await eventBus.emitAsync(APP_EVENTS.DATABASE_SWITCHED)
+      if (!isSameUser && needToReload !== false) {
+        console.log('✓ Database switched, trigger reload ledger data')
+        await eventBus.emitAsync(APP_EVENTS.RELOAD_LEDGER_DATA)
       } else {
-        console.log('資料庫切換完成，但不需要重新載入')
+        console.log('✓ Database switched, but no need to reload')
       }
     })
     hasRegisteredSwitchUserListener = true

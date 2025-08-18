@@ -52,9 +52,9 @@ export const useBrowserSync = () => {
         await reloadAllData()
       }
       
-      console.log('Browser sync initialized')
+      console.log('✓ Browser sync initialized')
     } catch (error) {
-      console.warn('Failed to initialize browser sync:', error)
+      console.warn('✗ Failed to initialize browser sync:', error)
     }
   }
 
@@ -75,9 +75,9 @@ export const useBrowserSync = () => {
       }
 
       channel.value.postMessage(message)
-      console.log('Broadcasted data change for user:', authUser.value?.uid)
+      console.log('✓ Broadcasted data change for user:', authUser.value?.uid)
     } catch (error) {
-      console.warn('Failed to broadcast data change:', error)
+      console.warn('✗ Failed to broadcast data change:', error)
     }
   }
 
@@ -99,13 +99,9 @@ export const useBrowserSync = () => {
       await eventBus.emitAsync(APP_EVENTS.SWITCH_DATABASE_USER, {
         userKey: authUser.value?.uid ?? 'anon'
       })
-      console.log('Database switched')
-
-      // 重新載入所有交易相關資料
-      eventBus.emit(APP_EVENTS.RELOAD_TRANSACTION_DATA)
-      console.log('All data reloaded')
+      console.log('✓ Database switched')
     } catch (error) {
-      console.error('Failed to reload data:', error)
+      console.error('✗ Failed to reload data:', error)
     } finally {
       // 確保重新載入狀態被重置
       isReloading.value = false

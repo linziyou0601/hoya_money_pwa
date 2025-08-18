@@ -1,4 +1,4 @@
-import { boolean, jsonb, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core'
+import { boolean, jsonb, pgTable, text, timestamp, varchar } from 'drizzle-orm/pg-core'
 
 /**
  * 使用者偏好設定介面
@@ -26,8 +26,8 @@ export interface UserPreferences {
  * @table profile
  */
 export const profile = pgTable('profile', {
-  /** @type {string} 使用者唯一識別碼 (UUID) */
-  id: uuid('id').primaryKey().defaultRandom(),
+  /** @type {string} 使用者唯一識別碼 */
+  id: varchar('id', { length: 255 }).primaryKey(),
   
   /** @type {string} 電子郵件地址 (唯一) */
   email: varchar('email', { length: 255 }).notNull(),

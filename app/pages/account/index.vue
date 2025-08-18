@@ -420,7 +420,6 @@ const handleDeleteAccount = async (): Promise<void> => {
       if (selectedAccount.value?.id) {
         try {
           await remove(selectedAccount.value.id)
-          console.log('handleConfirmDeleteAccount')
           selectedAccount.value = null
           isEditing.value = false
         } catch (error) {

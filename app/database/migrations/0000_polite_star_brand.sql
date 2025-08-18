@@ -1,4 +1,9 @@
-CREATE TABLE "accounts" (
+CREATE TABLE IF NOT EXISTS "migrations" (
+	"id" varchar(200) PRIMARY KEY,
+	"applied_at" timestamp DEFAULT now()
+);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "accounts" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"ledger_id" uuid NOT NULL,
 	"name" varchar(100) NOT NULL,
@@ -17,7 +22,7 @@ CREATE TABLE "accounts" (
 	"updated_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "announcements" (
+CREATE TABLE IF NOT EXISTS "announcements" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"en" jsonb DEFAULT '{"title":null,"content":null}'::jsonb,
 	"zh_cn" jsonb DEFAULT '{"title":null,"content":null}'::jsonb,
@@ -30,7 +35,7 @@ CREATE TABLE "announcements" (
 	"updated_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "categories" (
+CREATE TABLE IF NOT EXISTS "categories" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"ledger_id" uuid NOT NULL,
 	"name" varchar(100) NOT NULL,
@@ -42,7 +47,7 @@ CREATE TABLE "categories" (
 	"updated_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "subcategories" (
+CREATE TABLE IF NOT EXISTS "subcategories" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"category_id" uuid NOT NULL,
 	"name" varchar(100) NOT NULL,
@@ -51,7 +56,7 @@ CREATE TABLE "subcategories" (
 	"updated_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "ledgers" (
+CREATE TABLE IF NOT EXISTS "ledgers" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"name" varchar(100) NOT NULL,
 	"description" text,
@@ -66,7 +71,7 @@ CREATE TABLE "ledgers" (
 	"updated_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "periodics" (
+CREATE TABLE IF NOT EXISTS "periodics" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"ledger_id" uuid NOT NULL,
 	"rrule" text NOT NULL,
@@ -76,7 +81,7 @@ CREATE TABLE "periodics" (
 	"updated_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "projects" (
+CREATE TABLE IF NOT EXISTS "projects" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"ledger_id" uuid NOT NULL,
 	"name" varchar(100) NOT NULL,
@@ -94,7 +99,7 @@ CREATE TABLE "projects" (
 	"updated_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "report_criteria" (
+CREATE TABLE IF NOT EXISTS "report_criteria" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"ledger_id" uuid NOT NULL,
 	"hierarchy" jsonb DEFAULT '{"name":"Report","colorType":"yellow","children":[]}'::jsonb,
@@ -104,7 +109,7 @@ CREATE TABLE "report_criteria" (
 	"updated_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "statistic_settings" (
+CREATE TABLE IF NOT EXISTS "statistic_settings" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"ledger_id" uuid NOT NULL,
 	"name" varchar(100) NOT NULL,
@@ -114,7 +119,7 @@ CREATE TABLE "statistic_settings" (
 	"updated_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "txn_details" (
+CREATE TABLE IF NOT EXISTS "txn_details" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"txn_header_id" uuid NOT NULL,
 	"amount" double precision NOT NULL,
@@ -129,7 +134,7 @@ CREATE TABLE "txn_details" (
 	"updated_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "txn_headers" (
+CREATE TABLE IF NOT EXISTS "txn_headers" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"ledger_id" uuid NOT NULL,
 	"periodic_id" uuid,
@@ -144,7 +149,7 @@ CREATE TABLE "txn_headers" (
 	"updated_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "profile" (
+CREATE TABLE IF NOT EXISTS "profile" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"email" varchar(255) NOT NULL,
 	"display_name" varchar(100),

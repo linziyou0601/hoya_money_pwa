@@ -12,6 +12,7 @@ import type {
   TxnDetail,
   TxnHeader,
 } from "~/database/schemas"
+import type { AuthUserLite } from "~/types/cloudStorage"
 import type {
   GlobalLoadingData,
   GlobalNotifyData,
@@ -20,6 +21,9 @@ import type {
 
 export const useStates = () => {
   return {
+    useAuthUserState: () => useState<AuthUserLite | null>('auth.user', () => ref<AuthUserLite | null>(null)),
+    useAccessTokenState: () => useState<string | null>('auth.accessToken', () => ref<string | null>(null)),
+    useIsAuthReadyState: () => useState<boolean>('auth.ready', () => ref(false)),
     useGlobalLoadingState: () => useState<GlobalLoadingData>("global.loading", () => ref({})),
     useGlobalNotifyState: () => useState<GlobalNotifyData>("global.notify", () => ref({})),
     useGlobalYesNoState: () => useState<GlobalYesNoData>("global.yesNo", () => ref({})),

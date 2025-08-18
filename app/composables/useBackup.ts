@@ -299,13 +299,12 @@ export function useBackup() {
 
     // 廣播資料變更並重新載入目前分頁資料
     broadcastDataChange()
-    
+
     // 觸發目前分頁的資料重新載入
     try {
-      eventBus.emit(APP_EVENTS.RELOAD_TRANSACTION_DATA)
-      console.log('✓ 匯入後資料重新載入完成')
+      await eventBus.emitAsync(APP_EVENTS.RELOAD_LEDGER_DATA)
     } catch (e) {
-      console.warn('匯入後重新載入資料失敗:', e)
+      console.warn('Imported data, trigger reload ledger data failed:', e)
     }
   }
 
@@ -333,46 +332,54 @@ export function useBackup() {
   /**
    * 將匿名使用者資料遷移至目前登入使用者
    * 
+   * @param onProgress - 進度條文字
    * @description 自動檢查匿名資料庫是否有資料，若有則自動覆蓋到目前登入帳號，無需用戶確認
    * @returns 是否成功執行遷移（true 表示有資料且成功遷移，false 表示無資料需要遷移）
    * @throws 當遷移過程發生錯誤時拋出錯誤
    */
-  const migrateAnonToCurrentUser = async (): Promise<boolean> => {
+  const migrateAnonToCurrentUser = async (onProgress?: (completed: number, total: number) => void): Promise<boolean> => {
     const uid = authUser.value?.uid
     if (!uid) return false
 
     // 切至 anon DB 檢查是否有資料
-    console.log('有已登入的使用者，切至匿名資料庫檢查是否有資料')
+    console.log('Has logged in user, switch to anonymous DB to check if there is data')
+    onProgress?.(5, 100)
     await eventBus.emitAsync(APP_EVENTS.SWITCH_DATABASE_USER, { userKey: 'anon', needToReload: false })
     const hasAnyDataInAnonDb = await _hasAnyDataInCurrentDb()
     const anonSnapshot = hasAnyDataInAnonDb ? await exportAsJson() : null
 
     // 切回使用者資料庫
-    console.log('切回使用者資料庫')
+    console.log('Switch back to user DB')
+    onProgress?.(10, 100)
     await eventBus.emitAsync(APP_EVENTS.SWITCH_DATABASE_USER, { userKey: uid, needToReload: false })
     const hasAnyDataInUserDb = await _hasAnyDataInCurrentDb()
 
     // 如果匿名資料庫無資料，則直接返回
     if (!hasAnyDataInAnonDb) {
       // 切回使用者 DB
-      console.log('匿名資料庫無資料，跳過覆蓋')
+      console.log('✓ Anonymous DB has no data, skip overwrite')
+      onProgress?.(100, 100)
       return false
     }
 
     // 如果使用者資料庫已有資料，則直接返回
     if (hasAnyDataInUserDb) {
-      console.log('使用者資料庫已有資料，跳過覆蓋')
+      console.log('✓ User DB has data, skip overwrite')
+      onProgress?.(100, 100)
       return false
     }
 
     // 如果匿名資料庫有資料，則自動進行覆蓋
-    console.log('將匿名資料庫資料覆蓋至使用者資料庫')
+    console.log('Overwrite anonymous DB data to user DB')
     if (anonSnapshot) {
-      await importFromJson(anonSnapshot)
-      console.log('✓ 匿名資料庫資料已覆蓋至使用者資料庫')
+      await importFromJson(anonSnapshot, (completed, total) => {
+        onProgress?.(10 + (completed / total) * 90, 100)
+      })
+      console.log('✓ Anonymous DB data has been overwritten to user DB')
     } else {
-      console.log('匿名資料庫無資料，跳過覆蓋')
+      console.log('✓ Anonymous DB has no data, skip overwrite')
     }
+    onProgress?.(100, 100) // 最後一次更新進度條
     return true
   }
 
@@ -561,7 +568,6 @@ export function useBackup() {
     await _withCloudLock(async () => {
       // 匯出備份檔案
       const snapshot = await exportAsJson()
-      console.log('✓ 產生備份檔案')
 
       // 刪除已存在的最大於5筆的備份檔案 (從最舊的開始刪除)
       const existings = await getFiles(_getBackupFileName())
@@ -571,7 +577,6 @@ export function useBackup() {
           await deleteFile(existing.id)
         }
       }
-      console.log('✓ 刪除已存在的備份檔案')
 
       // 上傳檔案
       const res = await uploadFile(_getBackupFileName(), snapshot);
@@ -586,7 +591,6 @@ export function useBackup() {
       // 更新本地備份檔案的修改時間
       try {
         const info = await getFirstFile(_getBackupFileName())
-        console.log('Upload to Drive success, update backup meta')
         if (info?.modifiedTime) {
           localStorage.setItem(_getBackupMetaKey(), info.modifiedTime)
         }
@@ -614,12 +618,12 @@ export function useBackup() {
 
     // 下載失敗則拋出錯誤
     if (!res.content) {
-      console.error('Download failed:', res.status, res.errorText)
+      console.error('✗ Download failed:', res.status, res.errorText)
       throw new Error(`Download from Google Drive failed: ${res.status} ${res.errorText}`)
     }
 
     // 解析備份檔案並更新本地備份檔案的修改時間
-    console.log('Download from Drive success, update backup meta')
+    console.log('✓ Download from Drive success, update backup meta')
     if (existing.modifiedTime) {
       localStorage.setItem(_getBackupMetaKey(), existing.modifiedTime)
     }
@@ -687,7 +691,7 @@ export function useBackup() {
         const newer = await checkRemoteNewer()
         if (newer) {
           // 雲端備份比本地更新，則自動同步
-          console.log('檢測到雲端有更新的備份，自動同步中...')
+          console.log('✓ Detected newer cloud backup, auto sync...')
           try {
             // 取得雲端備份
             await _withCloudLock(async () => {
@@ -695,15 +699,15 @@ export function useBackup() {
               // 如果雲端備份存在，則匯入本地
               if (snap) {
                 await importFromJson(snap)
-                console.log('✓ 自動同步雲端備份完成')
+                console.log('✓ Auto sync cloud backup completed')
               }
             })
           } catch (e) {
-            console.warn('雲端同步被其他裝置鎖定，稍後重試', e)
+            console.warn('✗ Cloud sync is locked by other devices, try again later', e)
           }
         }
       } catch (error) {
-        console.warn('定期檢查雲端更新失敗:', error)
+        console.warn('✗ Periodic check cloud update failed:', error)
       }
     }
 
