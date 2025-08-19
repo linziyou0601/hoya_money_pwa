@@ -301,9 +301,9 @@ export function useBackup() {
     // 廣播資料變更並重新載入目前分頁資料
     broadcastDataChange()
 
-    // 觸發目前分頁的資料重新載入
+    // 觸發目前分頁的資料重新載入 (不等待避免循環依賴)
     try {
-      eventBus.emitAsync(APP_EVENTS.RELOAD_LEDGER_DATA)
+      eventBus.emit(APP_EVENTS.RELOAD_LEDGER_DATA)
     } catch (e) {
       console.warn('Imported data, trigger reload ledger data failed:', e)
     }
@@ -606,16 +606,27 @@ export function useBackup() {
    * 
    * @returns 下載的備份檔案，若不存在則回傳 null
    */
-  const downloadFromDrive = async (): Promise<BackupSnapshot | null> => {
-    // 檢查是否已有備份檔案
-    const existing = await getFirstFile(_getBackupFileName())
-    if (!existing) {
-      console.log('No backup file found')
-      return null;
+  const downloadFromDrive = async (options?: {
+    id?: string
+    updateBackupTime?: boolean
+  }): Promise<BackupSnapshot | null> => {
+    let finalBackupId = options?.id
+    const updateBackupTime = options?.updateBackupTime ?? true
+
+    // 如果沒有指定備份檔案，則檢查是否已有備份檔案
+    if (!finalBackupId) {
+      // 檢查是否已有備份檔案
+      const existing = await getFirstFile(_getBackupFileName())
+      // 如果沒有備份檔案，則回傳 null
+      if (!existing) {
+        console.log('No backup file found')
+        return null;
+      }
+      finalBackupId = existing.id
     }
 
     // 下載檔案
-    const res = await downloadFile(existing.id)
+    const res = await downloadFile(finalBackupId)
 
     // 下載失敗則拋出錯誤
     if (!res.content) {
@@ -623,10 +634,11 @@ export function useBackup() {
       throw new Error(`Download from Google Drive failed: ${res.status} ${res.errorText}`)
     }
 
-    // 解析備份檔案並更新本地備份檔案的修改時間
-    console.log('✓ Download from Drive success, update backup meta')
-    if (existing.modifiedTime) {
-      localStorage.setItem(_getBackupMetaKey(), existing.modifiedTime)
+    // 解析備份檔案並更新本地備份檔案的修改時間(如果需要)
+    console.log('✓ Download from Drive success')
+    if (updateBackupTime) {
+      console.log('✓ update backup meta')
+      localStorage.setItem(_getBackupMetaKey(), new Date().toISOString())
     }
     return res.content as BackupSnapshot
   }

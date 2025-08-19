@@ -18,6 +18,10 @@
           <UIcon name="i-heroicons-arrow-path-solid" class="w-5 h-5" />
           {{ $t('common.retry') }}
         </UButton>
+        <UButton variant="outline" color="error" class="w-full flex items-center justify-center" @click="resetAppDataAndReload">
+          <UIcon name="i-heroicons-trash-solid" class="w-5 h-5" />
+          {{ $t('common.reset_app') }}
+        </UButton>
       </div>
     </div>
     
@@ -226,6 +230,8 @@
 <script lang="ts" setup>
 import type { Periodic, TxnDetail } from '~/database/schemas'
 import type { TransactionInfo } from '~/types/transaction'
+import { closeDatabase, deleteDatabase } from '~/database'
+import { useBackHandler } from '~/composables/useBackHandler'
 
 const { t: $t } = useI18n()
 const { showLoading, hideLoading, showNotify, showYesNo, hideYesNo } = useDialog()
@@ -763,4 +769,98 @@ const handleCancelUpdatePeriodic = async (): Promise<void> => {
 const reloadApp = (): void => {
   window.location.reload()
 }
+
+/**
+ * 重置應用程式本機資料並重新載入
+ */
+const resetAppDataAndReload = async (): Promise<void> => {
+  showYesNo({
+    text: 'common.reset_app_confirm',
+    mainActionColor: 'red',
+    confirmAction: async () => {
+      try {
+        showLoading()
+
+        // 關閉資料庫連線
+        await closeDatabase()
+
+        // 清除快取 (CacheStorage)
+        if ('caches' in window) {
+          try {
+            const keys = await caches.keys()
+            await Promise.all(keys.map(key => caches.delete(key)))
+          } catch (e) {
+            console.warn('Clear caches failed:', e)
+          }
+        }
+
+        // 註銷 Service Worker（避免舊版腳本）
+        if (navigator.serviceWorker?.getRegistrations) {
+          try {
+            const regs = await navigator.serviceWorker.getRegistrations()
+            await Promise.all(regs.map(r => r.unregister()))
+          } catch (e) {
+            console.warn('Unregister service workers failed:', e)
+          }
+        }
+
+        // 刪除 IndexedDB 資料庫（盡力而為）
+        await deleteDatabase();
+
+        // 清空儲存
+        try { localStorage.clear() } catch (e) { console.warn('localStorage.clear failed:', e) }
+        try { sessionStorage.clear() } catch (e) { console.warn('sessionStorage.clear failed:', e) }
+      } catch (error) {
+        console.warn('Reset app data failed:', error)
+      } finally {
+        hideYesNo()
+        hideLoading()
+        window.location.reload()
+      }
+    }
+  })
+}
+
+
+
+
+// ------------------------------------------------------------
+// Back Handler Integration
+// ------------------------------------------------------------
+// const { register: registerBackHandler } = useBackHandler()
+// let unregisterBackHandler: (() => void) | undefined
+
+// onMounted(() => {
+//   unregisterBackHandler = registerBackHandler(() => {
+//     // 1) 若正在顯示合併確認視窗，優先取消
+//     if (pendingMergeTransactionId.value) {
+//       handleCancelMergeTransaction()
+//       return true
+//     }
+
+//     // 2) 若正在顯示「選擇合併交易」視窗，優先關閉
+//     if (showSelectMergeTransactionModal.value) {
+//       showSelectMergeTransactionModal.value = false
+//       return true
+//     }
+
+//     // 3) 若正在顯示交易編輯視窗，優先關閉
+//     if (editingTransaction.value) {
+//       editingTransaction.value = null
+//       return true
+//     }
+
+//     // 4) 若正在顯示交易資訊視窗，優先關閉
+//     if (selectedTransactionInfo.value) {
+//       selectedTransactionId.value = undefined
+//       return true
+//     }
+
+//     return false
+//   })
+// })
+
+// onBeforeUnmount(() => {
+//   unregisterBackHandler?.()
+// })
 </script>

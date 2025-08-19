@@ -25,7 +25,9 @@
     "database_not_initialized": "Database not initialized",
     "database_clear_warning": "This operation will clear all data and cannot be recovered! Are you sure you want to continue?",
     "database_clear_warning_confirm": "Confirm again: Are you sure you want to delete all data? This operation cannot be undone!",
-    "database_clear_success": "All data has been cleared!"
+    "database_clear_success": "All data has been cleared!",
+    "reset_app": "Reset App",
+    "reset_app_confirm": "This will clear local data and caches, then reload (you'll need to restore from backup). Continue?"
   },
   "pages": {
     "dashboard": "Main",
@@ -50,7 +52,8 @@
     "search_transaction": "Search Transaction",
     "select_statistic_setting": "Select Statistic Setting",
     "search_statistic_setting": "Search Statistic Setting",
-    "select_time": "Select Time"
+    "select_time": "Select Time",
+    "select_file": "Select File"
   },
   "option": {
     "dark": "Dark",

@@ -142,6 +142,14 @@
     @close="showCurrencySelector = false"
   />
 
+  <!-- File Selector -->
+  <ChoiceFileModal
+    v-if="showRestoreFileSelector"
+    :file-metas="restoreFileSelectorMetas"
+    @select="handleRestoreFileSelect"
+    @close="showRestoreFileSelector = false"
+  />
+
   <!-- 隱藏的檔案輸入器 -->
   <input 
     ref="fileInput" 
@@ -240,6 +248,10 @@ const ledgerValue = computed({
     }
   }
 })
+// 是否顯示檔案選擇器
+const showRestoreFileSelector = ref(false)
+// 檔案列表
+const restoreFileSelectorMetas = ref<FileMeta[]>([])
 // 用來處理一般檔案的輸入器
 const fileInput = ref<HTMLInputElement>()
 // 用來處理舊版檔案的輸入器
@@ -537,7 +549,33 @@ const handleBackup = async () => {
 const handleRestore = async () => {
   try {
     if (!authUser.value) return
-    const snapshot = await downloadFromDrive()
+
+    showLoading();
+    const fileMetas = await getBackupMetas()
+    if (!fileMetas.length) return
+
+    showRestoreFileSelector.value = true
+    restoreFileSelectorMetas.value = fileMetas
+  } catch (error) {
+    console.error('無法取得備份資料:', error)
+    const msg = String(error instanceof Error ? error.message : error)
+    showNotify({ text: msg })
+  } finally {
+    hideLoading()
+  }
+}
+
+/**
+ * 選擇備份檔案
+ * @param fileMeta 備份檔案
+ */
+const handleRestoreFileSelect = async (fileMeta: FileMeta) => {
+  try {
+    if (!authUser.value) return
+
+    showLoading();
+    // 下載備份檔案，但不更新備份檔案的修改時間
+    const snapshot = await downloadFromDrive({ id: fileMeta.id, updateBackupTime: false })
     if (!snapshot) {
       return;
     }
@@ -553,6 +591,7 @@ const handleRestore = async () => {
             progress: 0
           })
           await importFromJson(snapshot, _updateProgressText)
+          showRestoreFileSelector.value = false
           _notifyAndReload('other.data.restore_success')
         } catch (error) {
           const msg = String(error instanceof Error ? error.message : error)
@@ -567,6 +606,8 @@ const handleRestore = async () => {
     console.error('還原資料失敗:', error)
     const msg = String(error instanceof Error ? error.message : error)
     showNotify({ text: msg })
+  } finally {
+    hideLoading()
   }
 }
 
@@ -719,7 +760,12 @@ const handleClearAllData = async () => {
         confirmAction: async () => {
           try {
             showLoading();
+            // 重置資料庫
             await resetDatabase({});
+            // 觸發資料重新載入 (所有資料)
+            await eventBus.emitAsync(APP_EVENTS.RELOAD_LEDGER_DATA)
+            // 通知其他分頁使用者狀態已變更
+            broadcastDataChange()
             _notifyAndReload('common.database_clear_success')
           } catch (error) {
             const msg = String(error instanceof Error ? error.message : error)
@@ -738,6 +784,7 @@ const handleClearAllData = async () => {
 // ---------- Life Cycles ----------
 // 監聽使用者登入狀態，若登入則更新備份資料
 watch(authUser, async () => {
+  if (!authUser.value) return
   backupMeta.value = (await getBackupMetas())?.[0] ?? undefined
 }, { immediate: true })
 </script>
