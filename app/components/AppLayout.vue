@@ -827,40 +827,40 @@ const resetAppDataAndReload = async (): Promise<void> => {
 // ------------------------------------------------------------
 // Back Handler Integration
 // ------------------------------------------------------------
-const { register: registerBackHandler } = useBackHandler()
-let unregisterBackHandler: (() => void) | undefined
+// const { register: registerBackHandler } = useBackHandler()
+// let unregisterBackHandler: (() => void) | undefined
 
-onMounted(() => {
-  unregisterBackHandler = registerBackHandler(() => {
-    // 1) 若正在顯示合併確認視窗，優先取消
-    if (pendingMergeTransactionId.value) {
-      handleCancelMergeTransaction()
-      return true
-    }
+// onMounted(() => {
+//   unregisterBackHandler = registerBackHandler(() => {
+//     // 1) 若正在顯示合併確認視窗，優先取消
+//     if (pendingMergeTransactionId.value) {
+//       handleCancelMergeTransaction()
+//       return true
+//     }
 
-    // 2) 若正在顯示「選擇合併交易」視窗，優先關閉
-    if (showSelectMergeTransactionModal.value) {
-      showSelectMergeTransactionModal.value = false
-      return true
-    }
+//     // 2) 若正在顯示「選擇合併交易」視窗，優先關閉
+//     if (showSelectMergeTransactionModal.value) {
+//       showSelectMergeTransactionModal.value = false
+//       return true
+//     }
 
-    // 3) 若正在顯示交易編輯視窗，優先關閉
-    if (editingTransaction.value) {
-      editingTransaction.value = null
-      return true
-    }
+//     // 3) 若正在顯示交易編輯視窗，優先關閉
+//     if (editingTransaction.value) {
+//       editingTransaction.value = null
+//       return true
+//     }
 
-    // 4) 若正在顯示交易資訊視窗，優先關閉
-    if (selectedTransactionInfo.value) {
-      selectedTransactionId.value = undefined
-      return true
-    }
+//     // 4) 若正在顯示交易資訊視窗，優先關閉
+//     if (selectedTransactionInfo.value) {
+//       selectedTransactionId.value = undefined
+//       return true
+//     }
 
-    return false
-  })
-})
+//     return false
+//   })
+// })
 
-onBeforeUnmount(() => {
-  unregisterBackHandler?.()
-})
+// onBeforeUnmount(() => {
+//   unregisterBackHandler?.()
+// })
 </script>
