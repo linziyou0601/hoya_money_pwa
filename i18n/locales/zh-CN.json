@@ -25,7 +25,9 @@
     "database_not_initialized": "数据库未初始化",
     "database_clear_warning": "此操作将清除所有数据且无法恢复！确定要继续吗？",
     "database_clear_warning_confirm": "再次确认：您真的要删除所有数据吗？此操作无法撤销！",
-    "database_clear_success": "所有数据已清除！"
+    "database_clear_success": "所有数据已清除！",
+    "reset_app": "重置应用",
+    "reset_app_confirm": "这会清除本机数据与缓存并重新载入（需自行从备份还原）。确定继续？"
   },
   "pages": {
     "dashboard": "主页",
@@ -50,7 +52,8 @@
     "search_transaction": "搜索交易",
     "select_statistic_setting": "选择统计设置",
     "search_statistic_setting": "搜索统计设置",
-    "select_time": "选择时间"
+    "select_time": "选择时间",
+    "select_file": "选择文件"
   },
   "option": {
     "dark": "深色",

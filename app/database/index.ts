@@ -1,6 +1,7 @@
 import { PGlite } from '@electric-sql/pglite'
 import { drizzle } from 'drizzle-orm/pglite'
 import * as schema from './schemas'
+import type { PgTransaction } from 'drizzle-orm/pg-core'
 
 // 類型定義
 type DrizzleDatabase = ReturnType<typeof drizzle>
@@ -179,6 +180,62 @@ export async function executeSql<T>(sql: string): Promise<T> {
     throw new Error('Database not initialized')
   }
   return pglite.exec(sql) as unknown as Promise<T>
+}
+
+/**
+ * 刪除資料庫
+ * 
+ * @description 刪除 IndexedDB 資料庫
+ * @returns Promise，刪除完成後 resolve
+ */ 
+export async function deleteDatabase(): Promise<void> {
+  // 刪除 IndexedDB 資料庫（盡力而為）
+  const deleteDbByName = async (name: string): Promise<void> => {
+    await new Promise<void>((resolve) => {
+      const req = indexedDB.deleteDatabase(name)
+      req.onsuccess = () => resolve()
+      req.onerror = () => resolve()
+      req.onblocked = () => resolve()
+    })
+  }
+
+  const deleted = new Set<string>()
+  // 優先使用 databases() 枚舉
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const anyIDB = indexedDB as any
+  if (typeof anyIDB?.databases === 'function') {
+    try {
+      const dbs = await anyIDB.databases()
+      for (const info of dbs ?? []) {
+        const name = info?.name as string | undefined
+        if (name && name.includes('hoya-money-db')) {
+          if (!deleted.has(name)) {
+            await deleteDbByName(name)
+            deleted.add(name)
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('Enumerate indexedDB.databases failed:', e)
+    }
+  }
+
+  // 後備：嘗試刪除可能的名稱
+  try {
+    const currentKey = getCurrentUserKey()
+    const candidates = [
+      `hoya-money-db:${currentKey}`,
+      'hoya-money-db:anon',
+    ]
+    for (const name of candidates) {
+      if (!deleted.has(name)) {
+        await deleteDbByName(name)
+        deleted.add(name)
+      }
+    }
+  } catch (e) {
+    console.warn('Delete fallback DB names failed:', e)
+  }
 }
 
 /**

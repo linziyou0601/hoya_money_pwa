@@ -15,11 +15,9 @@ import { useStates } from '../composables/useStates'
  * - 頁面關閉前的最後一次備份
  */
 export default defineNuxtPlugin((nuxtApp) => {
-  console.log('backup-manager plugin loaded1')
   // 僅在客戶端執行
   if (!import.meta.client) return
 
-  console.log('backup-manager plugin loaded2')
   nuxtApp.hook('app:mounted', () => {
     const { isAppInitialized } = useAppInitializer()
     const { authUser } = useAuth()
