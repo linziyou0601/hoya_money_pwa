@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 7560 7560" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <g transform="matrix(2.66667,0,0,2.66667,-15018.5,0)">
+        <g id="页面-1" serif:id="页面 1" transform="matrix(1,0,0,1,5631.95,0)">
+            <rect x="0" y="0" width="2834.65" height="2834.65" style="fill:none;"/>
+            <g id="圖層-1" serif:id="圖層 1">
+                <g transform="matrix(1444.1,833.753,833.753,-1444.1,671.432,1002.21)">
+                    <path d="M0.1,0.488L0.069,0.373C0.064,0.355 0.075,0.336 0.093,0.331C0.179,0.308 0.413,0.245 0.569,0.204C0.65,0.182 0.735,0.23 0.757,0.312C0.757,0.313 0.757,0.315 0.758,0.316C0.779,0.395 0.732,0.477 0.653,0.498L0.287,0.596C0.247,0.607 0.205,0.6 0.171,0.58C0.137,0.561 0.111,0.528 0.1,0.488ZM0.04,0.266L0.005,0.135C-0.017,0.053 0.032,-0.031 0.113,-0.053L0.918,-0.268C0.936,-0.273 0.955,-0.262 0.96,-0.244L0.995,-0.113C1.017,-0.032 0.968,0.053 0.887,0.074L0.082,0.29C0.073,0.292 0.064,0.291 0.056,0.287C0.049,0.282 0.043,0.275 0.04,0.266ZM0.243,-0.29C0.222,-0.371 0.27,-0.456 0.352,-0.477L0.713,-0.574C0.794,-0.596 0.878,-0.547 0.9,-0.466L0.931,-0.351C0.936,-0.333 0.925,-0.314 0.907,-0.309L0.431,-0.182C0.39,-0.171 0.349,-0.178 0.315,-0.197C0.281,-0.217 0.254,-0.249 0.243,-0.29Z" style="fill:url(#_Linear1);fill-rule:nonzero;"/>
+                </g>
+                <g transform="matrix(239.733,87.2553,87.2553,-239.733,1284.29,1359.73)">
+                    <path d="M0,4L-0,-4C-0,-4.275 0.225,-4.5 0.5,-4.5C0.775,-4.5 1,-4.275 1,-4L1,4C1,4.275 0.775,4.5 0.5,4.5L0.5,4.5C0.44,4.5 0.383,4.489 0.33,4.47C0.138,4.4 -0,4.215 0,4Z" style="fill:url(#_Linear2);fill-rule:nonzero;"/>
+                </g>
+            </g>
+        </g>
+    </g>
+    <defs>
+        <linearGradient id="_Linear1" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1,-5.55112e-17,-5.55112e-17,-1,0,0.010889)"><stop offset="0" style="stop-color:rgb(37,207,226);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(68,64,156);stop-opacity:1"/></linearGradient>
+        <linearGradient id="_Linear2" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1,5.55112e-17,5.55112e-17,-1,0,1.69284e-06)"><stop offset="0" style="stop-color:rgb(247,202,44);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(234,100,73);stop-opacity:1"/></linearGradient>
+    </defs>
+</svg>
