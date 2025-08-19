@@ -55,8 +55,8 @@ export default defineNuxtConfig({
         { name: 'theme-color', content: '#3b82f6' }
       ],
       link: [
-        // { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
-        { rel: 'icon', type: 'image/svg+xml', href: '/icons/icon.svg', sizes: 'any' },
+        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg', sizes: 'any' },
       ]
     }
   },
@@ -156,12 +156,6 @@ export default defineNuxtConfig({
       start_url: '/dashboard',
       icons: [
         {
-          "src": "/icons/icon.svg",
-          "sizes": "any",
-          "type": "image/svg+xml",
-          "purpose": "any"
-        },
-        {
           "src": "/icons/icon-192.png",
           "sizes": "192x192",
           "type": "image/png",
@@ -172,14 +166,23 @@ export default defineNuxtConfig({
           "sizes": "512x512",
           "type": "image/png",
           "purpose": "any"
+        },
+        {
+          "src": "/icons/icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml",
+          "purpose": "any"
         }
       ]
+    },
+    client: {
+      installPrompt: true,
     },
     workbox: {
       globPatterns: ['**/*.{js,css,html,ico,png,svg,json}']
     },
     devOptions: {
-      enabled: false
+      enabled: true
     }
   },
 
