@@ -14,6 +14,7 @@ export default defineNuxtConfig({
     '@nuxtjs/i18n',
     '@nuxtjs/color-mode',
     'nuxt-color-picker',
+    'nuxt-gtag',
     '@vite-pwa/nuxt',
   ],
 
@@ -52,11 +53,12 @@ export default defineNuxtConfig({
       meta: [
         { name: 'description', content: 'Personal finance management app' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'theme-color', content: '#3b82f6' }
+        { name: 'theme-color', content: '#2DA8CF' }
       ],
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg', sizes: 'any' },
+        { rel: 'manifest', href: '/manifest.webmanifest' },
       ]
     }
   },
@@ -140,6 +142,11 @@ export default defineNuxtConfig({
     }
   },
 
+  // Gtag 設定
+  gtag: {
+    id: 'G-0E07V45J8F'
+  },
+
   // PWA 設定（使用 @vite-pwa/nuxt）
   pwa: {
     registerType: 'autoUpdate',
@@ -149,10 +156,12 @@ export default defineNuxtConfig({
       name: 'Hoya Money',
       short_name: 'Hoya Money',
       description: 'Hoya Money',
+      lang: 'zh-Hant',
       theme_color: '#2DA8CF',
       background_color: '#151B23',
       display: 'standalone',
       orientation: 'portrait-primary',
+      scope: '/',
       start_url: '/dashboard',
       icons: [
         {
