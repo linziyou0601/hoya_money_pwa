@@ -334,6 +334,7 @@
       "management": "数据管理",
       "backup": "备份数据",
       "backup_desc": "将数据备份到云",
+      "backup_success": "备份成功！",
       "restore": "还原数据",
       "restore_desc": "从云还原数据",
       "restore_confirm": "确定要还原数据吗？这将覆盖现有数据。",

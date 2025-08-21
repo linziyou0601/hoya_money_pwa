@@ -334,6 +334,7 @@
       "management": "資料管理",
       "backup": "備份資料",
       "backup_desc": "將資料備份到雲端",
+      "backup_success": "備份成功！",
       "restore": "還原資料",
       "restore_desc": "從雲端還原資料",
       "restore_confirm": "確定要還原資料嗎？這將會覆蓋現有資料。",

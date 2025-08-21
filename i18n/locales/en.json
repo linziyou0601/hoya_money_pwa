@@ -334,6 +334,7 @@
       "management": "Data Management",
       "backup": "Backup Data",
       "backup_desc": "Backup data to cloud",
+      "backup_success": "Backup successfully!",
       "restore": "Restore Data",
       "restore_desc": "Restore data from cloud",
       "restore_confirm": "Are you sure you want to restore data? This will overwrite existing data.",

@@ -626,6 +626,7 @@ const handleBackup = async () => {
       return
     }
     await uploadToDrive({ mode: 'snapshot', reason: 'manual' })
+    showNotify({ text: 'other.data.backup_success' })
   } catch (error) {
     console.error('備份資料失敗:', error)
     const msg = String(error instanceof Error ? error.message : error)
