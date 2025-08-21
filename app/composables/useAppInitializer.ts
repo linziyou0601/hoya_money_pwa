@@ -38,31 +38,40 @@ export const useAppInitializer = () => {
    */
   const initializeRateMap = async (): Promise<void> => {
     try {
-      const newRateMap: { [key: string]: number } = {}
+      // 僅以 USD 為基準存放（USD→他幣），搭配 utils.getRate 動態換算 from→to
+      // 並使用 localStorage 快取 24 小時
+      const KEY = 'rate_base_USD_v1'
+      const TTL_MS = 24 * 60 * 60 * 1000
+      const cached = import.meta.client ? localStorage.getItem(KEY) : null
+      if (cached) {
+        try {
+          const { ts, rates } = JSON.parse(cached)
+          if (Date.now() - ts < TTL_MS && rates && typeof rates === 'object') {
+            rateMap.value = rates
+            _showLoading('✓ 匯率資料初始化完成（快取）')
+            return
+          }
+        } catch {
+          // 忽略解析錯誤
+        }
+      }
 
       // 使用支援 CORS 的公開 API（open.er-api.com）
       // 文件: https://www.er-api.com/ 支援直接跨域
       const base = 'USD'
       const res = await $fetch<{ result: string, base_code: string, rates: Record<string, number> }>(
         'https://open.er-api.com/v6/latest/USD',
-        { method: 'GET' }
+        { method: 'GET', timeout: 5000 }
       )
 
-      // 構建 pair 形式的 rateMap，例如 USDTWD
-      const rates = { ...res.rates, [base]: 1 }
-      const currencies = Object.keys(rates)
-      for (const from of currencies) {
-        const fromRate = rates[from as keyof typeof rates]
-        if (!fromRate) continue
-        for (const to of currencies) {
-          if (from === to) continue
-          const toRate = rates[to as keyof typeof rates]
-          if (!toRate) continue
-          newRateMap[`${from}${to}`] = toRate / fromRate
-        }
-      }
+      const baseRates: Record<string, number> = { ...res.rates, [base]: 1 }
+      rateMap.value = baseRates
 
-      rateMap.value = newRateMap
+      if (import.meta.client) {
+        try {
+          localStorage.setItem(KEY, JSON.stringify({ ts: Date.now(), rates: baseRates }))
+        } catch { /* noop */ }
+      }
       _showLoading('✓ 匯率資料初始化完成')
     } catch (error) {
       console.warn('匯率載入失敗，將使用預設值:', error)
@@ -198,7 +207,7 @@ export const useAppInitializer = () => {
   /**
    * 初始化帳本相關資料
    * 
-   * @description 初始化帳本相關資料，包含基礎資料、交易相關資料、資料遷移和雲端同步、同步服務，用於切換帳本或使用者時使用
+   * @description 初始化帳本相關資料，包含基礎資料、交易相關資料，用於切換帳本或使用者時使用
    * @returns 無回傳值
    */
   const initializeLedgerRelatedData = async (): Promise<void> => {
@@ -206,10 +215,6 @@ export const useAppInitializer = () => {
     await initializeBasicData();
     // 載入交易相關資料
     await initializeTransactionRelatedData()
-    // 處理資料遷移和雲端同步
-    await handleDataMigrationAndCloudSync()
-    // 初始化同步服務
-    initializeSyncServices()
   }
 
   /**
@@ -263,13 +268,22 @@ export const useAppInitializer = () => {
         _showLoading('✓ 資料庫初始化完成')
 
         // 3：初始化匯率資料（非阻塞）
-        await initializeRateMap()
+        // 不阻塞初始化流程，背景載入
+        initializeRateMap().catch(console.warn)
 
-        // 4：初始化帳本相關資料
+        // 4：初始化帳本相關資料，阻塞式資料載入後，UI 可顯示
         await initializeLedgerRelatedData()
-
         isAppInitialized.value = true
         _showLoading('✓ 應用程式初始化完成')
+
+        // 5：UI 顯示後啟動遷移/雲端檢查與同步服務
+        ;(async () => {
+          try {
+            await handleDataMigrationAndCloudSync()
+          } finally {
+            initializeSyncServices()
+          }
+        })()
       } catch (error) {
         console.error('應用程式初始化失敗:', error)
         initializationError.value = error as Error
@@ -318,11 +332,19 @@ export const useAppInitializer = () => {
         isInitializing.value = true
         _showLoading('應用程式重新初始化開始...')
 
-        // 初始化帳本相關資料
+        // 初始化帳本相關資料，阻塞式資料載入後，UI 可顯示
         await initializeLedgerRelatedData()
-
         isAppInitialized.value = true
         _showLoading('✓ 應用程式重新初始化完成')
+
+        // UI 顯示後再啟動遷移/雲端檢查與同步服務
+        ;(async () => {
+          try {
+            await handleDataMigrationAndCloudSync()
+          } finally {
+            initializeSyncServices()
+          }
+        })()
       } catch (error) {
         console.error('應用程式重新初始化失敗:', error)
         initializationError.value = error as Error

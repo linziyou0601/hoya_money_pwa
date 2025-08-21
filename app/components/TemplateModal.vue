@@ -8,6 +8,7 @@
       overlay: 'bg-black/30 dark:bg-black/40 backdrop-blur-sm',
       content: 'overflow-visible bg-transparent border-0! ring-0! rounded-4xl',
     }"
+    :z-index="zIndex"
   >
     <template #content>
       <div class="h-full max-h-[95dvh] flex flex-col items-center justify-center glass-lg rounded-4xl py-4 px-4 gap-4">
@@ -85,7 +86,8 @@ interface Props {
   title?: string
   headerLeftActions?: ActionItems[]
   headerRightActions?: ActionItems[]
-  actions?: ActionItems[]
+  actions?: ActionItems[],
+  zIndex?: number
 }
 defineProps<Props>()
 

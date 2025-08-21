@@ -27,7 +27,8 @@
     "database_clear_warning_confirm": "再次确认：您真的要删除所有数据吗？此操作无法撤销！",
     "database_clear_success": "所有数据已清除！",
     "reset_app": "重置应用",
-    "reset_app_confirm": "这会清除本机数据与缓存并重新载入（需自行从备份还原）。确定继续？"
+    "reset_app_confirm": "这会清除本机数据与缓存并重新载入（需自行从备份还原）。确定继续？",
+    "required": "必填"
   },
   "pages": {
     "dashboard": "主页",
@@ -308,8 +309,22 @@
         "biometric_desc": "使用指纹或面容解锁",
         "auto_lock": "自动锁定",
         "auto_lock_desc": "闲置时自动锁定应用程序",
+        "auto_lock_timeout": "锁定超时",
+        "auto_lock_timeout_desc": "设置闲置多少秒后自动上锁",
         "change_password": "更改密码",
-        "change_password_desc": "更新登录密码"
+        "change_password_desc": "更新锁定密码",
+        "lock": {
+          "pin_title": "设置 PIN",
+          "pin_desc": "请输入 4-8 位数字作为解锁 PIN",
+          "pin_placeholder": "输入 PIN",
+          "pin_confirm_placeholder": "再次输入 PIN",
+          "pin_rule": "PIN 必须为 4-8 位数字",
+          "pin_mismatch": "两次输入不一致",
+          "pin_updated": "已更新 PIN 并启用密码锁",
+          "not_supported_or_failed": "设备不支持或验证失败",
+          "unlock": "解锁",
+          "incorrect_password": "密码不正确"
+        }
       }
     },
     "data": {

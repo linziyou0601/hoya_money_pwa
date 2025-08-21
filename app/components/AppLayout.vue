@@ -194,7 +194,9 @@
   <TransactionInfoModal
     v-if="selectedTransactionInfo"
     :transaction-info="selectedTransactionInfo"
+    :copyable="true"
     :mergeable="true"
+    @copy="handleDirectCopyTransaction(selectedTransactionInfo)"
     @merge="handleMergeTransaction"
     @close="selectedTransactionId = undefined"
     @edit="handleEditTransaction(selectedTransactionInfo)"
@@ -225,13 +227,16 @@
       <CardTransaction :transaction-info="pendingMergeTransactionInfo!" :selected="false" />
     </div>
   </DialogBaseYesNoModal>
+
+  <!-- App Lock Screen -->
+  <DialogLockScreen />
 </template>
 
 <script lang="ts" setup>
 import type { Periodic, TxnDetail } from '~/database/schemas'
 import type { TransactionInfo } from '~/types/transaction'
 import { closeDatabase, deleteDatabase } from '~/database'
-import { useBackHandler } from '~/composables/useBackHandler'
+// import { useBackHandler } from '~/composables/useBackHandler'
 
 const { t: $t } = useI18n()
 const { showLoading, hideLoading, showNotify, showYesNo, hideYesNo } = useDialog()
@@ -245,6 +250,9 @@ const {
   initializingText
 } = useAppInitializer()
 
+// 初始化 App Lock
+const { initialize: initializeAppLock } = useAppLock()
+
 // auth 按鈕
 const {
   authUser,
@@ -255,7 +263,10 @@ const {
 // 在組件掛載時初始化
 onMounted(async () => {
   try {
+    // 初始化應用程式
     await initializeApp()
+    // 初始化 App Lock 計時與狀態
+    initializeAppLock()
   } catch (error) {
     console.error('Failed to initialize app:', error)
   }
@@ -650,6 +661,14 @@ const handleCopyTransaction = async (): Promise<void> => {
     editingTransaction.value.createdAt = new Date()
     editingTransaction.value.updatedAt = new Date()
   }
+}
+
+/**
+ * 直接複製交易 (不經過編輯交易流程)
+ */
+const handleDirectCopyTransaction = async (transaction?: TransactionInfo): Promise<void> => {
+  handleEditTransaction(transaction)
+  handleCopyTransaction()
 }
 
 /**

@@ -18,6 +18,7 @@
           icon="i-heroicons-magnifying-glass-solid"
           :placeholder="$t('select.search_currency')"
           class="w-full"
+          :autofocus="false"
           :ui="{
             base: 'ring-input! text-center',
           }"

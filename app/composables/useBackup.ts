@@ -25,6 +25,12 @@ interface BackupSnapshotMeta {
   schemaVersion: number
   userId: string
   email: string
+  /** 備份類型：sync（同步HEAD）或 snapshot（快照） */
+  kind?: 'sync' | 'snapshot'
+  /** 快照原因：manual（手動）或 auto（自動） */
+  reason?: 'manual' | 'auto'
+  /** 來源裝置ID */
+  deviceId?: string
 }
 
 /**
@@ -386,7 +392,7 @@ export function useBackup() {
 
 
   /* ====================================================================================================
-  * Google Drive (appDataFolder) 專用
+  * Cloud Storage (appDataFolder) 專用
   * ==================================================================================================== */
   /**
    * 取得目前使用者 UID，若未登入則拋出錯誤
@@ -401,11 +407,14 @@ export function useBackup() {
   }
 
   /**
-   * 取得備份檔案名稱
-   * 
-   * @returns 根據版本號和使用者 UID 產生的備份檔案名稱
+   * 同步HEAD用的資料夾名稱
    */
-  const _getBackupFileName = () => `hoya_money_backup_v${BACKUP_VERSION}_${_getUidOrThrow()}.json`
+  const _getSyncFolderName = () => `hoya_money_sync_head_v${BACKUP_VERSION}_${_getUidOrThrow()}`
+
+  /**
+   * 快照用的資料夾名稱（手動/自動）
+   */
+  const _getSnapshotFolderName = (reason: 'manual' | 'auto') => `hoya_money_snapshots_${reason}_v${BACKUP_VERSION}_${_getUidOrThrow()}`
   
   /**
    * 取得備份元數據的 localStorage 鍵值
@@ -559,44 +568,76 @@ export function useBackup() {
    * @returns 備份檔案的 metadata，排序為從新到舊
    */
   const getBackupMetas = async (): Promise<FileMeta[]> => {
-    return await getFiles(_getBackupFileName())
+    const [manual, auto] = await Promise.all([
+      getFiles(_getSnapshotFolderName('manual')),
+      getFiles(_getSnapshotFolderName('auto')),
+    ])
+    return [...manual, ...auto].sort((a, b) => new Date(b.modifiedTime).getTime() - new Date(a.modifiedTime).getTime())
   }
 
   /**
    * 上傳備份檔案至雲端
    */
-  const uploadToDrive = async (): Promise<void> => {
-    await _withCloudLock(async () => {
-      // 匯出備份檔案
-      const snapshot = await exportAsJson()
+  const uploadToDrive = async (options?: { mode?: 'sync' | 'snapshot', reason?: 'manual' | 'auto' }): Promise<void> => {
+    const mode = options?.mode ?? 'sync'
+    const reason = options?.reason ?? 'manual'
+    const deviceId = _getDeviceId()
 
-      // 刪除已存在的最大於5筆的備份檔案 (從最舊的開始刪除)
-      const existings = await getFiles(_getBackupFileName())
-      if (existings.length > 5) {
-        const needToDeleteCount = existings.length - 5
-        for (const existing of existings.slice(needToDeleteCount * -1)) {
+    await _withCloudLock(async () => {
+      // 匯出備份檔案並標記 meta
+      const baseSnapshot = await exportAsJson()
+      const snapshot: BackupSnapshot = {
+        meta: {
+          ...baseSnapshot.meta,
+          kind: mode === 'sync' ? 'sync' : 'snapshot',
+          reason: mode === 'snapshot' ? reason : undefined,
+          deviceId,
+        },
+        tables: baseSnapshot.tables,
+      }
+
+      if (mode === 'sync') {
+        // 僅保留 1 份：先刪除現有 HEAD 檔
+        const existings = await getFiles(_getSyncFolderName())
+        for (const existing of existings) {
+          await deleteFile(existing.id)
+        }
+
+        const res = await uploadFile(_getSyncFolderName(), snapshot)
+        if (!res.ok) {
+          const errorText = await res.text()
+          console.error('Upload failed:', res.status, errorText)
+          throw new Error(`Upload to Cloud Storage failed: ${res.status} ${errorText}`)
+        }
+
+        // 更新本地同步檔的修改時間（作為 last sync 標記）
+        try {
+          const info = await getFirstFile(_getSyncFolderName())
+          if (info?.modifiedTime) {
+            localStorage.setItem(_getBackupMetaKey(), info.modifiedTime)
+          }
+        } catch (e) {
+          console.warn('update sync head meta failed', e)
+        }
+        return
+      }
+
+      // Snapshot 模式：保留上限（例如 20 份）
+      const folder = _getSnapshotFolderName(reason)
+      const existings = await getFiles(folder)
+      const MAX_KEEP = 20
+      if (existings.length >= MAX_KEEP) {
+        const toDelete = existings.slice(MAX_KEEP - 1) // 先保留最新 MAX_KEEP-1，剩餘刪掉
+        for (const existing of toDelete) {
           await deleteFile(existing.id)
         }
       }
 
-      // 上傳檔案
-      const res = await uploadFile(_getBackupFileName(), snapshot);
-
-      // 上傳失敗則拋出錯誤
+      const res = await uploadFile(folder, snapshot)
       if (!res.ok) {
         const errorText = await res.text()
         console.error('Upload failed:', res.status, errorText)
-        throw new Error(`Upload to Google Drive failed: ${res.status} ${errorText}`)
-      }
-
-      // 更新本地備份檔案的修改時間
-      try {
-        const info = await getFirstFile(_getBackupFileName())
-        if (info?.modifiedTime) {
-          localStorage.setItem(_getBackupMetaKey(), info.modifiedTime)
-        }
-      } catch (e) {
-        console.warn('update backup meta failed', e)
+        throw new Error(`Upload to Cloud Storage failed: ${res.status} ${errorText}`)
       }
     })
   }
@@ -615,12 +656,11 @@ export function useBackup() {
 
     // 如果沒有指定備份檔案，則檢查是否已有備份檔案
     if (!finalBackupId) {
-      // 檢查是否已有備份檔案
-      const existing = await getFirstFile(_getBackupFileName())
-      // 如果沒有備份檔案，則回傳 null
+      // 預設下載同步 HEAD
+      const existing = await getFirstFile(_getSyncFolderName())
       if (!existing) {
-        console.log('No backup file found')
-        return null;
+        console.log('No sync head found')
+        return null
       }
       finalBackupId = existing.id
     }
@@ -631,7 +671,7 @@ export function useBackup() {
     // 下載失敗則拋出錯誤
     if (!res.content) {
       console.error('✗ Download failed:', res.status, res.errorText)
-      throw new Error(`Download from Google Drive failed: ${res.status} ${res.errorText}`)
+      throw new Error(`Download from Cloud Storage failed: ${res.status} ${res.errorText}`)
     }
 
     // 解析備份檔案並更新本地備份檔案的修改時間(如果需要)
@@ -651,8 +691,8 @@ export function useBackup() {
    */
   const checkRemoteNewer = async (): Promise<boolean> => {
     try {
-      // 檢查是否已有備份檔案
-      const existing = await getFirstFile(_getBackupFileName())
+      // 僅檢查同步 HEAD 是否更新
+      const existing = await getFirstFile(_getSyncFolderName())
       if (!existing) {
         return false;
       }
@@ -683,7 +723,7 @@ export function useBackup() {
       timer = setTimeout(async () => { 
         showSyncing({ text: '同步中...' })
         console.log('uploadToDriveAfterDebounce')
-        await uploadToDrive().catch(console.error)
+        await uploadToDrive({ mode: 'sync' }).catch(console.error)
         hideSyncing()
       }, 3000)
     }
@@ -705,8 +745,7 @@ export function useBackup() {
      */
     const checkAndSync = async () => {
       try {
-        // 檢查雲端備份是否比本地更新
-        showSyncing({ text: '同步中...' })
+        // 檢查雲端備份是否比本地更新（靜默比較）
         const newer = await checkRemoteNewer()
         if (newer) {
           // 雲端備份比本地更新，則自動同步
@@ -714,21 +753,23 @@ export function useBackup() {
           try {
             // 取得雲端備份
             await _withCloudLock(async () => {
+              showSyncing({ text: '資料下載中...' })
               const snap = await downloadFromDrive()
               // 如果雲端備份存在，則匯入本地
               if (snap) {
+                showSyncing({ text: '同步中...' })
                 await importFromJson(snap)
                 console.log('✓ Auto sync cloud backup completed')
               }
             })
           } catch (e) {
             console.warn('✗ Cloud sync is locked by other devices, try again later', e)
+          } finally {
+            hideSyncing()
           }
         }
       } catch (error) {
         console.warn('✗ Periodic check cloud update failed:', error)
-      } finally {
-        hideSyncing()
       }
     }
 

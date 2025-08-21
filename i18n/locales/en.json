@@ -27,7 +27,8 @@
     "database_clear_warning_confirm": "Confirm again: Are you sure you want to delete all data? This operation cannot be undone!",
     "database_clear_success": "All data has been cleared!",
     "reset_app": "Reset App",
-    "reset_app_confirm": "This will clear local data and caches, then reload (you'll need to restore from backup). Continue?"
+    "reset_app_confirm": "This will clear local data and caches, then reload (you'll need to restore from backup). Continue?",
+    "required": "Required"
   },
   "pages": {
     "dashboard": "Main",
@@ -308,8 +309,22 @@
         "biometric_desc": "Use fingerprint or face unlock",
         "auto_lock": "Auto Lock",
         "auto_lock_desc": "Auto lock when idle",
+        "auto_lock_timeout": "Lock Timeout",
+        "auto_lock_timeout_desc": "Set idle seconds before auto lock",
         "change_password": "Change Password",
-        "change_password_desc": "Update login password"
+        "change_password_desc": "Update lock password",
+        "lock": {
+          "pin_title": "Set PIN",
+          "pin_desc": "Enter a 4-8 digit number as unlock PIN",
+          "pin_placeholder": "Enter PIN",
+          "pin_confirm_placeholder": "Confirm PIN",
+          "pin_rule": "PIN must be 4-8 digits",
+          "pin_mismatch": "Inputs do not match",
+          "pin_updated": "PIN updated and lock enabled",
+          "not_supported_or_failed": "Not supported or verification failed",
+          "unlock": "Unlock",
+          "incorrect_password": "Incorrect password"
+        }
       }
     },
     "data": {

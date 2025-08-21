@@ -40,6 +40,20 @@
             </div>
           </div>
 
+          <!-- Copy Icon -->
+          <div v-if="copyable" class="absolute top-0 left-0">
+            <UButton
+              variant="soft"
+              class="rounded-lg py-1.5 flex items-center justify-center"
+              @click="emit('copy')"
+            >
+              <UIcon
+                name="i-heroicons-document-duplicate-solid"
+                class="w-4 h-4"
+              />
+            </UButton>
+          </div>
+
           <!-- Merge Icon -->
           <div v-if="mergeable" class="absolute top-0 right-0">
             <UButton
@@ -113,18 +127,22 @@ const { getDetailTransactionStatisticInfo, getTransactionDetailInfo } = useTrans
 interface Props {
   transactionInfo: TransactionInfo,
   editable?: boolean,
+  copyable?: boolean,
   mergeable?: boolean,
   realizable?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   editable: true,
+  copyable: false,
+  mergeable: false,
   realizable: false
 });
 
 const emit = defineEmits<{
   'close': []
   'edit': []
+  'copy': []
   'merge': []
   'realize': []
 }>();
