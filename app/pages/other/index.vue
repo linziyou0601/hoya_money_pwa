@@ -165,6 +165,13 @@
     class="hidden"
     @change="handleLegacyFileImport"
   >
+
+  <!-- PIN 設定對話框 -->
+  <DialogPasscodeModal
+    v-if="showPasscodeModal"
+    @close="showPasscodeModal = false"
+    @confirm="handleUpdatePin"
+  />
 </template>
 
 <script lang="ts" setup>
@@ -178,6 +185,16 @@ const colorMode = useColorMode()
 const { showLoading, updateLoading, hideLoading, showNotify, hideNotify, showYesNo, hideYesNo } = useDialog()
 
 const { isInitialized, importLegacyData, resetDatabase } = useDatabase()
+const {
+  enabled: appLockEnabled,
+  setEnabled: setAppLockEnabled,
+  biometricEnabled: appBiometricEnabled,
+  setBiometricEnabled,
+  autoLockTimeoutMs,
+  setAutoLockTimeout,
+  registerOrChangePin,
+  hasPin
+} = useAppLock()
 const { signInWithGoogle, signOutFromGoogle, authUser } = useAuth()
 const { getCurrency, updateCurrency } = useProfile()
 const { currentLedger, change: changeCurrentLedger, allLedgerMap } = useLedgers()
@@ -248,6 +265,8 @@ const ledgerValue = computed({
     }
   }
 })
+// PIN 設定對話框
+const showPasscodeModal = ref(false)
 // 是否顯示檔案選擇器
 const showRestoreFileSelector = ref(false)
 // 檔案列表
@@ -380,7 +399,8 @@ const settingGroups = computed<SettingGroup[]>(() => [
         icon: 'i-heroicons-finger-print-solid',
         iconColorClass: 'bg-red-500',
         type: 'toggle',
-        value: false
+        value: appBiometricEnabled.value,
+        updateValue: handleClickBiometric,
       },
       {
         title: 'other.setting.security.auto_lock',
@@ -388,7 +408,29 @@ const settingGroups = computed<SettingGroup[]>(() => [
         icon: 'i-heroicons-lock-closed-solid',
         iconColorClass: 'bg-red-500',
         type: 'toggle',
-        value: true
+        value: appLockEnabled.value,
+        updateValue: handleClickAutoLock,
+      },
+      {
+        title: 'other.setting.security.auto_lock_timeout',
+        description: 'other.setting.security.auto_lock_timeout_desc',
+        icon: 'i-heroicons-clock-solid',
+        iconColorClass: 'bg-red-500',
+        type: 'select',
+        value: String(autoLockTimeoutMs.value),
+        updateValue: (value: unknown) => {
+          const v = parseInt(String(value))
+          setAutoLockTimeout(isNaN(v) ? 60000 : v)
+        },
+        options: [
+          { value: '10000', label: '10' },   // 10s
+          { value: '30000', label: '30' },   // 30s
+          { value: '60000', label: '60' },   // 1m
+          { value: '120000', label: '120' }, // 2m
+          { value: '180000', label: '180' }, // 3m
+          { value: '300000', label: '300' }, // 5m
+          { value: '600000', label: '600' }  // 10m
+        ]
       },
       {
         title: 'other.setting.security.change_password',
@@ -397,9 +439,7 @@ const settingGroups = computed<SettingGroup[]>(() => [
         iconColorClass: 'bg-red-500',
         type: 'action',
         actionIcon: 'i-heroicons-chevron-right-solid',
-        action: () => {
-          console.log('Change password')
-        }
+        action: () => { showPasscodeModal.value = true }
       }
     ]
   },
@@ -524,6 +564,55 @@ const login = async () => {
  */
 const logout = async () => {
   await signOutFromGoogle()
+}
+
+/**
+ * 點擊生物辨識
+ */
+const handleClickBiometric = async (value: unknown) => {
+  try {
+    // 如果生物辨識未啟用，且沒有 PIN，則顯示 PIN 設定對話框
+    const v = !!value
+    if (v && !hasPin.value) {
+      showPasscodeModal.value = true
+      return
+    }
+    // 設定生物辨識
+    await setBiometricEnabled(v)
+  } catch (e) {
+    const msg = String(e instanceof Error ? e.message : e)
+    showNotify({ text: msg })
+  }
+}
+
+/**
+ * 點擊自動鎖定
+ */
+const handleClickAutoLock = (value: unknown) => {
+  const v = !!value
+  if (v && !hasPin.value) {
+    showPasscodeModal.value = true
+    return
+  }
+  setAppLockEnabled(v)
+}
+
+/**
+ * 更新 PIN（由對話框觸發）
+ */
+const handleUpdatePin = async (pin: string) => {
+  try {
+    showLoading()
+    await registerOrChangePin(pin)
+    setAppLockEnabled(true)
+    showNotify({ text: 'other.setting.security.lock.pin_updated' })
+  } catch (error) {
+    const msg = String(error instanceof Error ? error.message : error)
+    showNotify({ text: msg })
+  } finally {
+    hideLoading()
+    showPasscodeModal.value = false
+  }
 }
 
 /**

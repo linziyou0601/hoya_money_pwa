@@ -227,6 +227,9 @@
       <CardTransaction :transaction-info="pendingMergeTransactionInfo!" :selected="false" />
     </div>
   </DialogBaseYesNoModal>
+
+  <!-- App Lock Screen -->
+  <DialogLockScreen />
 </template>
 
 <script lang="ts" setup>
@@ -247,6 +250,9 @@ const {
   initializingText
 } = useAppInitializer()
 
+// 初始化 App Lock
+const { initialize: initializeAppLock } = useAppLock()
+
 // auth 按鈕
 const {
   authUser,
@@ -257,7 +263,10 @@ const {
 // 在組件掛載時初始化
 onMounted(async () => {
   try {
+    // 初始化應用程式
     await initializeApp()
+    // 初始化 App Lock 計時與狀態
+    initializeAppLock()
   } catch (error) {
     console.error('Failed to initialize app:', error)
   }

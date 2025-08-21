@@ -27,7 +27,8 @@
     "database_clear_warning_confirm": "再次確認：您真的要刪除所有資料嗎？此操作無法撤銷！",
     "database_clear_success": "所有資料已清除！",
     "reset_app": "重置應用程式",
-    "reset_app_confirm": "這會清除本機資料、快取並重新載入（需自行從備份還原）。確定要繼續？"
+    "reset_app_confirm": "這會清除本機資料、快取並重新載入（需自行從備份還原）。確定要繼續？",
+    "required": "必要欄位"
   },
   "pages": {
     "dashboard": "主頁",
@@ -305,11 +306,25 @@
       "security": {
         "title": "安全設定",
         "biometric": "生物識別",
-        "biometric_desc": "使用指紋或面容解鎖",
+        "biometric_desc": "使用指紋或臉部解鎖",
         "auto_lock": "自動鎖定",
         "auto_lock_desc": "閒置時自動鎖定應用程式",
+        "auto_lock_timeout": "鎖定逾時",
+        "auto_lock_timeout_desc": "設定閒置多少秒後自動上鎖",
         "change_password": "變更密碼",
-        "change_password_desc": "更新登入密碼"
+        "change_password_desc": "更新鎖定密碼",
+        "lock": {
+          "pin_title": "設定 PIN",
+          "pin_desc": "請輸入 4-8 位數字作為解鎖 PIN",
+          "pin_placeholder": "輸入 PIN",
+          "pin_confirm_placeholder": "再次輸入 PIN",
+          "pin_rule": "PIN 必須為 4-8 位數字",
+          "pin_mismatch": "兩次輸入不一致",
+          "pin_updated": "已更新 PIN 並啟用密碼鎖",
+          "not_supported_or_failed": "裝置不支援或驗證失敗",
+          "unlock": "解鎖",
+          "incorrect_password": "密碼不正確"
+        }
       }
     },
     "data": {
