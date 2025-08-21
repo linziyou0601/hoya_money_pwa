@@ -282,13 +282,14 @@ export function useAppLock() {
   const setBiometricEnabled = async (v: boolean) => {
     if (v) {
       // 註冊平台憑證（最佳努力，僅做本地門檻，不做伺服器簽章驗證）
+      const { authUser } = useAuth()
       const cred = await navigator.credentials.create({
         publicKey: {
           rp: { name: 'Hoya Money' },
           user: {
             id: _randomBytes(16),
-            name: 'local-user',
-            displayName: 'Local User'
+            name: authUser.value?.email || 'anonymous@local',
+            displayName: authUser.value?.displayName || 'Anonymous'
           },
           pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
           challenge: _randomBytes(32),

@@ -17,7 +17,7 @@
       <div class="flex flex-col gap-2">
         <div class="text-sm text-center">{{ descText }}</div>
 
-        <UInput v-model="pin" type="password" :placeholder="placeholderText" />
+        <UInput v-model="pin" type="password" :placeholder="placeholderText" @keyup.enter="handleUnlock" />
 
         <div v-if="biometricEnabled" class="flex items-center justify-center">
           <UButton variant="ghost" @click="handleBiometric">{{ $t('other.setting.security.biometric') }}</UButton>
