@@ -90,7 +90,7 @@ export function useBackup() {
   const { getCurrentProfile } = useProfile()
   const { broadcastDataChange } = useBrowserSync()
 
-  const BACKUP_VERSION = 3
+  const BACKUP_VERSION = 2
   const SCHEMA_VERSION = 1
 
 
