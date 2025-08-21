@@ -1,4 +1,5 @@
 import type { FileMeta } from "~/types/cloudStorage";
+import { gzip, ungzip } from 'pako'
 
 const DRIVE_UPLOAD_URL = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart'
 const DRIVE_LIST_URL = 'https://www.googleapis.com/drive/v3/files'
@@ -79,31 +80,43 @@ export function useDriveApi() {
    * @returns 上傳的 Response
    */
   const uploadFile = async (filename: string, payload: unknown): Promise<Response> => {
-    // 建立檔案的 metadata
+    // 建立檔案的 metadata（標記 gzip 與 JSON）
     const metadata = {
       name: filename,
-      parents: ['appDataFolder']
+      parents: ['appDataFolder'],
+      mimeType: 'application/json',
     }
 
-    // 建立 multipart/related 的 body
+    // 將 payload 壓縮為 gzip bytes
+    const json = JSON.stringify(payload)
+    const bytes = typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(json) : new Uint8Array([])
+    const gz = gzip(bytes)
+
+    // multipart/related with binary second part
     const boundary = `----formBoundary${Date.now()}${Math.random().toString(36)}`
-    const body = [
+    const preamble = [
       `--${boundary}`,
       'Content-Type: application/json; charset=UTF-8',
       '',
       JSON.stringify(metadata),
       `--${boundary}`,
       'Content-Type: application/json',
+      'Content-Encoding: gzip',
       '',
-      JSON.stringify(payload),
-      `--${boundary}--`
     ].join('\r\n')
+    const closing = `\r\n--${boundary}--`
 
-    // 上傳檔案
+    const preBytes = new TextEncoder().encode(preamble)
+    const closeBytes = new TextEncoder().encode(closing)
+    const bodyBytes = new Uint8Array(preBytes.length + gz.length + closeBytes.length)
+    bodyBytes.set(preBytes, 0)
+    bodyBytes.set(gz, preBytes.length)
+    bodyBytes.set(closeBytes, preBytes.length + gz.length)
+
     return await _driveFetch(DRIVE_UPLOAD_URL, {
       method: 'POST',
       headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
-      body,
+      body: bodyBytes as unknown as BodyInit,
     });
   }
 
@@ -148,16 +161,22 @@ export function useDriveApi() {
   }> => {
     const resp = await _driveFetch(DRIVE_DOWNLOAD_URL(fileId), {})
     if (!resp.ok) {
-      return {
-        content: null,
-        status: resp.status,
-        errorText: await resp.text()
-      }
+      return { content: null, status: resp.status, errorText: await resp.text() }
     }
-    return {
-      content: await resp.json(),
-      status: resp.status,
-      errorText: ''
+    const buf = new Uint8Array(await resp.arrayBuffer())
+    // 先嘗試當作純文字 JSON
+    try {
+      const text = typeof TextDecoder !== 'undefined' ? new TextDecoder().decode(buf) : ''
+      return { content: JSON.parse(text), status: resp.status, errorText: '' }
+    } catch {
+      // 失敗則嘗試解 gzip
+      try {
+        const inflated = ungzip(buf)
+        const text = typeof TextDecoder !== 'undefined' ? new TextDecoder().decode(inflated) : ''
+        return { content: JSON.parse(text), status: resp.status, errorText: '' }
+      } catch (e) {
+        return { content: null, status: 500, errorText: (e as Error)?.message || 'download_failed' }
+      }
     }
   }
 

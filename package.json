@@ -22,6 +22,7 @@
     "drizzle-kit": "^0.31.4",
     "drizzle-orm": "^0.44.3",
     "firebase": "^12.1.0",
+    "pako": "^2.1.0",
     "nuxt": "^4.0.0",
     "nuxt-color-picker": "^1.2.8",
     "nuxt-gtag": "^3.0.3",

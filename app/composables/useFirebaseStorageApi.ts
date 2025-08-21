@@ -5,10 +5,11 @@ import {
   getStorage,
   listAll,
   ref as storageRef,
-  uploadString,
+  uploadBytes,
 } from 'firebase/storage'
 import type { CloudStorageApi, FileMeta } from '~/types/cloudStorage'
 import { ensureFirebaseApp } from './useFirebase'
+import { gzip, ungzip } from 'pako'
 
 /**
  * Firebase Storage 版雲端儲存 API
@@ -59,15 +60,31 @@ export function useFirebaseStorageApi(): CloudStorageApi {
    * @param buf - ArrayBuffer
    * @returns 字串
    */
-  const _arrayBufferToString = (buf: ArrayBuffer): string => {
+  const _arrayBufferToString = (buf: ArrayBuffer | ArrayBufferLike | Uint8Array): string => {
+    const view = buf instanceof Uint8Array ? buf : new Uint8Array(buf as ArrayBufferLike)
     if (typeof TextDecoder !== 'undefined') {
-      return new TextDecoder().decode(buf)
+      return new TextDecoder().decode(view)
     }
     // 簡化回退：不支援舊環境
     let s = ''
-    const view = new Uint8Array(buf)
     for (let i = 0; i < view.length; i++) s += String.fromCharCode(view[i]!)
     return decodeURIComponent(escape(s))
+  }
+
+  /**
+   * 將字串轉 Uint8Array
+   * 
+   * @param text - 字串
+   * @returns Uint8Array
+   */
+  const _stringToUint8 = (text: string): Uint8Array => {
+    if (typeof TextEncoder !== 'undefined') {
+      return new TextEncoder().encode(text)
+    }
+    // 簡化回退
+    const arr = new Uint8Array(text.length)
+    for (let i = 0; i < text.length; i++) arr[i] = text.charCodeAt(i) & 0xff
+    return arr
   }
 
   /**
@@ -82,8 +99,10 @@ export function useFirebaseStorageApi(): CloudStorageApi {
       const objectKey = `${Date.now()}.json`
       const objRef = storageRef(_getStorage(), `${folder}/${objectKey}`)
       const json = JSON.stringify(payload)
-      await uploadString(objRef, json, undefined, {
+      const gzBytes = gzip(_stringToUint8(json))
+      await uploadBytes(objRef, gzBytes, {
         contentType: 'application/json; charset=utf-8',
+        contentEncoding: 'gzip',
       })
       return new Response('', { status: 200 })
     } catch (e) {
@@ -143,10 +162,27 @@ export function useFirebaseStorageApi(): CloudStorageApi {
     try {
       const objRef = storageRef(_getStorage(), fileId)
       const bytes = await getBytes(objRef)
-      const text = _arrayBufferToString(bytes)
-      const content = JSON.parse(text)
-      return { content, status: 200, errorText: '' }
+      // 先嘗試以純文字 JSON 解析（相容舊檔）
+      try {
+        const text = _arrayBufferToString(bytes)
+        const content = JSON.parse(text)
+        return { content, status: 200, errorText: '' }
+      } catch {
+        // 若失敗再嘗試解 gzip 後解析
+        try {
+          const inflated = ungzip(new Uint8Array(bytes))
+          const text = typeof TextDecoder !== 'undefined'
+            ? new TextDecoder().decode(inflated)
+            : _arrayBufferToString(inflated.buffer)
+          const content = JSON.parse(text)
+          return { content, status: 200, errorText: '' }
+        } catch (e) {
+          console.warn('ungzip parse failed', e)
+          return { content: null, status: 500, errorText: (e as Error)?.message || 'download_failed' }
+        }
+      }
     } catch (e) {
+      console.warn('downloadFile failed', e)
       const message = (e as Error)?.message || 'download_failed'
       return { content: null, status: 500, errorText: message }
     }
