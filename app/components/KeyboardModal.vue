@@ -9,7 +9,7 @@
     }"
   >
     <template #content>
-      <div ref="keyboardModalEl" class="flex flex-col items-center justify-center glass-lg rounded-3xl p-3 gap-1 w-60 overflow-x-hidden backdrop-blur-lg">
+      <div ref="keyboardModalEl" class="flex flex-col items-center justify-center glass-lg rounded-3xl p-3 gap-1 w-68 overflow-x-hidden backdrop-blur-lg">
         <div class="w-full text-xs text-muted font-mono flex flex-col-reverse justify-start max-h-12 overflow-y-scroll">
           <div class="break-all text-right tracking-wide">{{ displaySmallValue }}</div>
         </div>
@@ -26,8 +26,7 @@
                 'bg-white/60 dark:bg-primary-500/20': button.variant === 'primary',
                 'bg-gray-100/60 dark:bg-gray-600/50': button.variant === 'gray',
                 'bg-yellow-500/50 dark:bg-yellow-500/30': button.variant === 'yellow',
-                [`row-span-${button.rowSpan}`]: button.rowSpan > 1,
-                'aspect-square': button.rowSpan === 1,
+                [button.rowSpan]: true,
               }"
               @click="button.onClick">
               {{ button.label }}
@@ -113,38 +112,38 @@ const displayNormalValue = computed(() => {
 const KEYBOARD_BUTTONS: {
   label: string
   variant: 'primary' | 'gray' | 'yellow'
-  rowSpan: number
+  rowSpan: 'row-span-2' | 'aspect-square'
   onClick: () => void
 }[][] = [
   [
     {
       label: '7',
       variant: 'primary',
-      rowSpan: 1,
+      rowSpan: 'aspect-square',
       onClick: () => handleKeyPress('7')
     },
     {
       label: '8',
       variant: 'primary',
-      rowSpan: 1,
+      rowSpan: 'aspect-square',
       onClick: () => handleKeyPress('8')
     },
     {
       label: '9',
       variant: 'primary',
-      rowSpan: 1,
+      rowSpan: 'aspect-square',
       onClick: () => handleKeyPress('9')
     },
     {
       label: '×',
       variant: 'yellow',
-      rowSpan: 1,
+      rowSpan: 'aspect-square',
       onClick: () => handleKeyPress('*')
     },
     {
       label: 'C',
       variant: 'gray',
-      rowSpan: 1,
+      rowSpan: 'aspect-square',
       onClick: () => handleKeyPress('clear')
     }
   ],
@@ -152,31 +151,31 @@ const KEYBOARD_BUTTONS: {
     {
       label: '4',
       variant: 'primary',
-      rowSpan: 1,
+      rowSpan: 'aspect-square',
       onClick: () => handleKeyPress('4')
     },
     {
       label: '5',
       variant: 'primary',
-      rowSpan: 1,
+      rowSpan: 'aspect-square',
       onClick: () => handleKeyPress('5')
     },
     {
       label: '6',
       variant: 'primary',
-      rowSpan: 1,
+      rowSpan: 'aspect-square',
       onClick: () => handleKeyPress('6')
     },
     {
       label: '÷',
       variant: 'yellow',
-      rowSpan: 1,
+      rowSpan: 'aspect-square',
       onClick: () => handleKeyPress('/')
     },
     {
       label: '←',
       variant: 'gray',
-      rowSpan: 1,
+      rowSpan: 'aspect-square',
       onClick: () => handleKeyPress('backspace')
     }
   ],
@@ -184,31 +183,31 @@ const KEYBOARD_BUTTONS: {
     {
       label: '1',
       variant: 'primary',
-      rowSpan: 1,
+      rowSpan: 'aspect-square',
       onClick: () => handleKeyPress('1')
     },
     {
       label: '2',
       variant: 'primary',
-      rowSpan: 1,
+      rowSpan: 'aspect-square',
       onClick: () => handleKeyPress('2')
     },
     {
       label: '3',
       variant: 'primary',
-      rowSpan: 1,
+      rowSpan: 'aspect-square',
       onClick: () => handleKeyPress('3')
     },
     {
       label: 'ー',
       variant: 'yellow',
-      rowSpan: 1,
+      rowSpan: 'aspect-square',
       onClick: () => handleKeyPress('-')
     },
     {
       label: '＝',
       variant: 'yellow',
-      rowSpan: 2,
+      rowSpan: 'row-span-2',
       onClick: () => handleKeyPress('enter')
     }
   ],
@@ -216,25 +215,25 @@ const KEYBOARD_BUTTONS: {
     {
       label: '0',
       variant: 'primary',
-      rowSpan: 1,
+      rowSpan: 'aspect-square',
       onClick: () => handleKeyPress('0')
     },
     {
       label: '00',
       variant: 'primary',
-      rowSpan: 1,
+      rowSpan: 'aspect-square',
       onClick: () => handleKeyPress('00')
     },
     {
       label: '．',
       variant: 'primary',
-      rowSpan: 1,
+      rowSpan: 'aspect-square',
       onClick: () => handleKeyPress('.')
     },
     {
       label: '＋',
       variant: 'yellow',
-      rowSpan: 1,
+      rowSpan: 'aspect-square',
       onClick: () => handleKeyPress('+')
     }
   ]
@@ -321,11 +320,12 @@ const handleKeyPress = (key: string) => {
 }
 
 // ---------- Lifecycle ----------
-// 設定點擊鍵盤外的區域，關閉鍵盤
+// 設定點擊鍵盤外的區域，觸發等於鍵，然後關閉鍵盤
 const keyboardModalEl = ref();
-onClickOutside(keyboardModalEl, (_) =>
+onClickOutside(keyboardModalEl, (_) => {
+  handleKeyPress('enter')
   emit('close')
-);
+});
 
 // 設定鍵盤的按鈕按鍵事件
 onKeyStroke(

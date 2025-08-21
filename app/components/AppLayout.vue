@@ -194,7 +194,9 @@
   <TransactionInfoModal
     v-if="selectedTransactionInfo"
     :transaction-info="selectedTransactionInfo"
+    :copyable="true"
     :mergeable="true"
+    @copy="handleDirectCopyTransaction(selectedTransactionInfo)"
     @merge="handleMergeTransaction"
     @close="selectedTransactionId = undefined"
     @edit="handleEditTransaction(selectedTransactionInfo)"
@@ -231,7 +233,7 @@
 import type { Periodic, TxnDetail } from '~/database/schemas'
 import type { TransactionInfo } from '~/types/transaction'
 import { closeDatabase, deleteDatabase } from '~/database'
-import { useBackHandler } from '~/composables/useBackHandler'
+// import { useBackHandler } from '~/composables/useBackHandler'
 
 const { t: $t } = useI18n()
 const { showLoading, hideLoading, showNotify, showYesNo, hideYesNo } = useDialog()
@@ -650,6 +652,14 @@ const handleCopyTransaction = async (): Promise<void> => {
     editingTransaction.value.createdAt = new Date()
     editingTransaction.value.updatedAt = new Date()
   }
+}
+
+/**
+ * 直接複製交易 (不經過編輯交易流程)
+ */
+const handleDirectCopyTransaction = async (transaction?: TransactionInfo): Promise<void> => {
+  handleEditTransaction(transaction)
+  handleCopyTransaction()
 }
 
 /**

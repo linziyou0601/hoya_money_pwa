@@ -53,7 +53,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       // 僅在使用者已登入且應用已初始化時設定定期備份
       if (authUser.value && isAppInitialized.value) {
         intervalId = setInterval(() => {
-          uploadToDrive().catch(() => {
+          uploadToDrive({ mode: 'sync' }).catch(() => {
             // 忽略備份錯誤，避免中斷應用運行
           })
         }, 10 * 60 * 1000) // 每 10 分鐘備份一次
@@ -99,7 +99,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     const handleBeforeUnload = (): void => {
       // 嘗試進行最後一次備份
       if (authUser.value) {
-        uploadToDrive().catch(() => {
+        uploadToDrive({ mode: 'sync' }).catch(() => {
           // 忽略備份錯誤
         })
       }
