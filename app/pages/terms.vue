@@ -22,7 +22,7 @@
     </template>
 
     <template #main>
-      <div class="max-w-4xl mx-auto text-center">
+      <div class="max-w-4xl mx-auto">
         <div class="glass-sm rounded-xl p-6">
           <TextTreeTextList :text-items="termsOfServiceContent" />
         </div>

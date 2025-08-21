@@ -102,7 +102,7 @@ const endDate = computed({
     if (!date) return undefined
     return new CalendarDate(date.getFullYear(), date.getMonth() + 1, date.getDate())
   },
-  set: (value) => emit('update:endDateValue', value ? new Date(value.year, value.month - 1, value.day) : null)
+  set: (value) => emit('update:endDateValue', value ? getEndOfDate(new Date(value.year, value.month - 1, value.day)) : null)
 })
 
 /**
