@@ -39,9 +39,9 @@ export const useAppInitializer = () => {
   const initializeRateMap = async (): Promise<void> => {
     try {
       // 僅以 USD 為基準存放（USD→他幣），搭配 utils.getRate 動態換算 from→to
-      // 並使用 localStorage 快取 24 小時
+      // 並使用 localStorage 快取 4 小時
       const KEY = 'rate_base_USD_v1'
-      const TTL_MS = 24 * 60 * 60 * 1000
+      const TTL_MS = 4 * 60 * 60 * 1000
       const cached = import.meta.client ? localStorage.getItem(KEY) : null
       if (cached) {
         try {
@@ -64,7 +64,10 @@ export const useAppInitializer = () => {
         { method: 'GET', timeout: 5000 }
       )
 
-      const baseRates: Record<string, number> = { ...res.rates, [base]: 1 }
+      // 轉成 USD 為基準的匯率，例如 "USDUSD": 1, "USDTWD": 30, "USDEUR": 0.85
+      const baseRates: Record<string, number> = Object.fromEntries(
+        Object.entries(res.rates).map(([key, value]) => [`${base}${key}`, value])
+      )
       rateMap.value = baseRates
 
       if (import.meta.client) {
