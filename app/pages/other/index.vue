@@ -620,16 +620,19 @@ const handleUpdatePin = async (pin: string) => {
  */
 const handleBackup = async () => {
   try {
+    showLoading()
     if (!authUser.value) {
       await downloadAsFile()
       return
     }
     await uploadToDrive({ mode: 'snapshot', reason: 'manual' })
-    } catch (error) {
-      console.error('備份資料失敗:', error)
-      const msg = String(error instanceof Error ? error.message : error)
-      showNotify({ text: msg })
-    }
+  } catch (error) {
+    console.error('備份資料失敗:', error)
+    const msg = String(error instanceof Error ? error.message : error)
+    showNotify({ text: msg })
+  } finally {
+    hideLoading()
+  }
 }
 
 /**
@@ -705,6 +708,7 @@ const handleRestoreFileSelect = async (fileMeta: FileMeta) => {
  */
 const handleExportData = async () => {
   try {
+    showLoading()
     const snapshot = await exportAsJson()
     const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
@@ -719,6 +723,8 @@ const handleExportData = async () => {
     console.error('匯出資料失敗:', error)
     const msg = String(error instanceof Error ? error.message : error)
     showNotify({ text: msg })
+  } finally {
+    hideLoading()
   }
 }
 
