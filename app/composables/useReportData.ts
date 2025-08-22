@@ -455,24 +455,25 @@ export const useReportData = () => {
             const includedIn = accountIn.toBeCounted || reportCriterion.forceIncludeAccount;
             const accountOut = allAccountMap.value[detail.accountOutId!]!;
             const includedOut = accountOut.toBeCounted || reportCriterion.forceIncludeAccount;
-            const amount = detail.amount * rateFunc(detail.currency!, accountIn.currency!, txnHeader.exRateMap) * rateFunc(accountIn.currency!, getCurrency.value);
+            const amountIn = detail.amount * rateFunc(detail.currency!, accountIn.currency!, txnHeader.exRateMap) * rateFunc(accountIn.currency!, getCurrency.value);
+            const amountOut = detail.amount * rateFunc(detail.currency!, accountOut.currency!, txnHeader.exRateMap) * rateFunc(accountOut.currency!, getCurrency.value);
             // 先 exRate[txnD->account] 再 exRate[account->currency]
 
             // 顯示值永遠是正數，當淨值不為0時，畫面會有差額標記；當淨值為0時，畫面不會有差額標記，會依 displayAmount 顯示
             node.displayAmount ??= 0;
-            node.displayAmount += amount;
+            node.displayAmount += (amountIn + amountOut) / 2; // 避免匯率計算誤差，取平均值
 
             // 雙方都允記，不影響淨值
             if (includedIn && includedOut) {
-              node.amount += 0;
+              node.amount += (amountIn - amountOut);
             }
             // 任一筆交易在本儲存格內只有正方允計，則計入正值，此影響讓淨值不為0時，畫面會有差額標記
             else if (includedIn && !includedOut) {
-              node.amount += amount;
+              node.amount += amountIn;
             }
             // 任一筆交易在本儲存格內只有負方允計，則計入負值，此影響讓淨值不為0時，畫面會有差額標記
             else if (!includedIn && includedOut) {
-              node.amount -= amount;
+              node.amount -= amountOut;
             }
           }
         }
