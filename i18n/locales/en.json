@@ -274,7 +274,9 @@
       "category_view": "Category View",
       "force_include_account": {
         "true": "Ignore Setting",
-        "false": "Follow Setting"
+        "true_desc": "Ignore Account Excluded", 
+        "false": "Follow Setting",
+        "false_desc": "Follow Account Excluded"
       }
     },
     "ignore_include_account": "Ignore Account Excluded?",
