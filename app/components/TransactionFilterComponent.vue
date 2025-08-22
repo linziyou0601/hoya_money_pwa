@@ -224,7 +224,7 @@ const endDate = computed({
     return new CalendarDate(date.getFullYear(), date.getMonth() + 1, date.getDate())
   },
   set: (value) => {
-    formData.value.endDate = value ? new Date(value.year, value.month - 1, value.day) : undefined
+    formData.value.endDate = value ? getEndOfDate(new Date(value.year, value.month - 1, value.day)) : undefined
   }
 })
 

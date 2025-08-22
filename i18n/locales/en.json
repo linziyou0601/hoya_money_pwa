@@ -350,12 +350,25 @@
       "clear_data": "Clear Data",
       "clear_data_desc": "Delete all local data"
     },
+    "about": {
+      "title": "About",
+      "user_guide": "User Guide",
+      "user_guide_desc": "View User Guide",
+      "privacy_policy": "Privacy Policy",
+      "privacy_policy_desc": "View Privacy Policy",
+      "terms_of_service": "Terms of Service",
+      "terms_of_service_desc": "View Terms of Service"
+    },
     "loading": {
       "common": "Loading...",
       "almost_done": "Almost done...",
       "loading_hard": "Loading hard...",
       "loading_continue": "Loading continue..."
     }
+  },
+  "guide": {
+    "title": "User Guide",
+    "back_to_guide": "Back to Guide"
   },
   "privacy": {
     "title": "Privacy Policy"

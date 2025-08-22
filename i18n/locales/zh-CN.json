@@ -350,12 +350,25 @@
       "clear_data": "清除数据",
       "clear_data_desc": "删除所有本地数据"
     },
+    "about": {
+      "title": "关于",
+      "user_guide": "使用说明",
+      "user_guide_desc": "查看使用说明",
+      "privacy_policy": "隐私政策",
+      "privacy_policy_desc": "查看隐私政策",
+      "terms_of_service": "服务条款",
+      "terms_of_service_desc": "查看服务条款"
+    },
     "loading": {
       "common": "载入中...",
       "almost_done": "就快完成了...",
       "loading_hard": "努力载入中...",
       "loading_continue": "持续载入中..."
     }
+  },
+  "guide": {
+    "title": "使用说明",
+    "back_to_guide": "返回使用说明"
   },
   "privacy": {
     "title": "隐私政策"

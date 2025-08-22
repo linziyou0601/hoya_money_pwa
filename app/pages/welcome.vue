@@ -126,6 +126,9 @@
 
     <template #footer-left> 
       <div class="flex items-center gap-4 mb-4 md:mb-0">
+        <NuxtLink to="/guide" class="text-muted hover:text-primary-600 dark:hover:text-primary-500 transition-colors">
+          {{ $t('guide.title') }}
+        </NuxtLink>
         <NuxtLink to="/privacy" class="text-muted hover:text-primary-600 dark:hover:text-primary-500 transition-colors">
           {{ $t('privacy.title') }}
         </NuxtLink>
