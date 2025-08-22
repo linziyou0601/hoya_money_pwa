@@ -8,7 +8,7 @@
   <!-- 同步中 -->
   <div class="dynamic-island" :class="{ expanded: globalSyncingState.show }">
     <div class="animate-spin rounded-full h-3 w-3 border-b-1" />
-    <span class="text-xs font-medium">{{ globalSyncingState.text }}</span>
+    <span class="text-xs font-medium">{{ translatedSyncingText }}</span>
   </div>
   <!-- 載入中 -->
   <DialogLoadingModal />
@@ -21,9 +21,17 @@
 <script setup>
 import { useHead } from '#app';
 
+const { t: $t } = useI18n()
+
 // 同步中狀態
 const { useGlobalSyncingState } = useStates()
 const globalSyncingState = useGlobalSyncingState()
+const translatedSyncingText = computed(() => {
+  if (!globalSyncingState.value.text) {
+    return undefined
+  }
+  return $t(globalSyncingState.value.text)
+})
 
 useHead({
   bodyAttrs: {

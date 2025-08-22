@@ -83,7 +83,7 @@ async function fetchUserSliceTableData(db: DrizzleDatabase) {
  */
 export function useBackup() {
 
-  const { showSyncing, hideSyncing } = useDialog()
+  const { showSyncing, hideSyncing, showYesNo } = useDialog()
   const { db, isInitialized, resetDatabase } = useDatabase()
   const { accessToken, authUser } = useAuth()
   const { uploadFile, getFiles, getFirstFile, downloadFile, deleteFile } = useFirebaseStorageApi()
@@ -563,6 +563,17 @@ export function useBackup() {
    * 備份檔案處理
    * -------------------------------------------------- */
   /**
+   * 取得最後同步時間
+   * 
+   * @returns 最後同步時間，若從未同步則回傳 null
+   */
+  const getLastSyncTime = (): Date | null => {
+    const lastSyncTime = localStorage.getItem(_getBackupMetaKey())
+    if (!lastSyncTime) return null
+    return getDateFromIsoString(lastSyncTime) ?? null
+  }
+
+  /**
    * 取得備份檔案的 metadata
    * 
    * @returns 備份檔案的 metadata，排序為從新到舊
@@ -652,6 +663,7 @@ export function useBackup() {
     updateBackupTime?: boolean
   }): Promise<BackupSnapshot | null> => {
     let finalBackupId = options?.id
+    let fileInfo: FileMeta | null = null
     const updateBackupTime = options?.updateBackupTime ?? true
 
     // 如果沒有指定備份檔案，則檢查是否已有備份檔案
@@ -663,6 +675,16 @@ export function useBackup() {
         return null
       }
       finalBackupId = existing.id
+      fileInfo = existing
+    } else {
+      // 如果有指定 ID，需要取得檔案資訊以獲得 modifiedTime
+      const files = await getFiles(_getSyncFolderName())
+      fileInfo = files.find(f => f.id === finalBackupId) ?? null
+      // 如果指定了 ID 檔案卻不存在，則回傳 null
+      if (!fileInfo) {
+        console.error('✗ File not found:', finalBackupId)
+        return null
+      }
     }
 
     // 下載檔案
@@ -676,9 +698,9 @@ export function useBackup() {
 
     // 解析備份檔案並更新本地備份檔案的修改時間(如果需要)
     console.log('✓ Download from Drive success')
-    if (updateBackupTime) {
-      console.log('✓ update backup meta')
-      localStorage.setItem(_getBackupMetaKey(), new Date().toISOString())
+    if (updateBackupTime && fileInfo?.modifiedTime) {
+      console.log('✓ update backup meta with file modified time')
+      localStorage.setItem(_getBackupMetaKey(), fileInfo.modifiedTime)
     }
     return res.content as BackupSnapshot
   }
@@ -711,9 +733,100 @@ export function useBackup() {
   }
 
   /**
+   * 下載並同步雲端資料的共用邏輯
+   * 
+   * @description 使用雲端鎖機制下載最新的雲端備份並匯入到本地
+   * @param options.showProgress - 是否顯示進度提示，預設為 true
+   * @param options.progressPrefix - 進度提示的前綴文字，預設為空
+   * @returns Promise，同步完成後 resolve
+   * @throws 當同步過程發生錯誤時拋出錯誤
+   */
+  const _syncFromCloud = async (options?: { 
+    showProgress?: boolean 
+    progressPrefix?: string 
+  }): Promise<void> => {
+    const { showProgress = true, progressPrefix = '' } = options || {}
+    
+    await _withCloudLock(async () => {
+      if (showProgress) {
+        showSyncing({ text: 'other.data.downloading' })
+        console.log(`✓ Cloud sync started for ${progressPrefix}`)
+      }
+      const snap = await downloadFromDrive()
+      if (snap) {
+        if (showProgress) {
+          showSyncing({ text: 'other.data.syncing' })
+          console.log(`✓ Cloud sync started for ${progressPrefix}`)
+        }
+        await importFromJson(snap)
+        console.log('✓ Cloud sync completed')
+      } else {
+        console.log('✗ No cloud backup found, skip sync')
+      }
+    })
+  }
+
+  /**
+   * 立即同步功能（包含衝突處理）
+   * 
+   * @description 立即執行雲端同步，檢查衝突並根據使用者選擇處理，然後上傳本地資料
+   * @returns Promise，同步完成後 resolve
+   */
+  const syncNow = async (): Promise<void> => {
+    try {
+      showSyncing({ text: 'other.data.checking_remote_updates' })
+      console.log('syncNow: checking remote updates')
+      
+      // 檢查雲端是否有更新
+      const remoteNewer = await checkRemoteNewer()
+      
+      if (remoteNewer) {
+        hideSyncing()
+        console.log('Remote backup is newer, asking user for conflict resolution')
+        
+        // 雲端較新，詢問使用者如何處理
+        const userChoice = await new Promise<boolean>((resolve) => {
+          showYesNo({
+            title: 'other.data.remote_newer',
+            text: 'other.data.remote_newer_message',
+            confirmAction: () => resolve(true),
+            cancelAction: () => resolve(false),
+          })
+        })
+        
+        if (userChoice) {
+          // 使用者選擇先同步雲端資料
+          try {
+            await _syncFromCloud()
+            console.log('✓ Synced remote backup before upload')
+          } catch (e) {
+            console.warn('✗ Cloud sync failed:', e)
+            hideSyncing()
+            return
+          }
+        } else {
+          // 使用者選擇不同步雲端資料
+          console.log('✓ User chose not to sync remote backup')
+        }
+      }
+      
+      // 執行上傳
+      showSyncing({ text: 'other.data.uploading' })
+      console.log('syncNow: uploading')
+      await uploadToDrive({ mode: 'sync' })
+      console.log('✓ Sync completed')
+    } catch (error) {
+      console.error('syncNow failed:', error)
+    } finally {
+      hideSyncing()
+    }
+  }
+
+  /**
    * 去抖動的雲端備份上傳
    * 
    * @description 使用 debounce 機制，在 3 秒內重複調用時會取消前一次，避免過於頻繁的上傳
+   * 上傳前會檢查雲端是否有更新，若有衝突會詢問使用者
    * @returns 去抖動的上傳函數
    */
   const uploadToDriveAfterDebounce = (() => {
@@ -721,10 +834,8 @@ export function useBackup() {
     return () => {
       if (timer) clearTimeout(timer)
       timer = setTimeout(async () => { 
-        showSyncing({ text: '同步中...' })
-        console.log('uploadToDriveAfterDebounce')
-        await uploadToDrive({ mode: 'sync' }).catch(console.error)
-        hideSyncing()
+        console.log('uploadToDriveAfterDebounce: executing syncNow after debounce')
+        await syncNow()
       }, 3000)
     }
   })()
@@ -751,17 +862,8 @@ export function useBackup() {
           // 雲端備份比本地更新，則自動同步
           console.log('✓ Detected newer cloud backup, auto sync...')
           try {
-            // 取得雲端備份
-            await _withCloudLock(async () => {
-              showSyncing({ text: '資料下載中...' })
-              const snap = await downloadFromDrive()
-              // 如果雲端備份存在，則匯入本地
-              if (snap) {
-                showSyncing({ text: '同步中...' })
-                await importFromJson(snap)
-                console.log('✓ Auto sync cloud backup completed')
-              }
-            })
+            await _syncFromCloud()
+            console.log('✓ Auto sync cloud backup completed')
           } catch (e) {
             console.warn('✗ Cloud sync is locked by other devices, try again later', e)
           } finally {
@@ -778,15 +880,20 @@ export function useBackup() {
 
     // 然後定期檢查
     const intervalId = setInterval(checkAndSync, checkInterval)
+    console.log('✓ Periodic cloud check started')
 
     // 頁面卸載時清理
     if (import.meta.client) {
       window.addEventListener('beforeunload', () => {
         clearInterval(intervalId)
+        console.log('✓ Periodic cloud check stopped by passive behavior (beforeunload)')
       })
     }
 
-    return () => clearInterval(intervalId)
+    return () => {
+      clearInterval(intervalId)
+      console.log('✓ Periodic cloud check stopped by active behavior')
+    }
   }
 
   return {
@@ -796,10 +903,12 @@ export function useBackup() {
     downloadAsFile,
     migrateAnonToCurrentUser,
     // 雲端備份功能
+    getLastSyncTime,
     getBackupMetas,
     uploadToDrive,
     downloadFromDrive,
     checkRemoteNewer,
+    syncNow,
     uploadToDriveAfterDebounce,
     startPeriodicCloudCheck,
   }

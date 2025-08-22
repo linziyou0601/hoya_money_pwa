@@ -525,6 +525,17 @@ const handleAddTransaction = async (): Promise<void> => {
 const handleSaveTransaction = async (rruleString?: string | null): Promise<void> => {
   // 檢查是否為週期性交易且有進行修改
   if (editingTransaction.value?.periodicId && editingTransaction.value.id) {
+    // 檢查並拋出錯誤
+    if ((editingTransaction.value.details.length ?? 0) === 0) {
+      throw new Error('transaction.please_add_details')
+    }
+    if (editingTransaction.value.details.some(detail => detail.categoryId === null)) {
+      throw new Error('transaction.please_choose_category')
+    }
+    if (editingTransaction.value.details.some(detail => !detail.accountInId && !detail.accountOutId)) {
+      throw new Error('transaction.please_choose_account')
+    }
+
     // 這是一個已存在的週期性交易，詢問是否要更新後續的週期性任務
     currentPeriodicId.value = editingTransaction.value.periodicId
     tempRruleString.value = rruleString ?? null
@@ -617,7 +628,7 @@ const doSaveTransaction = async (shouldUpdatePeriodic: boolean, rruleString?: st
 const handleDeleteTransaction = async (): Promise<void> => {
   showYesNo({
     icon: 'i-heroicons-trash-solid',
-    text: 'transaction.confirm_delete_transaction_message',
+    text: 'transaction.confirm_delete_transaction',
     mainActionColor: 'red',
     confirmAction: async () => {
       if (editingTransaction.value?.id) {

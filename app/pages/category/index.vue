@@ -405,6 +405,12 @@ const handleEditCategory = (): void => {
  */
 const handleSaveCategory = async (): Promise<void> => {
   try {
+    // 檢查並拋出錯誤
+    if (!selectedCategory.value?.name) {
+      throw new Error('category.please_set_name')
+    }
+
+    // 儲存分類
     showLoading()
     if (selectedCategory.value?.id) {
       await update(selectedCategory.value.id!, selectedCategory.value)
@@ -573,6 +579,12 @@ const handleSaveSubcategory = async (): Promise<void> => {
     return;
   }
   try {
+    // 檢查並拋出錯誤
+    if (!selectedSubcategory.value?.name) {
+      throw new Error('category.please_set_subcategory_name')
+    }
+
+    // 儲存子分類
     showLoading()
     if (selectedSubcategory.value?.id) {
       await updateChild(selectedSubcategory.value.id, selectedSubcategory.value)

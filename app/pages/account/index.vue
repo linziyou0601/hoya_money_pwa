@@ -394,6 +394,12 @@ const handleEditAccount = (): void => {
  */
 const handleSaveAccount = async (): Promise<void> => {
   try {
+    // 檢查並拋出錯誤
+    if (!selectedAccount.value?.name) {
+      throw new Error('account.please_set_name')
+    }
+
+    // 儲存帳戶
     showLoading()
     if (selectedAccount.value?.id) {
       await update(selectedAccount.value.id!, selectedAccount.value)
