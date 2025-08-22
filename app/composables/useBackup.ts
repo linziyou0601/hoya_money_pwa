@@ -15,6 +15,7 @@ import type {
   Profile
 } from '~/database/schemas'
 import type { FileMeta } from '~/types/cloudStorage'
+import { getDateFromIsoString } from '~/utils/utils'
 
 /**
  * 備份快照元數據介面
@@ -720,13 +721,13 @@ export function useBackup() {
       }
 
       // 檢查本地備份檔案的修改時間
-      const last = localStorage.getItem(_getBackupMetaKey())
+      const last = getLastSyncTime()
       if (!last) {
         return true;
       }
 
       // 如果雲端備份的修改時間比本地備份檔案的修改時間新，則回傳 true
-      return new Date(existing.modifiedTime).getTime() > new Date(last).getTime()
+      return isAfter(getDateFromIsoString(existing.modifiedTime)!, last)
     } catch {
       return false;
     }
