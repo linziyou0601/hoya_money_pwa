@@ -48,12 +48,11 @@
           <div class="glass-sm rounded-xl p-4">
             <div class="flex items-center gap-3">
               <UIcon name="i-heroicons-cloud-arrow-up-solid" class="w-10 h-10 text-muted" />
-              <div v-if="backupMeta">
-                <p class="text-sm text-muted">{{ $t('other.data.backup_last_modified') }} {{ formatYYYYMMDDHHmmssText(getDateFromIsoString(backupMeta.modifiedTime)) }}</p>
-                <p class="text-sm text-muted">{{ $t('other.data.backup_size') }} {{ formatFileSize(backupMeta.size) }}</p>
-              </div>
-              <div v-else>
-                <p class="text-sm text-muted">{{ $t('other.data.backup_none') }}</p>
+              <div>
+                <p v-if="lastSyncTime" class="text-sm text-muted">{{ $t('other.data.last_synced_at') }} {{ formatYYYYMMDDHHmmssText(lastSyncTime) }}</p>
+                <p v-if="backupMeta" class="text-sm text-muted">{{ $t('other.data.backup_last_modified') }} {{ formatYYYYMMDDHHmmssText(getDateFromIsoString(backupMeta.modifiedTime)) }}</p>
+                <p v-if="backupMeta" class="text-sm text-muted">{{ $t('other.data.backup_size') }} {{ formatFileSize(backupMeta.size) }}</p>
+                <p v-if="!backupMeta" class="text-sm text-muted">{{ $t('other.data.backup_none') }}</p>
               </div>
             </div>
           </div>
@@ -198,7 +197,7 @@ const {
 const { signInWithGoogle, signOutFromGoogle, authUser } = useAuth()
 const { getCurrency, updateCurrency } = useProfile()
 const { currentLedger, change: changeCurrentLedger, allLedgerMap } = useLedgers()
-const { downloadAsFile, getBackupMetas, uploadToDrive, downloadFromDrive, importFromJson, exportAsJson } = useBackup()
+const { exportAsJson, importFromJson, downloadAsFile, getLastSyncTime, getBackupMetas, uploadToDrive, downloadFromDrive, syncNow } = useBackup()
 const { broadcastDataChange } = useBrowserSync()
 
 
@@ -223,6 +222,8 @@ interface SettingGroup {
 }
 
 // ---------- Data for Setting ----------
+// 最後同步時間
+const lastSyncTime = ref<Date | null>(null)
 // 備份檔案的 metadata
 const backupMeta = ref<FileMeta>()
 // 語言
@@ -447,6 +448,17 @@ const settingGroups = computed<SettingGroup[]>(() => [
     title: 'other.data.management',
     settings: [
       {
+        title: 'other.data.sync_now',
+        description: 'other.data.sync_now_desc',
+        icon: 'i-heroicons-arrow-path-solid',
+        iconColorClass: 'bg-purple-500',
+        type: 'action',
+        actionIcon: 'i-heroicons-chevron-right-solid',
+        action: () => {
+          handleSyncNow()
+        }
+      },
+      {
         title: 'other.data.backup',
         description: 'other.data.backup_desc',
         icon: 'i-heroicons-cloud-arrow-up-solid',
@@ -483,7 +495,7 @@ const settingGroups = computed<SettingGroup[]>(() => [
         title: 'other.data.import',
         description: 'other.data.import_desc',
         icon: 'i-heroicons-arrow-down-tray-solid',
-        iconColorClass: 'bg-orange-500',
+        iconColorClass: 'bg-green-500',
         type: 'action',
         actionIcon: 'i-heroicons-chevron-right-solid',
         action: () => {
@@ -494,7 +506,7 @@ const settingGroups = computed<SettingGroup[]>(() => [
         title: 'other.data.import_legacy',
         description: 'other.data.import_legacy_desc',
         icon: 'i-heroicons-arrow-down-tray-solid',
-        iconColorClass: 'bg-purple-500',
+        iconColorClass: 'bg-green-500',
         type: 'action',
         actionIcon: 'i-heroicons-chevron-right-solid',
         action: () => {
@@ -651,6 +663,13 @@ const handleUpdatePin = async (pin: string) => {
     hideLoading()
     showPasscodeModal.value = false
   }
+}
+
+/**
+ * 立即同步
+ */
+const handleSyncNow = async () => {
+  await syncNow()
 }
 
 /**
@@ -914,11 +933,18 @@ const handleClearAllData = async () => {
   })
 }
 
+/**
+ * 更新最後備份時間和同步時間
+ */
+const refreshLastBackupAndSyncTime = async () => {
+  if (!authUser.value) return
+  backupMeta.value = (await getBackupMetas())?.[0] ?? undefined
+  lastSyncTime.value = getLastSyncTime()
+}
 
 // ---------- Life Cycles ----------
 // 監聽使用者登入狀態，若登入則更新備份資料
 watch(authUser, async () => {
-  if (!authUser.value) return
-  backupMeta.value = (await getBackupMetas())?.[0] ?? undefined
+  await refreshLastBackupAndSyncTime()
 }, { immediate: true })
 </script>

@@ -251,6 +251,12 @@ const handleEditProject = (): void => {
  */
 const handleSaveProject = async (): Promise<void> => {
   try {
+    // 檢查並拋出錯誤
+    if (!selectedProject.value?.name) {
+      throw new Error('project.please_set_name')
+    }
+
+    // 儲存專案
     showLoading()
     if (selectedProject.value?.id) {
       await update(selectedProject.value.id!, selectedProject.value)

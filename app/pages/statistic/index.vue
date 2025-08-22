@@ -409,6 +409,12 @@ const handleAddStatisticSetting = () => {
  */
 const handleSaveStatisticSetting = async (): Promise<void> => {
   try {
+    // 檢查並拋出錯誤
+    if (!editingStatisticSetting.value?.name) {
+      throw new Error('statistic.please_set_name')
+    }
+
+    // 儲存統計設定
     showLoading()
     if (editingStatisticSetting.value?.id) {
       await updateStatisticSetting(editingStatisticSetting.value.id!, editingStatisticSetting.value)

@@ -22,9 +22,6 @@
       <UButton v-if="showEditButton" variant="ghost" size="sm" class="p-2" @click="handleEditPeriodic">
         <UIcon name="i-heroicons-pencil-solid" class="w-5 h-5" />
       </UButton>
-      <UButton v-if="showAddButton" variant="ghost" size="sm" class="p-2" :class="showPeriodicDetail ? 'hidden md:block' : ''" @click="handleAddPeriodic">
-        <UIcon name="i-heroicons-plus-solid" class="w-5 h-5" />
-      </UButton>
     </template>
 
     <template #master>
@@ -98,14 +95,14 @@
 
 <script lang="ts" setup>
 import { useI18n } from 'vue-i18n'
-import type { Periodic, NewPeriodic, TxnDetail } from '~/database/schemas'
+import type { Periodic, TxnDetail } from '~/database/schemas'
 
 const { t: $t } = useI18n()
 const { showLoading, hideLoading, showNotify, showYesNo, hideYesNo } = useDialog()
 
 const { getCurrency } = useProfile()
 const { currentLedger } = useLedgers()
-const { allPeriodicMap, add, update, remove, getNextExecution } = usePeriodics()
+const { allPeriodicMap, update, remove, getNextExecution } = usePeriodics()
 const { getTransactionInfo } = useTransactionStatistics()
 
 // 頁面元資料
@@ -167,10 +164,6 @@ const showPeriodicDetail = computed(() => {
 const showPeriodicEdit = computed(() => {
   return showPeriodicDetail.value && isEditing.value
 })
-// 是否顯示新增按鈕
-const showAddButton = computed(() => {
-  return !showPeriodicEdit.value
-})
 // 是否顯示編輯按鈕
 const showEditButton = computed(() => {
   return showPeriodicDetail.value && !!selectedPeriodic.value?.id && !isEditing.value
@@ -223,14 +216,6 @@ const handlePeriodicClick = (periodic: Partial<Periodic>): void => {
 }
 
 /**
- * 新增週期交易
- */
-const handleAddPeriodic = (): void => {
-  handlePeriodicClick({})
-  isEditing.value = true
-}
-
-/**
  * 編輯週期交易
  */
 const handleEditPeriodic = (): void => {
@@ -242,11 +227,10 @@ const handleEditPeriodic = (): void => {
  */
 const handleSavePeriodic = async (): Promise<void> => {
   try {
+    // 儲存週期交易
     showLoading()
     if (selectedPeriodic.value?.id) {
       await update(selectedPeriodic.value.id!, selectedPeriodic.value)
-    } else {
-      await add(selectedPeriodic.value as NewPeriodic)
     }
     selectedPeriodic.value = null
     isEditing.value = false
