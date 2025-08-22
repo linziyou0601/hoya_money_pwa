@@ -69,11 +69,29 @@
           </template>
         </UTabs>
       </div>
+
+      <!-- 是否計入排除總額的帳戶 -->
+      <div v-if="formData.groupType === 'CATEGORY'" class="flex justify-center items-center">
+        <span class="text-sm text-muted">{{ $t('report.ignore_include_account') }}</span>
+      </div>
+      <div v-if="formData.groupType === 'CATEGORY'">
+        <UTabs
+          :ui="{ list: 'py-0.5' }"
+          :content="false"
+          :items="forceIncludeAccountOptions"
+          :model-value="formData.forceIncludeAccount ? 'true' : 'false'"
+          @update:model-value="formData.forceIncludeAccount = $event === 'true'"
+        >
+          <template #content="{ item }">
+            <div class="hidden"> {{ item.label }} </div>
+          </template>
+        </UTabs>
+      </div>
     </template>
 
     <!-- Hierarchy Structure -->
-    <div class="flex justify-between items-center">
-      <span class="text-sm text-muted">分組設定</span>
+    <div class="flex justify-center items-center">
+      <span class="text-sm text-muted">{{ $t('report.hierarchy') }}</span>
     </div>
     
     <div class="bottom-nav-spacing">
@@ -93,6 +111,8 @@
 import type { TabsItem } from '@nuxt/ui';
 import type { ReportCriterion } from '~/database/schemas'
 import type { HierarchyNodeType, ReportGroupType, ReportNodeColorType } from '~/types/report'
+
+const { t: $t } = useI18n()
 
 // ---------- Properties ----------
 interface Props {
@@ -118,6 +138,7 @@ const groupType = computed({
   set: (value) => {
     formData.value.groupType = value
     formData.value.hierarchy!.children = []
+    formData.value.forceIncludeAccount = true
   }
 })
 // 已選擇的全部資料ID
@@ -136,13 +157,18 @@ const selectedDataIds = computed(() => {
 // ---------- Option Data ----------
 // 群組類型選項
 const groupTypeOptions: TabsItem[] = [
-  { value: 'ACCOUNT', label: '按帳戶分組' },
-  { value: 'CATEGORY', label: '按分類分組' }
+  { value: 'ACCOUNT', label: $t('report.type.account_view') },
+  { value: 'CATEGORY', label: $t('report.type.category_view') }
 ]
 // 週期類型選項
 const periodTypeOptions: TabsItem[] = [
-  { value: 'MONTHLY', label: '月報表' },
-  { value: 'YEARLY', label: '年報表' }
+  { value: 'MONTHLY', label: $t('report.type.monthly') },
+  { value: 'YEARLY', label: $t('report.type.yearly') }
+]
+// 是否計入排除總額的帳戶選項
+const forceIncludeAccountOptions: TabsItem[] = [
+  { value: 'true', label: $t('report.type.force_include_account.true') },
+  { value: 'false', label: $t('report.type.force_include_account.false') }
 ]
 
 // ---------- Functions ----------

@@ -27,6 +27,9 @@
             {{ report.groupType === 'ACCOUNT' ? $t('report.type.account_view') : $t('report.type.category_view') }} • 
             {{ report.periodType === 'MONTHLY' ? $t('report.type.monthly') : $t('report.type.yearly') }}
           </div>
+          <div v-if="report.groupType === 'CATEGORY'" class="text-2xs text-muted">
+            {{ $t(`report.type.force_include_account.${report.forceIncludeAccount}`) }}
+          </div>
         </div>
       </div>
 
