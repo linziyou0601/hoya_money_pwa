@@ -341,7 +341,7 @@
       "uploading": "数据上传中...",
       "downloading": "数据下载中...",
       "remote_newer": "云端数据较新",
-      "remote_newer_message": "云端有较新的数据，是否要先同步云端数据再上传？\n\n选择「是」：先下载云端数据，本地修改可能会有遗失\n选择「否」：直接上传本地数据，覆盖云端数据",
+      "remote_newer_message": "云端有较新的数据，是否要先同步云端数据再上传？\n\n选择「确认」：先下载云端数据，本地修改可能会有遗失\n选择「取消」：直接上传本地数据，覆盖云端数据",
       "last_synced_at": "最后同步",
       "backup_last_modified": "上次备份",
       "backup_size": "数据大小",

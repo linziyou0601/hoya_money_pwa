@@ -79,18 +79,6 @@ export default defineNuxtPlugin((nuxtApp) => {
     }
 
     /**
-     * 處理視窗可見性變化
-     * 
-     * @description 當視窗隱藏時觸發去抖動備份，避免頻繁切換時過度備份
-     * @returns 無回傳值
-     */
-    const handleVisibilityChange = (): void => {
-      if (document.hidden && authUser.value) {
-        uploadToDriveAfterDebounce()
-      }
-    }
-
-    /**
      * 處理頁面關閉前的備份和清理
      * 
      * @description 在頁面關閉前嘗試進行最後一次備份並清理資源
@@ -109,9 +97,6 @@ export default defineNuxtPlugin((nuxtApp) => {
         clearInterval(intervalId)
         intervalId = null
       }
-
-      // 移除事件監聽器
-      document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
 
     // 設定各種資料狀態變更的監聽器
@@ -131,9 +116,6 @@ export default defineNuxtPlugin((nuxtApp) => {
       () => authUser.value,
       () => isAppInitialized.value
     ], setupPeriodicBackup, { immediate: true })
-
-    // 監聽視窗可見性變化
-    document.addEventListener('visibilitychange', handleVisibilityChange)
 
     // 監聽頁面關閉事件
     window.addEventListener('beforeunload', handleBeforeUnload)

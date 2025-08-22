@@ -341,7 +341,7 @@
       "uploading": "Uploading...",
       "downloading": "Downloading...",
       "remote_newer": "Remote Data is Newer",
-      "remote_newer_message": "Remote data is newer, do you want to sync remote data first? \n\n Choose \"Yes\": Download remote data first, local modifications may be lost \n Choose \"No\": Upload local data directly, overwrite remote data",
+      "remote_newer_message": "Remote data is newer, do you want to sync remote data first? \n\n Choose \"Confirm\": Download remote data first, local modifications may be lost \n Choose \"Cancel\": Upload local data directly, overwrite remote data",
       "last_synced_at": "Last Synced",
       "backup_last_modified": "Last Backup",
       "backup_size": "Data Size",

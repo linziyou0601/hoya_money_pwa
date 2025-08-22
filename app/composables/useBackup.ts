@@ -84,7 +84,7 @@ async function fetchUserSliceTableData(db: DrizzleDatabase) {
  */
 export function useBackup() {
 
-  const { showSyncing, hideSyncing, showYesNo } = useDialog()
+  const { showSyncing, hideSyncing, showYesNo, hideYesNo } = useDialog()
   const { db, isInitialized, resetDatabase } = useDatabase()
   const { accessToken, authUser } = useAuth()
   const { uploadFile, getFiles, getFirstFile, downloadFile, deleteFile } = useFirebaseStorageApi()
@@ -794,6 +794,7 @@ export function useBackup() {
             cancelAction: () => resolve(false),
           })
         })
+        hideYesNo()
         
         if (userChoice) {
           // 使用者選擇先同步雲端資料
