@@ -1,4 +1,4 @@
-import { jsonb, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core'
+import { boolean, jsonb, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core'
 import { ledgers } from './ledgers'
 import type { TransactionFilterCriteria } from '~/types/transaction'
 import type { HierarchyNodeType } from '~/types/report'
@@ -30,6 +30,9 @@ export const reportCriteria = pgTable('report_criteria', {
   /** @type {string} 報表群組類型 (ACCOUNT, CATEGORY) */
   groupType: varchar('group_type', { length: 20 }).default('ACCOUNT'),
   
+  /** @type {boolean} 是否計入排除總額的帳戶 */
+  forceIncludeAccount: boolean('force_include_account').default(true),
+
   // 系統欄位
   /** @type {Date} 建立時間 */
   createdAt: timestamp('created_at').defaultNow(),

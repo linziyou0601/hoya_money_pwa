@@ -1,7 +1,6 @@
 import { PGlite } from '@electric-sql/pglite'
 import { drizzle } from 'drizzle-orm/pglite'
 import * as schema from './schemas'
-import type { PgTransaction } from 'drizzle-orm/pg-core'
 
 // 類型定義
 type DrizzleDatabase = ReturnType<typeof drizzle>

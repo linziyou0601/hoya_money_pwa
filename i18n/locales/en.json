@@ -271,8 +271,15 @@
       "monthly": "Monthly",
       "yearly": "Yearly",
       "account_view": "Account View",
-      "category_view": "Category View"
+      "category_view": "Category View",
+      "force_include_account": {
+        "true": "Ignore Setting",
+        "false": "Follow Setting"
+      }
     },
+    "ignore_include_account": "Ignore Account Excluded?",
+    "hierarchy": "Hierarchy",
+    "diff_exist": "Diff",
     "carry_forward": "C/FWD",
     "total": "Total",
     "sub_total": "{name} Subtotal",
