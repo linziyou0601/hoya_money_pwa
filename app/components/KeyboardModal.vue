@@ -9,14 +9,14 @@
     }"
   >
     <template #content>
-      <div ref="keyboardModalEl" class="flex flex-col items-center justify-center glass-lg rounded-3xl p-3 gap-1 w-68 overflow-x-hidden backdrop-blur-lg">
+      <div ref="keyboardModalEl" class="flex flex-col items-center justify-center glass-lg rounded-3xl p-3 gap-1 h-74 w-70 overflow-x-hidden backdrop-blur-lg">
         <div class="w-full text-xs text-muted font-mono flex flex-col-reverse justify-start max-h-12 overflow-y-scroll">
           <div class="break-all text-right tracking-wide">{{ displaySmallValue }}</div>
         </div>
         <div class="w-full text-xl font-mono flex flex-col-reverse justify-start overflow-x-scroll">
           <div class="text-right tracking-wide">{{ displayNormalValue }}</div>
         </div>
-        <div class="grid grid-cols-5 gap-1.5 w-full">
+        <div class="grid grid-cols-5 gap-2 w-full">
           <template v-for="(row, index) in KEYBOARD_BUTTONS" :key="index">
             <div
               v-for="button in row"
@@ -307,7 +307,10 @@ const handleKeyPress = (key: string) => {
     calculatingValue.value = calculatedValue.value
     if (calculatingValue.value !== 'NaN') {
       emit('confirm', parseFloat(calculatingValue.value))
-      emit('close')
+      // 等待100ms後再關閉鍵盤，避免快速點擊鍵盤時，鍵盤關閉後資料未更新
+      setTimeout(() => {
+        emit('close')
+      }, 100)
     }
     return
   }

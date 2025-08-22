@@ -351,12 +351,25 @@
       "clear_data": "清除資料",
       "clear_data_desc": "刪除所有本地資料"
     },
+    "about": {
+      "title": "關於",
+      "user_guide": "使用說明",
+      "user_guide_desc": "查看使用說明",
+      "privacy_policy": "隱私政策",
+      "privacy_policy_desc": "查看隱私政策",
+      "terms_of_service": "服務條款",
+      "terms_of_service_desc": "查看服務條款"
+    },
     "loading": {
       "common": "載入中...",
       "almost_done": "就快完成了...",
       "loading_hard": "努力載入中...",
       "loading_continue": "持續載入中..."
     }
+  },
+  "guide": {
+    "title": "使用說明",
+    "back_to_guide": "返回使用說明"
   },
   "privacy": {
     "title": "隱私政策"

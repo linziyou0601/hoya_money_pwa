@@ -513,6 +513,44 @@ const settingGroups = computed<SettingGroup[]>(() => [
         }
       }
     ]
+  },
+  {
+    title: 'other.about.title',
+    settings: [
+      {
+        title: 'other.about.user_guide',
+        description: 'other.about.user_guide_desc',
+        icon: 'i-heroicons-book-open-solid',
+        iconColorClass: 'bg-blue-500',
+        type: 'action',
+        actionIcon: 'i-heroicons-chevron-right-solid',
+        action: () => {
+          router.push('/guide')
+        }
+      },
+      {
+        title: 'other.about.privacy_policy',
+        description: 'other.about.privacy_policy_desc',
+        icon: 'i-heroicons-shield-exclamation-solid',
+        iconColorClass: 'bg-blue-500',
+        type: 'action',
+        actionIcon: 'i-heroicons-chevron-right-solid',
+        action: () => {
+          router.push('/privacy')
+        }
+      },
+      {
+        title: 'other.about.terms_of_service',
+        description: 'other.about.terms_of_service_desc',
+        icon: 'i-heroicons-scale-solid',
+        iconColorClass: 'bg-blue-500',
+        type: 'action',
+        actionIcon: 'i-heroicons-chevron-right-solid',
+        action: () => {
+          router.push('/terms')
+        }
+      }
+    ]
   }
 ])
 
