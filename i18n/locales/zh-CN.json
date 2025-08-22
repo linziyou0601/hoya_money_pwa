@@ -274,7 +274,9 @@
       "category_view": "分类视图",
       "force_include_account": {
         "true": "忽略设置",
-        "false": "依设置"
+        "true_desc": "忽略账户排除设置",
+        "false": "依设置",
+        "false_desc": "依账户排除设置"
       }
     },
     "ignore_include_account": "忽略账户排除设置？",

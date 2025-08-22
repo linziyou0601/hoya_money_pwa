@@ -274,7 +274,9 @@
       "category_view": "分類視圖",
       "force_include_account": {
         "true": "忽略設定",
-        "false": "依設定"
+        "true_desc": "忽略帳戶排除設定",
+        "false": "依設定",
+        "false_desc": "依帳戶排除設定"
       }
     },
     "ignore_include_account": "忽略帳戶排除設定？",

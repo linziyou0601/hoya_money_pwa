@@ -28,7 +28,7 @@
             {{ report.periodType === 'MONTHLY' ? $t('report.type.monthly') : $t('report.type.yearly') }}
           </div>
           <div v-if="report.groupType === 'CATEGORY'" class="text-2xs text-muted">
-            {{ $t(`report.type.force_include_account.${report.forceIncludeAccount}`) }}
+            {{ $t(`report.type.force_include_account.${report.forceIncludeAccount}_desc`) }}
           </div>
         </div>
       </div>
