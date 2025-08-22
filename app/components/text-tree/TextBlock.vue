@@ -5,7 +5,7 @@
       <img 
         :src="imageSrc"
         :alt="textItem.alt || textItem.content"
-        :style="{ maxWidth: textItem.maxWidth || '640px' }"
+        :style="{ maxWidth: textItem.maxWidth || '100%' }"
         class="rounded-lg shadow-sm"
       >
     </div>
