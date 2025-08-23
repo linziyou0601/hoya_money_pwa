@@ -273,15 +273,15 @@
       "account_view": "帳戶視圖",
       "category_view": "分類視圖",
       "force_include_account": {
-        "true": "忽略設定",
-        "true_desc": "忽略帳戶排除設定",
-        "false": "依設定",
-        "false_desc": "依帳戶排除設定"
+        "true": "計入已排除的帳戶",
+        "false": "依帳戶排除總額設定"
+      },
+      "show_transfer_txn_net_amount": {
+        "true": "依淨值顯示轉移交易",
+        "false": "依總額顯示轉移交易"
       }
     },
-    "ignore_include_account": "忽略帳戶排除設定？",
     "hierarchy": "分組設定",
-    "diff_exist": "差額",
     "carry_forward": "上期結轉",
     "total": "總計",
     "sub_total": "{name}小計",

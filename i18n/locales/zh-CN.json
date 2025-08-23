@@ -273,15 +273,15 @@
       "account_view": "账户视图",
       "category_view": "分类视图",
       "force_include_account": {
-        "true": "忽略设置",
-        "true_desc": "忽略账户排除设置",
-        "false": "依设置",
-        "false_desc": "依账户排除设置"
+        "true": "计入已排除的账户",
+        "false": "依账户排除总额设置"
+      },
+      "show_transfer_txn_net_amount": {
+        "true": "依净值显示转账交易",
+        "false": "依总额显示转账交易"
       }
     },
-    "ignore_include_account": "忽略账户排除设置？",
     "hierarchy": "分组设置",
-    "diff_exist": "差额",
     "carry_forward": "上期结转",
     "total": "总计",
     "sub_total": "{name}小计",

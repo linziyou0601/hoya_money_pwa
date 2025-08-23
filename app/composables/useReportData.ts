@@ -1,6 +1,6 @@
 import type { ComposerTranslation } from 'vue-i18n';
 import type { Account, ReportCriterion, TxnDetail } from '~/database/schemas';
-import type { HierarchyNodeType, ReportCellData, ReportData, ReportGroupType, ReportNode, ReportPeriodType } from '~/types/report';
+import type { HierarchyNodeType, ReportCellData, ReportData, ReportNode, ReportPeriodType } from '~/types/report';
 
 export const useReportData = () => {
 
@@ -8,13 +8,11 @@ export const useReportData = () => {
   const {
     useRateMapState,
     useAccountMapState,
-    useCategoryMapState,
     useTxnHeaderMapState,
     useTxnDetailMapState
   } = useStates();
   const { getCurrency } = useProfile();
   const allAccountMap = useAccountMapState();
-  const allCategoryMap = useCategoryMapState();
   const allTxnHeaderMap = useTxnHeaderMapState();
   const allTxnDetailMap = useTxnDetailMapState();
   const rateMap = useRateMapState()
@@ -106,11 +104,9 @@ export const useReportData = () => {
    */
   const _getReportBase = ({
     hierarchy,
-    groupType,
     timeGroupMap,
   }: {
     hierarchy: HierarchyNodeType,
-    groupType: ReportGroupType,
     timeGroupMap: { [key: string]: Date }
   }): { [key: string]: ReportNode } => {
     /**
@@ -118,7 +114,8 @@ export const useReportData = () => {
      * @param node 報表分組層級資料節點
      */
     const _recursiveInitReportBaseFunc: (node: ReportNode) => void = (node) => {
-      node.amount = 0;
+      node.balanceAmount = 0;
+      node.displayAmount = 0;
       node.children .forEach((it) => _recursiveInitReportBaseFunc(it));
     }
 
@@ -151,7 +148,7 @@ export const useReportData = () => {
    */
   const _recursiveGetNetAmount = (node: ReportNode): number => {
     if (node.children.length === 0) {
-      return node.amount;
+      return node.balanceAmount;
     } else {
       return node.children.reduce((acc, it) => acc + _recursiveGetNetAmount(it), 0);
     }
@@ -174,7 +171,7 @@ export const useReportData = () => {
       if (item.children.length === 0 || depth === showDepth) {
         return [
           {
-            amount: item.amount,
+            balanceAmount: item.balanceAmount,
             displayAmount: item.displayAmount,
             cellType: 'amount',
             cellColor: item.colorType
@@ -186,7 +183,7 @@ export const useReportData = () => {
             _recursiveGetDataUnit(child, depth + 1)
           ).flat(),
           {
-            amount: item.amount,
+            balanceAmount: item.balanceAmount,
             displayAmount: item.displayAmount,
             cellType: 'total',
             cellColor: item.colorType
@@ -241,18 +238,24 @@ export const useReportData = () => {
           colorType: node.colorType,
           children: [],
           childDepth: 0,
-          amount: 0
+          balanceAmount: 0,
+          displayAmount: 0
         });
       }
     }
 
-    // 計算淨值（因為有可能有轉移類別不計入總額）
-    dataGroups.forEach((groupData) => groupData.amount = _recursiveGetNetAmount(groupData));
+    // 計算淨值（因為有可能有轉移類別不計入總額），總計金額的顯示金額為淨值
+    dataGroups.forEach((groupData) => {
+      const amount = _recursiveGetNetAmount(groupData);
+      groupData.balanceAmount = amount;
+      groupData.displayAmount = amount;
+    });
 
     // 實作累計邏輯：每期都要加上前期的餘額
     if (accumulate) {
       for (let i = 1; i < dataGroups.length; i++) {
-        dataGroups[i]!.amount += dataGroups[i - 1]!.amount;
+        dataGroups[i]!.balanceAmount += dataGroups[i - 1]!.balanceAmount;
+        dataGroups[i]!.displayAmount += dataGroups[i - 1]!.displayAmount;
       }
     }
 
@@ -283,11 +286,13 @@ export const useReportData = () => {
   const _getAccountReport = ({
     reportCriterion,
     baseDate,
+    forceIncludeAccount,
     translate,
     hideDepth,
   }: {
     reportCriterion: ReportCriterion,
     baseDate: Date,
+    forceIncludeAccount: boolean,
     translate: ComposerTranslation,
     hideDepth: number,
   }): ReportData => {
@@ -321,7 +326,12 @@ export const useReportData = () => {
     const _recursiveInitBalanceFunc = (node: ReportNode, account: Account) => {
       if (node.children.length === 0) {
         if (node.dataId === account.id) {
-          node.amount = (account.initialBalance ?? 0) * rateFunc(account.currency!, getCurrency.value);
+          const included = account.toBeCounted || forceIncludeAccount;
+          const amount = included
+            ? (account.initialBalance ?? 0) * rateFunc(account.currency!, getCurrency.value)
+            : 0;
+          node.balanceAmount = amount;
+          node.displayAmount = amount;
         }
       } else {
         node.children.forEach((it) => _recursiveInitBalanceFunc(it, account));
@@ -332,31 +342,47 @@ export const useReportData = () => {
      * 遞迴計算餘額
      * @param node 報表分組層級資料節點
      * @param detail 交易詳情
-     * @returns { number } 餘額
+     * @returns { { balanceAmount: number, displayAmount: number } } 餘額
      */
-    const _recursiveSumFunc = (node: ReportNode, detail: TxnDetail) => {
+    const _recursiveSumFunc = (node: ReportNode, detail: TxnDetail): {
+      balanceAmount: number,
+      displayAmount: number,
+    } => {
       if (node.children.length === 0) {
         const txnHeader = allTxnHeaderMap.value[detail.txnHeaderId]!;
         if (detail.accountInId === node.dataId) {
           const accountIn = allAccountMap.value[detail.accountInId!]!;
-          node.amount += detail.amount * rateFunc(detail.currency!, accountIn.currency!, txnHeader.exRateMap) * rateFunc(accountIn.currency!, getCurrency.value);
+          const amount = detail.amount * rateFunc(detail.currency!, accountIn.currency!, txnHeader.exRateMap) * rateFunc(accountIn.currency!, getCurrency.value);
           // 先 exRate[txnD->account] 再 exRate[account->currency]
+          node.balanceAmount += amount;
+          node.displayAmount += amount;
         }
         if (detail.accountOutId === node.dataId) {
           const accountOut = allAccountMap.value[detail.accountOutId!]!;
-          node.amount -= detail.amount * rateFunc(detail.currency!, accountOut.currency!, txnHeader.exRateMap) * rateFunc(accountOut.currency!, getCurrency.value);
+          const amount = detail.amount * rateFunc(detail.currency!, accountOut.currency!, txnHeader.exRateMap) * rateFunc(accountOut.currency!, getCurrency.value);
           // 先 exRate[txnD->account] 再 exRate[account->currency]
+          node.balanceAmount -= amount;
+          node.displayAmount -= amount;
         }
       } else {
-        node.amount = node.children.reduce((acc, it) => acc + _recursiveSumFunc(it, detail), 0);
+        const { balanceAmount, displayAmount } = node.children.reduce((acc, it) => {
+          const { balanceAmount, displayAmount } = _recursiveSumFunc(it, detail);
+          acc.balanceAmount += balanceAmount;
+          acc.displayAmount += displayAmount;
+          return acc;
+        }, { balanceAmount: 0, displayAmount: 0 });
+        node.balanceAmount = balanceAmount;
+        node.displayAmount = displayAmount;
       }
-      return node.amount;
+      return {
+        balanceAmount: node.balanceAmount,
+        displayAmount: node.displayAmount,
+      };
     }
 
     // 組資料
     const report = _getReportBase({
       hierarchy: reportCriterion.hierarchy!,
-      groupType: reportCriterion.groupType! as ReportGroupType,
       timeGroupMap: JSON.parse(JSON.stringify(timeGroupMap)),
     });
     Object.values(allAccountMap.value).forEach((account) => timeGroupKey.forEach((key) => _recursiveInitBalanceFunc(report[key]!, account)));
@@ -382,16 +408,21 @@ export const useReportData = () => {
    * @param data 報表資料
    * @param data.reportCriterion 報表條件
    * @param data.baseDate 報表日期
+   * @param data.forceIncludeAccount 是否計入排除總額的帳戶
+   * @param data.translate 翻譯函數
+   * @param data.hideDepth 收合深度
    * @returns { ReportData } 報表資料
    */
   const _getCategoryReport = ({
     reportCriterion,
     baseDate,
+    forceIncludeAccount,
     translate,
     hideDepth,
   }: {
     reportCriterion: ReportCriterion,
     baseDate: Date,
+    forceIncludeAccount: boolean,
     translate: ComposerTranslation,
     hideDepth: number,
   }): ReportData => {
@@ -419,9 +450,12 @@ export const useReportData = () => {
      * 遞迴計算餘額
      * @param node 報表分組層級資料節點
      * @param detail 交易詳情
-     * @returns { number } 餘額
+     * @returns { { balanceAmount: number, displayAmount: number } } 餘額
      */
-    const _recursiveSumFunc = (node: ReportNode, detail: TxnDetail) => {
+    const _recursiveSumFunc = (node: ReportNode, detail: TxnDetail): {
+      balanceAmount: number,
+      displayAmount: number,
+    } => {
       if (node.children.length === 0) {
         // 1. 子類別有對應；2. 主類別有對應；3. 沒有子類別但主類別有對應
         if (detail.subcategoryId === node.dataId
@@ -432,29 +466,32 @@ export const useReportData = () => {
           // 1. 收入交易且允記總額 記正數
           if (detail.accountInId && !detail.accountOutId) {
             const accountIn = allAccountMap.value[detail.accountInId!]!;
-            const included = accountIn.toBeCounted || reportCriterion.forceIncludeAccount;
-            node.amount += included
+            const included = accountIn.toBeCounted || forceIncludeAccount;
+            const amount = included
               ? detail.amount * rateFunc(detail.currency!, accountIn.currency!, txnHeader.exRateMap) * rateFunc(accountIn.currency!, getCurrency.value)
               : 0;
-
             // 先 exRate[txnD->account] 再 exRate[account->currency]
+            node.balanceAmount += amount;
+            node.displayAmount += amount;
+
           }
           // 2. 支出交易且允記總額 記負數
           else if (detail.accountOutId && !detail.accountInId) {
             const accountOut = allAccountMap.value[detail.accountOutId!]!;
-            const included = accountOut.toBeCounted || reportCriterion.forceIncludeAccount;
-            node.amount -= included
+            const included = accountOut.toBeCounted || forceIncludeAccount;
+            const amount = included
               ? detail.amount * rateFunc(detail.currency!, accountOut.currency!, txnHeader.exRateMap) * rateFunc(accountOut.currency!, getCurrency.value)
               : 0;
-
             // 先 exRate[txnD->account] 再 exRate[account->currency]
+            node.balanceAmount -= amount;
+            node.displayAmount -= amount;
           }
           // 3. 轉移交易
           else if (detail.accountInId && detail.accountOutId) {
             const accountIn = allAccountMap.value[detail.accountInId!]!;
-            const includedIn = accountIn.toBeCounted || reportCriterion.forceIncludeAccount;
+            const includedIn = accountIn.toBeCounted || forceIncludeAccount;
             const accountOut = allAccountMap.value[detail.accountOutId!]!;
-            const includedOut = accountOut.toBeCounted || reportCriterion.forceIncludeAccount;
+            const includedOut = accountOut.toBeCounted || forceIncludeAccount;
             const amountIn = detail.amount * rateFunc(detail.currency!, accountIn.currency!, txnHeader.exRateMap) * rateFunc(accountIn.currency!, getCurrency.value);
             const amountOut = detail.amount * rateFunc(detail.currency!, accountOut.currency!, txnHeader.exRateMap) * rateFunc(accountOut.currency!, getCurrency.value);
             // 先 exRate[txnD->account] 再 exRate[account->currency]
@@ -465,29 +502,38 @@ export const useReportData = () => {
 
             // 雙方都允記，不影響淨值
             if (includedIn && includedOut) {
-              node.amount += (amountIn - amountOut);
+              node.balanceAmount += (amountIn - amountOut);
             }
             // 任一筆交易在本儲存格內只有正方允計，則計入正值，此影響讓淨值不為0時，畫面會有差額標記
             else if (includedIn && !includedOut) {
-              node.amount += amountIn;
+              node.balanceAmount += amountIn;
             }
             // 任一筆交易在本儲存格內只有負方允計，則計入負值，此影響讓淨值不為0時，畫面會有差額標記
             else if (!includedIn && includedOut) {
-              node.amount -= amountOut;
+              node.balanceAmount -= amountOut;
             }
           }
         }
       } else {
-        node.amount = node.children.reduce((acc, it) => acc + _recursiveSumFunc(it, detail), 0);
+        const { balanceAmount, displayAmount } = node.children.reduce((acc, it) => {
+          const { balanceAmount, displayAmount } = _recursiveSumFunc(it, detail);
+          acc.balanceAmount += balanceAmount;
+          acc.displayAmount += displayAmount;
+          return acc;
+        }, { balanceAmount: 0, displayAmount: 0 });
+        node.balanceAmount = balanceAmount;
+        node.displayAmount = displayAmount;
       }
       // 因為前面 _getReportBase 會處理是否需要計入總額，所以這邊只回傳儲存格內的每一個子節點的數值
-      return node.amount;
+      return {
+        balanceAmount: node.balanceAmount,
+        displayAmount: node.displayAmount,
+      };
     }
 
     // 組資料
     const report = _getReportBase({
       hierarchy: reportCriterion.hierarchy!,
-      groupType: reportCriterion.groupType! as ReportGroupType,
       timeGroupMap: JSON.parse(JSON.stringify(timeGroupMap)),
     });
 
@@ -523,11 +569,15 @@ export const useReportData = () => {
    * @param data 報表資料
    * @param data.reportCriterion 報表條件
    * @param data.baseDate 報表日期
+   * @param data.forceIncludeAccount 是否計入排除總額的帳戶
+   * @param data.translate 翻譯函數
+   * @param data.hideDepth 收合深度
    * @returns { ReportData } 報表資料
    */
   const getReportData = (data: {
     reportCriterion: ReportCriterion,
     baseDate: Date,
+    forceIncludeAccount: boolean,
     translate: ComposerTranslation,
     hideDepth: number,
   }): ReportData => {

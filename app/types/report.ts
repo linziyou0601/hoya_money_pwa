@@ -12,14 +12,14 @@ export interface BaseHierarchyNode<T extends BaseHierarchyNode<T>> {
 export type HierarchyNodeType = BaseHierarchyNode<HierarchyNodeType>
 
 export interface ReportNode extends BaseHierarchyNode<ReportNode> {
-  amount: number;
+  balanceAmount: number; // 餘額 (將交易的淨值加總)
+  displayAmount: number; // 顯示金額（可能會因為累計邏輯而不同於amount）
   childDepth: number;
-  displayAmount?: number; // 顯示金額（可能會因為累計邏輯而不同於amount，當有該值時，要額外顯示）
 }
 
 export interface ReportCellData {
-  amount: number;
-  displayAmount?: number;
+  balanceAmount: number; // 餘額 (將交易的淨值加總)
+  displayAmount: number; // 顯示金額（可能會因為累計邏輯而不同於amount）
   cellType: 'amount' | 'total'
   cellColor: ReportNodeColorType
 }

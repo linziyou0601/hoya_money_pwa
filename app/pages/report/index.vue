@@ -261,7 +261,6 @@ const handleEditReportCriterion = (report: Partial<ReportCriterion>) => {
     },
     periodType: report.periodType ?? 'YEARLY',
     groupType: report.groupType ?? 'ACCOUNT',
-    forceIncludeAccount: report.forceIncludeAccount ?? true,
     createdAt: report.createdAt,
     updatedAt: report.updatedAt,
   }
@@ -381,7 +380,6 @@ const _createDefaultAccountReportCriterion = (): ReportCriterion => {
         }
       }).filter(item => item !== null)
     },
-    forceIncludeAccount: true,
     createdAt: new Date(),
     updatedAt: new Date()
   }
@@ -467,7 +465,6 @@ const _createDefaultCategoryReportCriterion = (): ReportCriterion => {
         }
       }).filter(item => item !== null)
     },
-    forceIncludeAccount: true,
     createdAt: new Date(),
     updatedAt: new Date()
   }
