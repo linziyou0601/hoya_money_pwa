@@ -1240,14 +1240,5 @@
         "en": "Zambian Kwacha",
         "zh_CN": "赞比亚克瓦查",
         "zh_TW": "尚比亞克瓦查"
-    },
-    "BTC": {
-        "symbol": "฿",
-        "symbol_native": "฿",
-        "code": "BTC",
-        "emoji": "₿",
-        "en": "Bitcoin",
-        "zh_CN": "比特币",
-        "zh_TW": "比特幣"
     }
 }
