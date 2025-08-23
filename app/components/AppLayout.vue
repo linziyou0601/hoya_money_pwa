@@ -564,62 +564,65 @@ const handleSaveTransaction = async (rruleString?: string | null): Promise<void>
  * 實際執行儲存交易的邏輯
  */
 const doSaveTransaction = async (shouldUpdatePeriodic: boolean, rruleString?: string | null): Promise<void> => {
-  try {
-    if (!editingTransaction.value) return
+  await new Promise<void>(resolve => setTimeout(async() => {
+    try {
+      if (!editingTransaction.value) return
 
-    // 處理週期性交易建立 (如果是新建的交易則不會進來)
-    let periodicId = editingTransaction.value.periodicId
-    if (rruleString && !periodicId) {
-      // 新增交易且有 rruleString，建立新的週期性交易模板
-      const savedTxnHeader = createSavedTxnHeader(editingTransaction.value)
-      periodicId = await addPeriodic({
-        ledgerId: currentLedger.value!.id,
-        rrule: rruleString,
-        startDate: editingTransaction.value.datetime,
-        savedTxnHeader,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      })
+      // 處理週期性交易建立 (如果是新建的交易則不會進來)
+      let periodicId = editingTransaction.value.periodicId
+      if (rruleString && !periodicId) {
+        // 新增交易且有 rruleString，建立新的週期性交易模板
+        const savedTxnHeader = createSavedTxnHeader(editingTransaction.value)
+        periodicId = await addPeriodic({
+          ledgerId: currentLedger.value!.id,
+          rrule: rruleString,
+          startDate: editingTransaction.value.datetime,
+          savedTxnHeader,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        })
 
-      // 更新交易的週期性ID
-      editingTransaction.value.periodicId = periodicId
-    }
-
-    // 儲存交易
-    showLoading()
-    await addOrUpdateTransaction(editingTransaction.value)
-
-    // 如果需要更新週期性模板 (如果是新建的交易則不會進來)
-    if (shouldUpdatePeriodic && currentPeriodicId.value) {
-      // 更新週期性交易（包含 rrule 如果有變化）
-      const updateData: Partial<Periodic> = {
-        savedTxnHeader: createSavedTxnHeader(editingTransaction.value),
-        updatedAt: new Date()
+        // 更新交易的週期性ID
+        editingTransaction.value.periodicId = periodicId
       }
-      if (rruleString !== undefined) {
-        updateData.rrule = rruleString || ''
+
+      // 儲存交易
+      showLoading()
+      await addOrUpdateTransaction(editingTransaction.value)
+
+      // 如果需要更新週期性模板 (如果是新建的交易則不會進來)
+      if (shouldUpdatePeriodic && currentPeriodicId.value) {
+        // 更新週期性交易（包含 rrule 如果有變化）
+        const updateData: Partial<Periodic> = {
+          savedTxnHeader: createSavedTxnHeader(editingTransaction.value),
+          updatedAt: new Date()
+        }
+        if (rruleString !== undefined) {
+          updateData.rrule = rruleString || ''
+        }
+        await updatePeriodic(currentPeriodicId.value, updateData)
       }
-      await updatePeriodic(currentPeriodicId.value, updateData)
-    }
 
-    // 儲存後：專案超支檢查（依各明細 projectId 當期餘額）
-    // 不阻擋後續流程，僅提示
-    const overspendNotifyMessage = getOverspendNotifyMessage(editingTransaction.value)
-    if (overspendNotifyMessage) {
-      showNotify({ text: overspendNotifyMessage })
-    }
+      // 儲存後：專案超支檢查（依各明細 projectId 當期餘額）
+      // 不阻擋後續流程，僅提示
+      const overspendNotifyMessage = getOverspendNotifyMessage(editingTransaction.value)
+      if (overspendNotifyMessage) {
+        showNotify({ text: overspendNotifyMessage })
+      }
 
-    // 清理狀態
-    currentPeriodicId.value = null
-    editingTransaction.value = null
-    selectedTransactionId.value = undefined
-  } catch (error) {
-    const msg = String(error instanceof Error ? error.message : error)
-    showNotify({ text: msg })
-  } finally {
-    hideYesNo()
-    hideLoading()
-  }
+      // 清理狀態
+      currentPeriodicId.value = null
+      editingTransaction.value = null
+      selectedTransactionId.value = undefined
+    } catch (error) {
+      const msg = String(error instanceof Error ? error.message : error)
+      showNotify({ text: msg })
+    } finally {
+      hideYesNo()
+      hideLoading()
+      resolve()
+    }
+  }, 0))
 }
 
 /**
@@ -655,22 +658,26 @@ const handleDeleteTransaction = async (): Promise<void> => {
  */
 const handleCopyTransaction = async (): Promise<void> => {
   // 清除自身需要被新增的ID
+  const backup = JSON.parse(JSON.stringify(editingTransaction.value)) as UpsertFullTransaction
   if (editingTransaction.value?.id) {
-    editingTransaction.value.id = undefined
-    editingTransaction.value.datetime = new Date()
-    editingTransaction.value.exRateMap = Object.assign(
-      {},
-      editingTransaction.value.exRateMap ?? {}
-    )
-    editingTransaction.value.details = editingTransaction.value.details?.map(detail => ({
-      ...detail,
-      id: undefined as string | undefined,
-      txnHeaderId: undefined as string | undefined,
+    editingTransaction.value = {
+      ...backup,
+      id: undefined,
+      datetime: new Date(),
+      exRateMap: Object.assign(
+        {},
+        JSON.parse(JSON.stringify(editingTransaction.value.exRateMap ?? {}))
+      ),
+      details: editingTransaction.value.details?.map(detail => ({
+        ...detail,
+        id: undefined as string | undefined,
+        txnHeaderId: undefined as string | undefined,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      } as TxnDetail)) ?? [],
       createdAt: new Date(),
       updatedAt: new Date()
-    } as TxnDetail)) ?? []
-    editingTransaction.value.createdAt = new Date()
-    editingTransaction.value.updatedAt = new Date()
+    };
   }
 }
 
