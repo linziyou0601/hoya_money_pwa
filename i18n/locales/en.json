@@ -273,15 +273,15 @@
       "account_view": "Account View",
       "category_view": "Category View",
       "force_include_account": {
-        "true": "Ignore Setting",
-        "true_desc": "Ignore Account Excluded", 
-        "false": "Follow Setting",
-        "false_desc": "Follow Account Excluded"
+        "true": "Include Excluded Accounts",
+        "false": "Follow Account Excluded"
+      },
+      "show_transfer_txn_net_amount": {
+        "true": "Show Trans.Txn Net Amount",
+        "false": "Show Trans.Txn Total Amount"
       }
     },
-    "ignore_include_account": "Ignore Account Excluded?",
     "hierarchy": "Hierarchy",
-    "diff_exist": "Diff",
     "carry_forward": "C/FWD",
     "total": "Total",
     "sub_total": "{name} Subtotal",

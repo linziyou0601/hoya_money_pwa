@@ -1,1 +1,0 @@
-ALTER TABLE "report_criteria" ADD COLUMN "force_include_account" boolean DEFAULT true;

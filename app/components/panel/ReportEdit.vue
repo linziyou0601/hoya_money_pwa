@@ -69,24 +69,6 @@
           </template>
         </UTabs>
       </div>
-
-      <!-- 是否計入排除總額的帳戶 -->
-      <div v-if="formData.groupType === 'CATEGORY'" class="flex justify-center items-center">
-        <span class="text-sm text-muted">{{ $t('report.ignore_include_account') }}</span>
-      </div>
-      <div v-if="formData.groupType === 'CATEGORY'">
-        <UTabs
-          :ui="{ list: 'py-0.5' }"
-          :content="false"
-          :items="forceIncludeAccountOptions"
-          :model-value="formData.forceIncludeAccount ? 'true' : 'false'"
-          @update:model-value="formData.forceIncludeAccount = $event === 'true'"
-        >
-          <template #content="{ item }">
-            <div class="hidden"> {{ item.label }} </div>
-          </template>
-        </UTabs>
-      </div>
     </template>
 
     <!-- Hierarchy Structure -->
@@ -138,7 +120,6 @@ const groupType = computed({
   set: (value) => {
     formData.value.groupType = value
     formData.value.hierarchy!.children = []
-    formData.value.forceIncludeAccount = true
   }
 })
 // 已選擇的全部資料ID
@@ -164,11 +145,6 @@ const groupTypeOptions: TabsItem[] = [
 const periodTypeOptions: TabsItem[] = [
   { value: 'MONTHLY', label: $t('report.type.monthly') },
   { value: 'YEARLY', label: $t('report.type.yearly') }
-]
-// 是否計入排除總額的帳戶選項
-const forceIncludeAccountOptions: TabsItem[] = [
-  { value: 'true', label: $t('report.type.force_include_account.true') },
-  { value: 'false', label: $t('report.type.force_include_account.false') }
 ]
 
 // ---------- Functions ----------

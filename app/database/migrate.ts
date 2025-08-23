@@ -10,9 +10,6 @@ import MIG_0000 from './migrations/0000_polite_star_brand.sql?raw'
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import MIG_0001 from './migrations/0001_blue_vector.sql?raw'
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
-import MIG_0002 from './migrations/0002_last_sabretooth.sql?raw'
 
 export type MigrationItem = {
   id: string
@@ -22,7 +19,6 @@ export type MigrationItem = {
 export const MIGRATIONS: MigrationItem[] = [
   { id: '0000_polite_star_brand', sql: MIG_0000 as string },
   { id: '0001_blue_vector', sql: MIG_0001 as string },
-  { id: '0002_last_sabretooth', sql: MIG_0002 as string },
 ]
 
 /**

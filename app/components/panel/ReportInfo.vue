@@ -1,6 +1,6 @@
 <template>
   <!-- 外層已有處理捲動，為了滿螢幕，所以這裡直接推到最開不設定溢出 -->
-  <div class="flex flex-col gap-4 h-full p-2 lg:p-4 bottom-inner-nav-spacing">
+  <div class="flex flex-col gap-4 h-full px-2 lg:px-4 bottom-inner-nav-spacing">
     <!-- Spacing Skeleton -->
     <div class="top-inner-nav-spacing" />
 
@@ -27,47 +27,65 @@
             {{ report.groupType === 'ACCOUNT' ? $t('report.type.account_view') : $t('report.type.category_view') }} • 
             {{ report.periodType === 'MONTHLY' ? $t('report.type.monthly') : $t('report.type.yearly') }}
           </div>
-          <div v-if="report.groupType === 'CATEGORY'" class="text-2xs text-muted">
-            {{ $t(`report.type.force_include_account.${report.forceIncludeAccount}_desc`) }}
-          </div>
         </div>
       </div>
 
       <!-- Period Navigation & Collapse/Expand -->
-      <div class="flex justify-center items-center gap-2">
-        <!-- 期間 -->
-        <UButton 
-          size="sm" 
-          variant="soft" 
-          icon="i-heroicons-chevron-left-solid"
-          @click="changePeriod(-1)"
-        />
-        <UButton 
-          size="sm" 
-          variant="soft" 
-          icon="i-heroicons-chevron-right-solid"
-          @click="changePeriod(1)"
-        />
+      <div class="flex flex-col md:flex-row justify-center items-center gap-2">
+        <!-- 忽略帳戶排除設定 / 轉移交易顯示淨值 -->
+        <div class="flex justify-center items-center gap-2">
+          <UButton
+            v-if="report.groupType === 'CATEGORY'" 
+            size="sm" 
+            variant="soft" 
+            :icon="forceIncludeAccount ? 'i-heroicons-eye-solid' : 'i-heroicons-eye-slash-solid'"
+            :label="$t(`report.type.force_include_account.${forceIncludeAccount}`)"
+            @click="forceIncludeAccount = !forceIncludeAccount"
+          />
+          <UButton
+            v-if="report.groupType === 'CATEGORY'" 
+            size="sm" 
+            variant="soft" 
+            :icon="showTransferTxnNetAmount ? 'i-heroicons-arrow-trending-up-solid' : 'i-heroicons-banknotes-solid'"
+            :label="$t(`report.type.show_transfer_txn_net_amount.${showTransferTxnNetAmount}`)"
+            @click="showTransferTxnNetAmount = !showTransferTxnNetAmount"
+          />
+        </div>
 
-        <!-- 收合/展開 -->
-        <UButton 
-          size="sm" 
-          variant="soft" 
-          :disabled="showDepth <= 1"
-          @click="collapse"
-        >
-          <UIcon name="i-heroicons-minus-solid" class="w-4 h-4 mr-1" />
-          {{ $t('common.collapse') }}
-        </UButton>
-        <UButton 
-          size="sm" 
-          variant="soft" 
-          :disabled="showDepth >= maxDepth"
-          @click="expand"
-        >
-          <UIcon name="i-heroicons-plus-solid" class="w-4 h-4 mr-1" />
-          {{ $t('common.expand') }}
-        </UButton>
+        <div class="flex justify-center items-center gap-2">
+          <!-- 期間 -->
+          <UButton 
+            size="sm" 
+            variant="soft" 
+            icon="i-heroicons-chevron-left-solid"
+            @click="changePeriod(-1)"
+          />
+          <UButton 
+            size="sm" 
+            variant="soft" 
+            icon="i-heroicons-chevron-right-solid"
+            @click="changePeriod(1)"
+          />
+          <!-- 收合/展開 -->
+          <UButton 
+            size="sm" 
+            variant="soft" 
+            :disabled="showDepth <= 1"
+            @click="collapse"
+          >
+            <UIcon name="i-heroicons-minus-solid" class="w-4 h-4 mr-1" />
+            {{ $t('common.collapse') }}
+          </UButton>
+          <UButton 
+            size="sm" 
+            variant="soft" 
+            :disabled="showDepth >= maxDepth"
+            @click="expand"
+          >
+            <UIcon name="i-heroicons-plus-solid" class="w-4 h-4 mr-1" />
+            {{ $t('common.expand') }}
+          </UButton>
+        </div>
       </div>
     </div>
 
@@ -90,6 +108,7 @@
     <div class="w-full min-h-0 overflow-auto">
       <ReportTable
         :report-data="reportData"
+        :show-transfer-txn-net-amount="showTransferTxnNetAmount"
         :current-period-index="currentPeriodIndex"
       />
     </div>
@@ -115,11 +134,16 @@ const props = defineProps<Props>()
 // ---------- Data for Report ----------
 // 報表基礎日期
 const baseDate = ref<Date>(new Date())
+// 是否計入排除總額的帳戶
+const forceIncludeAccount = ref(false)
+// 轉移交易顯示淨值
+const showTransferTxnNetAmount = ref(false)
 // 報表資料
 const reportData = computed<ReportData>(() => {
   return getReportData({
     reportCriterion: props.report,
     baseDate: baseDate.value,
+    forceIncludeAccount: forceIncludeAccount.value,
     translate: $t as unknown as ComposerTranslation,
     hideDepth: hideDepth.value
   })

@@ -43,28 +43,12 @@
           class="flex-shrink-0 h-10 w-full px-2 flex flex-col justify-center items-center text-center border-r border-b border-gray-300/70 dark:border-gray-600/70 whitespace-nowrap last:border-r-0"
           :class="getCellClass(cellData)"
         >
-          <template v-if="cellData.displayAmount">
-            <span v-if="cellData.amount !== 0" class="text-xs text-muted/75">({{ $t('report.diff_exist') + ' &nbsp;' + formatAmount({
-              amount: cellData.amount,
-              currency: getCurrency,
-              withSymbol: false,
-              compactDigits: 0
-            }) }}) </span>
-            <span>{{ formatAmount({
-              amount: cellData.displayAmount,
-              currency: getCurrency,
-              withSymbol: false,
-              compactDigits: 0
-            }) }}</span>
-          </template>
-          <template v-else>
-            <span>{{ formatAmount({
-              amount: cellData.amount,
-              currency: getCurrency,
-              withSymbol: false,
-              compactDigits: 0
-            }) }}</span>
-          </template>
+          <span>{{ formatAmount({
+            amount: showTransferTxnNetAmount ? cellData.balanceAmount : cellData.displayAmount,
+            currency: getCurrency,
+            withSymbol: false,
+            compactDigits: 0
+          }) }}</span>
         </div>
       </div>
     </div>
@@ -87,28 +71,12 @@
           class="flex-shrink-0 h-10 w-full px-2 flex flex-col justify-center items-center text-center border-r border-b border-gray-300/70 dark:border-gray-600/70 whitespace-nowrap last:border-r-0"
           :class="getCellClass(cellData)"
         >
-          <template v-if="cellData.displayAmount">
-            <span v-if="cellData.amount !== 0" class="text-xs text-muted/75">({{ $t('report.diff_exist') + ' &nbsp;' + formatAmount({
-              amount: cellData.amount,
-              currency: getCurrency,
-              withSymbol: false,
-              compactDigits: 0
-            }) }}) </span>
-            <span>{{ formatAmount({
-              amount: cellData.displayAmount,
-              currency: getCurrency,
-              withSymbol: false,
-              compactDigits: 0
-            }) }}</span>
-          </template>
-          <template v-else>
-            <span>{{ formatAmount({
-              amount: cellData.amount,
-              currency: getCurrency,
-              withSymbol: false,
-              compactDigits: 0
-            }) }}</span>
-          </template>
+          <span>{{ formatAmount({
+            amount: showTransferTxnNetAmount ? cellData.balanceAmount : cellData.displayAmount,
+            currency: getCurrency,
+            withSymbol: false,
+            compactDigits: 0
+          }) }}</span>
         </div>
       </div>
     </div>
@@ -123,6 +91,7 @@ const { getCurrency } = useProfile()
 // ---------- Properties ----------
 interface Props {
   reportData: ReportData,
+  showTransferTxnNetAmount: boolean,
   currentPeriodIndex: number
 }
 
