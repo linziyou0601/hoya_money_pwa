@@ -502,7 +502,7 @@ export const useReportData = () => {
             // 先 exRate[txnD->settlement] 再 exRate[settlement->currency]
 
             // 顯示值永遠是正數，當淨值不為0時，畫面會有差額標記；當淨值為0時，畫面不會有差額標記，會依 displayAmount 顯示
-            node.displayAmount ??= 0;
+            node.displayAmount += Math.abs(amount);
 
             // 雙方都允記，不影響淨值
             if (includedIn && includedOut) {
