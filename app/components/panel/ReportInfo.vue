@@ -35,7 +35,6 @@
         <!-- 忽略帳戶排除設定 / 轉移交易顯示淨值 -->
         <div class="flex justify-center items-center gap-2">
           <UButton
-            v-if="report.groupType === 'CATEGORY'" 
             size="sm" 
             variant="soft" 
             :icon="forceIncludeAccount ? 'i-heroicons-eye-solid' : 'i-heroicons-eye-slash-solid'"
