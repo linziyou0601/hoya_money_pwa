@@ -281,8 +281,8 @@ const groupedAccounts: ComputedRef<GroupedAccount[]> = computed(() => {
 
     return {
       group,
-      balance: groupIncludedBalance,
-      includedBalance: groupBalance,
+      balance: groupBalance,
+      includedBalance: groupIncludedBalance,
       accounts: accounts.sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
     }
   }).sort((a, b) => groupOrderList.indexOf(a.group) - groupOrderList.indexOf(b.group)) ?? []
