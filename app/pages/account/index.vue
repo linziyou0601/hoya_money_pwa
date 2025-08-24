@@ -221,6 +221,7 @@ definePageMeta({
 interface GroupedAccount {
   group: string;
   balance: number;
+  includedBalance: number;
   accounts: Account[];
 }
 
@@ -267,15 +268,28 @@ const groupedAccounts: ComputedRef<GroupedAccount[]> = computed(() => {
     return acc
   }, {} as Record<string, Account[]>)
 
-  return Object.entries(grouped).map(([group, accounts]) => ({
-    group,
-    balance: accounts.reduce((acc, account) => acc + getAtMomentBalance(account, atMoment).value * rateFunc(account.currency!, currency.value), 0),
-    accounts: accounts.sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-  })).sort((a, b) => groupOrderList.indexOf(a.group) - groupOrderList.indexOf(b.group)) ?? []
+  return Object.entries(grouped).map(([group, accounts]) => {
+    let groupBalance = 0; // 分組的餘額(用來顯示在分組標題)
+    let groupIncludedBalance = 0; // 分組的餘額(用來計算總餘額)
+    for (const account of accounts) {
+      const balance = getAtMomentBalance(account, atMoment).value * rateFunc(account.currency!, currency.value);
+      groupBalance += balance;
+      if (account.toBeCounted) {
+        groupIncludedBalance += balance;
+      }
+    }
+
+    return {
+      group,
+      balance: groupIncludedBalance,
+      includedBalance: groupBalance,
+      accounts: accounts.sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    }
+  }).sort((a, b) => groupOrderList.indexOf(a.group) - groupOrderList.indexOf(b.group)) ?? []
 })
 // 總餘額
 const totalBalance = computed(() => {
-  return groupedAccounts.value.reduce((acc, groupedAccount) => acc + groupedAccount.balance, 0)
+  return groupedAccounts.value.reduce((acc, groupedAccount) => acc + groupedAccount.includedBalance, 0)
 })
 
 // ---------- Data for Detail ----------
