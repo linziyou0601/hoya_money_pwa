@@ -543,7 +543,7 @@ const handleSaveTransaction = async (rruleString?: string | null): Promise<void>
     // 顯示確認彈窗
     showYesNo({
       icon: 'i-heroicons-arrow-path-solid',
-      title: 'confirm_update_periodic',
+      title: 'transaction.confirm_update_periodic',
       text: 'transaction.confirm_update_periodic_message',
       mainActionColor: 'blue',
       cancelAction: () => {
