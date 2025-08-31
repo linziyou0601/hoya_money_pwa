@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 import type { NewTxnDetail, NewTxnHeader, TxnDetail, TxnHeader } from '~/database/schemas'
 import type { TransactionInfo } from '~/types/transaction'
 import { useBrowserSync } from './useBrowserSync'
@@ -180,8 +180,15 @@ export const useTransactions = () => {
         headerId = newHeader.id
       }
       if (!headerId) throw new Error('Failed to add or update transaction header')
+  
+      // 2. 如果原本的 detail 在新的清單中不存在，則刪除
+      const oldDetailIds = await tx.select().from(drizzleSchema.txnDetails).where(eq(drizzleSchema.txnDetails.txnHeaderId, headerId))
+      const toBeDeletedDetailIds = oldDetailIds.filter(d => !details?.some(d2 => d2.id === d.id)).map(d => d.id)
+      if (toBeDeletedDetailIds.length > 0) {
+        await tx.delete(drizzleSchema.txnDetails).where(inArray(drizzleSchema.txnDetails.id, toBeDeletedDetailIds))
+      }
 
-      // 2. 如果原本的 detail 有 id，則更新，否則新增
+      // 3. 如果原本的 detail 有 id，則更新，否則新增
       for (const detail of (details ?? [])) {
         if (detail.id) {
           await tx.update(drizzleSchema.txnDetails).set({ ...detail, txnHeaderId: headerId }).where(eq(drizzleSchema.txnDetails.id, detail.id))
@@ -266,7 +273,7 @@ export const useTransactions = () => {
     fetchAll,
     addBatch,
     add,
-    update,
+    // update,
     addOrUpdate,
     remove,
     mergeHeaders,
