@@ -84,7 +84,7 @@ async function fetchUserSliceTableData(db: DrizzleDatabase) {
  */
 export function useBackup() {
 
-  const { showSyncing, hideSyncing, showYesNo, hideYesNo } = useDialog()
+  const { showSyncing, hideSyncing, showYesNo, hideYesNo, showLoading, updateLoading, hideLoading } = useDialog()
   const { db, isInitialized, resetDatabase } = useDatabase()
   const { accessToken, authUser } = useAuth()
   const { uploadFile, getFiles, getFirstFile, downloadFile, deleteFile } = useFirebaseStorageApi()
@@ -766,7 +766,8 @@ export function useBackup() {
     progressPrefix?: string 
   }): Promise<void> => {
     const { showProgress = true, progressPrefix = '' } = options || {}
-    
+
+    showLoading({ text: 'other.loading.common' })
     await _withCloudLock(async () => {
       if (showProgress) {
         showSyncing({ text: 'other.data.downloading' })
@@ -778,12 +779,28 @@ export function useBackup() {
           showSyncing({ text: 'other.data.syncing' })
           console.log(`✓ Cloud sync started for ${progressPrefix}`)
         }
-        await importFromJson(snap)
+        // 匯入備份檔案
+        await importFromJson(snap, (completed: number, total: number) => {
+          const pg = (completed / total) * 100
+          updateLoading({ progress: pg })
+          if (pg > 80) {
+            updateLoading({ text: 'other.loading.almost_done' })
+          } else if (pg > 60) {
+            updateLoading({ text: 'other.loading.loading_hard'  })
+          } else if (pg > 40) {
+            updateLoading({ text: 'other.loading.loading_continue' })
+          } else {
+            updateLoading({
+              text: 'other.loading.common'
+            })
+          }
+        })
         console.log('✓ Cloud sync completed')
       } else {
         console.log('✗ No cloud backup found, skip sync')
       }
     })
+    hideLoading()
   }
 
   /**
