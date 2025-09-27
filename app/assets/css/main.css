@@ -373,27 +373,38 @@ input[type="color"]::-webkit-color-swatch {
   .dynamic-island {
     @apply fixed top-2 left-1/2 -translate-x-1/2 z-[100];
     @apply flex items-center justify-center gap-3;
-    @apply p-3 px-5;
     @apply bg-black/80 backdrop-blur-md;
-    @apply border border-white/10 shadow-lg;
+    @apply border border-white/10 shadow;
     @apply text-primary-500;
     @apply rounded-full;
-    @apply transition-all duration-300 ease-out;
-    @apply hover:scale-105;
-
-    /* 初始狀態 */
-    display: none;
-    width: 0;
-    height: 0;
-    padding: 0;
-    overflow: hidden;
+    @apply pointer-events-none;
+                
+    /* 初始狀態：隱藏 */
+    @apply min-w-[40px] py-0 px-2;
+    @apply opacity-0;
+    @apply scale-x-20;
+    
+    /* 出現動畫：先快速展開，再回彈 */
+    transition: min-width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+                padding 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+                opacity 0.8s ease-in-out;
   }
 
   .dynamic-island.expanded {
     /* 展開狀態 */
-    @apply min-w-[120px] p-3 px-5;
-    display: flex;
-    width: auto;
+    @apply min-w-[120px] py-2 px-5;
+    @apply opacity-100;
+    @apply scale-x-100;
+  }
+
+  .dynamic-island .island-content {
+    @apply flex items-center gap-2;
+    @apply opacity-0;
+    transition: opacity 0.3s ease-in-out 0.2s;
+  }
+
+  .dynamic-island.expanded .island-content {
+      @apply opacity-100;
   }
 }
 

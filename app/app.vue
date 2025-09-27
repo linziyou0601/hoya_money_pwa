@@ -7,8 +7,10 @@
   </UApp>
   <!-- 同步中 -->
   <div class="dynamic-island" :class="{ expanded: globalSyncingState.show }">
-    <div class="animate-spin rounded-full h-3 w-3 border-b-1" />
-    <span class="text-xs font-medium">{{ translatedSyncingText }}</span>
+    <div class="island-content">
+      <div class="animate-spin rounded-full h-3 w-3 border-b-1" />
+      <span class="text-xs font-medium">{{ translatedSyncingText }}</span>
+    </div>
   </div>
   <!-- 載入中 -->
   <DialogLoadingModal />
