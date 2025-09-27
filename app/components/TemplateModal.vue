@@ -111,7 +111,9 @@ const getActionClass = (color: 'blue' | 'red' | 'gray' | undefined, classValue: 
 @import '~/assets/css/main.css';
 
 .modal-wrapper {
-  @apply fixed inset-0 z-1000 p-4;
+  @apply fixed top-0 left-0 right-0 z-1000 p-4;
+  bottom: env(keyboard-inset-height, 0);
+
   @apply flex flex-col items-center justify-center;
   @apply bg-black/30 dark:bg-black/40 backdrop-blur-sm;
 }
