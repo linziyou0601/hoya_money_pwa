@@ -159,8 +159,8 @@ export default defineNuxtConfig({
       lang: 'zh-Hant',
       theme_color: '#2DA8CF',
       background_color: '#151B23',
-      display: 'standalone',
-      orientation: 'portrait-primary',
+      display: 'fullscreen',
+      orientation: 'portrait',
       scope: '/',
       start_url: '/dashboard',
       icons: [

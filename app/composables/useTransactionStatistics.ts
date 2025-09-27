@@ -17,7 +17,8 @@ export const useTransactionStatistics = () => {
     useProjectMapState,
     usePeriodicMapState,
     useTxnHeaderMapState,
-    useTxnDetailMapState
+    useTxnDetailMapState,
+    useTxnHeaderToDetailMapState
   } = useStates();
   const { getCurrency } = useProfile();
   const allAccountMap = useAccountMapState();
@@ -27,6 +28,7 @@ export const useTransactionStatistics = () => {
   const allPeriodicMap = usePeriodicMapState();
   const allTxnHeaderMap = useTxnHeaderMapState();
   const allTxnDetailMap = useTxnDetailMapState();
+  const allTxnHeaderToDetailMap = useTxnHeaderToDetailMapState();
   const rateMap = useRateMapState()
 
   /**
@@ -562,25 +564,13 @@ export const useTransactionStatistics = () => {
         allProjectMap: Record<string, Project>,
         allTxnHeaderMap: Record<string, TxnHeader>,
         allTxnDetailMap: Record<string, TxnDetail>,
-        txnDetailsByHeaderId: Map<string, TxnDetail[]>,
+        txnDetailsByHeaderId: { [key: string]: TxnDetail[] },
         rateMap: Record<string, number>,
       }
     ) => boolean,
     start?: Date | null,
     end?: Date | null
   ): ComputedRef<TransactionStatisticInfo[]> => {
-    // 將索引移到頂層，避免重複計算
-    const txnDetailsByHeaderId = computed(() => {
-      const map = new Map<string, TxnDetail[]>();
-      Object.values(allTxnDetailMap.value).forEach(detail => {
-        if (!map.has(detail.txnHeaderId)) {
-          map.set(detail.txnHeaderId, []);
-        }
-        map.get(detail.txnHeaderId)!.push(detail);
-      });
-      return map;
-    });
-
     return computed(() => {
       // 先過濾相關的交易詳情，避免重複計算
       const relevantHeaders = Object.values(allTxnHeaderMap.value).filter(header => filter(header, {
@@ -590,7 +580,7 @@ export const useTransactionStatistics = () => {
         allProjectMap: allProjectMap.value,
         allTxnHeaderMap: allTxnHeaderMap.value,
         allTxnDetailMap: allTxnDetailMap.value,
-        txnDetailsByHeaderId: txnDetailsByHeaderId.value,
+        txnDetailsByHeaderId: allTxnHeaderToDetailMap.value,
         rateMap: rateMap.value,
       }));
 
@@ -617,7 +607,7 @@ export const useTransactionStatistics = () => {
         // 取得交易資訊
         const fullTransaction = {
           ...txnHeader,
-          details: txnDetailsByHeaderId.value.get(txnHeader.id) ?? [],
+          details: allTxnHeaderToDetailMap.value[txnHeader.id] ?? [],
         };
 
         // 臨時變數
@@ -670,7 +660,7 @@ export const useTransactionStatistics = () => {
     return computed(() => {
       return getHeaderTransactionStatisticInfo(
         (header, metadata) => {
-          const details = metadata.txnDetailsByHeaderId.get(header.id) ?? []
+          const details = metadata.txnDetailsByHeaderId[header.id] ?? []
           return details.some((detail: TxnDetail) => _filterTxnByCriteria(header, detail, searchText, criteria))
         },
         start,
@@ -794,7 +784,7 @@ export const useTransactionStatistics = () => {
       }
       const fullTxn: StatisticFullTransaction = {
         ...transaction,
-        details: Object.values(allTxnDetailMap.value).filter(detail => detail.txnHeaderId === transaction.id)
+        details: allTxnHeaderToDetailMap.value[transaction.id] ?? [],
       }
       return getTransactionInfo(fullTxn).value
     })

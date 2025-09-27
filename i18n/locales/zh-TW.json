@@ -5,6 +5,7 @@
     "please_finish_editing": "請先結束編輯模式",
     "back_to_home": "返回首頁",
     "add_transaction": "新增紀錄",
+    "login_required": "需要登入",
     "sign_in": "登入",
     "sign_out": "登出",
     "default": "預設",
@@ -28,7 +29,8 @@
     "database_clear_success": "所有資料已清除！",
     "reset_app": "重置應用程式",
     "reset_app_confirm": "這會清除本機資料、快取並重新載入（需自行從備份還原）。確定要繼續？",
-    "required": "必要欄位"
+    "required": "必要欄位",
+    "recent_used": "最近使用"
   },
   "pages": {
     "dashboard": "主頁",
@@ -114,6 +116,7 @@
     "no_categories": "尚無分類",
     "no_subcategories": "尚無子分類",
     "no_selected_category": "選擇分類以查看詳細資訊",
+    "import_default_categories": "尚無分類，是否要匯入預設的分類？",
     "group": "群組",
     "name": "名稱",
     "subcategory": "子分類",

@@ -141,6 +141,7 @@
   <ChoiceAccountModal
     v-if="showAccountOutSelector"
     :date="endOfDate"
+    :show-last-used="true"
     :model-value="formData.accountOutId ?? undefined"
     @update:model-value="updateAccountOut($event as string)"
     @close="showAccountOutSelector = false"
@@ -149,6 +150,7 @@
   <ChoiceAccountModal
     v-if="showAccountInSelector"
     :date="endOfDate"
+    :show-last-used="true"
     :model-value="formData.accountInId ?? undefined"
     @update:model-value="updateAccountIn($event as string)"
     @close="showAccountInSelector = false"

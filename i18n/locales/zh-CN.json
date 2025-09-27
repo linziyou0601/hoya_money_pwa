@@ -5,6 +5,7 @@
     "please_finish_editing": "请先结束编辑模式",
     "back_to_home": "返回首页",
     "add_transaction": "新增记录",
+    "login_required": "需要登录",
     "sign_in": "登录",
     "sign_out": "登出",
     "default": "默认",
@@ -28,7 +29,8 @@
     "database_clear_success": "所有数据已清除！",
     "reset_app": "重置应用",
     "reset_app_confirm": "这会清除本机数据与缓存并重新载入（需自行从备份还原）。确定继续？",
-    "required": "必填"
+    "required": "必要栏位",
+    "recent_used": "最近使用"
   },
   "pages": {
     "dashboard": "主页",
@@ -114,6 +116,7 @@
     "no_categories": "尚无分类",
     "no_subcategories": "尚无子分类",
     "no_selected_category": "选择分类以查看详细信息",
+    "import_default_categories": "尚无分类，是否要导入默认的分类？",
     "group": "群组",
     "name": "名称",
     "subcategory": "子分类",

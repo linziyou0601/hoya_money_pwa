@@ -53,10 +53,10 @@ export default defineNuxtPlugin(() => {
   // window.addEventListener('popstate', onPopState)
 
   // 註冊全域 beforeunload 事件監聽器
-  window.addEventListener('beforeunload', (event) => {
-    event.preventDefault()
-    event.returnValue = ''
-  })
+  // window.addEventListener('beforeunload', (event) => {
+  //   event.preventDefault()
+  //   event.returnValue = ''
+  // })
 
   // // 初始化瀏覽器歷史記錄
   // // 推入一個 state，確保第一次返回時有東西可以 pop

@@ -231,9 +231,10 @@ import { useI18n } from 'vue-i18n';
 import draggable from "vuedraggable";
 import type { Category, NewCategory, NewSubcategory, Subcategory } from '~/database/schemas';
 
-const { t: $t } = useI18n()
+const { locale, t: $t } = useI18n()
 const { showLoading, hideLoading, showNotify, showYesNo, hideYesNo } = useDialog()
 
+const { importDefaultCategories } = useDatabase()
 const { currentLedger } = useLedgers()
 const {
   allCategoryMap,
@@ -663,4 +664,25 @@ const handleMoveSubcategoryOrder = async (event: { moved: { element: Subcategory
     hideLoading()
   }
 }
+
+// ---------- Life Cycles ----------
+// 當狀態為空時，詢問是否要匯入預設分類
+watch([
+  () => allCategoryMap.value,
+], () => {
+  const currentLedgerId = currentLedger.value?.id
+  if (Object.values(allCategoryMap.value).length === 0 && currentLedgerId) {
+    showYesNo({
+      text: 'category.import_default_categories',
+      mainActionColor: 'blue',
+      confirmAction: async () => {
+        await importDefaultCategories(currentLedgerId, locale.value)
+        hideYesNo()
+      },
+      cancelAction: () => {
+        hideYesNo()
+      }
+    })
+  }
+}, { immediate: true })
 </script>

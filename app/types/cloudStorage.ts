@@ -23,10 +23,19 @@ export interface FileMeta {
 }
 
 /**
+ * 檔案上傳結果介面
+ */
+export interface FileUploadResult {
+  meta?: FileMeta
+  success: boolean
+  errorText: string
+}
+
+/**
  * 雲端儲存 API 介面
  */
 export interface CloudStorageApi {
-  uploadFile: (filename: string, payload: unknown) => Promise<Response>
+  uploadFile: (filename: string, payload: unknown) => Promise<FileUploadResult>
   getFiles: (filename: string) => Promise<FileMeta[]>
   getFirstFile: (filename: string) => Promise<FileMeta | null>
   downloadFile: (fileId: string) => Promise<{

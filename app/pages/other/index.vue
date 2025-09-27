@@ -115,7 +115,7 @@
                       class="cursor-pointer"
                       :icon="setting.actionIcon"
                       :label="setting.actionLabel"
-                      @click="setting.action?.()"
+                      @click.stop="setting.action?.()"
                     />
                   </div>
                 </div>
@@ -181,6 +181,8 @@ const router = useRouter()
 const { locale, setLocale, t: $t } = useI18n()
 const colorMode = useColorMode()
 
+const { useGlobalSyncingState } = useStates()
+const globalSyncingState = useGlobalSyncingState()
 const { showLoading, updateLoading, hideLoading, showNotify, hideNotify, showYesNo, hideYesNo } = useDialog()
 
 const { isInitialized, importLegacyData, resetDatabase } = useDatabase()
@@ -698,11 +700,17 @@ const handleBackup = async () => {
  */
 const handleRestore = async () => {
   try {
-    if (!authUser.value) return
+    if (!authUser.value) {
+      showNotify({ text: 'common.login_required' })
+      return
+    }
 
     showLoading();
     const fileMetas = await getBackupMetas()
-    if (!fileMetas.length) return
+    if (!fileMetas.length) {
+      showNotify({ text: 'other.data.backup_none' })
+      return
+    }
 
     showRestoreFileSelector.value = true
     restoreFileSelectorMetas.value = fileMetas
@@ -721,7 +729,10 @@ const handleRestore = async () => {
  */
 const handleRestoreFileSelect = async (fileMeta: FileMeta) => {
   try {
-    if (!authUser.value) return
+    if (!authUser.value) {
+      showNotify({ text: 'common.login_required' })
+      return
+    }
 
     showLoading();
     // 下載備份檔案，但不更新備份檔案的修改時間
@@ -937,14 +948,21 @@ const handleClearAllData = async () => {
  * 更新最後備份時間和同步時間
  */
 const refreshLastBackupAndSyncTime = async () => {
-  if (!authUser.value) return
+  if (!authUser.value) {
+    backupMeta.value = undefined
+    lastSyncTime.value = null
+    return
+  }
   backupMeta.value = (await getBackupMetas())?.[0] ?? undefined
   lastSyncTime.value = getLastSyncTime()
 }
 
 // ---------- Life Cycles ----------
 // 監聽使用者登入狀態，若登入則更新備份資料
-watch(authUser, async () => {
+watch([
+  authUser,
+  () => globalSyncingState.value,
+], async () => {
   await refreshLastBackupAndSyncTime()
 }, { immediate: true })
 </script>
