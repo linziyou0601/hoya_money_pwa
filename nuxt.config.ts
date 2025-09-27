@@ -52,7 +52,7 @@ export default defineNuxtConfig({
       title: 'Hoya Money',
       meta: [
         { name: 'description', content: 'Personal finance management app' },
-        { name: 'viewport', content: 'width=device-width, initial-scale=1, interactive-widget=resizes-visual' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, interactive-widget=resizes-content' },
         { name: 'theme-color', content: '#2DA8CF' }
       ],
       link: [

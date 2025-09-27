@@ -1,5 +1,5 @@
 <template>
-  <div class="app-layout h-dvh">
+  <div class="app-layout h-full">
     <!-- Loading State -->
     <div v-if="isInitializing" class="h-full flex items-center justify-center">
       <div class="flex flex-col items-center gap-3">
