@@ -127,8 +127,8 @@ body {
 }
 
 html,body, #__nuxt, #__layout{
-  height:100%!important;
-  width: 100%!important;
+  height: 100dvh !important;
+  width:  100dvw !important;
 }
 
 .bg-mesh {
