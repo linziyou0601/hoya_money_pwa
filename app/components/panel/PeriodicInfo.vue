@@ -4,72 +4,89 @@
     <!-- Spacing Skeleton -->
     <div class="top-inner-nav-spacing" />
 
-    <!-- Periodic Display -->
-    <div class="flex justify-center items-center gap-4">
-      <div class="flex justify-center items-center">
-        <ColorableIcon
-          :icon-color-value="transactionInfo.iconColor"
-          :icon-path-value="transactionInfo.iconPath"
-          :size="10"
-          :rounded="2"
-        />
+    <template v-if="isShowInfo">
+      <!-- Periodic Display -->
+      <div class="flex justify-center items-center gap-4">
+        <div class="flex justify-center items-center">
+          <ColorableIcon
+            :icon-color-value="transactionInfo.iconColor"
+            :icon-path-value="transactionInfo.iconPath"
+            :size="10"
+            :rounded="2"
+          />
+        </div>
+
+        <div class="flex justify-center items-center">
+          <div class="text-xl font-bold">{{ [transactionInfo.categoryName, transactionInfo.subCategoryName].filter(Boolean).join(' - ') }}</div>
+        </div>
       </div>
 
-      <div class="flex justify-center items-center">
-        <div class="text-xl font-bold">{{ [transactionInfo.categoryName, transactionInfo.subCategoryName].filter(Boolean).join(' - ') }}</div>
+      <!-- Amount Display -->
+      <div class="flex justify-center items-center gap-2">
+        <div class="flex flex-col">
+          <div class="text-2xs text-muted">{{ $t('periodic.amount') }}</div>
+          <div class="text-sm font-bold">{{ transactionInfo.currency }}</div>
+        </div>
+        <div class="flex flex-col">
+          <p
+            class="text-3xl font-bold"
+            :class="amountClass"
+          >{{ formatAmount({
+            amount: transactionInfo.amount,
+            currency: transactionInfo.currency!,
+            withSymbol: false,
+            compactDigits: 6
+          }) }}</p>
+        </div>
       </div>
-    </div>
 
-    <!-- Amount Display -->
-    <div class="flex justify-center items-center gap-2">
-      <div class="flex flex-col">
-        <div class="text-2xs text-muted">{{ $t('periodic.amount') }}</div>
-        <div class="text-sm font-bold">{{ transactionInfo.currency }}</div>
+      <!-- Additional Info -->
+      <div class="flex flex-col gap-2">
+        <div class="flex justify-between items-center gap-4">
+          <span class="text-sm text-muted">{{ $t('periodic.frequency_text.from') }}</span>
+          <span class="flex-1 text-sm font-medium text-right">{{ formatYYYYMMDDText(props.periodic.startDate) }}</span>
+        </div>
+        <div class="flex justify-between items-center gap-4">
+          <span class="text-sm text-muted">{{ $t('periodic.frequency') }}</span>
+          <span class="flex-1 text-sm font-medium text-right">{{ periodicDescription }}</span>
+        </div>
+        <div class="flex justify-between items-center gap-4">
+          <span class="text-sm text-muted">{{ $t('periodic.frequency_text.until') }}</span>
+          <span class="flex-1 text-sm font-medium text-right">{{ periodicFrequency.until ? formatYYYYMMDDText(periodicFrequency.until) : $t('periodic.frequency_text.infinity') }}</span>
+        </div>
+        <div v-if="nextExecution" class="flex justify-between items-center gap-4">
+          <span class="text-sm text-muted">{{ $t('periodic.frequency_text.next') }}</span>
+          <span class="flex-1 text-sm font-medium text-right">{{ formatYYYYMMDDText(nextExecution) }}</span>
+        </div>
+        <div v-if="periodic.savedTxnHeader.comment" class="flex justify-between items-center gap-4">
+          <span class="text-sm text-muted">{{ $t('periodic.comment') }}</span>
+          <span class="flex-1 text-sm font-medium text-right whitespace-nowrap truncate text-ellipsis">{{ periodic.savedTxnHeader.comment }}</span>
+        </div>
       </div>
-      <div class="flex flex-col">
-        <p
-          class="text-3xl font-bold"
-          :class="amountClass"
-        >{{ formatAmount({
-          amount: transactionInfo.amount,
-          currency: transactionInfo.currency!,
-          withSymbol: false,
-          compactDigits: 6
-        }) }}</p>
-      </div>
-    </div>
-
-    <!-- Additional Info -->
-    <div class="flex flex-col gap-2">
-      <div class="flex justify-between items-center gap-4">
-        <span class="text-sm text-muted">{{ $t('periodic.frequency_text.from') }}</span>
-        <span class="flex-1 text-sm font-medium text-right">{{ formatYYYYMMDDText(props.periodic.startDate) }}</span>
-      </div>
-      <div class="flex justify-between items-center gap-4">
-        <span class="text-sm text-muted">{{ $t('periodic.frequency') }}</span>
-        <span class="flex-1 text-sm font-medium text-right">{{ periodicDescription }}</span>
-      </div>
-      <div class="flex justify-between items-center gap-4">
-        <span class="text-sm text-muted">{{ $t('periodic.frequency_text.until') }}</span>
-        <span class="flex-1 text-sm font-medium text-right">{{ periodicFrequency.until ? formatYYYYMMDDText(periodicFrequency.until) : $t('periodic.frequency_text.infinity') }}</span>
-      </div>
-      <div v-if="nextExecution" class="flex justify-between items-center gap-4">
-        <span class="text-sm text-muted">{{ $t('periodic.frequency_text.next') }}</span>
-        <span class="flex-1 text-sm font-medium text-right">{{ formatYYYYMMDDText(nextExecution) }}</span>
-      </div>
-      <div v-if="periodic.savedTxnHeader.comment" class="flex justify-between items-center gap-4">
-        <span class="text-sm text-muted">{{ $t('periodic.comment') }}</span>
-        <span class="flex-1 text-sm font-medium text-right whitespace-nowrap truncate text-ellipsis">{{ periodic.savedTxnHeader.comment }}</span>
-      </div>
-    </div>
+    </template>
 
     <!-- Date Period -->
-    <ChoiceDatePeriod
-      v-model:start-date-value="period.start"
-      v-model:end-date-value="period.end"
-      @previous="onMonthShift(-1)"
-      @next="onMonthShift(1)"
-    />
+    <div class="flex justify-between items-center">
+      <ChoiceDatePeriod
+        v-model:start-date-value="period.start"
+        v-model:end-date-value="period.end"
+        @previous="onMonthShift(-1)"
+        @next="onMonthShift(1)"
+      />
+
+      <div class="">
+        <UButton
+          size="sm"
+          variant="soft"
+          @click="isShowInfo = !isShowInfo"
+        >
+          <UIcon
+            :name="isShowInfo ? 'i-heroicons-chevron-double-up-solid' : 'i-heroicons-chevron-double-down-solid'"
+            class="w-4 h-4"
+          />
+        </UButton>
+      </div>
+    </div>
 
     <!-- Transaction List -->
     <div v-if="transactionStatisticInfo.length > 0" v-bind="containerProps" class="flex-1 flex flex-col bottom-inner-nav-spacing">
@@ -116,6 +133,8 @@ const emit = defineEmits<{
 }>()
 
 // ---------- Data ----------
+// 是否顯示資訊
+const isShowInfo = ref(true)
 // 期間
 const period = reactive<{
   start?: Date | null,
