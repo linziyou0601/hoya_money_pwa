@@ -121,10 +121,14 @@
 /* 全域字體和基本設定 */
 body {
   font-family: var(--font-sans);
-  /* word-break: break-all; */
   overscroll-behavior-y: contain;
   /* 避免雙擊放大 */
   touch-action: manipulation !important;
+}
+
+html,body, #__nuxt, #__layout{
+  height: 100dvh !important;
+  width:  100dvw !important;
 }
 
 .bg-mesh {

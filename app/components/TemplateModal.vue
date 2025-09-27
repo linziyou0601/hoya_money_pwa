@@ -1,17 +1,7 @@
 <template>
-  <UModal
-    default-open
-    :title="title ?? 'untitled'"
-    :description="title ?? 'untitled'"
-    :dismissible="false"
-    :ui="{
-      overlay: 'bg-black/30 dark:bg-black/40 backdrop-blur-sm',
-      content: 'overflow-visible bg-transparent border-0! ring-0! rounded-4xl',
-    }"
-    :z-index="zIndex"
-  >
-    <template #content>
-      <div class="h-full max-h-[95dvh] flex flex-col items-center justify-center glass-lg rounded-4xl py-4 px-4 gap-4">
+  <div class="modal-wrapper" :style="{ zIndex: zIndex }">
+    <div class="modal-content">
+      <div class="h-full max-h-[95dvh] w-full flex flex-col items-center justify-center glass-lg rounded-4xl py-4 px-4 gap-4">
         <!-- Icon -->
         <div v-if="icon" class="flex-shrink-0 w-12 h-12 bg-neutral-500/20 dark:bg-neutral-500/20 rounded-lg flex items-center justify-center">
           <UIcon  :name="icon"  class="w-8 h-8 text-white" />
@@ -74,8 +64,8 @@
           </div>
         </template>
       </div>
-    </template>
-  </UModal>
+    </div>
+  </div>
 </template>
 
 <script lang="ts" setup>
@@ -116,3 +106,18 @@ const getActionClass = (color: 'blue' | 'red' | 'gray' | undefined, classValue: 
   ]
 }
 </script>
+
+<style scoped>
+@import '~/assets/css/main.css';
+
+.modal-wrapper {
+  @apply fixed inset-0 z-1000 p-4;
+  @apply flex flex-col items-center justify-center;
+  @apply bg-black/30 dark:bg-black/40 backdrop-blur-sm;
+}
+
+.modal-content {
+  @apply max-h-full w-full;
+  @apply overflow-visible bg-transparent border-0! ring-0! rounded-4xl;
+}
+</style>
