@@ -4,68 +4,85 @@
     <!-- Spacing Skeleton -->
     <div class="top-inner-nav-spacing" />
 
-    <!-- Project Display -->
-    <div class="flex justify-center items-center gap-4">
-      <div class="flex justify-center items-center">
-        <ColorableIcon
-          :icon-color-value="category.iconColor!"
-          :icon-path-value="category.iconPath!"
-          :size="10"
-          :rounded="2"
-        />
+    <template v-if="isShowInfo">
+      <!-- Project Display -->
+      <div class="flex justify-center items-center gap-4">
+        <div class="flex justify-center items-center">
+          <ColorableIcon
+            :icon-color-value="category.iconColor!"
+            :icon-path-value="category.iconPath!"
+            :size="10"
+            :rounded="2"
+          />
+        </div>
+
+        <div class="flex justify-center items-center">
+          <div class="text-xl font-bold">{{ category.name }}</div>
+        </div>
       </div>
 
-      <div class="flex justify-center items-center">
-        <div class="text-xl font-bold">{{ category.name }}</div>
+      <!-- Balance Display -->
+      <div class="flex justify-center items-center gap-2">
+        <div class="flex flex-col">
+          <div class="text-2xs text-muted">{{ $t('category.total') }}</div>
+          <div class="text-sm font-bold">{{ getCurrency }}</div>
+        </div>
+        <div class="flex flex-col">
+          <p
+            class="text-3xl font-bold"
+            :class="lastMomentBalance >= 0 ? 'text-amount-primary' : 'text-amount-negative'"
+          >{{ formatAmount({
+            amount: lastMomentBalance,
+            currency: getCurrency || 'TWD',
+            withSymbol: false,
+            compactDigits: 6
+          }) }}</p>
+        </div>
       </div>
-    </div>
 
-    <!-- Balance Display -->
-    <div class="flex justify-center items-center gap-2">
-      <div class="flex flex-col">
-        <div class="text-2xs text-muted">{{ $t('category.total') }}</div>
-        <div class="text-sm font-bold">{{ getCurrency }}</div>
-      </div>
-      <div class="flex flex-col">
-        <p
-          class="text-3xl font-bold"
-          :class="lastMomentBalance >= 0 ? 'text-amount-primary' : 'text-amount-negative'"
-        >{{ formatAmount({
-          amount: lastMomentBalance,
-          currency: getCurrency || 'TWD',
-          withSymbol: false,
-          compactDigits: 6
-        }) }}</p>
-      </div>
-    </div>
-
-    <!-- Chart -->
-    <SwipeCarousel
-        :items="[0, 1]"
-      >
-      <template #default="{ index }">
-        <ChartComponent
-          v-if="index === 0"
-          type="bar"
-          :labels="chartData.labels"
-          :data-groups="barChartData.dataGroups"
-        />
-        <ChartComponent
-          v-if="index === 1"
-          type="line"
-          :labels="chartData.labels"
-          :data-groups="lineChartData.dataGroups"
-        />
-      </template>
-    </SwipeCarousel>
+      <!-- Chart -->
+      <SwipeCarousel
+          :items="[0, 1]"
+        >
+        <template #default="{ index }">
+          <ChartComponent
+            v-if="index === 0"
+            type="bar"
+            :labels="chartData.labels"
+            :data-groups="barChartData.dataGroups"
+          />
+          <ChartComponent
+            v-if="index === 1"
+            type="line"
+            :labels="chartData.labels"
+            :data-groups="lineChartData.dataGroups"
+          />
+        </template>
+      </SwipeCarousel>
+    </template>
 
     <!-- Date Period -->
-    <ChoiceDatePeriod
-      v-model:start-date-value="period.start"
-      v-model:end-date-value="period.end"
-      @previous="onMonthShift(-1)"
-      @next="onMonthShift(1)"
-    />
+    <div class="flex justify-between items-center">
+      <ChoiceDatePeriod
+        v-model:start-date-value="period.start"
+        v-model:end-date-value="period.end"
+        @previous="onMonthShift(-1)"
+        @next="onMonthShift(1)"
+      />
+
+      <div class="">
+        <UButton
+          size="sm"
+          variant="soft"
+          @click="isShowInfo = !isShowInfo"
+        >
+          <UIcon
+            :name="isShowInfo ? 'i-heroicons-chevron-double-up-solid' : 'i-heroicons-chevron-double-down-solid'"
+            class="w-4 h-4"
+          />
+        </UButton>
+      </div>
+    </div>
 
     <!-- Transaction List -->
     <div v-if="transactionStatisticInfo.length > 0" v-bind="containerProps" class="flex-1 flex flex-col bottom-inner-nav-spacing">
@@ -122,6 +139,8 @@ const emit = defineEmits<{
 }>()
 
 // ---------- Data ----------
+// 是否顯示資訊
+const isShowInfo = ref(true)
 // 期間
 const period = reactive<{
   start?: Date | null,
