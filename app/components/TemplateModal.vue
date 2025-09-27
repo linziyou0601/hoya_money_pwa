@@ -5,6 +5,7 @@
     :description="title ?? 'untitled'"
     :dismissible="false"
     :ui="{
+      wrapper: 'items-center',
       overlay: 'bg-black/30 dark:bg-black/40 backdrop-blur-sm',
       content: 'overflow-visible bg-transparent border-0! ring-0! rounded-4xl',
     }"
