@@ -418,11 +418,18 @@ export function useBackup() {
   const _getSnapshotFolderName = (reason: 'manual' | 'auto') => `hoya_money_snapshots_${reason}_v${BACKUP_VERSION}_${_getUidOrThrow()}`
   
   /**
-   * 取得備份元數據的 localStorage 鍵值
+   * 取得備份最後修改時間的 localStorage 鍵值
    * 
    * @returns 用於存儲備份最後修改時間的鍵值
    */
-  const _getBackupMetaKey = () => `hoya_money_backup_lastModified_v${BACKUP_VERSION}_${_getUidOrThrow()}`
+  const _getBackupTimeKey = () => `hoya_money_backup_lastModified_v${BACKUP_VERSION}_${_getUidOrThrow()}`
+  
+  /**
+   * 取得備份處理中的 localStorage 鍵值
+   * 
+   * @returns 用於存儲備份處理中的鍵值
+   */
+  const _getBackupProcessingKey = () => `hoya_money_backup_processing_${_getUidOrThrow()}`
   
   /**
    * 取得雲端鎖定檔案名稱
@@ -481,7 +488,7 @@ export function useBackup() {
     const res = await uploadFile(_getLockFileName(), payload)
 
     // 上傳失敗則拋出錯誤
-    if (!res.ok) {
+    if (!res.success) {
       throw new Error('Create lock failed')
     }
   }
@@ -504,10 +511,11 @@ export function useBackup() {
       const expired = !payload || (new Date(payload.startedAt).getTime() + (payload.ttlMs || 0)) < now
       const owned = payload?.owner === deviceId
 
-      // 如果鎖定檔案已過期、或強制取得鎖定、或沒有被持有，則刪除鎖定檔案
+      // 如果鎖定檔案已過期、或強制取得鎖定、或沒有被其他人持有，則刪除鎖定檔案
       if (expired || force || owned) {
         for (const existing of existings) {
-          await deleteFile(existing.id)
+          // 非同步刪除，避免阻塞主流程
+          deleteFile(existing.id)
         }
       }
       // 如果鎖定檔案未過期且被其他裝置持有，則拋出錯誤
@@ -538,7 +546,8 @@ export function useBackup() {
     // 如果鎖定檔案被持有、或強制釋放，則刪除鎖定檔案
     if (owned || force) {
       for (const existing of existings) {
-        await deleteFile(existing.id)
+        // 非同步刪除，避免阻塞主流程
+        deleteFile(existing.id)
       }
     }
   }
@@ -555,7 +564,8 @@ export function useBackup() {
     try {
       return await fn()
     } finally {
-      await _releaseCloudLock()
+      // 非同步釋放鎖定，避免阻塞主流程
+      _releaseCloudLock()
     }
   }
 
@@ -569,7 +579,7 @@ export function useBackup() {
    * @returns 最後同步時間，若從未同步則回傳 null
    */
   const getLastSyncTime = (): Date | null => {
-    const lastSyncTime = localStorage.getItem(_getBackupMetaKey())
+    const lastSyncTime = localStorage.getItem(_getBackupTimeKey())
     if (!lastSyncTime) return null
     return getDateFromIsoString(lastSyncTime) ?? null
   }
@@ -590,11 +600,20 @@ export function useBackup() {
   /**
    * 上傳備份檔案至雲端
    */
-  const uploadToDrive = async (options?: { mode?: 'sync' | 'snapshot', reason?: 'manual' | 'auto' }): Promise<void> => {
+  const uploadToDrive = async (options?: {
+    mode?: 'sync' | 'snapshot',
+    reason?: 'manual' | 'auto'
+  }): Promise<void> => {
     const mode = options?.mode ?? 'sync'
     const reason = options?.reason ?? 'manual'
     const deviceId = _getDeviceId()
 
+    if (mode === 'sync') {
+      // 標記備份處理中，如果中途退出網頁，打開時會再執行一次
+      localStorage.setItem(_getBackupProcessingKey(), new Date().toISOString())
+    }
+
+    // 取得鎖定並執行備份
     await _withCloudLock(async () => {
       // 匯出備份檔案並標記 meta
       const baseSnapshot = await exportAsJson()
@@ -609,49 +628,49 @@ export function useBackup() {
       }
 
       if (mode === 'sync') {
-        // 僅保留 1 份：先刪除現有 HEAD 檔
-        const existings = await getFiles(_getSyncFolderName())
-        for (const existing of existings) {
-          await deleteFile(existing.id)
-        }
+        // 僅保留 1 份：先刪除現有 HEAD 檔，非同步刪除，避免阻塞主流程
+        getFiles(_getSyncFolderName()).then(existings => {
+          for (const existing of existings) {
+            deleteFile(existing.id)
+          }
+        })
 
         const res = await uploadFile(_getSyncFolderName(), snapshot)
-        if (!res.ok) {
-          const errorText = await res.text()
-          console.error('Upload failed:', res.status, errorText)
-          throw new Error(`Upload to Cloud Storage failed: ${res.status} ${errorText}`)
+        if (!res.success) {
+          console.error('Upload failed:', res.errorText)
+          throw new Error(`Upload to Cloud Storage failed: ${res.errorText}`)
         }
 
         // 更新本地同步檔的修改時間（作為 last sync 標記）
         try {
-          const info = await getFirstFile(_getSyncFolderName())
-          if (info?.modifiedTime) {
-            localStorage.setItem(_getBackupMetaKey(), info.modifiedTime)
+          if (res.meta?.modifiedTime) {
+            localStorage.setItem(_getBackupTimeKey(), res.meta.modifiedTime)
           }
         } catch (e) {
           console.warn('update sync head meta failed', e)
         }
-        return
-      }
-
-      // Snapshot 模式：保留上限（例如 20 份）
-      const folder = _getSnapshotFolderName(reason)
-      const existings = await getFiles(folder)
-      const MAX_KEEP = 20
-      if (existings.length >= MAX_KEEP) {
-        const toDelete = existings.slice(MAX_KEEP - 1) // 先保留最新 MAX_KEEP-1，剩餘刪掉
-        for (const existing of toDelete) {
-          await deleteFile(existing.id)
+      } else {
+        // Snapshot 模式：保留上限（例如 20 份）
+        const folder = _getSnapshotFolderName(reason)
+        const existings = await getFiles(folder)
+        const MAX_KEEP = 20
+        if (existings.length >= MAX_KEEP) {
+          const toDelete = existings.slice(MAX_KEEP - 1) // 先保留最新 MAX_KEEP-1，剩餘刪掉
+          for (const existing of toDelete) {
+            await deleteFile(existing.id)
+          }
+        }
+  
+        const res = await uploadFile(folder, snapshot)
+        if (!res.success) {
+          console.error('Upload failed:', res.errorText)
+          throw new Error(`Upload to Cloud Storage failed: ${res.errorText}`)
         }
       }
-
-      const res = await uploadFile(folder, snapshot)
-      if (!res.ok) {
-        const errorText = await res.text()
-        console.error('Upload failed:', res.status, errorText)
-        throw new Error(`Upload to Cloud Storage failed: ${res.status} ${errorText}`)
-      }
     })
+
+    // 清除備份處理中標記
+    localStorage.removeItem(_getBackupProcessingKey())
   }
 
   /**
@@ -701,7 +720,7 @@ export function useBackup() {
     console.log('✓ Download from Drive success')
     if (updateBackupTime && fileInfo?.modifiedTime) {
       console.log('✓ update backup meta with file modified time')
-      localStorage.setItem(_getBackupMetaKey(), fileInfo.modifiedTime)
+      localStorage.setItem(_getBackupTimeKey(), fileInfo.modifiedTime)
     }
     return res.content as BackupSnapshot
   }
@@ -825,6 +844,14 @@ export function useBackup() {
   }
 
   /**
+   * 檢查是否有未處理完成的同步
+   */
+  const checkUnprocessedSync = () => {
+    const processing = localStorage.getItem(_getBackupProcessingKey())
+    return !!processing
+  }
+
+  /**
    * 去抖動的雲端備份上傳
    * 
    * @description 使用 debounce 機制，在 3 秒內重複調用時會取消前一次，避免過於頻繁的上傳
@@ -911,6 +938,7 @@ export function useBackup() {
     downloadFromDrive,
     checkRemoteNewer,
     syncNow,
+    checkUnprocessedSync,
     uploadToDriveAfterDebounce,
     startPeriodicCloudCheck,
   }

@@ -77,44 +77,6 @@
             />
           </template>
         </div>
-
-        <!-- All Accounts -->
-        <!-- <template v-if="groupedAccounts.length > 0">
-          <div class="flex-1 flex flex-col gap-2 bottom-nav-spacing">
-            <div v-for="groupedAccount in groupedAccounts" :key="groupedAccount.group" class="flex flex-col gap-4">
-              <div class="flex flex-col gap-2"> -->
-                <!-- Group Header -->
-                <!-- <div class="flex items-center justify-between px-2">
-                  <h2 class="text-sm font-semibold">{{ groupedAccount.group }} ({{ groupedAccount.accounts.length }})</h2>
-                  <h2
-                    class="text-sm font-semibold"
-                    :class="groupedAccount.balance >= 0 ? 'text-amount-primary' : 'text-amount-negative'"
-                  >{{ showBalance ? formatAmount({
-                    amount: groupedAccount.balance,
-                    currency: currency,
-                    withSymbol: true,
-                  }) : '••••••' }}</h2>
-                </div> -->
-
-                <!-- Group Accounts -->
-                <!-- <CardAccount
-                  v-for="account in groupedAccount.accounts" 
-                  :key="account.id"
-                  :account="account"
-                  :date="atMoment"
-                  :selected="selectedAccount?.id === account.id"
-                  @click="handleAccountClick(account)"
-                /> -->
-              <!-- </div>
-            </div>
-          </div>
-        </template> -->
-        <!-- <template v-else>
-          <div class="flex-1 flex flex-col gap-2 justify-center items-center bottom-nav-spacing">
-            <UIcon name="i-heroicons-wallet-solid" class="w-16 h-16 text-muted" />
-            <p class="text-muted">{{ $t('account.no_accounts') }}</p>
-          </div>
-        </template> -->
       </div>
     </template>
 

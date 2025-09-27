@@ -45,6 +45,7 @@ export const useStates = () => {
     useProjectMapState: () => useState<{ [key: string]: Project }>("projects.map",  () => shallowRef<{ [key: string]: Project }>({})),
     useTxnHeaderMapState: () => useState<{ [key: string]: TxnHeader }>("txnHeaders.map",  () => shallowRef<{ [key: string]: TxnHeader }>({})),
     useTxnDetailMapState: () => useState<{ [key: string]: TxnDetail }>("txnDetails.map",  () => shallowRef<{ [key: string]: TxnDetail }>({})),
+    useTxnHeaderToDetailMapState: () => useState<{ [key: string]: TxnDetail[] }>("txnHeaderToDetails.map",  () => shallowRef<{ [key: string]: TxnDetail[] }>({})),
     usePeriodicMapState: () => useState<{ [key: string]: Periodic }>("periodics.map",  () => shallowRef<{ [key: string]: Periodic }>({})),
     useReportCriterionMapState: () => useState<{ [key: string]: ReportCriterion }>("reportCriteria.map",  () => shallowRef<{ [key: string]: ReportCriterion }>({})),
     useStatisticSettingMapState: () => useState<{ [key: string]: StatisticSetting }>("statisticSettings.map",  () => shallowRef<{ [key: string]: StatisticSetting }>({})),

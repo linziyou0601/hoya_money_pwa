@@ -580,6 +580,16 @@ const allAccountChartData = computed<{
 const allAccountBarChartData = computed<ChartData>(() => {
   const expense = allAccountChartData.value.data.expense.reduce((acc, value) => acc + value, 0);
   const income = allAccountChartData.value.data.income.reduce((acc, value) => acc + value, 0);
+  const expenseString = showBalance.value ? formatAmount({
+    amount: expense,
+    currency: currency.value,
+    withSymbol: false,
+  }) : '••••••'
+  const incomeString = showBalance.value ? formatAmount({
+    amount: income,
+    currency: currency.value,
+    withSymbol: false,
+  }) : '••••••'
   return {
     labels: allAccountChartData.value.labels,
     dataGroups: [
@@ -587,13 +597,13 @@ const allAccountBarChartData = computed<ChartData>(() => {
         label: $t('chart.expense'),
         data: Object.values(allAccountChartData.value.data.expense).map((value: number) => value),
         color: '--color-amount-warning',
-        legend: `${$t('chart.expense')} ${formatDecimal({ value: expense })}`,
+        legend: `${$t('chart.expense')} ${expenseString}`,
       },
       {
         label: $t('chart.income'),
         data: Object.values(allAccountChartData.value.data.income).map((value: number) => value),
         color: '--color-amount-primary',
-        legend: `${$t('chart.income')} ${formatDecimal({ value: income })}`,
+        legend: `${$t('chart.income')} ${incomeString}`,
       },
     ],
   };
@@ -601,6 +611,11 @@ const allAccountBarChartData = computed<ChartData>(() => {
 // 圖表資料 (折線圖)
 const allAccountLineChartData = computed<ChartData>(() => {
   const balance = allAccountChartData.value.data.balance[allAccountChartData.value.data.balance.length - 1] ?? 0;
+  const balanceString = showBalance.value ? formatAmount({
+    amount: balance,
+    currency: currency.value,
+    withSymbol: false,
+  }) : '••••••'
   return {
     labels: allAccountChartData.value.labels,
     dataGroups: [
@@ -608,7 +623,7 @@ const allAccountLineChartData = computed<ChartData>(() => {
         label: $t('chart.balance'),
         data: Object.values(allAccountChartData.value.data.balance).map((value: number) => value),
         color: '--color-amount-primary',
-        legend: `${$t('chart.balance')} ${formatDecimal({ value: balance })}`,
+        legend: `${$t('chart.balance')} ${balanceString}`,
       },
     ]
   };

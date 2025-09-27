@@ -404,6 +404,7 @@ const syncTypeBudgets = () => {
   // 移除孤兒鍵值
   for (const key of Object.keys(current)) {
     if (!existIds.has(key)) {
+      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
       delete current[key]
     }
   }

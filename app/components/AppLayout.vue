@@ -478,7 +478,7 @@ const createSavedTxnHeader = (transaction: UpsertFullTransaction): Periodic['sav
  */
 const handleEditTransaction = async (transaction?: TransactionInfo): Promise<void> => {
   selectedTransactionId.value = undefined
-  const fullTransaction = transaction ? getFullTransaction(transaction) : {}
+  const fullTransaction = transaction ? getFullTransaction(transaction.txnHeader.id!) : {}
   const defaultCurrency = fullTransaction.settlementCurrency ?? getCurrency.value;
   editingTransaction.value = {
     id: fullTransaction.id,

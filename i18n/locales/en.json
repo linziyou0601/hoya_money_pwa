@@ -5,6 +5,7 @@
     "please_finish_editing": "Please finish editing mode",
     "back_to_home": "Back to Home",
     "add_transaction": "Add Record",
+    "login_required": "Login Required",
     "sign_in": "Sign In",
     "sign_out": "Sign Out",
     "default": "Default",
@@ -28,7 +29,8 @@
     "database_clear_success": "All data has been cleared!",
     "reset_app": "Reset App",
     "reset_app_confirm": "This will clear local data and caches, then reload (you'll need to restore from backup). Continue?",
-    "required": "Required"
+    "required": "Required",
+    "recent_used": "Last Used"
   },
   "pages": {
     "dashboard": "Main",
@@ -114,6 +116,7 @@
     "no_categories": "No categories yet",
     "no_subcategories": "No subcategories yet",
     "no_selected_category": "Select a category to view details",
+    "import_default_categories": "No categories yet, do you want to import default categories?",
     "group": "Group",
     "name": "Name",
     "subcategory": "Subcategory",

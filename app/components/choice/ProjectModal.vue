@@ -19,6 +19,7 @@
           :placeholder="$t('select.search_project')"
           class="w-full"
           :autofocus="false"
+          tabindex="-1"
           :ui="{
             base: 'ring-input! text-center',
           }"

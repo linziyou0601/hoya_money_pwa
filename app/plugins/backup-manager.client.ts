@@ -21,7 +21,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.hook('app:mounted', () => {
     const { isAppInitialized } = useAppInitializer()
     const { authUser } = useAuth()
-    const { uploadToDrive, uploadToDriveAfterDebounce } = useBackup()
+    const { uploadToDriveAfterDebounce, checkUnprocessedSync } = useBackup()
     const {
       useAccountMapState,
       useCategoryMapState,
@@ -53,12 +53,15 @@ export default defineNuxtPlugin((nuxtApp) => {
       // 僅在使用者已登入且應用已初始化時設定定期備份
       if (authUser.value && isAppInitialized.value) {
         intervalId = setInterval(() => {
-          uploadToDrive({ mode: 'sync' }).catch(() => {
-            // 忽略備份錯誤，避免中斷應用運行
-          })
+          uploadToDriveAfterDebounce()
         }, 10 * 60 * 1000) // 每 10 分鐘備份一次
         
         console.log('✓ Periodic backup started (every 10 minutes)')
+
+        // 如果最後一次備份未完成，則恢復未完成備份
+        if (checkUnprocessedSync()) {
+          uploadToDriveAfterDebounce()
+        }
       }
     }
 
@@ -79,17 +82,15 @@ export default defineNuxtPlugin((nuxtApp) => {
     }
 
     /**
-     * 處理頁面關閉前的備份和清理
+     * 處理頁面關閉前的通知
      * 
      * @description 在頁面關閉前嘗試進行最後一次備份並清理資源
      * @returns 無回傳值
      */
-    const handleBeforeUnload = (): void => {
-      // 嘗試進行最後一次備份
-      if (authUser.value) {
-        uploadToDrive({ mode: 'sync' }).catch(() => {
-          // 忽略備份錯誤
-        })
+    const handleBeforeUnload = (event: BeforeUnloadEvent): void => {
+      // 如果最後一次備份未完成，則通知使用者
+      if (checkUnprocessedSync()) {
+        event.preventDefault()
       }
 
       // 清理定期備份計時器
@@ -118,7 +119,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     ], setupPeriodicBackup, { immediate: true })
 
     // 監聽頁面關閉事件
-    window.addEventListener('beforeunload', handleBeforeUnload)
+    window.addEventListener('beforeunload', (event) => handleBeforeUnload(event))
 
     console.log('✓ Backup manager plugin initialized')
   })

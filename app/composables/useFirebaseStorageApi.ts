@@ -7,7 +7,7 @@ import {
   ref as storageRef,
   uploadBytes,
 } from 'firebase/storage'
-import type { CloudStorageApi, FileMeta } from '~/types/cloudStorage'
+import type { CloudStorageApi, FileMeta, FileUploadResult } from '~/types/cloudStorage'
 import { ensureFirebaseApp } from './useFirebase'
 import { gzip, ungzip } from 'pako'
 
@@ -93,21 +93,34 @@ export function useFirebaseStorageApi(): CloudStorageApi {
    * @param payload - 檔案的內容
    * @returns 上傳的 Response
    */
-  const uploadFile = async (filename: string, payload: unknown): Promise<Response> => {
+  const uploadFile = async (filename: string, payload: unknown): Promise<FileUploadResult> => {
     try {
       const folder = _getFolderPath(filename)
       const objectKey = `${Date.now()}.json`
       const objRef = storageRef(_getStorage(), `${folder}/${objectKey}`)
       const json = JSON.stringify(payload)
       const gzBytes = gzip(_stringToUint8(json))
-      await uploadBytes(objRef, gzBytes, {
+      const res = await uploadBytes(objRef, gzBytes, {
         contentType: 'application/json; charset=utf-8',
         contentEncoding: 'gzip',
       })
-      return new Response('', { status: 200 })
+      const meta = res.metadata;
+      return {
+        meta: {
+          id: res.ref.fullPath,
+          name: filename,
+          modifiedTime: new Date(meta.updated || meta.timeCreated).toISOString(),
+          size: String(meta.size || 0),
+        },
+        success: true,
+        errorText: ''
+      }
     } catch (e) {
       const message = (e as Error)?.message || 'upload_failed'
-      return new Response(message, { status: 500 })
+      return {
+        success: false,
+        errorText: message
+      }
     }
   }
 

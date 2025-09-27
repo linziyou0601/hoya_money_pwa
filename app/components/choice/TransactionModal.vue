@@ -18,6 +18,7 @@
             :placeholder="$t('select.search_transaction')"
             class="w-full"
             :autofocus="false"
+            tabindex="-1"
             :ui="{
               base: 'ring-input! text-center',
             }"

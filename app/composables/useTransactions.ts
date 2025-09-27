@@ -1,6 +1,5 @@
 import { eq, inArray } from 'drizzle-orm'
 import type { NewTxnDetail, NewTxnHeader, TxnDetail, TxnHeader } from '~/database/schemas'
-import type { TransactionInfo } from '~/types/transaction'
 import { useBrowserSync } from './useBrowserSync'
 
 // 定義一個包含標頭和詳細資訊的完整交易類型
@@ -28,9 +27,10 @@ export const useTransactions = () => {
   const { broadcastDataChange } = useBrowserSync();
   const { db, isInitialized, drizzleSchema } = useDatabase()
 
-  const { useTxnHeaderMapState, useTxnDetailMapState } = useStates()
+  const { useTxnHeaderMapState, useTxnDetailMapState, useTxnHeaderToDetailMapState } = useStates()
   const allTxnHeaderMap = useTxnHeaderMapState()
   const allTxnDetailMap = useTxnDetailMapState()
+  const allTxnHeaderToDetailMap = useTxnHeaderToDetailMapState()
 
   const { currentLedger } = useLedgers()
 
@@ -54,6 +54,14 @@ export const useTransactions = () => {
       acc[detail.id] = detail;
       return acc;
     }, {} as { [key: string]: TxnDetail });
+
+    // 建立 txnHeaderToDetailMap
+    const map: { [key: string]: TxnDetail[] } = {};
+    for (const detail of fetchedDetails) {
+      map[detail.txnHeaderId] ??= [];
+      map[detail.txnHeaderId]!.push(detail);
+    }
+    allTxnHeaderToDetailMap.value = map;
     return fetchedHeaders
   }
 
@@ -131,32 +139,32 @@ export const useTransactions = () => {
     return results[0]
   }
 
-  /**
-   * 更新一筆交易
-   * 
-   * @param headerId - 交易ID
-   * @param updatedData - 更新的交易資料
-   */
-  const update = async (headerId: string, updatedData: FullTransaction): Promise<void> => {
-    if (!isInitialized.value || !db.value) throw new Error('Database not initialized')
+  // /**
+  //  * 更新一筆交易
+  //  * 
+  //  * @param headerId - 交易ID
+  //  * @param updatedData - 更新的交易資料
+  //  */
+  // const update = async (headerId: string, updatedData: FullTransaction): Promise<void> => {
+  //   if (!isInitialized.value || !db.value) throw new Error('Database not initialized')
 
-    const { details, ...headerData } = updatedData
+  //   const { details, ...headerData } = updatedData
 
-    await db.value.transaction(async (tx) => {
-      // 1. 更新標頭 (如果提供了標頭數據)
-      if (Object.keys(headerData).length > 0) {
-        await tx.update(drizzleSchema.txnHeaders).set(headerData).where(eq(drizzleSchema.txnHeaders.id, headerId))
-      }
+  //   await db.value.transaction(async (tx) => {
+  //     // 1. 更新標頭 (如果提供了標頭數據)
+  //     if (Object.keys(headerData).length > 0) {
+  //       await tx.update(drizzleSchema.txnHeaders).set(headerData).where(eq(drizzleSchema.txnHeaders.id, headerId))
+  //     }
 
-      // 2. 更新詳細資訊
-      for (const detail of (details ?? [])) {
-        await tx.update(drizzleSchema.txnDetails).set(detail).where(eq(drizzleSchema.txnDetails.id, detail.id))
-      }
-    })
+  //     // 2. 更新詳細資訊
+  //     for (const detail of (details ?? [])) {
+  //       await tx.update(drizzleSchema.txnDetails).set(detail).where(eq(drizzleSchema.txnDetails.id, detail.id))
+  //     }
+  //   })
 
-    await fetchAll()
-    broadcastDataChange();
-  }
+  //   await fetchAll()
+  //   broadcastDataChange();
+  // }
 
   /**
    * 新增或更新一筆交易
@@ -250,14 +258,14 @@ export const useTransactions = () => {
   /**
    * 取得一筆交易
    * 
-   * @param transactionInfo - 交易資訊
+   * @param headerId - 交易標頭ID
    * @returns 交易資訊
    */
-  const getFullTransaction = (transactionInfo: TransactionInfo): Partial<FullTransaction> => {
-    const txnHeader = allTxnHeaderMap.value[transactionInfo.txnHeader.id!]
+  const getFullTransaction = (headerId: string): Partial<FullTransaction> => {
+    const txnHeader = allTxnHeaderMap.value[headerId]
     if (!txnHeader) return {}
 
-    const details = Object.values(allTxnDetailMap.value).filter(detail => detail.txnHeaderId === txnHeader.id)
+    const details = allTxnHeaderToDetailMap.value[headerId] ?? []
 
     return {
       ...txnHeader,
@@ -270,6 +278,7 @@ export const useTransactions = () => {
   return {
     allTxnHeaderMap: computed(() => allTxnHeaderMap.value),
     allTxnDetailMap: computed(() => allTxnDetailMap.value),
+    allTxnHeaderToDetailMap: computed(() => allTxnHeaderToDetailMap.value),
     fetchAll,
     addBatch,
     add,

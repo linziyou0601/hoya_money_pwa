@@ -103,7 +103,7 @@
     <div class="bottom-inner-nav-spacing" />
   </div>
 
-  <PeriodicModal
+  <ChoicePeriodicModal
     v-if="showFrequencySelector"
     :rrule-string="formData.rrule"
     @close="showFrequencySelector = false"

@@ -1,7 +1,6 @@
 <template>
   <TemplateModal
     :icon="'i-heroicons-chat-bubble-bottom-center-text-solid'"
-    :title="$t('transaction.comment')"
     :actions="[
       {
         label: $t('common.close'),

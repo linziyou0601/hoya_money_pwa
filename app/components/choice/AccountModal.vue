@@ -19,6 +19,7 @@
           :placeholder="$t('select.search_account')"
           class="w-full"
           :autofocus="false"
+          tabindex="-1"
           :ui="{
             base: 'ring-input! text-center',
           }"
@@ -52,7 +53,10 @@
 <script lang="ts" setup>
 import type { Account } from '~/database/schemas'
 
+const { t: $t } = useI18n()
+
 const { allAccountMap, getGroup } = useAccounts()
+const { allTxnHeaderMap, allTxnHeaderToDetailMap } = useTransactions()
 
 interface GroupedAccount {
   group: string;
@@ -64,13 +68,15 @@ interface Props {
   modelValue?: string | string[],
   date?: Date,
   multiSelect?: boolean,
-  excludeIds?: string[]
+  excludeIds?: string[],
+  showLastUsed?: boolean
 }
 const props = withDefaults(defineProps<Props>(), {
   modelValue: undefined,
   date: () => getEndOfDate(),
   multiSelect: false,
-  excludeIds: () => []
+  excludeIds: () => [],
+  showLastUsed: false
 });
 const emit = defineEmits<{
   'update:modelValue': [modelValue: string | string[]]
@@ -108,6 +114,7 @@ const filteredGroupedAccounts = computed(() => {
 const groupOrderList = Object.keys(ACCOUNT_GROUP_MAP)
 // 帳戶分組
 const groupedAccounts: ComputedRef<GroupedAccount[]> = computed(() => {
+  // 分組
   const grouped = Object.values(allAccountMap.value).reduce((acc, account) => {
     const group = getGroup(account)
     if (!acc[group]) {
@@ -117,10 +124,29 @@ const groupedAccounts: ComputedRef<GroupedAccount[]> = computed(() => {
     return acc
   }, {} as Record<string, Account[]>)
 
-  return Object.entries(grouped).map(([group, accounts]) => ({
+  // 處理不計入總額和封存的帳戶
+  const result = Object.entries(grouped).map(([group, accounts]) => ({
     group,
     accounts: accounts.sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
   })).filter(item => item.group !== '封存').sort((a, b) => groupOrderList.indexOf(a.group) - groupOrderList.indexOf(b.group)) ?? []
+
+  // 找出最近常使用的帳戶
+  if (props.showLastUsed) {
+    const recentAccounts = Object.values(allTxnHeaderMap.value)
+      .sort((a, b) => b.datetime.getTime() - a.datetime.getTime())
+      .map(item => allTxnHeaderToDetailMap.value[item.id] ?? []).flat()
+      .map(item => [item?.accountOutId, item?.accountInId].filter(id => !!id)).flat()
+      .filter((item, index, self) => self.findIndex(t => t === item) === index)
+      .map(id => allAccountMap.value[id as string])
+      .filter(item => !!item)
+      .slice(0, 5)
+    result.unshift({
+      group: $t('common.recent_used'),
+      accounts: recentAccounts
+    })
+  }
+
+  return result
 })
 
 // ---------- Function ----------
