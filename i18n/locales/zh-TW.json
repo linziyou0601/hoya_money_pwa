@@ -30,7 +30,7 @@
     "reset_app": "重置應用程式",
     "reset_app_confirm": "這會清除本機資料、快取並重新載入（需自行從備份還原）。確定要繼續？",
     "required": "必要欄位",
-    "recent_used": "最近使用"
+    "recent_recommended": "最近使用建議"
   },
   "pages": {
     "dashboard": "主頁",

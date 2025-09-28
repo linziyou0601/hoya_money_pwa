@@ -524,6 +524,20 @@ const getDateFromIsoString: (isoString?: string | Date | null) => Date | null | 
 }
 
 /**
+ * 取得日期時段（早上、中午、晚上、晚上）
+ * 
+ * @param date - 日期
+ * @returns 時段
+ */
+const getDateSegment: (date: Date) => 'morning' | 'afternoon' | 'evening' | 'night' = (date) => {
+  const hour = date.getHours();
+  if (hour >= 6 && hour < 12) return 'morning';
+  if (hour >= 12 && hour < 18) return 'afternoon';
+  if (hour >= 18 && hour < 24) return 'evening';
+  return 'night';
+}
+
+/**
  * 取得匯率
  * 
  * @param exRateMap - 匯率資料
@@ -577,5 +591,6 @@ export {
   getDateWithoutTZ,
   getDateWithLocalTZ,
   getDateFromIsoString,
+  getDateSegment,
   getRate
 }

@@ -159,7 +159,7 @@ const transactionStatisticInfo = computed(() => {
   return getAccountTransactionStatisticInfo(props.account, period.start, period.end).value
 })
 const { list, containerProps, wrapperProps } = useVirtualList(transactionStatisticInfo, {
-  itemHeight: 100,
+  itemHeight: 70,
 })
 
 // ---------- Function ----------

@@ -177,7 +177,7 @@ const transactionStatisticInfo = computed(() => {
 })
 // 虛擬列表
 const { list, containerProps, wrapperProps } = useVirtualList(transactionStatisticInfo, {
-  itemHeight: 100,
+  itemHeight: 70,
 })
 
 // ---------- Function ----------

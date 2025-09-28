@@ -144,6 +144,7 @@
   <TransactionEditCommentModal
     v-if="showCommentModal"
     :comment="formData.comment!"
+    :category-ids="categoryIds"
     @close="showCommentModal = false"
     @confirm="updateComment"
   />
@@ -223,9 +224,11 @@ const rruleDescription = computed(() => {
   return getRRuleDescription($t as unknown as ComposerTranslation, rruleString.value).value
 })
 // 目前選擇的類別
+const categoryIds = computed(() => {
+  return [...new Set(formData.value.details?.map(detail => detail.categoryId).filter(Boolean))]
+})
 const categories = computed(() => {
-  const categoryIds = [...new Set(formData.value.details?.map(detail => detail.categoryId).filter(Boolean))]
-  return categoryIds.map(id => allCategoryMap.value[id])
+  return categoryIds.value.map(id => allCategoryMap.value[id])
 })
 // 是否自定義表頭
 const customNamed = computed(() => {
