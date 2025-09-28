@@ -144,7 +144,7 @@
   <TransactionEditCommentModal
     v-if="showCommentModal"
     :comment="formData.comment!"
-    :category-ids="categoryIds"
+    :filtered-category-ids="categoryIds"
     @close="showCommentModal = false"
     @confirm="updateComment"
   />
