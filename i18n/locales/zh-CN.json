@@ -410,8 +410,8 @@
     "features": "功能特性"
   },
   "welcome": {
-    "title": "轻松管理您的个人财务",
-    "description": "Hoya Money 是一个安全、私密的个人理财管理工具，让您轻松追踪收支、管理预算，并深入了解您的财务状况。",
+    "title": "记录每一分，规划每一步",
+    "description": "Hoya Money 是一款个人记账软件，界面美观、轻松上手，期望能让记账变成你每天的日常，成为你的理财帮手！",
     "get_started": "开始使用",
     "learn_more": "了解更多",
     "demo_title": "应用程序预览",
@@ -423,8 +423,8 @@
       "description": "所有数据都存储在您的设备上，完全私密安全"
     },
     "analytics": {
-      "title": "智慧分析",
-      "description": "深入的财务分析和可视化图表"
+      "title": "统计分析",
+      "description": "深入的财务统计和可视化图表"
     },
     "responsive": {
       "title": "响应式设计",

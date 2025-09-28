@@ -410,8 +410,8 @@
     "features": "Features"
   },
   "welcome": {
-    "title": "Easily manage your personal finances",
-    "description": "Hoya Money is a secure, private personal finance management tool that helps you easily track income and expenses, manage budgets, and gain insight into your financial situation.",
+    "title": "Track Every Cent, Plan Every Step",
+    "description": "Hoya Money is a personal revenue & expense tracking software with a beautiful interface and easy to use. It is hoped that tracking money can become your daily and become your financial helper!",
     "get_started": "Get Started",
     "learn_more": "Learn More",
     "demo_title": "App Preview",
@@ -423,8 +423,8 @@
       "description": "All data is stored on your device, completely private and secure"
     },
     "analytics": {
-      "title": "Smart Analytics",
-      "description": "In-depth financial analysis and visualization charts"
+      "title": "Statistics Analysis",
+      "description": "In-depth financial statistics and visualization charts"
     },
     "responsive": {
       "title": "Responsive Design",

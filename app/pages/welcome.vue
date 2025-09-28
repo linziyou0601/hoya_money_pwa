@@ -1,16 +1,7 @@
 <template>
   <SimpleLayout>
     <template #header-left>
-      <!-- Logo -->
-      <div class="flex items-center gap-4">
-        <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-          <UIcon name="i-heroicons-banknotes-solid" class="w-6 h-6 text-white" />
-        </div>
-        <div>
-          <h1 class="text-xl font-bold">Hoya Money</h1>
-          <p class="text-sm text-muted">{{ $t('about.subtitle') }}</p>
-        </div>
-      </div>
+      <HeaderLogo />
     </template>
 
     <template #header-right> 
@@ -21,22 +12,16 @@
         
         <!-- Theme Toggle -->
         <ColorModeButton />
-        
-        <!-- Login Button -->
-        <UButton variant="solid" color="primary" @click="handleLogin">
-          <UIcon name="i-heroicons-arrow-right-on-rectangle-solid" class="w-4 h-4 mr-2" />
-          {{ $t('common.sign_in') }}
-        </UButton>
       </div>
     </template>
 
     <template #main>
-      <div class="max-w-4xl mx-auto text-center pt-8">
+      <div class="max-w-4xl mx-auto text-center pt-8 flex flex-col gap-12">
         <!-- Hero Section -->
-        <div class="mb-12">
-          <h2 class="text-4xl md:text-5xl font-bold mb-4">
+        <div>
+          <div class="text-4xl md:text-5xl font-bold mb-6">
             {{ $t('welcome.title') }}
-          </h2>
+          </div>
           <p class="text-lg text-muted mb-8 max-w-2xl mx-auto">
             {{ $t('welcome.description') }}
           </p>
@@ -66,14 +51,14 @@
         </div>
 
         <!-- Features Section -->
-        <div id="features" class="mb-12">
+        <div id="features">
           <h3 class="text-2xl font-bold mb-8">
             {{ $t('about.features') }}
           </h3>
           
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <div class="glass-sm rounded-xl p-6 text-center">
-              <div class="w-12 h-12 bg-amount-info rounded-lg flex items-center justify-center mx-auto mb-4">
+              <div class="w-12 h-12 bg-amount-primary rounded-lg flex items-center justify-center mx-auto mb-4">
                 <UIcon name="i-heroicons-shield-check-solid" class="w-6 h-6 text-white" />
               </div>
               <h4 class="font-semibold mb-2">{{ $t('features.privacy.title') }}</h4>
@@ -81,7 +66,7 @@
             </div>
             
             <div class="glass-sm rounded-xl p-6 text-center">
-              <div class="w-12 h-12 bg-amount-positive rounded-lg flex items-center justify-center mx-auto mb-4">
+              <div class="w-12 h-12 bg-amount-success rounded-lg flex items-center justify-center mx-auto mb-4">
                 <UIcon name="i-heroicons-chart-bar-solid" class="w-6 h-6 text-white" />
               </div>
               <h4 class="font-semibold mb-2">{{ $t('features.analytics.title') }}</h4>
@@ -107,18 +92,13 @@
         </div>
 
         <!-- Demo Section -->
-        <div class="mb-12">
+        <div>
           <h3 class="text-2xl font-bold mb-8">
             {{ $t('welcome.demo_title') }}
           </h3>
           
           <div class="glass-sm rounded-xl p-6">
-            <div class="aspect-video flex items-center justify-center rounded-xl bg-black/5 dark:bg-white/5">
-              <div class="text-center">
-                <UIcon name="i-heroicons-play-circle-solid" class="w-16 h-16 mx-auto mb-4" />
-                <p class="text-muted">{{ $t('welcome.demo_placeholder') }}</p>
-              </div>
-            </div>
+            <img :src="imagePath" alt="demo" class="w-full h-full object-cover rounded-xl border border-neutral-800/5 dark:border-white/5">
           </div>
         </div>
       </div>
@@ -141,6 +121,12 @@
 </template>
 
 <script lang="ts" setup>
+
+const colorMode = useColorMode()
+const imagePath = computed(() => {
+  return `/guide/main_screen_shot_${colorMode.value}.jpeg`
+})
+
 // 頁面元資料
 definePageMeta({
   layout: false
