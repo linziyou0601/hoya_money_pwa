@@ -157,10 +157,10 @@ export default defineNuxtConfig({
       short_name: 'Hoya Money',
       description: 'Hoya Money',
       lang: 'zh-Hant',
-      theme_color: '#2DA8CF',
+      theme_color: '#143E5A',
       background_color: '#151B23',
-      display: 'fullscreen',
-      orientation: 'portrait',
+      display: 'standalone',
+      // orientation: 'portrait',
       scope: '/',
       start_url: '/dashboard',
       icons: [
