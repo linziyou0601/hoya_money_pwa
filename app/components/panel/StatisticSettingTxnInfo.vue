@@ -84,7 +84,7 @@ const emit = defineEmits<{
 // ---------- Data ----------
 // 交易統計資訊
 const { list, containerProps, wrapperProps } = useVirtualList(computed(() => props.transactionStatisticInfo), {
-  itemHeight: 100,
+  itemHeight: 70,
 })
 
 // ---------- Charts ----------

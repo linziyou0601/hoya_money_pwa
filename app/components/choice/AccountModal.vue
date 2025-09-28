@@ -69,14 +69,16 @@ interface Props {
   date?: Date,
   multiSelect?: boolean,
   excludeIds?: string[],
-  showLastUsed?: boolean
+  filteredCategoryIds?: string[],
+  showRecommended?: boolean
 }
 const props = withDefaults(defineProps<Props>(), {
   modelValue: undefined,
   date: () => getEndOfDate(),
   multiSelect: false,
   excludeIds: () => [],
-  showLastUsed: false
+  filteredCategoryIds: () => [],
+  showRecommended: false
 });
 const emit = defineEmits<{
   'update:modelValue': [modelValue: string | string[]]
@@ -130,19 +132,30 @@ const groupedAccounts: ComputedRef<GroupedAccount[]> = computed(() => {
     accounts: accounts.sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
   })).filter(item => item.group !== '封存').sort((a, b) => groupOrderList.indexOf(a.group) - groupOrderList.indexOf(b.group)) ?? []
 
-  // 找出最近常使用的帳戶
-  if (props.showLastUsed) {
-    const recentAccounts = Object.values(allTxnHeaderMap.value)
+  // 取得現在時段
+  const filteredTimeSegment = getDateSegment(new Date());
+  // 找出建議的帳戶
+  if (props.showRecommended) {
+    const recentRecommendedAccounts = Object.values(allTxnHeaderMap.value)
+      // 倒序
       .sort((a, b) => b.datetime.getTime() - a.datetime.getTime())
+      // 過濾掉不符合分類和時段的
+      .filter((item) => 
+        props.filteredCategoryIds.length === 0
+          || allTxnHeaderToDetailMap.value[item.id]?.some(detail => props.filteredCategoryIds.includes(detail.categoryId!))
+      )
+      .filter((item) => getDateSegment(item.datetime) === filteredTimeSegment)
+      // 取得打平的帳戶
       .map(item => allTxnHeaderToDetailMap.value[item.id] ?? []).flat()
       .map(item => [item?.accountOutId, item?.accountInId].filter(id => !!id)).flat()
+      // 去重複並轉換為帳戶本身
       .filter((item, index, self) => self.findIndex(t => t === item) === index)
       .map(id => allAccountMap.value[id as string])
       .filter(item => !!item)
-      .slice(0, 5)
+      .slice(0, 3)
     result.unshift({
-      group: $t('common.recent_used'),
-      accounts: recentAccounts
+      group: $t('common.recent_recommended'),
+      accounts: recentRecommendedAccounts
     })
   }
 

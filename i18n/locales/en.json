@@ -30,7 +30,7 @@
     "reset_app": "Reset App",
     "reset_app_confirm": "This will clear local data and caches, then reload (you'll need to restore from backup). Continue?",
     "required": "Required",
-    "recent_used": "Last Used"
+    "recent_recommended": "Recent Recommended"
   },
   "pages": {
     "dashboard": "Main",
