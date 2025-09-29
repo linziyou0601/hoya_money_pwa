@@ -32,7 +32,7 @@
 
         <div class="flex-1 flex flex-col gap-2 max-h-[calc(80dvh-4rem)] overflow-y-auto">
           <!-- Transaction List -->
-          <div v-if="filteredTransactionStatisticInfo.length > 0" v-bind="containerProps" class="flex-1 flex flex-col bottom-inner-nav-spacing">
+          <div v-if="filteredTransactionStatisticInfo.length > 0" v-bind="containerProps" class="flex-1">
             <div v-bind="wrapperProps" class="flex-1 flex flex-col gap-2">
               <div v-for="item in list" :key="item.index">
                 <!-- Date Header (如不是同一天，則顯示第一筆日期) -->
@@ -126,7 +126,7 @@ const filteredTransactionStatisticInfo = computed(() => {
 })
 // 交易統計資訊
 const { list, containerProps, wrapperProps } = useVirtualList(computed(() => filteredTransactionStatisticInfo.value), {
-  itemHeight: 70,
+  itemHeight: 75,
 })
 
 // ---------- Function ----------

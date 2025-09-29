@@ -89,7 +89,7 @@
     </div>
 
     <!-- Transaction List -->
-    <div v-if="transactionStatisticInfo.length > 0" v-bind="containerProps" class="flex-1 flex flex-col bottom-inner-nav-spacing">
+    <div v-if="transactionStatisticInfo.length > 0" v-bind="containerProps" class="flex-1">
       <div v-bind="wrapperProps" class="flex-1 flex flex-col gap-2">
         <div v-for="item in list" :key="item.index">
           <!-- Periodic Transaction -->
@@ -100,11 +100,15 @@
             @click="emit('select-transaction', item.data.txnHeader.id)"
           />
         </div>
+
+        <!-- Spacing Skeleton -->
+        <div class="bottom-inner-nav-spacing" />
       </div>
     </div>
-    <div v-else class="flex flex-col gap-2 justify-center items-center h-full bottom-inner-nav-spacing">
+    <div v-else class="flex flex-col gap-2 justify-center items-center h-full">
       <UIcon name="i-heroicons-banknotes-solid" class="w-16 h-16 text-muted" />
       <p class="text-muted">{{ $t('transaction.no_transactions') }}</p>
+      <div class="bottom-inner-nav-spacing" />
     </div>
   </div>
 </template>
@@ -178,7 +182,7 @@ const transactionStatisticInfo = computed(() => {
   }, period.start, period.end).value
 })
 const { list, containerProps, wrapperProps } = useVirtualList(transactionStatisticInfo, {
-  itemHeight: 70,
+  itemHeight: 75,
 })
 
 // ---------- Function ----------

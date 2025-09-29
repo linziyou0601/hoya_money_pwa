@@ -15,7 +15,7 @@
     </div>
 
     <!-- Category List -->
-    <div class="flex-1 flex flex-col gap-2 bottom-inner-nav-spacing">
+    <div class="flex-1 flex flex-col gap-2">
       <div
         v-for="category in currentCategorAmountMap"
         :key="category.id"
@@ -49,6 +49,9 @@
           />
         </div>
       </div>
+
+      <!-- Spacing Skeleton -->
+      <div class="bottom-inner-nav-spacing" />
     </div>
   </div>
   

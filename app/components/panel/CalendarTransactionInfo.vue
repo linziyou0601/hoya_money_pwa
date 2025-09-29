@@ -13,7 +13,7 @@
 
     <!-- Transaction List -->
     <div
-      class="flex-1 flex flex-col gap-2 min-h-0 overflow-y-auto no-scrollbar bottom-inner-nav-spacing"
+      class="flex-1 flex flex-col gap-2 min-h-0 overflow-y-auto no-scrollbar"
     >
       <!-- Project List -->
       <div v-if="projects.length > 0" class="flex flex-col gap-2">
@@ -71,6 +71,9 @@
           <p class="text-muted">{{ $t('transaction.no_transactions') }}</p>
         </div>
       </div>
+
+      <!-- Spacing Skeleton -->
+      <div class="bottom-inner-nav-spacing" />
     </div>
   </div>
 

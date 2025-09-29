@@ -1,6 +1,6 @@
 <template>
   <!-- 外層已有處理捲動，為了滿螢幕，所以這裡直接推到最開不設定溢出 -->
-  <div class="flex flex-col gap-4 h-full px-2 lg:px-4 bottom-inner-nav-spacing">
+  <div class="flex flex-col gap-4 h-full px-2 lg:px-4">
     <!-- Spacing Skeleton -->
     <div class="top-inner-nav-spacing" />
 
@@ -111,6 +111,9 @@
         :current-period-index="currentPeriodIndex"
       />
     </div>
+
+    <!-- Spacing Skeleton -->
+    <div class="bottom-inner-nav-spacing" />
   </div>
 </template>
 
