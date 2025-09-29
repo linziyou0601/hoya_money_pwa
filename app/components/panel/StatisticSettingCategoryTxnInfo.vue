@@ -88,7 +88,7 @@ const filteredTransactionStatisticInfo = computed(() => {
 })
 // 交易統計資訊
 const { list, containerProps, wrapperProps } = useVirtualList(computed(() => filteredTransactionStatisticInfo.value), {
-  itemHeight: 70,
+  itemHeight: 75,
 })
 
 console.log("filteredTransactionStatisticInfo", filteredTransactionStatisticInfo.value)
