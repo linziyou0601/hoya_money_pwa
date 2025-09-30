@@ -861,6 +861,34 @@ export function useBackup() {
   }
 
   /**
+   * 立即單向同步至本地功能
+   * 
+   * @description 立即執行雲端同步至本地
+   * @returns Promise，同步完成後 resolve
+   */
+  const syncToLocalNow = async (): Promise<void> => {
+    try {
+      showSyncing({ text: 'other.data.checking_remote_updates' })
+      console.log('syncToLocalNow: checking remote updates')
+
+      // 檢查雲端是否有更新
+      const remoteNewer = await checkRemoteNewer()
+      if (!remoteNewer) {
+        console.log('✓ No newer cloud backup found, skip sync')
+        return
+      }
+
+      // 雲端備份比本地更新，則自動同步
+      console.log('✓ Detected newer cloud backup, auto sync...')
+      await _syncFromCloud()
+    } catch (error) {
+      console.error('syncToLocalNow failed:', error)
+    } finally {
+      hideSyncing()
+    }
+  }
+
+  /**
    * 檢查是否有未處理完成的同步
    */
   const checkUnprocessedSync = () => {
@@ -897,35 +925,11 @@ export function useBackup() {
 
     const checkInterval = 5 * 60 * 1000 // 5分鐘
 
-    /**
-     * 定期檢查雲端更新
-     */
-    const checkAndSync = async () => {
-      try {
-        // 檢查雲端備份是否比本地更新（靜默比較）
-        const newer = await checkRemoteNewer()
-        if (newer) {
-          // 雲端備份比本地更新，則自動同步
-          console.log('✓ Detected newer cloud backup, auto sync...')
-          try {
-            await _syncFromCloud()
-            console.log('✓ Auto sync cloud backup completed')
-          } catch (e) {
-            console.warn('✗ Cloud sync is locked by other devices, try again later', e)
-          } finally {
-            hideSyncing()
-          }
-        }
-      } catch (error) {
-        console.warn('✗ Periodic check cloud update failed:', error)
-      }
-    }
-
     // 立即檢查一次
-    setTimeout(checkAndSync, 10000) // 10秒後首次檢查
+    setTimeout(syncToLocalNow, 10000) // 10秒後首次檢查
 
     // 然後定期檢查
-    const intervalId = setInterval(checkAndSync, checkInterval)
+    const intervalId = setInterval(syncToLocalNow, checkInterval)
     console.log('✓ Periodic cloud check started')
 
     // 頁面卸載時清理
@@ -955,6 +959,7 @@ export function useBackup() {
     downloadFromDrive,
     checkRemoteNewer,
     syncNow,
+    syncToLocalNow,
     checkUnprocessedSync,
     uploadToDriveAfterDebounce,
     startPeriodicCloudCheck,

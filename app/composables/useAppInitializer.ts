@@ -150,7 +150,7 @@ export const useAppInitializer = () => {
   const handleDataMigrationAndCloudSync = async (): Promise<void> => {
     if (!authUser.value) return
 
-    const { migrateAnonToCurrentUser, checkRemoteNewer, downloadFromDrive, importFromJson } = useBackup()
+    const { migrateAnonToCurrentUser, syncToLocalNow } = useBackup()
 
     // 匿名資料遷移
     try {
@@ -164,21 +164,7 @@ export const useAppInitializer = () => {
     }
 
     // 雲端備份還原
-    try {
-      const hasNewerBackup = await checkRemoteNewer()
-      if (hasNewerBackup) {
-        _showLoading('檢測到雲端備份較新，自動還原中...')
-        const cloudSnapshot = await downloadFromDrive()
-        if (cloudSnapshot) {
-          await importFromJson(cloudSnapshot)
-          _showLoading('✓ 雲端備份還原完成')
-        }
-      } else {
-        _showLoading('✓ 雲端備份檢查完成（無更新）')
-      }
-    } catch (e) {
-      console.warn('雲端備份檢查失敗:', e)
-    }
+    await syncToLocalNow()
   }
 
   /**
