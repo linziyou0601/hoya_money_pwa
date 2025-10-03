@@ -163,6 +163,7 @@
     "comment": "Comment",
     "no_periodics": "No periodic transactions yet",
     "no_selected_periodic": "Select a periodic transaction to view details",
+    "confirm_realize_periodic_message": "Are you sure you want to realize this record?",
     "confirm_delete_periodic": "Are you sure you want to delete periodic transaction \"{name}\"? This will also detach periodic relations from all transactions.",
     "start_date": "Start Date",
     "frequency_text": {

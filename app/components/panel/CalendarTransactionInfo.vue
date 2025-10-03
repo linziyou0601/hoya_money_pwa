@@ -174,7 +174,10 @@ const getEventCount = (date: Date) => {
 
 const realizePeriodic = () => {
   if (!selectedPeriodic.value) return
-  emit('realize-periodic', selectedPeriodic.value, date.value)
+  const finalDate = isSameDate(new Date(), date.value)
+    ? new Date() // 如果今天，則取目前時間
+    : date.value // 如果非今天，則取選中的日期(通常是當日00:00:00)
+  emit('realize-periodic', selectedPeriodic.value, finalDate)
   selectedPeriodic.value = null
 }
 

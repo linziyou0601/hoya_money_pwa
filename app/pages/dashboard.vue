@@ -111,7 +111,7 @@ import { useMediaQuery } from '@vueuse/core'
 import type { Periodic } from '~/database/schemas'
 
 const { t: $t } = useI18n()
-const { showLoading, hideLoading, showNotify } = useDialog()
+const { showLoading, hideLoading, showNotify, showYesNo, hideYesNo } = useDialog()
 
 const { getCurrency } = useProfile()
 const { currentLedger } = useLedgers()
@@ -148,6 +148,17 @@ const isMobile = computed(() => {
  * 實現週期性交易
  */
 const handleRealizePeriodic = async (periodic: Periodic, realizationDate: Date): Promise<void> => {
+  showYesNo({
+    icon: 'i-heroicons-arrow-path-solid',
+    text: 'periodic.confirm_realize_periodic_message',
+    confirmAction: () => confirmRealizePeriodic(periodic, realizationDate)
+  })
+}
+
+/**
+ * 實現週期性交易
+ */
+const confirmRealizePeriodic = async (periodic: Periodic, realizationDate: Date): Promise<void> => {
   try {
     // 建立基於週期性交易的新交易
     const defaultCurrency = periodic.savedTxnHeader.settlementCurrency ?? getCurrency.value
@@ -189,6 +200,7 @@ const handleRealizePeriodic = async (periodic: Periodic, realizationDate: Date):
     const msg = String(error instanceof Error ? error.message : error)
     showNotify({ text: msg })
   } finally {
+    hideYesNo()
     hideLoading()
   } 
 }

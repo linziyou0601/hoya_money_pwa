@@ -167,18 +167,14 @@ const datesOfMonth = computed(() => {
 
   // 雙週模式
   if (biWeek.value) {
-    const startOfDate_CurrentDateOfMonth = getStartOfDate(selectedDate.value);
-    const dayOfWeekOfCurrentDate = selectedDate.value.getDay();
-    // 0: -7, 1: -8, 2: -9, 3: -10, 4: -11, 5: -12, 6: -13
-    firstDay = getDateAddDays(
-      startOfDate_CurrentDateOfMonth,
-      -(dayOfWeekOfCurrentDate + 7)
-    );
-    // 0: +6, 1: +5, 2: +4, 3: +3, 4: +2, 5: +1, 6: +0
-    lastDay = getDateAddDays(
-      startOfDate_CurrentDateOfMonth,
-      6 - dayOfWeekOfCurrentDate
-    );
+    // 計算和年度起始日期相差的天數
+    const baseDate = getBiWeeklyBaseDate(selectedDate.value);
+    const diffDays = daysBetween(selectedDate.value, baseDate);
+    const biWeeklyIndex = Math.floor(diffDays / 14);
+
+    // 每14天為一個雙週，計算今日所在的雙週的起始日期及結束日期
+    firstDay = getDateAddDays(baseDate, biWeeklyIndex * 14);
+    lastDay = getDateAddDays(firstDay, 13);
   }
 
   // 前一個月
@@ -258,6 +254,23 @@ const onNext = () => {
 const updateDateToToday = () => {
   const dt = new Date()
   selectedCalendarDate.value = new CalendarDate(dt.getFullYear(), dt.getMonth() + 1, dt.getDate())
+}
+
+/**
+ * 取得雙週模式的基準日期
+ * @param targetDate - 目標日期
+ * @returns 基準日期
+ */
+const getBiWeeklyBaseDate = (targetDate: Date) => {
+  // 找到今年1/1所在週的星期日作為基準點
+  const year = targetDate.getFullYear();
+  const jan1 = new Date(year, 0, 1); // 1月1日
+  
+  // 找到1/1所在週的星期日（可能在去年）
+  const jan1DayOfWeek = jan1.getDay(); // 0=星期日, 1=星期一...
+  const baseDate = new Date(jan1);
+  baseDate.setDate(jan1.getDate() - jan1DayOfWeek); // 回退到星期日
+  return baseDate;
 }
 
 // -------------------- Swiper --------------------
