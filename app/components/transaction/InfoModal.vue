@@ -95,6 +95,11 @@
             <div class="text-xs text-muted">{{ $t('transaction.comment') }}</div>
             <div class="font-bold whitespace-pre-line">{{ transactionInfo.comment }}</div>
           </div>
+          <div v-if="tags.length > 0" class="col-span-2 flex flex-wrap gap-1">
+            <div v-for="tag in tags" :key="tag" class="bg-white/40 dark:bg-neutral-500/20 rounded-md px-3 py-1 text-xs text-primary-600 dark:text-primary-500">
+              {{ tag }}
+            </div>
+          </div>
         </div>
 
         <!-- Transaction List -->
@@ -223,5 +228,9 @@ const accountName = computed(() => {
   } else {
     return props.transactionInfo.accountNames[0];
   }
+})
+// 標籤
+const tags = computed(() => {
+  return extractTags(props.transactionInfo.comment)
 })
 </script>

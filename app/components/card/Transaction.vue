@@ -63,7 +63,7 @@ import type { TransactionInfo } from '~/types/transaction'
 
 interface Tag {
   name: string,
-  type: 'project' | 'account' | 'arrow',
+  type: 'project' | 'account' | 'arrow' | 'tag',
 }
 
 // ---------- Properties ----------
@@ -80,6 +80,7 @@ const props = withDefaults(defineProps<Props>(), {
 // ---------- Data ----------
 const tags = computed(() => {
   const result: Tag[] = []
+  // 帳戶
   if (props.transactionInfo.accountNames.length === 2 && props.transactionInfo.amountType === '轉移') {
     result.push({ name: props.transactionInfo.accountNames[0]!, type: 'account' })
     result.push({ name: '→', type: 'arrow' })
@@ -89,9 +90,17 @@ const tags = computed(() => {
       result.push({ name, type: 'account' })
     })
   }
+  // 專案
   props.transactionInfo.projectNames.forEach(name => {
     result.push({ name, type: 'project' })
   })
+  // 標籤
+  const txnTags = extractTags(props.transactionInfo.comment)
+  if (txnTags.length > 0) {
+    txnTags.forEach(tag => {
+      result.push({ name: `${tag}#`, type: 'tag' })
+    })
+  }
   return result.reverse()
 })
 const amountClass = computed(() => {
@@ -118,5 +127,10 @@ const amountClass = computed(() => {
 .badge-arrow {
   @apply bg-transparent;
   @apply p-0
+}
+
+.badge-tag {
+  @apply bg-primary-600/10 dark:bg-primary-500/10;
+  @apply text-muted;
 }
 </style>

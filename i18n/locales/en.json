@@ -29,6 +29,8 @@
     "database_clear_success": "All data has been cleared!",
     "reset_app": "Reset App",
     "reset_app_confirm": "This will clear local data and caches, then reload (you'll need to restore from backup). Continue?",
+    "long_time_no_backup": "Backup Reminder",
+    "long_time_no_backup_confirm": "No backup in 7 days, do you want to backup now?",
     "required": "Required",
     "recent_recommended": "Recent Recommended"
   },
@@ -387,7 +389,9 @@
       "privacy_policy": "Privacy Policy",
       "privacy_policy_desc": "View Privacy Policy",
       "terms_of_service": "Terms of Service",
-      "terms_of_service_desc": "View Terms of Service"
+      "terms_of_service_desc": "View Terms of Service",
+      "donation": "Buy me a coffee",
+      "donation_desc": "Like Hoya Money?"
     },
     "loading": {
       "common": "Loading...",

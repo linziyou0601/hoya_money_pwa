@@ -113,6 +113,13 @@
             <div class="text-sm font-bold whitespace-pre-line">{{ formData.comment }}</div>
           </div>
         </div>
+
+        <!-- Tags -->
+        <div v-if="tags.length > 0" class="flex flex-wrap gap-1">
+          <div v-for="tag in tags" :key="tag" class="bg-white/40 dark:bg-neutral-500/20 rounded-md px-3 py-1 text-xs text-primary-600 dark:text-primary-500">
+            {{ tag }}
+          </div>
+        </div>
       </div>
     </template>
   </TemplateModal>
@@ -246,6 +253,10 @@ const customNamed = computed(() => {
 // 是否可以自定義表頭
 const canCustomizeHeader = computed(() => {
   return (categories.value.length ?? 0) > 1
+})
+// 標籤
+const tags = computed(() => {
+  return extractTags(formData.value.comment ?? '')
 })
 
 // ---------- Data ----------

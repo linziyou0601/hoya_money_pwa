@@ -25,6 +25,13 @@
       }"
     />
 
+    <!-- Tags -->
+    <div v-if="tags.length > 0" class="flex flex-wrap gap-1">
+      <div v-for="tag in tags" :key="tag" class="bg-white/40 dark:bg-neutral-500/20 rounded-md px-3 py-1 text-xs text-primary-600 dark:text-primary-500">
+        {{ tag }}
+      </div>
+    </div>
+
     <!-- Filter Criteria -->
     <div class="flex justify-center items-center gap-2">
       <div class="text-lg font-semibold">{{ $t('statistic.criteria') }}</div>
@@ -57,5 +64,9 @@ const emit = defineEmits<{
 const formData = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
+})
+// 標籤
+const tags = computed(() => {
+  return extractTags(formData.value.searchText ?? '')
 })
 </script>

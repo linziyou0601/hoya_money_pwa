@@ -70,8 +70,8 @@
       <ChoiceDatePeriod
         v-model:start-date-value="period.start"
         v-model:end-date-value="period.end"
-        @previous="onMonthShift(-1)"
-        @next="onMonthShift(1)"
+        @previous="onYearShift(-1)"
+        @next="onYearShift(1)"
       />
 
       <div class="">
@@ -187,24 +187,22 @@ const { list, containerProps, wrapperProps } = useVirtualList(transactionStatist
 
 // ---------- Function ----------
 /**
- * 月份移動
- * @param delta 移動的月份數
+ * 年份移動
+ * @param delta 移動的年份數
  */
-const onMonthShift = (delta: number) => {
+const onYearShift = (delta: number) => {
   if (delta === 0) {
     return;
   }
-  const dateShift = delta < 0
-    ? getDateAddDays(period.start ?? new Date(), delta)
-    : getDateAddDays(period.end ?? new Date(), delta)
-
-  period.start = getStartDateOfMonth(dateShift)
-  period.end = getEndOfDate(getEndDateOfMonth(dateShift))
+  const currentYear = period.start?.getFullYear() ?? new Date().getFullYear()
+  period.start = new Date(currentYear + delta, 0, 1)
+  period.end = new Date(currentYear + delta, 11, 31)
 }
 
 // ---------- Lifecycle ----------
 watch(() => props.periodic, () => {
-  period.start = getStartDateOfMonth(props.date)
-  period.end = getEndOfDate(getEndDateOfMonth(props.date))
+  const today = new Date()
+  period.start = new Date(today.getFullYear(), 0, 1)
+  period.end = new Date(today.getFullYear(), 11, 31)
 }, { immediate: true })
 </script>

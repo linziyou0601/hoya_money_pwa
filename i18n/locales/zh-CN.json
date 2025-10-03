@@ -29,6 +29,8 @@
     "database_clear_success": "所有数据已清除！",
     "reset_app": "重置应用",
     "reset_app_confirm": "这会清除本机数据与缓存并重新载入（需自行从备份还原）。确定继续？",
+    "long_time_no_backup": "备份提醒",
+    "long_time_no_backup_confirm": "7 天内没有备份，是否要立即备份一次？",
     "required": "必要栏位",
     "recent_recommended": "最近使用建议"
   },
@@ -387,7 +389,9 @@
       "privacy_policy": "隐私政策",
       "privacy_policy_desc": "查看隐私政策",
       "terms_of_service": "服务条款",
-      "terms_of_service_desc": "查看服务条款"
+      "terms_of_service_desc": "查看服务条款",
+      "donation": "请我喝杯咖啡",
+      "donation_desc": "喜欢 Hoya Money 吗？"
     },
     "loading": {
       "common": "载入中...",

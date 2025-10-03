@@ -77,7 +77,7 @@
     </div>
 
     <!-- Form Fields - Comment -->
-    <InputFieldGroup :label="$t('periodic.comment')">
+    <div class="flex flex-col gap-2">
       <UTextarea
         v-model="formData.savedTxnHeader!.comment"
         :placeholder="$t('account.enter_comment')"
@@ -85,7 +85,12 @@
         class="flex-1"
         :ui="{ base: 'ring-input!' }" 
       />
-    </InputFieldGroup>
+      <div v-if="tags.length > 0" class="flex flex-wrap gap-1">
+        <div v-for="tag in tags" :key="tag" class="bg-neutral-400/20 dark:bg-neutral-500/20 rounded-md px-3 py-1 text-xs text-primary-600 dark:text-primary-500">
+          {{ tag }}
+        </div>
+      </div>
+    </div>
 
     <!-- Transaction List -->
     <div class="flex-1 flex flex-col gap-2 min-h-0 overflow-y-auto">
@@ -174,6 +179,11 @@ const startDate = computed({
 const showFrequencySelector = ref(false)
 // RRule 完整文字
 const rruleFullText = computed(() => getRRuleDescription($t as unknown as ComposerTranslation, formData.value.rrule, false).value)
+// 標籤
+const tags = computed(() => {
+  return extractTags(formData.value.savedTxnHeader?.comment ?? '')
+})
+
 
 // ---------- Functions ----------
 /**
