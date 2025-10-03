@@ -473,7 +473,7 @@ watch(() => selectedStatisticSetting.value, () => {
   const setting = selectedStatisticSetting.value
   if (setting) {
     period.start = setting.txnFilterCriterion?.isRange
-      ? getStartDateOfMonth(getDateAddDays(new Date(), setting.txnFilterCriterion.dayRange!))
+      ? getStartDateOfMonth(getDateAddDays(new Date(), -1 * setting.txnFilterCriterion.dayRange!))
       : getStartOfDate(setting.txnFilterCriterion!.startDate!)
     period.end = setting.txnFilterCriterion?.isRange
       ? null

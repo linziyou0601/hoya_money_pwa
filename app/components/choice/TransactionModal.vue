@@ -30,6 +30,12 @@
           />
         </div>
 
+        <div v-if="tags.length > 0" class="flex flex-wrap gap-1">
+          <div v-for="tag in tags" :key="tag" class="bg-white/40 dark:bg-neutral-500/20 rounded-md px-3 py-1 text-xs text-primary-600 dark:text-primary-500">
+            {{ tag }}
+          </div>
+        </div>
+
         <div class="flex-1 flex flex-col gap-2 max-h-[calc(80dvh-4rem)] overflow-y-auto">
           <!-- Transaction List -->
           <div v-if="filteredTransactionStatisticInfo.length > 0" v-bind="containerProps" class="flex-1">
@@ -95,6 +101,10 @@ const emit = defineEmits<{
 const transactionIds = ref<string[]>([])
 // 搜尋
 const search = ref('')
+// 標籤
+const tags = computed(() => {
+  return extractTags(search.value)
+})
 // 是否顯示過濾條件
 const showFilter = ref(false)
 // 過濾條件

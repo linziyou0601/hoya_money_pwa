@@ -88,8 +88,17 @@ export const useTransactionStatistics = () => {
     }
     // 有啟用搜尋文字過濾時
     if (searchText) {
+      // 標籤過濾
+      const { tags: searchTags, text: processedSearchText } = extractTagAndText(searchText);
+      const txnTags = extractTags(txnHeader.comment ?? '');
+      if (searchTags.length > 0) {
+        if (!searchTags.some((tag: string) => txnTags.includes(tag))) {
+          return false
+        }
+      }
+
       // 關鍵字前處理
-      const keywordsOfTarget = searchText.trim().split(' ');
+      const keywordsOfTarget = processedSearchText.trim().split(' ');
       const keywordsOfTxn: string[] = [];
       keywordsOfTxn.push(txnHeader?.comment ?? '');
       if (txnDetail.accountInId) keywordsOfTxn.push(allAccountMap.value[txnDetail.accountInId]?.name ?? '');
@@ -97,17 +106,20 @@ export const useTransactionStatistics = () => {
       if (txnDetail.categoryId) keywordsOfTxn.push(allCategoryMap.value[txnDetail.categoryId]?.name ?? '');
       if (txnDetail.subcategoryId) keywordsOfTxn.push(allSubCategoryMap.value[txnDetail.subcategoryId]?.name ?? '');
       if (txnDetail.projectId) keywordsOfTxn.push(allProjectMap.value[txnDetail.projectId]?.name ?? '');
+
       // 關鍵字篩選
       const result = keywordsOfTarget.some((keywordOfTarget) => {
         return keywordsOfTxn.filter(Boolean).some((keywordOfTxn) => {
           return keywordOfTxn?.toLowerCase().includes(keywordOfTarget.toLowerCase());
         });
       });
+
       // 若關鍵字不在交易中，則不符合過濾條件
       if (!result) {
         return false
       }
     }
+
     // 日期處理
     if (criteria?.isRange) {
       // 如果是日期範圍過濾，則判斷日期是否在範圍內

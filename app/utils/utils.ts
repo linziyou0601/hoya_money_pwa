@@ -243,6 +243,32 @@ const formatHHmmssText: (date?: Date | null) => string = (date) => {
 };
 
 /**
+ * 提取標籤
+ * 
+ * @param text - 文字
+ * @returns 標籤
+ */
+const extractTags: (text: string) => string[] = (text) => {
+  const tags = text.match(/#[\p{L}\p{N}_]+/gimu)
+  return tags?.map(tag => tag.replace('#', '')) ?? []
+}
+
+/**
+ * 提取標籤和文字，回傳標籤部分和文字部分
+ * 
+ * @param text - 文字
+ * @returns 標籤和文字
+ */
+const extractTagAndText: (text: string) => { tags: string[], text: string } = (text) => {
+  const tags = text.match(/#[\p{L}\p{N}_]+/gimu)
+  const finalText = text.replace(/#[\p{L}\p{N}_]+/gimu, '')
+  return {
+    tags: tags?.map(tag => tag.replace('#', '')) ?? [],
+    text: finalText
+  }
+}
+
+/**
  * 取得有效的結束日
  * 
  * @param endDay - 結束日
@@ -571,6 +597,8 @@ export {
   formatMMText,
   formatMMDDText,
   formatHHmmssText,
+  extractTags,
+  extractTagAndText,
   getValidEndDayWithinDate,
   getDateByEndDayWithinDate,
   getDateAddMillis,
