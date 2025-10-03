@@ -566,13 +566,16 @@ const allAccountChartData = computed<{
     }
   }
 
+  // 按 Key 排序
+  const sortedKeys = Object.keys(datas).sort((a, b) => a.localeCompare(b));
+
   // 回傳資料
   return {
-    labels: Object.keys(datas).map((key) => chartKeyFunc(datas[key]!.endDate)),
+    labels: sortedKeys.map((key) => chartKeyFunc(datas[key]!.endDate)),
     data: {
-      balance: Object.keys(datas).map((key) => datas[key]!.balance as number),
-      expense: Object.keys(datas).map((key) => datas[key]!.expense as number),
-      income: Object.keys(datas).map((key) => datas[key]!.income as number),
+      balance: sortedKeys.map((key) => datas[key]!.balance as number),
+      expense: sortedKeys.map((key) => datas[key]!.expense as number),
+      income: sortedKeys.map((key) => datas[key]!.income as number),
     }
   };
 });
