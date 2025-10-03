@@ -163,6 +163,7 @@
     "every": "每",
     "comment": "備註",
     "no_selected_periodic": "選擇週期性交易以查看詳細資訊",
+    "confirm_realize_periodic_message": "確定要實現這筆紀錄嗎？",
     "confirm_delete_periodic": "確定要刪除週期性交易「{name}」嗎？此動作會一併解除所有交易的週期關聯。",
     "start_date": "開始日期",
     "frequency_text": {

@@ -163,6 +163,7 @@
     "every": "每",
     "comment": "备注",
     "no_selected_periodic": "选择周期性交易以查看详细信息",
+    "confirm_realize_periodic_message": "确定要实现这笔记录吗？",
     "confirm_delete_periodic": "确定要删除周期性交易「{name}」吗？此操作会一并解除所有交易的周期关联。",
     "start_date": "开始日期",
     "frequency_text": {
