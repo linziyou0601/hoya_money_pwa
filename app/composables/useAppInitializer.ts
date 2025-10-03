@@ -150,7 +150,8 @@ export const useAppInitializer = () => {
   const handleDataMigrationAndCloudSync = async (): Promise<void> => {
     if (!authUser.value) return
 
-    const { migrateAnonToCurrentUser, syncToLocalNow } = useBackup()
+    const { migrateAnonToCurrentUser, getBackupMetas, uploadToDrive, syncToLocalNow } = useBackup()
+    const { showLoading, hideLoading, showNotify, showYesNo, hideYesNo } = useDialog()
 
     // 匿名資料遷移
     try {
@@ -165,6 +166,30 @@ export const useAppInitializer = () => {
 
     // 雲端備份還原
     await syncToLocalNow()
+
+    // 久未備份提醒，如果超過 7 天未備份，則提醒
+    const backupMeta = (await getBackupMetas())?.[0] ?? undefined
+    const backupTime = backupMeta ? getDateFromIsoString(backupMeta.modifiedTime) : undefined
+    if (!backupTime || backupTime.getTime() < Date.now() - 1000 * 60 * 60 * 24 * 7) {
+      showYesNo({
+        title: 'common.long_time_no_backup',
+        text: 'common.long_time_no_backup_confirm',
+        confirmAction: async () => {
+          try {
+            showLoading()
+            await uploadToDrive({ mode: 'snapshot', reason: 'manual' })
+            showNotify({ text: 'other.data.backup_success' })
+          } catch (error) {
+            console.error('備份資料失敗:', error)
+            const msg = String(error instanceof Error ? error.message : error)
+            showNotify({ text: msg })
+          } finally {
+            hideYesNo()
+            hideLoading()
+          }
+        }
+      })
+    }
   }
 
   /**

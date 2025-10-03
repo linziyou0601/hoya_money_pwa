@@ -563,6 +563,18 @@ const settingGroups = computed<SettingGroup[]>(() => [
         action: () => {
           router.push('/terms')
         }
+      },
+      {
+        title: 'other.about.donation',
+        description: 'other.about.donation_desc',
+        icon: 'i-heroicons-heart-solid',
+        iconColorClass: 'bg-pink-500',
+        type: 'action',
+        actionIcon: 'ic:baseline-coffee',
+        action: () => {
+          const url = 'https://portaly.cc/linziyou/support'
+          window.open(url, '_blank')
+        }
       }
     ]
   }
