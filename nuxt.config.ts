@@ -53,7 +53,8 @@ export default defineNuxtConfig({
       meta: [
         { name: 'description', content: 'Personal finance management app' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1, interactive-widget=resizes-content' },
-        { name: 'theme-color', content: '#2DA8CF' }
+        { name: 'theme-color', content: '#143E5A' },
+        { name: 'google-site-verification', content: 'qpDGHdkWVBNjxCX58mLoZikT8VYhC9S4r4RAWcllN6I' },
       ],
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
