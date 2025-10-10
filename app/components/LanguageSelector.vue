@@ -1,16 +1,12 @@
 <template>
   <UButton
+    icon="i-heroicons-language-solid"
+    :label="currentLanguageCode"
     variant="ghost"
     size="sm"
     :aria-label="$t('other.setting.general.language')"
     @click="toggleLanguage"
-  >
-    <UIcon
-      name="i-heroicons-language-solid"
-      class="w-5 h-5 transition-transform duration-200"
-    />
-    <span class="ml-1 text-sm">{{ currentLanguageCode }}</span>
-  </UButton>
+  />
 </template>
 
 <script lang="ts" setup>

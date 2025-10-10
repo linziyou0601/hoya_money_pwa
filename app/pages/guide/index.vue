@@ -1,24 +1,10 @@
 <template>
-  <SimpleLayout>
+  <IntroLayout :hidden-footer-links="['guide']">
     <template #header-left>
-      <!-- Title -->
-      <div class="flex items-center">
-        <UButton variant="ghost" @click="$router.back()">
-          <UIcon name="i-heroicons-arrow-left-solid" class="w-5 h-5" />
-        </UButton>
-        <h1 class="text-xl font-bold">{{ $t('guide.title') }}</h1>
-      </div>
-    </template>
-
-    <template #header-right> 
-      <!-- Actions -->
-      <div class="flex items-center gap-4">
-        <!-- Language Selector -->
-        <LanguageSelector />
-        
-        <!-- Theme Toggle -->
-        <ColorModeButton />
-      </div>
+      <UButton variant="ghost" @click="$router.back()">
+        <UIcon name="i-heroicons-arrow-left-solid" class="w-5 h-5" />
+      </UButton>
+      <h1 class="text-xl font-bold">{{ $t('guide.title') }}</h1>
     </template>
 
     <template #main>
@@ -72,33 +58,13 @@
         </div>
       </div>
     </template>
-
-    <template #footer-left> 
-      <div class="flex items-center gap-4 mb-4 md:mb-0">
-        <NuxtLink to="/welcome" class="text-muted hover:text-primary-600 dark:hover:text-primary-500 transition-colors">
-          {{ $t('common.back_to_home') }}
-        </NuxtLink>
-        <NuxtLink to="/privacy" class="text-muted hover:text-primary-600 dark:hover:text-primary-500 transition-colors">
-          {{ $t('privacy.title') }}
-        </NuxtLink>
-        <NuxtLink to="/terms" class="text-muted hover:text-primary-600 dark:hover:text-primary-500 transition-colors">
-          {{ $t('terms.title') }}
-        </NuxtLink>
-      </div>
-    </template>
-  </SimpleLayout>
+  </IntroLayout>
 </template>
 
 <script lang="ts" setup>
 import type { TextItem, UserGuide } from '~/types/item'
 import { getUserGuide, getUserGuideContent } from '~/utils/contentData'
 
-// 頁面元資料
-definePageMeta({
-  layout: false
-})
-
-// 多語言設定
 const { locale } = useI18n()
 
 // 完整目錄結構

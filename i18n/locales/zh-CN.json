@@ -3,7 +3,7 @@
     "initializing_app": "正在初始化应用...",
     "initialization_error": "应用初始化失败",
     "please_finish_editing": "请先结束编辑模式",
-    "back_to_home": "返回首页",
+    "home": "首页",
     "add_transaction": "新增记录",
     "login_required": "需要登录",
     "sign_in": "登录",

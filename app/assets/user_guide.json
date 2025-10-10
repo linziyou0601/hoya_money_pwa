@@ -44,11 +44,6 @@
               "id": "chart",
               "title": "統計資料",
               "description": "檢視消費習慣"
-            },
-            {
-              "id": "invoice",
-              "title": "台灣電子發票",
-              "description": "發票掃描與管理"
             }
           ]
         }
@@ -560,7 +555,7 @@
           },
           {
             "type": "paragraph",
-            "content": "如果一筆交易紀錄中，同一個類別無法明確涵蓋整筆交易，亦或像是轉帳時產生額外的手續費時，可以在同一筆交易中，新增多筆子紀錄來解決。除了日期、時間、週期、備註及台灣電子發票之外，子紀錄可以自由編輯其他的欄位。"
+            "content": "如果一筆交易紀錄中，同一個類別無法明確涵蓋整筆交易，亦或像是轉帳時產生額外的手續費時，可以在同一筆交易中，新增多筆子紀錄來解決。除了日期、時間、週期及備註之外，子紀錄可以自由編輯其他的欄位。"
           },
           {
             "type": "imageGrid",
@@ -595,26 +590,6 @@
                 "label": "前往",
                 "type": "link",
                 "to": "/guide/starter/periodic"
-              }
-            ]
-          },
-          {
-            "type": "headline",
-            "content": "台灣電子發票"
-          },
-          {
-            "type": "paragraph",
-            "content": "關聯該筆交易的電子發票，可以方便進行查閱，或以發票直接建立交易。"
-          },
-          {
-            "type": "alert",
-            "content": "有關電子發票的資料，請見「電子發票」一節。",
-            "alertType": "info",
-            "alertActions": [
-              {
-                "label": "前往",
-                "type": "link",
-                "to": "/guide/starter/invoice"
               }
             ]
           }
@@ -739,49 +714,6 @@
               { "type": "image", "content": "條件切換", "src": "/guide/starter/chart/chart_change_{locale}_{theme}.png", "maxWidth": "260px" }
             ]
           }
-        ],
-        "invoice": [
-          {
-            "type": "subject",
-            "content": "台灣電子發票"
-          },
-          {
-            "type": "paragraph",
-            "content": "這個功能是台灣電子發票專屬支援，可以掃描電子發票、同步手機條碼發票，將發票歸帳，方便統整每筆記帳紀錄！"
-          },
-          {
-            "type": "headline",
-            "content": "發票管理"
-          },
-          {
-            "type": "paragraph",
-            "content": "可在首頁點選發票鈕，進入發票管理頁面，可以查看發票、進行歸帳等動作。"
-          },
-          {
-            "type": "imageGrid",
-            "content": "",
-            "children": [
-              { "type": "image", "content": "首頁發票入口", "src": "/guide/starter/invoice/home_{locale}_{theme}.png", "maxWidth": "260px" },
-              { "type": "image", "content": "發票頁面一", "src": "/guide/starter/invoice/invoice_p1_{locale}_{theme}.png", "maxWidth": "260px" },
-              { "type": "image", "content": "發票頁面二", "src": "/guide/starter/invoice/invoice_p2_{locale}_{theme}.png", "maxWidth": "260px" },
-              { "type": "image", "content": "發票頁面三", "src": "/guide/starter/invoice/invoice_p3_{locale}_{theme}.png", "maxWidth": "260px" }
-            ]
-          },
-          {
-            "type": "headline",
-            "content": "關聯的發票"
-          },
-          {
-            "type": "paragraph",
-            "content": "發票歸帳後，可在該筆交易紀錄進行查看。"
-          },
-          {
-            "type": "imageGrid",
-            "content": "",
-            "children": [
-              { "type": "image", "content": "交易關聯發票", "src": "/guide/starter/invoice/invoice_txn_connect_{locale}_{theme}.png", "maxWidth": "260px" }
-            ]
-          }
         ]
       }
     }
@@ -831,11 +763,6 @@
               "id": "chart",
               "title": "统计资料",
               "description": "检视消费习惯"
-            },
-            {
-              "id": "invoice",
-              "title": "台湾电子发票",
-              "description": "发票扫描与管理"
             }
           ]
         }
@@ -1347,7 +1274,7 @@
           },
           {
             "type": "paragraph",
-            "content": "如果一笔交易记录中，同一个类别无法明确涵盖整笔交易，亦或像是转账时产生额外的手续费时，可以在同一笔交易中，新增多笔子记录来解决。除了日期、时间、周期、备注及台湾电子发票之外，子记录可以自由编辑其他的栏位。"
+            "content": "如果一笔交易记录中，同一个类别无法明确涵盖整笔交易，亦或像是转账时产生额外的手续费时，可以在同一笔交易中，新增多笔子记录来解决。除了日期、时间、周期及备注之外，子记录可以自由编辑其他的栏位。"
           },
           {
             "type": "imageGrid",
@@ -1382,26 +1309,6 @@
                 "label": "前往",
                 "type": "link",
                 "to": "/guide/starter/periodic"
-              }
-            ]
-          },
-          {
-            "type": "headline",
-            "content": "台湾电子发票"
-          },
-          {
-            "type": "paragraph",
-            "content": "可关联交易的电子发票，方便检阅，或直接以发票建立交易。"
-          },
-          {
-            "type": "alert",
-            "content": "有关电子发票，请见『电子发票』一节。",
-            "alertType": "info",
-            "alertActions": [
-              {
-                "label": "前往",
-                "type": "link",
-                "to": "/guide/starter/invoice"
               }
             ]
           }
@@ -1526,49 +1433,6 @@
               { "type": "image", "content": "条件切换", "src": "/guide/starter/chart/chart_change_{locale}_{theme}.png", "maxWidth": "260px" }
             ]
           }
-        ],
-        "invoice": [
-          {
-            "type": "subject",
-            "content": "台湾电子发票"
-          },
-          {
-            "type": "paragraph",
-            "content": "此功能为台湾电子发票专属支持，可扫描发票、同步手机条码发票，并将发票归账。"
-          },
-          {
-            "type": "headline",
-            "content": "发票管理"
-          },
-          {
-            "type": "paragraph",
-            "content": "在首页点击发票按钮进入管理页面，可查看发票、进行归账等。"
-          },
-          {
-            "type": "imageGrid",
-            "content": "",
-            "children": [
-              { "type": "image", "content": "首页发票入口", "src": "/guide/starter/invoice/home_{locale}_{theme}.png", "maxWidth": "260px" },
-              { "type": "image", "content": "发票页面一", "src": "/guide/starter/invoice/invoice_p1_{locale}_{theme}.png", "maxWidth": "260px" },
-              { "type": "image", "content": "发票页面二", "src": "/guide/starter/invoice/invoice_p2_{locale}_{theme}.png", "maxWidth": "260px" },
-              { "type": "image", "content": "发票页面三", "src": "/guide/starter/invoice/invoice_p3_{locale}_{theme}.png", "maxWidth": "260px" }
-            ]
-          },
-          {
-            "type": "headline",
-            "content": "关联的发票"
-          },
-          {
-            "type": "paragraph",
-            "content": "发票归账后，可在该笔交易记录中查看已关联的发票。"
-          },
-          {
-            "type": "imageGrid",
-            "content": "",
-            "children": [
-              { "type": "image", "content": "交易关联发票", "src": "/guide/starter/invoice/invoice_txn_connect_{locale}_{theme}.png", "maxWidth": "260px" }
-            ]
-          }
         ]
       }
     }
@@ -1618,11 +1482,6 @@
               "id": "chart",
               "title": "Statistics",
               "description": "Review spending habits"
-            },
-            {
-              "id": "invoice",
-              "title": "Taiwan E-Invoices",
-              "description": "Invoice scanning & management"
             }
           ]
         }
@@ -2134,7 +1993,7 @@
           },
           {
             "type": "paragraph",
-            "content": "If one category cannot cover the whole transaction (e.g. transfer fee), add multiple sub-records. Except Date/Time/Periodic/Comment/E-Invoice, other fields are editable."
+            "content": "If one category cannot cover the whole transaction (e.g. transfer fee), add multiple sub-records. Except Date/Time/Periodic/Comment, other fields are editable."
           },
           {
             "type": "imageGrid",
@@ -2169,26 +2028,6 @@
                 "label": "GO",
                 "type": "link",
                 "to": "/guide/starter/periodic"
-              }
-            ]
-          },
-          {
-            "type": "headline",
-            "content": "Taiwan E-Invoice"
-          },
-          {
-            "type": "paragraph",
-            "content": "Associate e-invoice for easy review, or create a record directly from an invoice."
-          },
-          {
-            "type": "alert",
-            "content": "See 'Invoice' for details.",
-            "alertType": "info",
-            "alertActions": [
-              {
-                "label": "GO",
-                "type": "link",
-                "to": "/guide/starter/invoice"
               }
             ]
           }
@@ -2311,49 +2150,6 @@
             "children": [
               { "type": "image", "content": "Chart Condition", "src": "/guide/starter/chart/chart_condition_{locale}_{theme}.png", "maxWidth": "260px" },
               { "type": "image", "content": "Change Condition", "src": "/guide/starter/chart/chart_change_{locale}_{theme}.png", "maxWidth": "260px" }
-            ]
-          }
-        ],
-        "invoice": [
-          {
-            "type": "subject",
-            "content": "Taiwan E-Invoices"
-          },
-          {
-            "type": "paragraph",
-            "content": "This feature supports Taiwan e-invoices: scan invoices, sync mobile barcode invoices, and associate invoices with transactions."
-          },
-          {
-            "type": "headline",
-            "content": "Invoice Management"
-          },
-          {
-            "type": "paragraph",
-            "content": "Tap the Invoice button on Home to open the invoice management page for viewing and associating invoices."
-          },
-          {
-            "type": "imageGrid",
-            "content": "",
-            "children": [
-              { "type": "image", "content": "Home Invoice Entry", "src": "/guide/starter/invoice/home_{locale}_{theme}.png", "maxWidth": "260px" },
-              { "type": "image", "content": "Invoice Page 1", "src": "/guide/starter/invoice/invoice_p1_{locale}_{theme}.png", "maxWidth": "260px" },
-              { "type": "image", "content": "Invoice Page 2", "src": "/guide/starter/invoice/invoice_p2_{locale}_{theme}.png", "maxWidth": "260px" },
-              { "type": "image", "content": "Invoice Page 3", "src": "/guide/starter/invoice/invoice_p3_{locale}_{theme}.png", "maxWidth": "260px" }
-            ]
-          },
-          {
-            "type": "headline",
-            "content": "Connected Invoice"
-          },
-          {
-            "type": "paragraph",
-            "content": "After association, you can view the connected invoice on the transaction record."
-          },
-          {
-            "type": "imageGrid",
-            "content": "",
-            "children": [
-              { "type": "image", "content": "Connected Invoice", "src": "/guide/starter/invoice/invoice_txn_connect_{locale}_{theme}.png", "maxWidth": "260px" }
             ]
           }
         ]

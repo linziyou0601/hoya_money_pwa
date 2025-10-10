@@ -1,7 +1,7 @@
 <template>
-  <div />
+  <WelcomeContent />
 </template>
 
 <script lang="ts" setup>
-await navigateTo('/dashboard')
+// await navigateTo('/dashboard')
 </script>

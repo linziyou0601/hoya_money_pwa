@@ -3,7 +3,7 @@
     "initializing_app": "正在初始化應用程式...",
     "initialization_error": "應用程式初始化失敗",
     "please_finish_editing": "請先結束編輯模式",
-    "back_to_home": "返回首頁",
+    "home": "首頁",
     "add_transaction": "新增紀錄",
     "login_required": "需要登入",
     "sign_in": "登入",
