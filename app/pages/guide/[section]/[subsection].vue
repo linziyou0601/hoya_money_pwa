@@ -1,40 +1,28 @@
 <template>
-  <SimpleLayout>
+  <IntroLayout :hidden-footer-links="['guide']">
     <template #header-left>
-      <!-- Title -->
-      <div class="flex items-center">
-        <UButton variant="ghost" @click="$router.back()">
-          <UIcon name="i-heroicons-arrow-left-solid" class="w-5 h-5" />
-        </UButton>
-        <div class="flex flex-col">
-          <h1 class="text-xl font-bold">{{ currentSectionTitle }}</h1>
-          <p class="text-sm text-muted">{{ currentSubsectionTitle }}</p>
-        </div>
+      <UButton variant="ghost" @click="$router.back()">
+        <UIcon name="i-heroicons-arrow-left-solid" class="w-5 h-5" />
+      </UButton>
+      <div class="flex flex-col">
+        <h1 class="text-xl font-bold">{{ currentSectionTitle }}</h1>
+        <p class="text-sm text-muted">{{ currentSubsectionTitle }}</p>
       </div>
     </template>
 
     <template #header-right> 
-      <!-- Actions -->
-      <div class="flex items-center gap-4">
-        <!-- Language Selector -->
-        <LanguageSelector />
-        
-        <!-- Theme Toggle -->
-        <ColorModeButton />
-
-        <!-- Navigation Dropdown -->
-        <UDropdownMenu :items="navigationItems">
-          <UButton variant="outline" trailing-icon="i-heroicons-chevron-down-20-solid">
-            <UIcon name="i-heroicons-list-bullet-solid" class="w-4 h-4 mr-1" />
-          </UButton>
-        </UDropdownMenu>
-      </div>
+      <!-- Navigation Dropdown -->
+      <UDropdownMenu :items="navigationItems">
+        <UButton variant="outline" trailing-icon="i-heroicons-chevron-down-20-solid">
+          <UIcon name="i-heroicons-list-bullet-solid" class="w-4 h-4 mr-1" />
+        </UButton>
+      </UDropdownMenu>
     </template>
 
     <template #main>
       <div class="max-w-4xl mx-auto flex flex-col gap-4">
         <!-- Breadcrumbs -->
-        <nav>
+        <nav class="px-4">
           <ol class="flex items-center gap-2 text-sm">
             <li>
               <NuxtLink to="/guide" class="text-primary-600 dark:text-primary-500 hover:underline">
@@ -83,21 +71,7 @@
         </div>
       </div>
     </template>
-
-    <template #footer-left> 
-      <div class="flex items-center gap-4 mb-4 md:mb-0">
-        <NuxtLink to="/welcome" class="text-muted hover:text-primary-600 dark:hover:text-primary-500 transition-colors">
-          {{ $t('common.back_to_home') }}
-        </NuxtLink>
-        <NuxtLink to="/privacy" class="text-muted hover:text-primary-600 dark:hover:text-primary-500 transition-colors">
-          {{ $t('privacy.title') }}
-        </NuxtLink>
-        <NuxtLink to="/terms" class="text-muted hover:text-primary-600 dark:hover:text-primary-500 transition-colors">
-          {{ $t('terms.title') }}
-        </NuxtLink>
-      </div>
-    </template>
-  </SimpleLayout>
+  </IntroLayout>
 </template>
 
 <script lang="ts" setup>
@@ -118,11 +92,6 @@ interface NavigationItem {
   path: string
   sectionTitle: string
 }
-
-// ---------- Properties ----------
-definePageMeta({
-  layout: false
-})
 
 // ---------- Data ----------
 // 完整目錄結構

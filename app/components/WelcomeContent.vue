@@ -1,22 +1,11 @@
 <template>
-  <SimpleLayout>
+  <IntroLayout :hidden-footer-links="['home']">
     <template #header-left>
       <HeaderLogo />
     </template>
 
-    <template #header-right> 
-      <!-- Actions -->
-      <div class="flex items-center gap-4">
-        <!-- Language Selector -->
-        <LanguageSelector />
-        
-        <!-- Theme Toggle -->
-        <ColorModeButton />
-      </div>
-    </template>
-
     <template #main>
-      <div class="max-w-4xl mx-auto text-center pt-8 flex flex-col gap-12">
+      <div class="max-w-4xl mx-auto text-center flex flex-col gap-12 p-6 pt-8">
         <!-- Hero Section -->
         <div>
           <div class="text-4xl md:text-5xl font-bold mb-6">
@@ -27,26 +16,23 @@
           </p>
           
           <!-- CTA Buttons -->
-          <div class="flex flex-col sm:flex-row gap-4 justify-center">
+          <div class="flex gap-4 justify-center items-center">
             <UButton 
+              icon="i-heroicons-rocket-launch-solid"
+              :label="$t('welcome.get_started')"
               size="lg" 
               variant="solid" 
               color="primary"
               @click="handleLogin"
-            >
-              <UIcon name="i-heroicons-rocket-launch-solid" class="w-5 h-5 mr-2" />
-              {{ $t('welcome.get_started') }}
-            </UButton>
-            
+            />
             <UButton 
+              icon="i-heroicons-information-circle-solid"
+              :label="$t('welcome.learn_more')"
               size="lg"
               variant="outline" 
               class="glass bg-white/20 dark:bg-black/10"
               @click="scrollToFeatures"
-            >
-              <UIcon name="i-heroicons-information-circle-solid" class="w-5 h-5 mr-2" />
-              {{ $t('welcome.learn_more') }}
-            </UButton>
+            />
           </div>
         </div>
 
@@ -56,7 +42,7 @@
             {{ $t('about.features') }}
           </h3>
           
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div class="glass-sm rounded-xl p-6 text-center">
               <div class="w-12 h-12 bg-amount-primary rounded-lg flex items-center justify-center mx-auto mb-4">
                 <UIcon name="i-heroicons-shield-check-solid" class="w-6 h-6 text-white" />
@@ -97,39 +83,19 @@
             {{ $t('welcome.demo_title') }}
           </h3>
           
-          <div class="glass-sm rounded-xl p-6">
+          <div class="glass-sm rounded-xl p-2 sm:p-4 md:p-6">
             <img :src="imagePath" alt="demo" class="w-full h-full object-cover rounded-xl border border-neutral-800/5 dark:border-white/5">
           </div>
         </div>
       </div>
     </template>
-
-    <template #footer-left> 
-      <div class="flex items-center gap-4 mb-4 md:mb-0">
-        <NuxtLink to="/guide" class="text-muted hover:text-primary-600 dark:hover:text-primary-500 transition-colors">
-          {{ $t('guide.title') }}
-        </NuxtLink>
-        <NuxtLink to="/privacy" class="text-muted hover:text-primary-600 dark:hover:text-primary-500 transition-colors">
-          {{ $t('privacy.title') }}
-        </NuxtLink>
-        <NuxtLink to="/terms" class="text-muted hover:text-primary-600 dark:hover:text-primary-500 transition-colors">
-          {{ $t('terms.title') }}
-        </NuxtLink>
-      </div>
-    </template>
-  </SimpleLayout>
+  </IntroLayout>
 </template>
 
 <script lang="ts" setup>
-
 const colorMode = useColorMode()
 const imagePath = computed(() => {
   return `/guide/main_screen_shot_${colorMode.value}.jpeg`
-})
-
-// 頁面元資料
-definePageMeta({
-  layout: false
 })
 
 // 方法
