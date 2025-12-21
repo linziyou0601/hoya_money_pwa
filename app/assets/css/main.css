@@ -378,7 +378,7 @@ input[type="color"]::-webkit-color-swatch {
     @apply fixed top-2 left-1/2 -translate-x-1/2 z-[100];
     @apply flex items-center justify-center gap-3;
     @apply bg-black/80 backdrop-blur-md;
-    @apply border border-white/10 shadow;
+    @apply border border-white/10 shadow-lg;
     @apply text-primary-500;
     @apply rounded-full;
     @apply pointer-events-none;

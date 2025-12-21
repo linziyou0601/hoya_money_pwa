@@ -9,7 +9,7 @@
     }"
   >
     <template #content>
-      <div ref="keyboardModalEl" class="flex flex-col items-center justify-center glass-lg rounded-3xl p-3 gap-1 h-74 w-70 overflow-x-hidden backdrop-blur-lg">
+      <div ref="keyboardModalEl" class="flex flex-col items-center justify-center glass-lg bg-neutral-200/20 dark:bg-neutral-800/20 rounded-3xl p-3 gap-1 h-74 w-70 overflow-x-hidden backdrop-blur-lg">
         <div class="w-full text-xs text-muted font-mono flex flex-col-reverse justify-start max-h-12 overflow-y-scroll">
           <div class="break-all text-right tracking-wide">{{ displaySmallValue }}</div>
         </div>
@@ -21,11 +21,11 @@
             <div
               v-for="button in row"
               :key="button.label"
-              class="flex justify-center items-center rounded-full cursor-pointer"
+              class="flex justify-center items-center rounded-full cursor-pointer transition-all duration-100 ease-out"
               :class="{
-                'bg-white/60 dark:bg-primary-500/20': button.variant === 'primary',
-                'bg-gray-100/60 dark:bg-gray-600/50': button.variant === 'gray',
-                'bg-yellow-500/50 dark:bg-yellow-500/30': button.variant === 'yellow',
+                'bg-white/80 dark:bg-primary-400/20 active:bg-white/60 active:dark:bg-primary-400/10 active:scale-95': button.variant === 'primary',
+                'bg-gray-100/60 dark:bg-gray-600/50 active:bg-gray-100/40 active:dark:bg-gray-700/30 active:scale-95': button.variant === 'gray',
+                'bg-yellow-500/50 dark:bg-yellow-500/30 active:bg-yellow-600/40 active:dark:bg-yellow-600/20 active:scale-95': button.variant === 'yellow',
                 [button.rowSpan]: true,
               }"
               @click="button.onClick">

@@ -363,6 +363,13 @@ const selectCategory = (category: Category) => {
   selectedDetail.value.categoryId = category.id
   showCategoryArea.value = false
   showSubcategorySelector.value = true
+
+  // 清空已選擇的收入/支出的帳戶(因為可能會切換到其他分類)
+  if (category.group === '支出') {
+    selectedDetail.value.accountInId = undefined
+  } else if (category.group === '收入') {
+    selectedDetail.value.accountOutId = undefined
+  }
 }
 
 /**
