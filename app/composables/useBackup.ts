@@ -42,14 +42,6 @@ interface BackupSnapshot {
   tables: Record<string, unknown[]>
 }
 
- /**
-  * 雲端鎖定檔案的 payload 格式
-  */
- interface CloudLockPayload {
-  owner: string
-  startedAt: string
-  ttlMs: number
-}
 
 /**
  * 取得使用者資料切片
@@ -87,7 +79,7 @@ export function useBackup() {
   const { showSyncing, hideSyncing, showYesNo, hideYesNo, showLoading, updateLoading, hideLoading } = useDialog()
   const { db, isInitialized, resetDatabase } = useDatabase()
   const { accessToken, authUser } = useAuth()
-  const { uploadFile, getFiles, getFirstFile, downloadFile, deleteFile } = useFirebaseStorageApi()
+  const { uploadFile, getFileMetas, getFileMeta, downloadFile, deleteFile } = useFirebaseStorageApi()
   const { getCurrentProfile } = useProfile()
   const { broadcastDataChange } = useBrowserSync()
 
@@ -408,14 +400,25 @@ export function useBackup() {
   }
 
   /**
-   * 同步HEAD用的資料夾名稱
+   * 取得備份資料夾路徑
+   * 路徑: hoya_money_v{version}/
    */
-  const _getSyncFolderName = () => `hoya_money_sync_head_v${BACKUP_VERSION}_${_getUidOrThrow()}`
+  const _getBackupFolder = () => `hoya_money_v${BACKUP_VERSION}`
 
   /**
-   * 快照用的資料夾名稱（手動/自動）
+   * 取得同步 HEAD 的完整路徑
+   * 路徑: hoya_money_v{version}/sync_head.json
    */
-  const _getSnapshotFolderName = (reason: 'manual' | 'auto') => `hoya_money_snapshots_${reason}_v${BACKUP_VERSION}_${_getUidOrThrow()}`
+  const _getSyncHeadPath = () => `${_getBackupFolder()}/sync_head.json`
+
+  /**
+   * 產生快照檔案路徑
+   * 路徑: hoya_money_v{version}/{reason}_{timestamp}.json
+   */
+  const _getSnapshotPath = (reason: 'manual' | 'auto') => {
+    const timestamp = Date.now()
+    return `${_getBackupFolder()}/${reason}_${timestamp}.json`
+  }
   
   /**
    * 取得備份最後修改時間的 localStorage 鍵值
@@ -432,15 +435,8 @@ export function useBackup() {
   const _getBackupProcessingKey = () => `hoya_money_backup_processing_${_getUidOrThrow()}`
   
   /**
-   * 取得雲端鎖定檔案名稱
-   * 
-   * @returns 用於防止多裝置同時備份的鎖定檔案名稱
-   */
-  const _getLockFileName = () => `hoya_money_lock_${_getUidOrThrow()}.json`
-  
-  /**
    * 取得或產生裝置 ID
-   * 
+   *
    * @description 若不存在則產生新的裝置 ID 並儲存至 localStorage
    * @returns 唯一的裝置識別碼
    */
@@ -452,121 +448,6 @@ export function useBackup() {
       localStorage.setItem(KEY, id)
     }
     return id
-  }
-
-
-  /* --------------------------------------------------
-   * RAII (Resource Acquisition Is Initialization) 處理
-   * -------------------------------------------------- */
-  /**
-   * 讀取鎖定檔案的 payload
-   * 
-   * @param fileId - 鎖定檔案的 id
-   * @returns 鎖定檔案的 payload，若讀取失敗則回傳 null
-   */
-  const _readLockPayload = async (fileId: string): Promise<CloudLockPayload | null> => {
-    const res = await downloadFile(fileId)
-    if (!res.content) {
-      return null;
-    }
-
-    try {
-      return res.content as CloudLockPayload
-    } catch {
-      return null
-    }
-  }
-
-  /**
-   * 建立鎖定檔案
-   * 
-   * @param payload - 鎖定檔案的 payload
-   * @returns 無回傳值
-   */
-  const _createLockFile = async (payload: CloudLockPayload): Promise<void> => {
-    // 上傳檔案
-    const res = await uploadFile(_getLockFileName(), payload)
-
-    // 上傳失敗則拋出錯誤
-    if (!res.success) {
-      throw new Error('Create lock failed')
-    }
-  }
-
-  /**
-   * 取得雲端鎖定，以樂觀鎖定機制避免多裝置同時備份
-   * 
-   * @param ttlMs - 鎖定檔案的 TTL，預設為 2 分鐘
-   * @param force - 是否強制取得鎖定
-   * @throws 當鎖定檔案已存在且未過期時拋出錯誤
-   */
-  const _acquireCloudLock = async (ttlMs = 2 * 60 * 1000, force = false): Promise<void> => {
-    const existings = await getFiles(_getLockFileName())
-    const deviceId = _getDeviceId()
-
-    // 如果鎖定檔案已存在，則檢查是否過期或被其他裝置持有
-    if (existings.length > 0) {
-      const payload = await _readLockPayload(existings[0]!.id)
-      const now = Date.now()
-      const expired = !payload || (new Date(payload.startedAt).getTime() + (payload.ttlMs || 0)) < now
-      const owned = payload?.owner === deviceId
-
-      // 如果鎖定檔案已過期、或強制取得鎖定、或沒有被其他人持有，則刪除鎖定檔案
-      if (expired || force || owned) {
-        for (const existing of existings) {
-          // 非同步刪除，避免阻塞主流程
-          deleteFile(existing.id)
-        }
-      }
-      // 如果鎖定檔案未過期且被其他裝置持有，則拋出錯誤
-      else {
-        throw new Error('LOCKED_BY_OTHER')
-      }
-    }
-
-    // 如果鎖定檔案不存在，則建立新的鎖定檔案
-    const payload: CloudLockPayload = { owner: deviceId, startedAt: new Date().toISOString(), ttlMs }
-    await _createLockFile(payload)
-  }
-
-  /**
-   * 釋放雲端鎖定
-   * 
-   * @param force - 是否強制釋放鎖定
-   */
-  const _releaseCloudLock = async (force = false): Promise<void> => {
-    const existings = await getFiles(_getLockFileName())
-    if (existings.length === 0) {
-      return;
-    }
-
-    const payload = await _readLockPayload(existings[0]!.id)
-    const owned = payload?.owner === _getDeviceId()
-
-    // 如果鎖定檔案被持有、或強制釋放，則刪除鎖定檔案
-    if (owned || force) {
-      for (const existing of existings) {
-        // 非同步刪除，避免阻塞主流程
-        deleteFile(existing.id)
-      }
-    }
-  }
-
-  /**
-   * 帶有雲端鎖定的函數，代理呼叫 acquireCloudLock 和 releaseCloudLock，並在鎖定成功後執行函數，鎖定失敗則不執行
-   * 
-   * @param fn - 要執行的函數
-   * @param ttlMs - 鎖定檔案的 TTL，預設為 2 分鐘
-   * @returns 函數的回傳值
-   */
-  const _withCloudLock = async <T>(fn: () => Promise<T>, ttlMs?: number): Promise<T> => {
-    await _acquireCloudLock(ttlMs)
-    try {
-      return await fn()
-    } finally {
-      // 非同步釋放鎖定，避免阻塞主流程
-      _releaseCloudLock()
-    }
   }
 
 
@@ -586,35 +467,36 @@ export function useBackup() {
 
   /**
    * 取得備份檔案的 metadata
-   * 
    * @returns 備份檔案的 metadata，排序為從新到舊
    */
   const getBackupMetas = async (): Promise<FileMeta[]> => {
-    const [manual, auto] = await Promise.all([
-      getFiles(_getSnapshotFolderName('manual')),
-      getFiles(_getSnapshotFolderName('auto')),
-    ])
-    return [...manual, ...auto].sort((a, b) => new Date(b.modifiedTime).getTime() - new Date(a.modifiedTime).getTime())
+    const allFiles = await getFileMetas(_getBackupFolder())
+    const snapshots = allFiles.filter(f => {
+      const filename = f.id.split('/').pop() || ''
+      return filename.startsWith('manual_') || filename.startsWith('auto_')
+    })
+    return snapshots.sort((a, b) => new Date(b.modifiedTime).getTime() - new Date(a.modifiedTime).getTime())
   }
 
   /**
    * 上傳備份檔案至雲端
+   * - Sync 模式: 固定檔名 sync_head.json，使用樂觀鎖防止衝突
+   * - Snapshot 模式: 時間戳檔名 {reason}_{timestamp}.json，無衝突
    */
   const uploadToDrive = async (options?: {
-    mode?: 'sync' | 'snapshot',
+    mode?: 'sync' | 'snapshot'
     reason?: 'manual' | 'auto'
   }): Promise<void> => {
     const mode = options?.mode ?? 'sync'
     const reason = options?.reason ?? 'manual'
     const deviceId = _getDeviceId()
 
+    // 標記備份處理中，如果中途退出網頁，打開時會再執行一次
     if (mode === 'sync') {
-      // 標記備份處理中，如果中途退出網頁，打開時會再執行一次
       localStorage.setItem(_getBackupProcessingKey(), new Date().toISOString())
     }
 
-    // 取得鎖定並執行備份
-    await _withCloudLock(async () => {
+    try {
       // 匯出備份檔案並標記 meta
       const baseSnapshot = await exportAsJson()
       const snapshot: BackupSnapshot = {
@@ -628,78 +510,75 @@ export function useBackup() {
       }
 
       if (mode === 'sync') {
-        // 僅保留 1 份：先刪除現有 HEAD 檔，非同步刪除，避免阻塞主流程
-        getFiles(_getSyncFolderName()).then(existings => {
-          for (const existing of existings) {
-            deleteFile(existing.id)
-          }
+        // Sync 模式：檔名唯一，使用樂觀鎖防止衝突
+        // 上傳前取得最新的 generation 作為樂觀鎖
+        const currentMeta = await getFileMeta(_getSyncHeadPath())
+        const currentVersion = currentMeta?.version
+
+        // 直接上傳，全量覆蓋
+        const res = await uploadFile(_getSyncHeadPath(), snapshot, {
+          version: currentVersion ?? '0'
         })
 
-        const res = await uploadFile(_getSyncFolderName(), snapshot)
         if (!res.success) {
           console.error('Upload failed:', res.errorText)
           throw new Error(`Upload to Cloud Storage failed: ${res.errorText}`)
         }
 
         // 更新本地同步檔的修改時間（作為 last sync 標記）
-        try {
-          if (res.meta?.modifiedTime) {
-            localStorage.setItem(_getBackupTimeKey(), res.meta.modifiedTime)
-          }
-        } catch (e) {
-          console.warn('update sync head meta failed', e)
+        if (res.meta?.modifiedTime) {
+          localStorage.setItem(_getBackupTimeKey(), res.meta.modifiedTime)
         }
       } else {
         // Snapshot 模式：保留上限（例如 20 份）
-        const folder = _getSnapshotFolderName(reason)
-        const existings = await getFiles(folder)
+        const existings = await getBackupMetas()
         const MAX_KEEP = 20
         if (existings.length >= MAX_KEEP) {
-          const toDelete = existings.slice(MAX_KEEP - 1) // 先保留最新 MAX_KEEP-1，剩餘刪掉
+          // 先保留最新 MAX_KEEP-1，剩餘刪掉
+          const toDelete = existings.slice(MAX_KEEP - 1)
           for (const existing of toDelete) {
             await deleteFile(existing.id)
           }
         }
-  
-        const res = await uploadFile(folder, snapshot)
+
+        const res = await uploadFile(_getSnapshotPath(reason), snapshot)
         if (!res.success) {
           console.error('Upload failed:', res.errorText)
           throw new Error(`Upload to Cloud Storage failed: ${res.errorText}`)
         }
       }
-    })
-
-    // 清除備份處理中標記
-    localStorage.removeItem(_getBackupProcessingKey())
+    } finally {
+      // 清除備份處理中標記
+      if (mode === 'sync') {
+        localStorage.removeItem(_getBackupProcessingKey())
+      }
+    }
   }
 
   /**
    * 從雲端下載備份檔案
-   * 
    * @returns 下載的備份檔案，若不存在則回傳 null
    */
   const downloadFromDrive = async (options?: {
     id?: string
     updateBackupTime?: boolean
   }): Promise<BackupSnapshot | null> => {
+    const updateBackupTime = options?.updateBackupTime ?? true
     let finalBackupId = options?.id
     let fileInfo: FileMeta | null = null
-    const updateBackupTime = options?.updateBackupTime ?? true
 
     // 如果沒有指定備份檔案，則檢查是否已有備份檔案
     if (!finalBackupId) {
       // 預設下載同步 HEAD
-      const existing = await getFirstFile(_getSyncFolderName())
-      if (!existing) {
+      fileInfo = await getFileMeta(_getSyncHeadPath())
+      if (!fileInfo) {
         console.log('No sync head found')
         return null
       }
-      finalBackupId = existing.id
-      fileInfo = existing
+      finalBackupId = fileInfo.id
     } else {
       // 如果有指定 ID，需要取得檔案資訊以獲得 modifiedTime
-      const files = await getFiles(_getSyncFolderName())
-      fileInfo = files.find(f => f.id === finalBackupId) ?? null
+      fileInfo = await getFileMeta(finalBackupId)
       // 如果指定了 ID 檔案卻不存在，則回傳 null
       if (!fileInfo) {
         console.error('✗ File not found:', finalBackupId)
@@ -727,48 +606,45 @@ export function useBackup() {
 
   /**
    * 檢查雲端備份是否比本地更新
-   * 
    * @description 比較雲端備份的修改時間與本地儲存的最後同步時間
    * @returns true 表示雲端備份較新或本地無同步記錄，false 表示本地已是最新
    */
   const checkRemoteNewer = async (): Promise<boolean> => {
     try {
       // 僅檢查同步 HEAD 是否更新
-      const existing = await getFirstFile(_getSyncFolderName())
+      const existing = await getFileMeta(_getSyncHeadPath())
       if (!existing) {
-        return false;
+        return false
       }
 
       // 檢查本地備份檔案的修改時間
       const last = getLastSyncTime()
       if (!last) {
-        return true;
+        return true
       }
 
       // 如果雲端備份的修改時間比本地備份檔案的修改時間新，則回傳 true
       return isAfter(getDateFromIsoString(existing.modifiedTime)!, last)
     } catch {
-      return false;
+      return false
     }
   }
 
   /**
    * 下載並同步雲端資料的共用邏輯
-   * 
-   * @description 使用雲端鎖機制下載最新的雲端備份並匯入到本地
    * @param options.showProgress - 是否顯示進度提示，預設為 true
    * @param options.progressPrefix - 進度提示的前綴文字，預設為空
    * @returns Promise，同步完成後 resolve
    * @throws 當同步過程發生錯誤時拋出錯誤
    */
-  const _syncFromCloud = async (options?: { 
-    showProgress?: boolean 
-    progressPrefix?: string 
+  const _syncFromCloud = async (options?: {
+    showProgress?: boolean
+    progressPrefix?: string
   }): Promise<void> => {
     const { showProgress = true, progressPrefix = '' } = options || {}
 
     showLoading({ text: 'other.loading.common' })
-    await _withCloudLock(async () => {
+    try {
       if (showProgress) {
         showSyncing({ text: 'other.data.downloading' })
         console.log(`✓ Cloud sync started for ${progressPrefix}`)
@@ -799,13 +675,13 @@ export function useBackup() {
       } else {
         console.log('✗ No cloud backup found, skip sync')
       }
-    })
-    hideLoading()
+    } finally {
+      hideLoading()
+    }
   }
 
   /**
    * 立即同步功能（包含衝突處理）
-   * 
    * @description 立即執行雲端同步，檢查衝突並根據使用者選擇處理，然後上傳本地資料
    * @returns Promise，同步完成後 resolve
    */
@@ -813,14 +689,14 @@ export function useBackup() {
     try {
       showSyncing({ text: 'other.data.checking_remote_updates' })
       console.log('syncNow: checking remote updates')
-      
+
       // 檢查雲端是否有更新
       const remoteNewer = await checkRemoteNewer()
-      
+
       if (remoteNewer) {
         hideSyncing()
         console.log('Remote backup is newer, asking user for conflict resolution')
-        
+
         // 雲端較新，詢問使用者如何處理
         const userChoice = await new Promise<boolean>((resolve) => {
           showYesNo({
@@ -831,7 +707,7 @@ export function useBackup() {
           })
         })
         hideYesNo()
-        
+
         if (userChoice) {
           // 使用者選擇先同步雲端資料
           try {
@@ -847,11 +723,13 @@ export function useBackup() {
           console.log('✓ User chose not to sync remote backup')
         }
       }
-      
+
       // 執行上傳
       showSyncing({ text: 'other.data.uploading' })
       console.log('syncNow: uploading')
+
       await uploadToDrive({ mode: 'sync' })
+
       console.log('✓ Sync completed')
     } catch (error) {
       console.error('syncNow failed:', error)
