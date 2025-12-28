@@ -434,7 +434,6 @@ const handleSaveStatisticSetting = async (): Promise<void> => {
  * 刪除統計設定
  */
 const handleDeleteStatisticSetting = () => {
-  editingStatisticSetting.value = null
   showYesNo({
     icon: 'i-heroicons-trash-solid',
     text: $t('statistic.confirm_delete_statistic_setting', { name: selectedStatisticSetting.value?.name }),
