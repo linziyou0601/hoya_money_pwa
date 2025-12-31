@@ -537,17 +537,18 @@ const allAccountChartData = computed<{
         : chartScaleGroup.value === "月"
             ? formatMMText(date) : formatYYYYText(date);
   };
-  // 初始化資料
-  const datas: { [key: string]: ChartDateset } = {};
+  // 初始化資料 (使用 Map 避免整數鍵排在非整數鍵前面的問題)
+  const datas = new Map<string, ChartDateset>();
   for (let iDate = new Date(chartStartDate.value); iDate <= chartEndDate.value; iDate.setDate(iDate.getDate() + 1)) {
     const key = chartKeyFunc(iDate);
-    datas[key] = {
+    datas.set(key, {
       balance: 0,
       expense: 0,
       income: 0,
       endDate: new Date(iDate),
-    };
+    });
   }
+  console.log(datas);
 
   // 計算資料
   for (const account of Object.values(allAccountMap.value)) {
@@ -556,24 +557,24 @@ const allAccountChartData = computed<{
     const txnStatisticList = getAccountTransactionStatisticInfo(account, chartStartDate.value, chartEndDate.value).value;
     for (const txnStatistic of txnStatisticList) {
       const key = chartKeyFunc(txnStatistic.txnHeader.datetime!);
-      datas[key]!.expense = (datas[key]!.expense ?? 0) + txnStatistic.expense * rateFunc(account.currency!, currency.value, txnStatistic.txnHeader.exRateMap);
-      datas[key]!.income = (datas[key]!.income ?? 0) + txnStatistic.income * rateFunc(account.currency!, currency.value, txnStatistic.txnHeader.exRateMap);
+      datas.get(key)!.expense = (datas.get(key)!.expense ?? 0) + txnStatistic.expense * rateFunc(account.currency!, currency.value, txnStatistic.txnHeader.exRateMap);
+      datas.get(key)!.income = (datas.get(key)!.income ?? 0) + txnStatistic.income * rateFunc(account.currency!, currency.value, txnStatistic.txnHeader.exRateMap);
     }
     // 計算餘額
-    for (const key of Object.keys(datas)) {
-      const atMomentBalance = getAtMomentBalance(account, datas[key]!.endDate).value;
-      datas[key]!.balance = (datas[key]!.balance ?? 0) + atMomentBalance * rateFunc(account.currency!, currency.value);
+    for (const key of datas.keys()) {
+      const atMomentBalance = getAtMomentBalance(account, datas.get(key)!.endDate).value;
+      datas.get(key)!.balance = (datas.get(key)!.balance ?? 0) + atMomentBalance * rateFunc(account.currency!, currency.value);
     }
   }
 
   // 回傳資料
-  const keys = Object.keys(datas);
+  const keys = Array.from(datas.keys());
   return {
-    labels: keys.map((key) => chartKeyFunc(datas[key]!.endDate)),
+    labels: keys.map((key) => chartKeyFunc(datas.get(key)!.endDate)),
     data: {
-      balance: keys.map((key) => datas[key]!.balance as number),
-      expense: keys.map((key) => datas[key]!.expense as number),
-      income: keys.map((key) => datas[key]!.income as number),
+      balance: keys.map((key) => datas.get(key)!.balance as number),
+      expense: keys.map((key) => datas.get(key)!.expense as number),
+      income: keys.map((key) => datas.get(key)!.income as number),
     }
   };
 });
