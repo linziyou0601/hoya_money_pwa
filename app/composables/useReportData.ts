@@ -3,10 +3,10 @@ import type { Account, ReportCriterion, TxnDetail } from '~/database/schemas';
 import type { HierarchyNodeType, ReportCellData, ReportData, ReportNode, ReportPeriodType } from '~/types/report';
 
 export const useReportData = () => {
+  const { getRate } = useRateUtils();
 
   // Related data
   const {
-    useRateMapState,
     useAccountMapState,
     useTxnHeaderMapState,
     useTxnDetailMapState
@@ -15,7 +15,6 @@ export const useReportData = () => {
   const allAccountMap = useAccountMapState();
   const allTxnHeaderMap = useTxnHeaderMapState();
   const allTxnDetailMap = useTxnDetailMapState();
-  const rateMap = useRateMapState()
 
   /**
    * 取得月份區間的Map
@@ -296,11 +295,6 @@ export const useReportData = () => {
     translate: ComposerTranslation,
     hideDepth: number,
   }): ReportData => {
-    // 取得匯率用的函數 (先從 txExRateMap 取得，如果沒有，則從 rateMap 取得)
-    const rateFunc = (from: string, to: string, txExRateMap?: Record<string, number> | null) => {
-      return txExRateMap?.[`${from}${to}`] ?? getRate(rateMap.value, from, to);
-    };
-
     // 取得時間區間
     const timeGroupMap = getTimeGroupMap(reportCriterion.periodType as ReportPeriodType, baseDate);
     const timeGroupKey = Object.keys(timeGroupMap);
@@ -328,7 +322,7 @@ export const useReportData = () => {
         if (node.dataId === account.id) {
           const included = account.toBeCounted || forceIncludeAccount;
           const amount = included
-            ? (account.initialBalance ?? 0) * rateFunc(account.currency!, getCurrency.value)
+            ? (account.initialBalance ?? 0) * getRate(account.currency!, getCurrency.value)
             : 0;
           node.balanceAmount = amount;
           node.displayAmount = amount;
@@ -349,28 +343,33 @@ export const useReportData = () => {
       displayAmount: number,
     } => {
       if (node.children.length === 0) {
+        // 取出交易標頭和帳戶資料
         const txnHeader = allTxnHeaderMap.value[detail.txnHeaderId]!;
+        const accountIn = detail.accountInId ? allAccountMap.value[detail.accountInId!] : undefined;
+        const accountOut = detail.accountOutId ? allAccountMap.value[detail.accountOutId!] : undefined;
+
+        // 計算報表歸帳用金額的中間貨幣
+        const intermediateCurrency = (detail.accountInId === node.dataId && accountIn)
+                                   ? accountIn.currency!            // 如果節點是入帳戶，則取入帳戶貨幣作為中間貨幣
+                                   : (detail.accountOutId === node.dataId && accountOut)
+                                   ? accountOut.currency!           // 如果節點是出帳戶，則取出帳戶貨幣作為中間貨幣
+                                   : txnHeader.settlementCurrency!; // 防呆，取結算貨幣作為中間貨幣，這通常不會發生
+        const intermediateAmount = (detail.amount
+                                    * getRate(detail.currency!, intermediateCurrency, txnHeader.exRateMap)
+                                    * getRate(intermediateCurrency, getCurrency.value));
+        // 先 exRate[txnD->intermediate] (依交易當下匯率) 再 exRate[intermediate->currency] (依目前報表匯率)
+
         if (detail.accountInId === node.dataId) {
           const accountIn = allAccountMap.value[detail.accountInId!]!;
           const included = accountIn.toBeCounted || forceIncludeAccount;
-          const amount = included
-            ? (detail.amount
-               * rateFunc(detail.currency!, accountIn.currency!, txnHeader.exRateMap)
-               * rateFunc(accountIn.currency!, getCurrency.value, txnHeader.exRateMap))
-            : 0;
-          // 先 exRate[txnD->accountIn] (依交易當下匯率) 再 exRate[accountIn->currency] (優先依交易當下匯率，若沒有，則依目前匯率)
+          const amount = included ? intermediateAmount : 0;
           node.balanceAmount += amount;
           node.displayAmount += amount;
         }
         if (detail.accountOutId === node.dataId) {
           const accountOut = allAccountMap.value[detail.accountOutId!]!;
           const included = accountOut.toBeCounted || forceIncludeAccount;
-          const amount = included
-            ? (detail.amount
-               * rateFunc(detail.currency!, accountOut.currency!, txnHeader.exRateMap)
-               * rateFunc(accountOut.currency!, getCurrency.value, txnHeader.exRateMap))
-            : 0;
-          // 先 exRate[txnD->accountOut] (依交易當下匯率) 再 exRate[accountOut->currency] (優先依交易當下匯率，若沒有，則依目前匯率)
+          const amount = included ? intermediateAmount : 0;
           node.balanceAmount -= amount;
           node.displayAmount -= amount;
         }
@@ -436,11 +435,6 @@ export const useReportData = () => {
     translate: ComposerTranslation,
     hideDepth: number,
   }): ReportData => {
-    // 取得匯率用的函數 (先從 txExRateMap 取得，如果沒有，則從 rateMap 取得)
-    const rateFunc = (from: string, to: string, txExRateMap?: Record<string, number> | null) => {
-      return txExRateMap?.[`${from}${to}`] ?? getRate(rateMap.value, from, to);
-    };
-
     // 取得時間區間
     const timeGroupMap = getTimeGroupMap(reportCriterion.periodType! as ReportPeriodType, baseDate);
     const timeGroupKey = Object.keys(timeGroupMap);
@@ -471,32 +465,29 @@ export const useReportData = () => {
         if (detail.subcategoryId === node.dataId
             || detail.categoryId === node.dataId
             || (!detail.subcategoryId && `${detail.categoryId}_NOSUB` === node.dataId)) {
+          // 取出交易標頭資料
           const txnHeader = allTxnHeaderMap.value[detail.txnHeaderId]!;
+
+          // 計算報表歸帳用金額的中間貨幣 (同類別可以有多個帳戶，所以取結算貨幣作為中間貨幣)
+          const intermediateCurrency = txnHeader.settlementCurrency!;
+          const intermediateAmount = (detail.amount
+                                      * getRate(detail.currency!, intermediateCurrency, txnHeader.exRateMap)
+                                      * getRate(intermediateCurrency, getCurrency.value));
+          // 先 exRate[txnD->intermediate] (依交易當下匯率) 再 exRate[intermediate->currency] (依目前報表匯率)
 
           // 1. 收入交易且允記總額 記正數
           if (detail.accountInId && !detail.accountOutId) {
             const accountIn = allAccountMap.value[detail.accountInId!]!;
             const included = accountIn.toBeCounted || forceIncludeAccount;
-            const amount = included
-              ? (detail.amount
-                 * rateFunc(detail.currency!, accountIn.currency!, txnHeader.exRateMap)
-                 * rateFunc(accountIn.currency!, getCurrency.value, txnHeader.exRateMap))
-              : 0;
-            // 先 exRate[txnD->accountIn] (依交易當下匯率) 再 exRate[accountIn->currency] (優先依交易當下匯率，若沒有，則依目前匯率)
+            const amount = included ? intermediateAmount : 0;
             node.balanceAmount += amount;
             node.displayAmount += amount;
-
           }
           // 2. 支出交易且允記總額 記負數
           else if (detail.accountOutId && !detail.accountInId) {
             const accountOut = allAccountMap.value[detail.accountOutId!]!;
             const included = accountOut.toBeCounted || forceIncludeAccount;
-            const amount = included
-              ? (detail.amount
-                 * rateFunc(detail.currency!, accountOut.currency!, txnHeader.exRateMap)
-                 * rateFunc(accountOut.currency!, getCurrency.value, txnHeader.exRateMap))
-              : 0;
-            // 先 exRate[txnD->accountOut] (依交易當下匯率) 再 exRate[accountOut->currency] (優先依交易當下匯率，若沒有，則依目前匯率)
+            const amount = included ? intermediateAmount : 0;
             node.balanceAmount -= amount;
             node.displayAmount -= amount;
           }
@@ -507,26 +498,8 @@ export const useReportData = () => {
             const accountOut = allAccountMap.value[detail.accountOutId!]!;
             const includedOut = accountOut.toBeCounted || forceIncludeAccount;
 
-            // 計算顯示用金額（雙方都允記，所以取結算貨幣匯率）
-            const amountCommon = (detail.amount
-                                  * rateFunc(detail.currency!, txnHeader.settlementCurrency!, txnHeader.exRateMap)
-                                  * rateFunc(txnHeader.settlementCurrency!, getCurrency.value, txnHeader.exRateMap));
-            // 先 exRate[txnD->settlement] (依交易當下匯率) 再 exRate[settlement->currency] (優先依交易當下匯率，若沒有，則依目前匯率)
-
-            // 計算收入用金額（正方允計，所以取入帳戶匯率）
-            const amountIn = (detail.amount
-                              * rateFunc(detail.currency!, accountIn.currency!, txnHeader.exRateMap)
-                              * rateFunc(accountIn.currency!, getCurrency.value, txnHeader.exRateMap));
-            // 先 exRate[txnD->accountIn] (依交易當下匯率) 再 exRate[accountIn->currency] (優先依交易當下匯率，若沒有，則依目前匯率)
-
-            // 計算支出用金額（負方允計，所以取出帳戶匯率）
-            const amountOut = (detail.amount
-                               * rateFunc(detail.currency!, accountOut.currency!, txnHeader.exRateMap)
-                               * rateFunc(accountOut.currency!, getCurrency.value, txnHeader.exRateMap));
-            // 先 exRate[txnD->accountOut] (依交易當下匯率) 再 exRate[accountOut->currency] (優先依交易當下匯率，若沒有，則依目前匯率)
-
             // 顯示值永遠是正數，當淨值不為0時，畫面會有差額標記；當淨值為0時，畫面不會有差額標記，會依 displayAmount 顯示
-            node.displayAmount += Math.abs(amountCommon);
+            node.displayAmount += Math.abs(intermediateAmount);
 
             // 雙方都允記，不影響淨值
             if (includedIn && includedOut) {
@@ -534,11 +507,11 @@ export const useReportData = () => {
             }
             // 任一筆交易在本儲存格內只有正方允計，則計入正值，此影響讓淨值不為0時，畫面會有差額標記
             else if (includedIn && !includedOut) {
-              node.balanceAmount += amountIn;
+              node.balanceAmount += intermediateAmount;
             }
             // 任一筆交易在本儲存格內只有負方允計，則計入負值，此影響讓淨值不為0時，畫面會有差額標記
             else if (!includedIn && includedOut) {
-              node.balanceAmount -= amountOut;
+              node.balanceAmount -= intermediateAmount;
             }
           }
         }

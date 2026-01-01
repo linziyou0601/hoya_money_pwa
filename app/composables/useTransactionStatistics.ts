@@ -4,6 +4,8 @@ import type { CategoryStat, TransactionAmountInfo, TransactionFilterCriteria, Tr
 
 export const useTransactionStatistics = () => {
 
+  const { getRate } = useRateUtils();
+
   // 動態取得避免在模組載入階段觸發 useDatabase()
   const { getAtMomentBalance } = useAccounts();
   const { getPeriod, getPeriodInfo } = useProjects();
@@ -150,11 +152,6 @@ export const useTransactionStatistics = () => {
    */
   const getAccountTransactionStatisticInfo = (account: Account, start?: Date | null, end?: Date | null): ComputedRef<TransactionStatisticInfo[]> => {
     return computed(() => {
-      // 取得匯率用的函數 (先從 txExRateMap 取得，如果沒有，則從 rateMap 取得)
-      const rateFunc = (from: string, to: string, txExRateMap?: Record<string, number> | null) => {
-        return txExRateMap?.[`${from}${to}`] ?? getRate(rateMap.value, from, to);
-      };
-
       // 先過濾相關的交易詳情，避免重複計算
       const relevantDetails = Object.values(allTxnDetailMap.value).filter(detail => 
         detail.accountInId === account.id || detail.accountOutId === account.id
@@ -199,10 +196,10 @@ export const useTransactionStatistics = () => {
 
         // 計算紀錄匯率金額
         const inAmount = txnDetail.accountInId === account.id ?
-          txnDetail.amount * rateFunc(txnDetail.currency!, account.currency!, txnHeader!.exRateMap)
+          txnDetail.amount * getRate(txnDetail.currency!, account.currency!, txnHeader!.exRateMap)
           : 0; // exRate[txnD->account]
         const outAmount = txnDetail.accountOutId === account.id
-          ? txnDetail.amount * rateFunc(txnDetail.currency!, account.currency!, txnHeader!.exRateMap)
+          ? txnDetail.amount * getRate(txnDetail.currency!, account.currency!, txnHeader!.exRateMap)
           : 0; // exRate[txnD->account]
 
         // 計算各類型金額
@@ -259,11 +256,6 @@ export const useTransactionStatistics = () => {
    */
   const getProjectTransactionStatisticInfo = (project: Project, start?: Date | null, end?: Date | null): ComputedRef<TransactionStatisticInfo[]> => {
     return computed(() => {
-      // 取得匯率用的函數 (先從 txExRateMap 取得，如果沒有，則從 rateMap 取得)
-      const rateFunc = (from: string, to: string, txExRateMap?: Record<string, number> | null) => {
-        return txExRateMap?.[`${from}${to}`] ?? getRate(rateMap.value, from, to);
-      };
-
       // 先過濾相關的交易詳情，避免重複計算
       const relevantDetails = Object.values(allTxnDetailMap.value).filter(detail => 
         detail.projectId === project.id
@@ -337,10 +329,10 @@ export const useTransactionStatistics = () => {
         const inAccountCurrency = txnDetail.accountInId ? allAccountMap.value[txnDetail.accountInId]!.currency! : undefined;
         const outAccountCurrency = txnDetail.accountOutId ? allAccountMap.value[txnDetail.accountOutId]!.currency! : undefined;
         const inAmount = inAccountCurrency !== undefined
-          ? txnDetail.amount * rateFunc(txnDetail.currency!, inAccountCurrency, txnHeader!.exRateMap) * rateFunc(inAccountCurrency, project.currency!)
+          ? txnDetail.amount * getRate(txnDetail.currency!, inAccountCurrency, txnHeader!.exRateMap) * getRate(inAccountCurrency, project.currency!)
           : 0; // 先 exRate[txnD->account] 再 exRate[account->project]
         const outAmount = outAccountCurrency !== undefined
-          ? txnDetail.amount * rateFunc(txnDetail.currency!, outAccountCurrency, txnHeader!.exRateMap) * rateFunc(outAccountCurrency, project.currency!)
+          ? txnDetail.amount * getRate(txnDetail.currency!, outAccountCurrency, txnHeader!.exRateMap) * getRate(outAccountCurrency, project.currency!)
           : 0; // 先 exRate[txnD->account] 再 exRate[account->project]
 
         // 計算各類型金額
@@ -419,11 +411,6 @@ export const useTransactionStatistics = () => {
     byAccountExcluded: boolean = true,
   ): ComputedRef<TransactionStatisticInfo[]> => {
     return computed(() => {
-      // 取得匯率用的函數 (先從 txExRateMap 取得，如果沒有，則從 rateMap 取得)
-      const rateFunc = (from: string, to: string, txExRateMap?: Record<string, number> | null) => {
-        return txExRateMap?.[`${from}${to}`] ?? getRate(rateMap.value, from, to);
-      };
-
       // 先過濾相關的交易詳情，避免重複計算
       const relevantDetails = Object.values(allTxnDetailMap.value).filter(detail => filter(detail, {
         allAccountMap: allAccountMap.value,
@@ -477,10 +464,10 @@ export const useTransactionStatistics = () => {
         const inAccount = txnDetail.accountInId ? allAccountMap.value[txnDetail.accountInId]! : undefined;
         const outAccount = txnDetail.accountOutId ? allAccountMap.value[txnDetail.accountOutId]! : undefined;
         const inAmount = (inAccount !== undefined && (inAccount.toBeCounted || !byAccountExcluded))
-          ? txnDetail.amount * rateFunc(txnDetail.currency!, txnHeader.settlementCurrency!, txnHeader!.exRateMap) * rateFunc(txnHeader.settlementCurrency!, settlementCurrency)
+          ? txnDetail.amount * getRate(txnDetail.currency!, txnHeader.settlementCurrency!, txnHeader!.exRateMap) * getRate(txnHeader.settlementCurrency!, settlementCurrency)
           : 0; // 先 exRate[txnD->settlement] 再 exRate[settlement->specificCurrency]
         const outAmount = (outAccount !== undefined && (outAccount.toBeCounted || !byAccountExcluded))
-          ? txnDetail.amount * rateFunc(txnDetail.currency!, txnHeader.settlementCurrency!, txnHeader!.exRateMap) * rateFunc(txnHeader.settlementCurrency!, settlementCurrency)
+          ? txnDetail.amount * getRate(txnDetail.currency!, txnHeader.settlementCurrency!, txnHeader!.exRateMap) * getRate(txnHeader.settlementCurrency!, settlementCurrency)
           : 0; // 先 exRate[txnD->settlement] 再 exRate[settlement->specificCurrency]
 
         // 計算各類型金額
@@ -817,17 +804,11 @@ export const useTransactionStatistics = () => {
 
     // 計算紀錄匯率金額
     for (const txnDetail of (transaction.details ?? [])) {
-      // 取得匯率用的函數 [transaction.exRateMap 優先於 rateMap]
-      const rateFunc = (fromCurrency: string) => {
-        const cacheRate = transaction.exRateMap?.[`${fromCurrency}${transaction.settlementCurrency}`]
-        return cacheRate ?? getRate(rateMap.value, fromCurrency, transaction.settlementCurrency!)
-      };
-
       const inAmount = txnDetail.accountInId
-        ? txnDetail.amount * rateFunc(txnDetail.currency!)
+        ? txnDetail.amount * getRate(txnDetail.currency!, transaction.settlementCurrency!, transaction.exRateMap)
         : 0; // exRate[txnD->settlement]
       const outAmount = txnDetail.accountOutId
-        ? txnDetail.amount * rateFunc(txnDetail.currency!)
+        ? txnDetail.amount * getRate(txnDetail.currency!, transaction.settlementCurrency!, transaction.exRateMap)
         : 0; // exRate[txnD->settlement]
 
       // 計算各類型金額

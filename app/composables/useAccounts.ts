@@ -5,15 +5,15 @@ import { useBrowserSync } from './useBrowserSync';
 export const useAccounts = () => {
   const { broadcastDataChange } = useBrowserSync();
   const { db, isInitialized, drizzleSchema } = useDatabase()
+  const { getRate } = useRateUtils();
 
-  const { useRateMapState, useAccountMapState, useTxnHeaderMapState, useTxnDetailMapState } = useStates();
+  const { useAccountMapState, useTxnHeaderMapState, useTxnDetailMapState } = useStates();
   const allAccountMap = useAccountMapState();
 
   // Related data
   const { currentLedger } = useLedgers()
   const allTxnHeaderMap = useTxnHeaderMapState();
   const allTxnDetailMap = useTxnDetailMapState();
-  const rateMap = useRateMapState()
 
   /**
    * 取得所有帳戶
@@ -127,11 +127,6 @@ export const useAccounts = () => {
    */
   const getAtMomentBalance = (account: Account, date: Date = new Date()): ComputedRef<number> => {
     return computed(() => {
-      // 取得匯率用的函數 (先從 txExRateMap 取得，如果沒有，則從 rateMap 取得)
-      const rateFunc = (from: string, to: string, txExRateMap?: Record<string, number> | null) => {
-        return txExRateMap?.[`${from}${to}`] ?? getRate(rateMap.value, from, to);
-      };
-
       // 取得當天結束後的時間
       const endOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1)
 
@@ -145,14 +140,14 @@ export const useAccounts = () => {
         .filter(detail => detail.accountInId === account.id)
         .reduce((acc, detail) => {
           const txnHeader = allTxnHeaderMap.value[detail.txnHeaderId]
-          return acc + detail.amount * rateFunc(detail.currency!, account.currency!, txnHeader!.exRateMap);
+          return acc + detail.amount * getRate(detail.currency!, account.currency!, txnHeader!.exRateMap);
         }, 0)
 
       const totalOut = relevantDetails
         .filter(detail => detail.accountOutId === account.id)
         .reduce((acc, detail) => {
           const txnHeader = allTxnHeaderMap.value[detail.txnHeaderId]
-          return acc + detail.amount * rateFunc(detail.currency!, account.currency!, txnHeader!.exRateMap);
+          return acc + detail.amount * getRate(detail.currency!, account.currency!, txnHeader!.exRateMap);
         }, 0)
 
       const balance = (account.initialBalance ?? 0) + totalIn - totalOut;
