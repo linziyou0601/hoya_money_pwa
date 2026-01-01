@@ -106,11 +106,8 @@ export default defineNuxtConfig({
   colorMode: {
     preference: 'system',
     fallback: 'light',
-    hid: 'nuxt-color-mode-script',
     globalName: '__NUXT_COLOR_MODE__',
-    componentName: 'ColorScheme',
     classPrefix: '',
-    classSuffix: '',
     storageKey: 'nuxt-color-mode'
   },
 
@@ -123,10 +120,7 @@ export default defineNuxtConfig({
     ],
     defaultLocale: 'zh-TW',
     langDir: 'locales/',
-    strategy: 'no_prefix',
-    bundle: {
-      optimizeTranslationDirective: false
-    }
+    strategy: 'no_prefix'
   },
 
   // TypeScript 設定

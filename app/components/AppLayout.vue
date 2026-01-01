@@ -18,7 +18,7 @@
           <UIcon name="i-heroicons-arrow-path-solid" class="w-5 h-5" />
           {{ $t('common.retry') }}
         </UButton>
-        <UButton variant="outline" color="error" class="w-full flex items-center justify-center" @click="resetAppDataAndReload">
+        <UButton variant="soft" color="error" class="w-full flex items-center justify-center" @click="resetAppDataAndReload">
           <UIcon name="i-heroicons-trash-solid" class="w-5 h-5" />
           {{ $t('common.reset_app') }}
         </UButton>
