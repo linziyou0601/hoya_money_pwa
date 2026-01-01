@@ -354,9 +354,9 @@ export const useReportData = () => {
           const accountIn = allAccountMap.value[detail.accountInId!]!;
           const included = accountIn.toBeCounted || forceIncludeAccount;
           const amount = included
-            ? detail.amount * rateFunc(detail.currency!, txnHeader.settlementCurrency!, txnHeader.exRateMap) * rateFunc(txnHeader.settlementCurrency!, getCurrency.value)
+            ? detail.amount * rateFunc(detail.currency!, txnHeader.settlementCurrency!, txnHeader.exRateMap) * rateFunc(txnHeader.settlementCurrency!, getCurrency.value, txnHeader.exRateMap)
             : 0;
-          // 先 exRate[txnD->settlement] 再 exRate[settlement->currency]
+          // 先 exRate[txnD->settlement] 再 exRate[settlement->currency] (依交易當下匯率)
           node.balanceAmount += amount;
           node.displayAmount += amount;
         }
@@ -364,9 +364,9 @@ export const useReportData = () => {
           const accountOut = allAccountMap.value[detail.accountOutId!]!;
           const included = accountOut.toBeCounted || forceIncludeAccount;
           const amount = included
-            ? detail.amount * rateFunc(detail.currency!, txnHeader.settlementCurrency!, txnHeader.exRateMap) * rateFunc(txnHeader.settlementCurrency!, getCurrency.value)
+            ? detail.amount * rateFunc(detail.currency!, txnHeader.settlementCurrency!, txnHeader.exRateMap) * rateFunc(txnHeader.settlementCurrency!, getCurrency.value, txnHeader.exRateMap)
             : 0;
-          // 先 exRate[txnD->settlement] 再 exRate[settlement->currency]
+          // 先 exRate[txnD->settlement] 再 exRate[settlement->currency] (依交易當下匯率)
           node.balanceAmount -= amount;
           node.displayAmount -= amount;
         }
@@ -474,9 +474,9 @@ export const useReportData = () => {
             const accountIn = allAccountMap.value[detail.accountInId!]!;
             const included = accountIn.toBeCounted || forceIncludeAccount;
             const amount = included
-              ? detail.amount * rateFunc(detail.currency!, txnHeader.settlementCurrency!, txnHeader.exRateMap) * rateFunc(txnHeader.settlementCurrency!, getCurrency.value)
+              ? detail.amount * rateFunc(detail.currency!, txnHeader.settlementCurrency!, txnHeader.exRateMap) * rateFunc(txnHeader.settlementCurrency!, getCurrency.value, txnHeader.exRateMap)
               : 0;
-            // 先 exRate[txnD->settlement] 再 exRate[settlement->currency]
+            // 先 exRate[txnD->settlement] 再 exRate[settlement->currency] (依交易當下匯率)
             node.balanceAmount += amount;
             node.displayAmount += amount;
 
@@ -486,9 +486,9 @@ export const useReportData = () => {
             const accountOut = allAccountMap.value[detail.accountOutId!]!;
             const included = accountOut.toBeCounted || forceIncludeAccount;
             const amount = included
-              ? detail.amount * rateFunc(detail.currency!, txnHeader.settlementCurrency!, txnHeader.exRateMap) * rateFunc(txnHeader.settlementCurrency!, getCurrency.value)
+              ? detail.amount * rateFunc(detail.currency!, txnHeader.settlementCurrency!, txnHeader.exRateMap) * rateFunc(txnHeader.settlementCurrency!, getCurrency.value, txnHeader.exRateMap)
               : 0;
-            // 先 exRate[txnD->settlement] 再 exRate[settlement->currency]
+            // 先 exRate[txnD->settlement] 再 exRate[settlement->currency] (依交易當下匯率)
             node.balanceAmount -= amount;
             node.displayAmount -= amount;
           }
@@ -498,8 +498,8 @@ export const useReportData = () => {
             const includedIn = accountIn.toBeCounted || forceIncludeAccount;
             const accountOut = allAccountMap.value[detail.accountOutId!]!;
             const includedOut = accountOut.toBeCounted || forceIncludeAccount;
-            const amount = detail.amount * rateFunc(detail.currency!, txnHeader.settlementCurrency!, txnHeader.exRateMap) * rateFunc(txnHeader.settlementCurrency!, getCurrency.value);
-            // 先 exRate[txnD->settlement] 再 exRate[settlement->currency]
+            const amount = detail.amount * rateFunc(detail.currency!, txnHeader.settlementCurrency!, txnHeader.exRateMap) * rateFunc(txnHeader.settlementCurrency!, getCurrency.value, txnHeader.exRateMap);
+            // 先 exRate[txnD->settlement] 再 exRate[settlement->currency] (依交易當下匯率)
 
             // 顯示值永遠是正數，當淨值不為0時，畫面會有差額標記；當淨值為0時，畫面不會有差額標記，會依 displayAmount 顯示
             node.displayAmount += Math.abs(amount);
