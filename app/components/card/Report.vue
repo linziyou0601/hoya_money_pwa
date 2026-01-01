@@ -26,7 +26,8 @@
           </h3>
           <div class="text-2xs text-muted">
             {{ report.groupType === 'ACCOUNT' ? $t('report.type.account_view') : $t('report.type.category_view') }} • 
-            {{ report.periodType === 'MONTHLY' ? $t('report.type.monthly') : $t('report.type.yearly') }}
+            {{ report.periodType === 'MONTHLY' ? $t('report.type.monthly') : $t('report.type.yearly') }} • 
+            {{ getCurrency }}
           </div>
         </div>
       </div>
@@ -45,6 +46,7 @@ import type { ReportCriterion } from '~/database/schemas'
 import type { HierarchyNodeType, ReportNodeColorType } from '~/types/report'
 
 const { t: $t } = useI18n()
+const { getCurrency } = useProfile()
 
 interface Props {
   report: Partial<ReportCriterion>
