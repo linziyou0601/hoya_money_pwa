@@ -31,6 +31,40 @@ export const useAppInitializer = () => {
   }
 
   /**
+   * 重試函數
+   * 
+   * @description 執行異步函數，失敗時重試最多 maxRetries 次
+   * @param fn 要執行的異步函數
+   * @param maxRetries 最大重試次數，預設為 3
+   * @param operationName 操作名稱，用於日誌顯示
+   * @returns Promise，成功時 resolve，失敗時拋出最後一次錯誤
+   */
+  const _retry = async <T>(
+    fn: () => Promise<T>,
+    maxRetries: number = 3,
+    operationName: string = '操作'
+  ): Promise<T> => {
+    let lastError: Error | unknown
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        _showLoading(operationName);
+        return await fn();
+      } catch (error) {
+        lastError = error
+        if (attempt < maxRetries) {
+          console.warn(`${operationName} 失敗 (嘗試 ${attempt}/${maxRetries})，將重試...`, error)
+          _showLoading(`${operationName} 重試中... (${attempt}/${maxRetries})`)
+          // 等待一小段時間再重試，避免立即重試
+          await new Promise(resolve => setTimeout(resolve, 1000 * attempt))
+        } else {
+          console.error(`${operationName} 失敗 (嘗試 ${attempt}/${maxRetries})，已達最大重試次數`, error)
+        }
+      }
+    }
+    throw lastError
+  }
+
+  /**
    * 初始化匯率資料
    * 
    * @description 從 API 載入最新匯率資料，失敗時不會阻止應用初始化
@@ -272,21 +306,35 @@ export const useAppInitializer = () => {
         isInitializing.value = true
         _showLoading('應用程式初始化開始...')
 
-        // 1：初始化認證系統
-        await initAuth()
+        // 1：初始化認證系統（帶重試）
+        await _retry(
+          () => initAuth(),
+          3,
+          '認證系統初始化'
+        )
         _showLoading('✓ 認證系統初始化完成')
 
-        // 2：初始化資料庫
-        const { initDatabasePromise } = useDatabase()
-        await initDatabasePromise
+        // 2：初始化資料庫（帶重試）
+        await _retry(
+          async () => {
+            const { initDatabasePromise } = useDatabase()
+            await initDatabasePromise
+          },
+          3,
+          '資料庫初始化'
+        )
         _showLoading('✓ 資料庫初始化完成')
 
         // 3：初始化匯率資料（非阻塞）
         // 不阻塞初始化流程，背景載入
         initializeRateMap().catch(console.warn)
 
-        // 4：初始化帳本相關資料，阻塞式資料載入後，UI 可顯示
-        await initializeLedgerRelatedData()
+        // 4：初始化帳本相關資料，阻塞式資料載入後，UI 可顯示（帶重試）
+        await _retry(
+          () => initializeLedgerRelatedData(),
+          3,
+          '帳本相關資料初始化'
+        )
         isAppInitialized.value = true
         _showLoading('✓ 應用程式初始化完成')
 
@@ -346,8 +394,12 @@ export const useAppInitializer = () => {
         isInitializing.value = true
         _showLoading('應用程式重新初始化開始...')
 
-        // 初始化帳本相關資料，阻塞式資料載入後，UI 可顯示
-        await initializeLedgerRelatedData()
+        // 初始化帳本相關資料，阻塞式資料載入後，UI 可顯示（帶重試）
+        await _retry(
+          () => initializeLedgerRelatedData(),
+          3,
+          '帳本相關資料重新初始化'
+        )
         isAppInitialized.value = true
         _showLoading('✓ 應用程式重新初始化完成')
 
