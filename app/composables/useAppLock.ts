@@ -68,7 +68,7 @@ function _toBase64Url(bytes: ArrayBufferLike): Base64Url {
  * @param b64url - 要轉換的 Base64 URL
  * @returns 位元組
  */
-function _fromBase64Url(b64url: Base64Url): Uint8Array {
+function _fromBase64Url(b64url: Base64Url): Uint8Array<ArrayBuffer> {
   const pad = '='.repeat((4 - (b64url.length % 4)) % 4)
   const b64 = (b64url + pad).replace(/-/g, '+').replace(/_/g, '/')
   const str = atob(b64)
@@ -91,10 +91,10 @@ async function _sha256(data: ArrayBuffer): Promise<ArrayBuffer> {
  * @param length - 要生成的位元組長度
  * @returns 隨機位元組
  */
-function _randomBytes(length: number): Uint8Array {
+function _randomBytes(length: number): Uint8Array<ArrayBuffer> {
   const buf = new Uint8Array(length)
   crypto.getRandomValues(buf)
-  return buf
+  return buf as Uint8Array<ArrayBuffer>
 }
 
 // 確保初始化上鎖只處理一次
