@@ -205,13 +205,12 @@ import type { ChartData, ChartDateset } from '~/types/chart';
 
 const { t: $t } = useI18n()
 const { showLoading, hideLoading, showNotify, showYesNo, hideYesNo } = useDialog()
+const { getRate } = useRateUtils();
 
 const { getCurrency, updateCurrency, getShowBalance, updateShowBalance } = useProfile()
 const { currentLedger } = useLedgers()
 const { allAccountMap, add, update, remove, updateOrders, getAtMomentBalance, getGroup } = useAccounts()
 const { getAccountTransactionStatisticInfo } = useTransactionStatistics()
-const { useRateMapState } = useStates()
-const rateMap = useRateMapState()
 
 // 頁面元資料
 definePageMeta({
@@ -272,7 +271,7 @@ const groupedAccounts: ComputedRef<GroupedAccount[]> = computed(() => {
     let groupBalance = 0; // 分組的餘額(用來顯示在分組標題)
     let groupIncludedBalance = 0; // 分組的餘額(用來計算總餘額)
     for (const account of accounts) {
-      const balance = getAtMomentBalance(account, atMoment).value * rateFunc(account.currency!, currency.value);
+      const balance = getAtMomentBalance(account, atMoment).value * getRate(account.currency!, currency.value);
       groupBalance += balance;
       if (account.toBeCounted) {
         groupIncludedBalance += balance;
@@ -323,18 +322,6 @@ const showDeleteButton = computed(() => {
 })
 
 // ---------- Functions ----------
-/**
- * 取得匯率用的函數 (先從 txExRateMap 取得，如果沒有，則從 rateMap 取得)
- * 
- * @param from - 來源貨幣
- * @param to - 目標貨幣
- * @param txExRateMap - 交易匯率資料
- * @returns 匯率
- */
-const rateFunc = (from: string, to: string, txExRateMap?: Record<string, number> | null) => {
-  return txExRateMap?.[`${from}${to}`] ?? getRate(rateMap.value, from, to);
-};
-
 /**
  * 點擊返回按鈕
  */
@@ -557,13 +544,13 @@ const allAccountChartData = computed<{
     const txnStatisticList = getAccountTransactionStatisticInfo(account, chartStartDate.value, chartEndDate.value).value;
     for (const txnStatistic of txnStatisticList) {
       const key = chartKeyFunc(txnStatistic.txnHeader.datetime!);
-      datas.get(key)!.expense = (datas.get(key)!.expense ?? 0) + txnStatistic.expense * rateFunc(account.currency!, currency.value, txnStatistic.txnHeader.exRateMap);
-      datas.get(key)!.income = (datas.get(key)!.income ?? 0) + txnStatistic.income * rateFunc(account.currency!, currency.value, txnStatistic.txnHeader.exRateMap);
+      datas.get(key)!.expense = (datas.get(key)!.expense ?? 0) + txnStatistic.expense * getRate(account.currency!, currency.value, txnStatistic.txnHeader.exRateMap);
+      datas.get(key)!.income = (datas.get(key)!.income ?? 0) + txnStatistic.income * getRate(account.currency!, currency.value, txnStatistic.txnHeader.exRateMap);
     }
     // 計算餘額
     for (const key of datas.keys()) {
       const atMomentBalance = getAtMomentBalance(account, datas.get(key)!.endDate).value;
-      datas.get(key)!.balance = (datas.get(key)!.balance ?? 0) + atMomentBalance * rateFunc(account.currency!, currency.value);
+      datas.get(key)!.balance = (datas.get(key)!.balance ?? 0) + atMomentBalance * getRate(account.currency!, currency.value);
     }
   }
 

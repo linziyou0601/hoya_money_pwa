@@ -25,8 +25,9 @@ export interface ProjectPeriodInfo {
 export const useProjects = () => {
   const { broadcastDataChange } = useBrowserSync();
   const { db, isInitialized, drizzleSchema } = useDatabase()
+  const { getRate } = useRateUtils();
 
-  const { useRateMapState, useAccountMapState, useProjectMapState, useTxnHeaderMapState, useTxnDetailMapState } = useStates()
+  const { useAccountMapState, useProjectMapState, useTxnHeaderMapState, useTxnDetailMapState } = useStates()
   const allProjectMap = useProjectMapState()
 
   // Related data
@@ -34,7 +35,6 @@ export const useProjects = () => {
   const allAccountMap = useAccountMapState();
   const allTxnHeaderMap = useTxnHeaderMapState();
   const allTxnDetailMap = useTxnDetailMapState();
-  const rateMap = useRateMapState()
 
   /**
    * 取得所有專案
@@ -209,11 +209,6 @@ export const useProjects = () => {
    */
   const getCashFlow = (project: Project): ComputedRef<ProjectPeriodCashFlow> => {
     return computed(() => {
-      // 取得匯率用的函數 (先從 txExRateMap 取得，如果沒有，則從 rateMap 取得)
-      const rateFunc = (from: string, to: string, txExRateMap?: Record<string, number> | null) => {
-        return txExRateMap?.[`${from}${to}`] ?? getRate(rateMap.value, from, to);
-      };
-
       // 先過濾相關的交易詳情，避免重複計算
       const relevantDetails = Object.values(allTxnDetailMap.value)
         .filter(detail => detail.projectId === project.id)
@@ -247,14 +242,14 @@ export const useProjects = () => {
         if (txnDetail.accountInId !== null) {
           // 先exRate[txnD->account]再exRate[account->project]
           const account = allAccountMap.value[txnDetail.accountInId];
-          const amount = txnDetail.amount * rateFunc(txnDetail.currency!, account!.currency!, txnHeader!.exRateMap) * rateFunc(account!.currency!, project.currency!);
+          const amount = txnDetail.amount * getRate(txnDetail.currency!, account!.currency!, txnHeader!.exRateMap) * getRate(account!.currency!, project.currency!);
           result[periodKey][dateKey][categoryKey] = (result[periodKey][dateKey][categoryKey] ?? 0) + amount;
         }
         // 若有out的資料，減到該筆專案的類別下（單純餘額加總，不管轉出轉入）
         if (txnDetail.accountOutId !== null) {
           // 先exRate[txnD->account]再exRate[account->project]
           const account = allAccountMap.value[txnDetail.accountOutId];
-          const amount = txnDetail.amount * rateFunc(txnDetail.currency!, account!.currency!, txnHeader!.exRateMap) * rateFunc(account!.currency!, project.currency!);
+          const amount = txnDetail.amount * getRate(txnDetail.currency!, account!.currency!, txnHeader!.exRateMap) * getRate(account!.currency!, project.currency!);
           result[periodKey][dateKey][categoryKey] = (result[periodKey][dateKey][categoryKey] ?? 0) - amount;
         }
       }

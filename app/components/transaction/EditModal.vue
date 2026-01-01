@@ -381,7 +381,7 @@ const updateExRate = (from: string, to: string, spcExRate?: number) => {
     (from === to ? 1 : undefined) ??    // 如果來源貨幣和目標貨幣相同，則匯率為 1
     spcExRate ??                        // 如果 spcExRate 存在，則使用 spcExRate
     exRateMap.value[`${from}${to}`] ??  // 如果 exRateMap 存在，則使用 exRateMap 的匯率
-    getRate(rateMap.value, from, to) ?? // 如果 rateMap 存在，則使用 rateMap 的匯率
+    getDefaultRate(rateMap.value, from, to) ?? // 如果 rateMap 存在，則使用 rateMap 的匯率
     1;                                  // 如果都沒有，則匯率為 1
   console.log('EditModal updateExRate', from, to, spcExRate, exRate)
 
@@ -415,7 +415,7 @@ const updateExRate = (from: string, to: string, spcExRate?: number) => {
   // 更新明細到表頭的結算貨幣的匯率
   formData.value.details?.forEach(detail => {
     const cacheRate = exRateMap.value[`${detail.currency}${formData.value.settlementCurrency}`]
-    const newRate = cacheRate ?? getRate(rateMap.value, detail.currency!, formData.value.settlementCurrency!) ?? 1
+    const newRate = cacheRate ?? getDefaultRate(rateMap.value, detail.currency!, formData.value.settlementCurrency!) ?? 1
     exRateMap.value[`${detail.currency}${formData.value.settlementCurrency}`] = newRate
   })
 

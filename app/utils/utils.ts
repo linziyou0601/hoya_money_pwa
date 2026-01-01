@@ -564,21 +564,21 @@ const getDateSegment: (date: Date) => 'morning' | 'afternoon' | 'evening' | 'nig
 }
 
 /**
- * 取得匯率
+ * 取得預設匯率
  * 
  * @param exRateMap - 匯率資料
  * @param from - 來源貨幣
  * @param to - 目標貨幣
  * @returns 匯率
  */
-const getRate: (exRateMap: { [key: string]: number }, from: string, to: string) => number = (exRateMap, from, to) => {
+const getDefaultRate: (exRateMap: { [key: string]: number }, from: string, to: string) => number = (exRateMap, from, to) => {
   if (from === to) return 1;
   const USD_FROM = exRateMap[`USD${from}`] ?? 1;
   const USD_TO = exRateMap[`USD${to}`] ?? 1;
   try {
     return 1 / USD_FROM * USD_TO;
   } catch (error) {
-    console.error('getRate', error);
+    console.error('getDefaultRate', error);
     return 1;
   }
 }
@@ -620,5 +620,5 @@ export {
   getDateWithLocalTZ,
   getDateFromIsoString,
   getDateSegment,
-  getRate
+  getDefaultRate
 }
