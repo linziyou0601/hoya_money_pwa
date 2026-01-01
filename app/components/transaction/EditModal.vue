@@ -363,13 +363,6 @@ const selectCategory = (category: Category) => {
   selectedDetail.value.categoryId = category.id
   showCategoryArea.value = false
   showSubcategorySelector.value = true
-
-  // 清空已選擇的收入/支出的帳戶(因為可能會切換到其他分類)
-  if (category.group === '支出') {
-    selectedDetail.value.accountInId = undefined
-  } else if (category.group === '收入') {
-    selectedDetail.value.accountOutId = undefined
-  }
 }
 
 /**
@@ -510,6 +503,15 @@ watch(() => datetime.value, () => {
       detail.projectId = null
     }
   })
+})
+
+// 當分類群組改變時，清空帳戶 In / Out
+watch(() => categoryGroup.value, () => {
+  if (categoryGroup.value === '支出') {
+    selectedDetail.value.accountInId = undefined
+  } else if (categoryGroup.value === '收入') {
+    selectedDetail.value.accountOutId = undefined
+  }
 })
 
 // 當類別或子類別改變時，更新表頭資料
