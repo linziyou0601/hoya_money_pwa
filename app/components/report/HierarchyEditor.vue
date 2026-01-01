@@ -76,6 +76,7 @@
     v-model="dataIds"
     multi-select
     :exclude-ids="excludeIds"
+    :show-not-to-be-shown="true"
     @close="closeDataModal"
   />
 

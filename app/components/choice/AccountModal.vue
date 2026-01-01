@@ -70,7 +70,9 @@ interface Props {
   multiSelect?: boolean,
   excludeIds?: string[],
   filteredCategoryIds?: string[],
-  showRecommended?: boolean
+  showRecommended?: boolean,
+  showNotToBeCounted?: boolean,
+  showNotToBeShown?: boolean
 }
 const props = withDefaults(defineProps<Props>(), {
   modelValue: undefined,
@@ -78,7 +80,9 @@ const props = withDefaults(defineProps<Props>(), {
   multiSelect: false,
   excludeIds: () => [],
   filteredCategoryIds: () => [],
-  showRecommended: false
+  showRecommended: false,
+  showNotToBeCounted: true,
+  showNotToBeShown: false
 });
 const emit = defineEmits<{
   'update:modelValue': [modelValue: string | string[]]
@@ -130,7 +134,10 @@ const groupedAccounts: ComputedRef<GroupedAccount[]> = computed(() => {
   const result = Object.entries(grouped).map(([group, accounts]) => ({
     group,
     accounts: accounts.sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-  })).filter(item => item.group !== '封存').sort((a, b) => groupOrderList.indexOf(a.group) - groupOrderList.indexOf(b.group)) ?? []
+  }))
+    .filter(item => item.group !== '不計入總額' || props.showNotToBeCounted)
+    .filter(item => item.group !== '封存' || props.showNotToBeShown)
+    .sort((a, b) => groupOrderList.indexOf(a.group) - groupOrderList.indexOf(b.group)) ?? []
 
   // 取得現在時段
   const filteredTimeSegment = getDateSegment(new Date());
