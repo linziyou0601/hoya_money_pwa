@@ -25,7 +25,8 @@
           <div class="text-2xs text-muted">{{ $t('report.type.title') }}</div>
           <div class="text-sm font-bold">
             {{ report.groupType === 'ACCOUNT' ? $t('report.type.account_view') : $t('report.type.category_view') }} • 
-            {{ report.periodType === 'MONTHLY' ? $t('report.type.monthly') : $t('report.type.yearly') }}
+            {{ report.periodType === 'MONTHLY' ? $t('report.type.monthly') : $t('report.type.yearly') }} • 
+            {{ getCurrency }}
           </div>
         </div>
       </div>
@@ -124,6 +125,7 @@ import type { HierarchyNodeType, ReportData, ReportNodeColorType } from '~/types
 import { ReportTable } from '#components'
 
 const { t: $t } = useI18n()
+const { getCurrency } = useProfile()
 const { getReportData } = useReportData()
 
 // ---------- Properties ----------
