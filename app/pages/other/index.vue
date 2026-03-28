@@ -748,7 +748,7 @@ const handleRestoreFileSelect = async (fileMeta: FileMeta) => {
 
     showLoading();
     // 下載備份檔案，但不更新備份檔案的修改時間
-    const snapshot = await downloadFromDrive({ id: fileMeta.id, updateBackupTime: false })
+    const snapshot = await downloadFromDrive({ fileMeta, updateBackupTime: false })
     if (!snapshot) {
       return;
     }

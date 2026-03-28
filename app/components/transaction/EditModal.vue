@@ -508,9 +508,9 @@ watch(() => datetime.value, () => {
 // 當分類群組改變時，清空帳戶 In / Out
 watch(() => categoryGroup.value, () => {
   if (categoryGroup.value === '支出') {
-    selectedDetail.value.accountInId = undefined
+    selectedDetail.value.accountInId = null
   } else if (categoryGroup.value === '收入') {
-    selectedDetail.value.accountOutId = undefined
+    selectedDetail.value.accountOutId = null
   }
 })
 
