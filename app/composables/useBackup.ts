@@ -560,31 +560,22 @@ export function useBackup() {
    * @returns 下載的備份檔案，若不存在則回傳 null
    */
   const downloadFromDrive = async (options?: {
-    id?: string
+    fileMeta?: FileMeta
     updateBackupTime?: boolean
   }): Promise<BackupSnapshot | null> => {
     const updateBackupTime = options?.updateBackupTime ?? true
-    let finalBackupId = options?.id
-    let fileInfo: FileMeta | null = null
+    let fileInfo: FileMeta | null = options?.fileMeta ?? null
 
     // 如果沒有指定備份檔案，則檢查是否已有備份檔案
-    if (!finalBackupId) {
+    if (!fileInfo) {
       // 預設下載同步 HEAD
       fileInfo = await getFileMeta(_getSyncHeadPath())
       if (!fileInfo) {
         console.log('No sync head found')
         return null
       }
-      finalBackupId = fileInfo.id
-    } else {
-      // 如果有指定 ID，需要取得檔案資訊以獲得 modifiedTime
-      fileInfo = await getFileMeta(finalBackupId)
-      // 如果指定了 ID 檔案卻不存在，則回傳 null
-      if (!fileInfo) {
-        console.error('✗ File not found:', finalBackupId)
-        return null
-      }
     }
+    const finalBackupId = fileInfo.id
 
     // 下載檔案
     const res = await downloadFile(finalBackupId)
