@@ -98,7 +98,7 @@ export function useFirebaseStorageApi(): CloudStorageApi {
   /**
    * 建立 FileMeta 物件
    *
-   * @param params - 建立參數
+   * @param params - 建立參數（`customMetadata` 為 Firebase Storage 原生形狀，由本函式抽出對外欄位）
    * @returns FileMeta 物件
    */
   const _buildFileMeta = (params: {
@@ -106,12 +106,14 @@ export function useFirebaseStorageApi(): CloudStorageApi {
     modifiedTime: string
     size: number
     generation?: string
+    customMetadata?: Record<string, string> | null
   }): FileMeta => ({
     id: params.id,
     name: _extractFileName(params.id),
     modifiedTime: new Date(params.modifiedTime).toISOString(),
     size: String(params.size),
     version: params.generation,
+    contentHash: params.customMetadata?.contentHash,
   })
 
   /**
@@ -120,12 +122,13 @@ export function useFirebaseStorageApi(): CloudStorageApi {
    * @param filepath - 完整檔案路徑（相對於 appDataFiles/）
    * @param payload - 檔案的內容
    * @param options.version - 樂觀鎖：若且唯若檔案上傳時 version 與遠端 version 相同，才會上傳成功
+   * @param options.contentHash - 內容雜湊，會寫入 customMetadata 供 getFileMeta(s) 取回
    * @returns 上傳結果，包含 metadata 和成功狀態
    */
   const uploadFile = async (
     filepath: string,
     payload: unknown,
-    options?: { version?: string }
+    options?: { version?: string, contentHash?: string }
   ): Promise<FileUploadResult> => {
     try {
       const fullPath = `${_getBasePath()}/${filepath}`
@@ -140,9 +143,12 @@ export function useFirebaseStorageApi(): CloudStorageApi {
           // 如果為 0 表示啟用樂觀鎖，但是是第一次上傳
           // 如果為 >0 表示啟用樂觀鎖，並且是更新檔案
           // 如果為 '' 表示不啟用樂觀鎖
-          'ifGenerationMatch': options?.version ?? ''
-        } as Record<string, string>
-      };
+          ifGenerationMatch: options?.version ?? '',
+          // 寫入內容雜湊；caller 透過比對 hash 判定「遠端與本地內容是否一致」，
+          // 內容一致時可直接認領為已同步，避免不必要的重複上傳
+          ...(options?.contentHash ? { contentHash: options.contentHash } : {}),
+        } as Record<string, string>,
+      }
 
       // 上傳檔案
       const json = JSON.stringify(payload)
@@ -160,6 +166,7 @@ export function useFirebaseStorageApi(): CloudStorageApi {
           modifiedTime: modifiedISO,
           size: meta.size || 0,
           generation: meta.generation,
+          customMetadata: meta.customMetadata,
         }),
         success: true,
         errorText: ''
@@ -214,6 +221,7 @@ export function useFirebaseStorageApi(): CloudStorageApi {
           modifiedTime: modifiedISO,
           size: md.size || 0,
           generation: md.generation,
+          customMetadata: md.customMetadata,
         })
       })
     )
@@ -238,6 +246,7 @@ export function useFirebaseStorageApi(): CloudStorageApi {
         modifiedTime: modifiedISO,
         size: md.size || 0,
         generation: md.generation,
+        customMetadata: md.customMetadata,
       })
     } catch (e) {
       console.warn('getFileMeta failed:', filepath, e)

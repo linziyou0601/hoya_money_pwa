@@ -201,10 +201,17 @@ export const useAppInitializer = () => {
     // 雲端備份還原
     await syncToLocalNow()
 
-    // 久未備份提醒，如果超過 7 天未備份，則提醒
+    // 久未備份提醒，如果超過 7 天未備份，則提醒；使用者選擇「否」後 3 天內不再詢問
+    const KEY = `hoya_money_backup_reminder_snooze_v1_${authUser.value.uid}`
+    const STALE_MS = 7 * 24 * 60 * 60 * 1000
+    const SNOOZE_MS = 3 * 24 * 60 * 60 * 1000
+    const snoozeUntilRaw = localStorage.getItem(KEY)
+    const snoozeUntil = snoozeUntilRaw ? Number(snoozeUntilRaw) : 0
+    const isSnoozed = Number.isFinite(snoozeUntil) && snoozeUntil > Date.now()
+
     const backupMeta = (await getBackupMetas())?.[0] ?? undefined
     const backupTime = backupMeta ? getDateFromIsoString(backupMeta.modifiedTime) : undefined
-    if (!backupTime || backupTime.getTime() < Date.now() - 1000 * 60 * 60 * 24 * 7) {
+    if (!isSnoozed && (!backupTime || backupTime.getTime() < Date.now() - STALE_MS)) {
       showYesNo({
         title: 'common.long_time_no_backup',
         text: 'common.long_time_no_backup_confirm',
@@ -212,6 +219,7 @@ export const useAppInitializer = () => {
           try {
             showLoading()
             await uploadToDrive({ mode: 'snapshot', reason: 'manual' })
+            localStorage.removeItem(KEY)
             showNotify({ text: 'other.data.backup_success' })
           } catch (error) {
             console.error('備份資料失敗:', error)
@@ -221,6 +229,10 @@ export const useAppInitializer = () => {
             hideYesNo()
             hideLoading()
           }
+        },
+        cancelAction: () => {
+          localStorage.setItem(KEY, String(Date.now() + SNOOZE_MS))
+          hideYesNo()
         }
       })
     }
