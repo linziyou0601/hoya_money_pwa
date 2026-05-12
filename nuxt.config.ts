@@ -2,18 +2,35 @@ import { execSync } from 'node:child_process'
 
 /**
  * 取得 app 版本號
- * - 優先採用 git describe 找出最近 tag（CI 端需 fetch-depth 為 0 且 fetch-tags）
- * - 沒有可達 tag 時 fallback 為 commit SHA
- * - git 都失敗時 fallback 為 'dev'
+ * - prod：純 tag，如 `v2.0.6`
+ * - uat：tag + `-next.rc`，如 `v2.0.6-next.rc`
+ * - local / 其他：tag + `-next.local`，如 `v2.0.6-next.local`
+ *
+ * tag 取得策略：
+ * - 優先 HEAD 可達的最近 tag（git describe --abbrev=0）
+ * - 不行則取整個 repo 版本號最高的 tag
+ * - 都沒有則整體 fallback 為 'dev'
+ *
+ * CI 端需 fetch-depth: 0 + fetch-tags: true 才能讀到 tag。
  */
 const APP_VERSION = (() => {
-  try {
-    return execSync('git describe --tags --always --dirty', { stdio: ['ignore', 'pipe', 'ignore'] })
-      .toString()
-      .trim()
-  } catch {
-    return 'dev'
+  const tryExec = (cmd: string): string => {
+    try {
+      return execSync(cmd, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+    } catch {
+      return ''
+    }
   }
+
+  const latestTag = tryExec('git describe --tags --abbrev=0')
+                 || tryExec('git tag --sort=-v:refname | head -n 1')
+
+  if (!latestTag) return 'dev'
+
+  const env = process.env.CLOUD_ENV
+  if (env === 'prod') return latestTag
+  if (env === 'uat') return `${latestTag}-next.rc`
+  return `${latestTag}-next.local`
 })()
 
 // https://nuxt.com/docs/api/configuration/nuxt-config

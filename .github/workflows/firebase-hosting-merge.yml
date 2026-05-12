@@ -4,12 +4,12 @@
 name: Deploy UAT
 
 on:
-  push:
-    branches:
-      - uat
+  workflow_dispatch:
 
 jobs:
   build_and_deploy:
+    # workflow_dispatch 不能限制可選 branch，透過 if 守衛只允許從 uat 分支觸發
+    if: github.ref_name == 'uat'
     runs-on: ubuntu-latest
     env:
       # API_BASE: ${{ secrets.uat_API_BASE }}
