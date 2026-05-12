@@ -228,12 +228,11 @@ interface SettingGroup {
 }
 
 // ---------- Data for Setting ----------
-// App 版本顯示文字：非 prod 環境時附環境名稱，例如 'v2.0.5' / 'v2.0.5 · uat'
-const appVersionLabel = computed(() => {
-  const version = (runtimeConfig.public.APP_VERSION as string) || 'dev'
-  const env = runtimeConfig.public.CLOUD_ENV as string | undefined
-  return env && env !== 'prod' ? `${version} · ${env}` : version
-})
+// App 版本顯示文字，build 時已根據 CLOUD_ENV 編入後綴：
+// - prod: 'v2.0.6'
+// - uat: 'v2.0.6-next.rc'
+// - local: 'v2.0.6-next.local'
+const appVersionLabel = computed(() => (runtimeConfig.public.APP_VERSION as string) || 'dev')
 // 最後同步時間
 const lastSyncTime = ref<Date | null>(null)
 // 備份檔案的 metadata
