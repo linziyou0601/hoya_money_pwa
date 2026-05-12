@@ -122,6 +122,9 @@
               </div>
             </div>
           </div>
+
+          <!-- App Version -->
+          <p class="text-xs text-muted text-center pt-2">{{ appVersionLabel }}</p>
         </div>
       </div>
     </template>
@@ -177,6 +180,7 @@
 import type { FileMeta } from '~/types/cloudStorage'
 import { eventBus, APP_EVENTS } from '~/utils/events'
 
+const runtimeConfig = useRuntimeConfig()
 const router = useRouter()
 const { locale, setLocale, t: $t } = useI18n()
 const colorMode = useColorMode()
@@ -224,6 +228,12 @@ interface SettingGroup {
 }
 
 // ---------- Data for Setting ----------
+// App 版本顯示文字：非 prod 環境時附環境名稱，例如 'v2.0.5' / 'v2.0.5 · uat'
+const appVersionLabel = computed(() => {
+  const version = (runtimeConfig.public.APP_VERSION as string) || 'dev'
+  const env = runtimeConfig.public.CLOUD_ENV as string | undefined
+  return env && env !== 'prod' ? `${version} · ${env}` : version
+})
 // 最後同步時間
 const lastSyncTime = ref<Date | null>(null)
 // 備份檔案的 metadata

@@ -30,8 +30,6 @@ interface BackupSnapshotMeta {
   kind?: 'sync' | 'snapshot'
   /** 快照原因：manual（手動）或 auto（自動） */
   reason?: 'manual' | 'auto'
-  /** 來源裝置ID */
-  deviceId?: string
 }
 
 /**
@@ -41,6 +39,15 @@ interface BackupSnapshot {
   meta: BackupSnapshotMeta
   tables: Record<string, unknown[]>
 }
+
+/**
+ * 雲端與本地的關係
+ *
+ * - `local`：本地領先或與遠端紀錄一致（含「無遠端檔案」），無需動作
+ * - `identical`：遠端較新，但內容雜湊與本地相同（孤兒上傳實際 land、或跨裝置巧合相同），可直接認領
+ * - `remote`：遠端較新且內容與本地不同，caller 需介入（prompt 或自動下載）
+ */
+type RemoteSyncState = 'local' | 'identical' | 'remote'
 
 
 /**
@@ -435,19 +442,40 @@ export function useBackup() {
   const _getBackupProcessingKey = () => `hoya_money_backup_processing_${_getUidOrThrow()}`
   
   /**
-   * 取得或產生裝置 ID
+   * 計算字串的 SHA-256 十六進位雜湊
    *
-   * @description 若不存在則產生新的裝置 ID 並儲存至 localStorage
-   * @returns 唯一的裝置識別碼
+   * @param text - 要雜湊的字串
+   * @returns 64 字元的小寫十六進位 hash 字串
    */
-  const _getDeviceId = (): string => {
-    const KEY = 'hoya_money_device_id'
-    let id = localStorage.getItem(KEY)
-    if (!id) {
-      id = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`
-      localStorage.setItem(KEY, id)
-    }
-    return id
+  const _sha256Hex = async (text: string): Promise<string> => {
+    const buf = new TextEncoder().encode(text)
+    const hash = await crypto.subtle.digest('SHA-256', buf)
+    return Array.from(new Uint8Array(hash))
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('')
+  }
+
+  /**
+   * 計算備份快照的內容雜湊
+   *
+   * @description 僅雜湊 tables，不雜湊 meta，因為 meta 含每次匯出都會變的 exportedAt。
+   *   同一份資料在不同次匯出時應得到相同 hash，才能用來比對本地與雲端內容是否一致。
+   * @param snapshot - 要雜湊的備份快照
+   * @returns 內容雜湊
+   */
+  const _hashSnapshot = async (snapshot: BackupSnapshot): Promise<string> => {
+    return _sha256Hex(JSON.stringify(snapshot.tables))
+  }
+
+  /**
+   * 計算當下本地資料庫的內容雜湊
+   *
+   * @description 匯出快照 → 序列化 tables → SHA-256。給 checkRemoteSyncState 比對用。
+   * @returns 本地當下資料的內容雜湊
+   */
+  const _computeLocalContentHash = async (): Promise<string> => {
+    const snapshot = await exportAsJson()
+    return _hashSnapshot(snapshot)
   }
 
 
@@ -489,7 +517,6 @@ export function useBackup() {
   }): Promise<void> => {
     const mode = options?.mode ?? 'sync'
     const reason = options?.reason ?? 'manual'
-    const deviceId = _getDeviceId()
 
     // 標記備份處理中，如果中途退出網頁，打開時會再執行一次
     if (mode === 'sync') {
@@ -504,7 +531,6 @@ export function useBackup() {
           ...baseSnapshot.meta,
           kind: mode === 'sync' ? 'sync' : 'snapshot',
           reason: mode === 'snapshot' ? reason : undefined,
-          deviceId,
         },
         tables: baseSnapshot.tables,
       }
@@ -515,9 +541,11 @@ export function useBackup() {
         const currentMeta = await getFileMeta(_getSyncHeadPath())
         const currentVersion = currentMeta?.version
 
-        // 直接上傳，全量覆蓋
+        // 直接上傳，全量覆蓋；附上 contentHash 供 checkRemoteSyncState 比對「遠端內容是否等於本地」
+        const contentHash = await _hashSnapshot(snapshot)
         const res = await uploadFile(_getSyncHeadPath(), snapshot, {
-          version: currentVersion ?? '0'
+          version: currentVersion ?? '0',
+          contentHash,
         })
 
         if (!res.success) {
@@ -596,29 +624,52 @@ export function useBackup() {
   }
 
   /**
-   * 檢查雲端備份是否比本地更新
-   * @description 比較雲端備份的修改時間與本地儲存的最後同步時間
-   * @returns true 表示雲端備份較新或本地無同步記錄，false 表示本地已是最新
+   * 檢查雲端與本地的同步狀態
+   *
+   * @description 純查詢、無副作用。先看 modifiedTime 決定遠端是否比本地新，再用 contentHash
+   *   區分內容是否一致。遠端不比本地新時直接視為 `local`，不進入 hash 比對。
+   * @returns 同步狀態與雲端 modifiedTime；`local` 時 modifiedTime 可能無值
    */
-  const checkRemoteNewer = async (): Promise<boolean> => {
+  const checkRemoteSyncState = async (): Promise<{
+    state: RemoteSyncState
+    modifiedTime?: string
+  }> => {
     try {
       // 僅檢查同步 HEAD 是否更新
       const existing = await getFileMeta(_getSyncHeadPath())
       if (!existing) {
-        return false
+        return { state: 'local' }
       }
 
-      // 檢查本地備份檔案的修改時間
+      // 遠端不比本地新 → local 領先（或一致），無需動作
       const last = getLastSyncTime()
-      if (!last) {
-        return true
+      const cloudTime = getDateFromIsoString(existing.modifiedTime)
+      if (last && cloudTime && !isAfter(cloudTime, last)) {
+        return { state: 'local' }
       }
 
-      // 如果雲端備份的修改時間比本地備份檔案的修改時間新，則回傳 true
-      return isAfter(getDateFromIsoString(existing.modifiedTime)!, last)
+      // 遠端較新，算本地 hash 跟雲端 contentHash 比對
+      const localHash = await _computeLocalContentHash()
+      if (existing.contentHash && existing.contentHash === localHash) {
+        return { state: 'identical', modifiedTime: existing.modifiedTime }
+      }
+      return { state: 'remote', modifiedTime: existing.modifiedTime }
     } catch {
-      return false
+      return { state: 'local' }
     }
+  }
+
+  /**
+   * 認領雲端那份為自己已完成的同步
+   *
+   * @description 僅在 `checkRemoteSyncState` 回 `identical` 時呼叫。執行兩件事：
+   *   1) 將本地 last sync 對齊到雲端 modifiedTime，避免下次仍要重算 hash
+   *   2) 清除 backup processing marker，視為孤兒上傳已結案
+   * @param modifiedTime - 雲端那份的 modifiedTime
+   */
+  const _acceptRemote = (modifiedTime: string): void => {
+    localStorage.setItem(_getBackupTimeKey(), modifiedTime)
+    localStorage.removeItem(_getBackupProcessingKey())
   }
 
   /**
@@ -681,14 +732,20 @@ export function useBackup() {
       showSyncing({ text: 'other.data.checking_remote_updates' })
       console.log('syncNow: checking remote updates')
 
-      // 檢查雲端是否有更新
-      const remoteNewer = await checkRemoteNewer()
+      // 檢查雲端與本地的同步狀態
+      const { state, modifiedTime } = await checkRemoteSyncState()
 
-      if (remoteNewer) {
+      // identical：遠端內容跟本地一致，直接認領即可，不需上傳
+      if (state === 'identical' && modifiedTime) {
+        _acceptRemote(modifiedTime)
+        console.log('✓ Remote content identical to local, accepted without upload')
+        return
+      }
+
+      // remote：遠端較新且內容不同，詢問使用者要不要先同步雲端資料
+      if (state === 'remote') {
         hideSyncing()
         console.log('Remote backup is newer, asking user for conflict resolution')
-
-        // 雲端較新，詢問使用者如何處理
         const userChoice = await new Promise<boolean>((resolve) => {
           showYesNo({
             title: 'other.data.remote_newer',
@@ -715,7 +772,7 @@ export function useBackup() {
         }
       }
 
-      // 執行上傳
+      // local 或處理完 remote 的後續：執行上傳
       showSyncing({ text: 'other.data.uploading' })
       console.log('syncNow: uploading')
 
@@ -740,15 +797,24 @@ export function useBackup() {
       showSyncing({ text: 'other.data.checking_remote_updates' })
       console.log('syncToLocalNow: checking remote updates')
 
-      // 檢查雲端是否有更新
-      const remoteNewer = await checkRemoteNewer()
-      if (!remoteNewer) {
+      // 檢查雲端與本地的同步狀態
+      const { state, modifiedTime } = await checkRemoteSyncState()
+
+      // identical：遠端內容跟本地一致，認領即可，不需下載
+      if (state === 'identical' && modifiedTime) {
+        _acceptRemote(modifiedTime)
+        console.log('✓ Remote content identical to local, accepted without download')
+        return
+      }
+
+      // local：本地領先或一致，無需動作
+      if (state === 'local') {
         console.log('✓ No newer cloud backup found, skip sync')
         return
       }
 
-      // 雲端備份比本地更新，則自動同步
-      console.log('✓ Detected newer cloud backup, auto sync...')
+      // remote：遠端較新且內容不同，自動下載同步至本地
+      console.log('✓ Detected newer cloud backup with different content, auto sync...')
       await _syncFromCloud()
     } catch (error) {
       console.error('syncToLocalNow failed:', error)
@@ -826,7 +892,7 @@ export function useBackup() {
     getBackupMetas,
     uploadToDrive,
     downloadFromDrive,
-    checkRemoteNewer,
+    checkRemoteSyncState,
     syncNow,
     syncToLocalNow,
     checkUnprocessedSync,

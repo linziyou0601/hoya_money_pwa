@@ -1,3 +1,21 @@
+import { execSync } from 'node:child_process'
+
+/**
+ * 取得 app 版本號
+ * - 優先採用 git describe 找出最近 tag（CI 端需 fetch-depth 為 0 且 fetch-tags）
+ * - 沒有可達 tag 時 fallback 為 commit SHA
+ * - git 都失敗時 fallback 為 'dev'
+ */
+const APP_VERSION = (() => {
+  try {
+    return execSync('git describe --tags --always --dirty', { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim()
+  } catch {
+    return 'dev'
+  }
+})()
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -66,6 +84,8 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
+      // App 版本（build 時由 git describe 決定）
+      APP_VERSION,
       // API
       API_BASE: process.env.API_BASE,
       // Cloud Env (uat|prod)
