@@ -144,7 +144,6 @@ export const useProjects = () => {
     start: Date,
     end: Date,
   }> => {
-    const spcDate = date ?? new Date();
     const periodicData = {
       type: project.periodic?.type,
       start: project.periodic?.start ? getDateFromIsoString(project.periodic.start) : undefined,
@@ -157,27 +156,29 @@ export const useProjects = () => {
       } else if (periodicData.type === "每月") {
         // 取得開始日
         const projectStartDay = periodicData.startDay as number;
-        // 若今天日期大於等於開始日，則週期為本月（終止月為下個月）；否則週期為上個月（終止月為本月）
-        const offsetFuture = spcDate.getDate() >= projectStartDay ? 1 : 0;
-        // 取得週期的終止月份、起始月份的第一天
-        const firstDateOfEndingMonth: Date = new Date(spcDate.getFullYear(), spcDate.getMonth() + offsetFuture, 1);
-        const firstDateOfStartingMonth: Date = new Date(firstDateOfEndingMonth.getFullYear(), firstDateOfEndingMonth.getMonth() - 1, 1);
-        // 取得週期的終止日（下個週期第一天的前一天）、起始日（本週期第一天）
-        const ending = getEndOfDate(getDateAddDays(firstDateOfEndingMonth, -1));
-        const starting = getStartOfDate(firstDateOfStartingMonth);
+        // 若今天日期大於等於開始日，則週期為本月起算（終止為下個月開始日前一天）；否則為上個月起算
+        const offsetFuture = date.getDate() >= projectStartDay ? 1 : 0;
+        // 以「開始日」為錨點：本週期起算月份、下週期起算月份的開始日
+        const startingAnchor: Date = new Date(date.getFullYear(), date.getMonth() - 1 + offsetFuture, projectStartDay);
+        const endingAnchor: Date = new Date(date.getFullYear(), date.getMonth() + offsetFuture, projectStartDay);
+        // 取得週期的起始日（本週期開始日）、終止日（下週期開始日的前一天）
+        const starting = getStartOfDate(startingAnchor);
+        const ending = getEndOfDate(getDateAddDays(endingAnchor, -1));
         return { start: starting, end: ending };
       } else {
         // 取得開始日期
         const projectStartDate = periodicData.start as Date;
-        // 若今天日期大於等於開始日，則週期為本年（終止年為下一年）；否則週期為上一年（終止年為本年）
-        const offsetFuture = spcDate.getMonth() > projectStartDate.getMonth()
-          || (spcDate.getMonth() === projectStartDate.getMonth() && spcDate.getDate() >= projectStartDate.getDate()) ? 1 : 0;
-        // 取得週期的終止月份、起始月份的第一天
-        const firstDateOfEndingMonth: Date = new Date(spcDate.getFullYear() + offsetFuture, projectStartDate.getMonth(), 1);
-        const firstDateOfStartingMonth: Date = new Date(firstDateOfEndingMonth.getFullYear() - 1, projectStartDate.getMonth(), 1);
-        // 取得週期的終止日（下個週期第一天的前一天）、起始日（本週期第一天）
-        const ending = getEndOfDate(getDateAddDays(firstDateOfEndingMonth, -1));
-        const starting = getStartOfDate(firstDateOfStartingMonth);
+        const startMonth = projectStartDate.getMonth();
+        const startDay = projectStartDate.getDate();
+        // 若今天日期大於等於開始日，則週期為本年起算（終止為下一年開始日前一天）；否則為上一年起算
+        const offsetFuture = date.getMonth() > startMonth
+          || (date.getMonth() === startMonth && date.getDate() >= startDay) ? 1 : 0;
+        // 以「開始月/開始日」為錨點：本週期起算年份、下週期起算年份的開始日
+        const endingAnchor: Date = new Date(date.getFullYear() + offsetFuture, startMonth, startDay);
+        const startingAnchor: Date = new Date(endingAnchor.getFullYear() - 1, startMonth, startDay);
+        // 取得週期的起始日（本週期開始日）、終止日（下週期開始日的前一天）
+        const starting = getStartOfDate(startingAnchor);
+        const ending = getEndOfDate(getDateAddDays(endingAnchor, -1));
         return { start: starting, end: ending };
       }
     })
@@ -190,13 +191,12 @@ export const useProjects = () => {
    * @param date - 日期
    * @returns 狀態
    */
-  const getGroup = (project: Project, date?: Date): string => {
-    const today: Date = date ?? new Date();
-    const period: { [key: string]: Date } = getPeriod(project, today).value;
-    // 公式：若傳入時間>=週期結束日，則為結束；若傳入時間<週期開始日，則為未開始；否則為進行中
+  const getGroup = (project: Project, date: Date = new Date()): string => {
+    const period: { [key: string]: Date } = getPeriod(project, date).value;
+    // 公式：若傳入時間>週期結束日，則為結束；若傳入時間<週期開始日，則為未開始；否則為進行中（含首尾兩端）
     return !project.toBeShown
-      ? "封存" : !isBefore(today, period.end)
-        ? "已結束" : isBefore(today, period.start)
+      ? "封存" : isAfter(date, period.end)
+        ? "已結束" : isBefore(date, period.start)
           ? "未開始" : "進行中";
   }
 
@@ -267,15 +267,13 @@ export const useProjects = () => {
    */
   const getPeriodInfo = (project: Project, date: Date = new Date()): ComputedRef<ProjectPeriodInfo> => {
     return computed(() => {
-      const today: Date = date ?? new Date();
-
       // 取得匯率用的函數
       const cashFlow = getCashFlow(project).value;
 
       // ---------- period ----------
-      const projectPeriod = getPeriod(project, today).value;
+      const projectPeriod = getPeriod(project, date).value;
       const periodKey = getProjectPeriodKey(projectPeriod.start, projectPeriod.end);
-      const dateKey = formatYYYYMMDDText(today);
+      const dateKey = formatYYYYMMDDText(date);
 
       // ---------- spent ----------
       let spent: number = 0;                           // 花費總計（只加總到當日[dateKey]）
@@ -300,11 +298,11 @@ export const useProjects = () => {
       const balance = (project.totalBudget ?? 0) - spent;
       // ---------- average per day ----------
       let avgPerDay: number;
-      if (isAfter(today, projectPeriod.end)) {
+      if (isAfter(date, projectPeriod.end)) {
         avgPerDay = 0;
       } else if (project.avgPerDay === "剩餘比例") {
         const _total = balance + (dateSpent[dateKey] ?? 0);           // 全部(餘額 + 當日已花)
-        const _days = daysBetweenContains(today, projectPeriod.end);  // 到期末天數(含當日)
+        const _days = daysBetweenContains(date, projectPeriod.end);   // 到期末天數(含當日)
         const _dateSpent = dateSpent[dateKey] ?? 0;                   // 當日已花
         // 當日平均可花[全部(餘額 + 當日已花) / 到期末天數(含當日)] - 當日已花 = 當日平均之剩餘可花
         avgPerDay = (_total / _days) - _dateSpent;
