@@ -151,7 +151,6 @@
     "please_set_name": "請設定專案名稱",
     "confirm_delete_project": "確定要刪除專案「{name}」嗎？此動作會一併清除交易與週期樣板中的該專案關聯。",
     "in_progress_projects": "進行中專案",
-    "budget_overspend_whole_budget": "整體預算",
     "budget_overspend_project_content_text": "{project_name}({overspends})",
     "budget_overspend_alert_content_text": "專案{project_concat_str}已達提醒額度！"
   },

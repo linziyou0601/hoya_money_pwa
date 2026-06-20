@@ -151,7 +151,6 @@
     "please_set_name": "请设置项目名称",
     "confirm_delete_project": "确定要删除项目「{name}」吗？此操作会一并清除交易与周期模板中的该项目关联。",
     "in_progress_projects": "进行中项目",
-    "budget_overspend_whole_budget": "整体预算",
     "budget_overspend_project_content_text": "{project_name}({overspends})", 
     "budget_overspend_alert_content_text": "项目{project_concat_str}已达提醒额度！"
   },

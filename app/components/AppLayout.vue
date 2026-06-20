@@ -755,7 +755,7 @@ const getOverspendNotifyMessage = (transaction: UpsertFullTransaction): string |
 
     // 處理整體超支
     if (projectInfo.balance <= projectInfo.lowerBoundBalance) {
-      projectContentTexts.push($t('project.budget_overspend_whole_budget') as string);
+      projectContentTexts.push($t('project.total_budget') as string);
     }
 
     // 處理類別超支

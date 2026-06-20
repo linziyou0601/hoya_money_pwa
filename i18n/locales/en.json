@@ -151,7 +151,6 @@
     "please_set_name": "Please set project name",
     "confirm_delete_project": "Are you sure you want to delete project \"{name}\"? This will also clear project relations in transactions and periodic templates.",
     "in_progress_projects": "In Progress Projects",
-    "budget_overspend_whole_budget": "Whole Budget",
     "budget_overspend_project_content_text": "{project_name}({overspends})",
     "budget_overspend_alert_content_text": "Project {project_concat_str} has reached the reminder amount!"
   },
