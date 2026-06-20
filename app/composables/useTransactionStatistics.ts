@@ -1,5 +1,4 @@
 import type { Account, Category, Project, Subcategory, TxnDetail, TxnHeader } from '~/database/schemas';
-import type { ChartDateset } from '~/types/chart';
 import type { CategoryStat, TransactionAmountInfo, TransactionFilterCriteria, TransactionInfo, TransactionStatisticInfo } from '~/types/transaction';
 
 export const useTransactionStatistics = () => {
@@ -890,14 +889,15 @@ export const useTransactionStatistics = () => {
     statisticInfo,
     start,
     end,
-    checkPeriodChanged,
+    getPeriodKey,
     getAtMomentBalance,
   }: {
     data: T,
     statisticInfo: TransactionStatisticInfo[],
     start?: Date | null,
     end?: Date | null,
-    checkPeriodChanged: (data: T, lastDate: Date | null, currentDate: Date) => boolean,
+    // 回傳「期間鍵」：同期間需回相同鍵、不同期間回不同鍵；無週期概念者回固定值即可
+    getPeriodKey: (data: T, date: Date) => string | number,
     getAtMomentBalance: (data: T, date: Date) => number,
   }): ComputedRef<{
     labels: string[],
@@ -912,57 +912,65 @@ export const useTransactionStatistics = () => {
       const chartEndDate = getEndOfDate(end ?? statisticInfo[0]?.txnHeader.datetime ?? new Date());
       const chartStartDate = getStartOfDate(start ?? statisticInfo[statisticInfo.length - 1]?.txnHeader.datetime ?? chartEndDate);
 
-      // 初始化資料
-      const datas: { [key: string]: ChartDateset } = {};
-      for (let iDate = new Date(chartStartDate); iDate <= chartEndDate; iDate.setDate(iDate.getDate() + 1)) {
-        const key = formatYYYYMMDDText(iDate);
-        datas[key] = {
-          balance: -9999999999,
-          expense: 0,
-          income: 0,
-          endDate: new Date(iDate),
-        };
-      }
-
-      // 計算資料 (倒序資料)
+      // 依日期聚合有交易的日子，作為後面快取，確保按日取值時複雜度為 O(1)
+      const dayAgg: Record<string, { expense: number; income: number; balance?: number }> = {};
       for (const txnStatistic of statisticInfo) {
-        // 計算支出和收入
         const key = formatYYYYMMDDText(txnStatistic.txnHeader.datetime!);
-        datas[key]!.expense = (datas[key]!.expense ?? 0) + txnStatistic.expense;
-        datas[key]!.income = (datas[key]!.income ?? 0) + txnStatistic.income;
-        // 計算餘額 (倒序填入)，如果沒填入，則填入
-        if (datas[key]!.balance === -9999999999) {
-          datas[key]!.balance = txnStatistic.balance;
+        const agg = (dayAgg[key] ??= { expense: 0, income: 0, balance: undefined });
+        // 支出與收入累加
+        agg.expense += txnStatistic.expense;
+        agg.income += txnStatistic.income;
+        // 餘額取倒序資料的首見值，即當日最後一筆，作為當日收盤餘額
+        if (agg.balance === undefined) {
+          agg.balance = txnStatistic.balance;
         }
       }
 
-      // 計算餘額 (正序填入)，如果今天沒有餘額，則使用昨天的餘額
-      let lastDate: Date | null = null;
+      // 逐日（正序）產出圖表資料
+      const labels: string[] = [];
+      const balance: number[] = [];
+      const expense: number[] = [];
+      const income: number[] = [];
+      // 昨日的期間鍵與餘額，供無交易日沿用
+      let lastKey: string | number | null = null;
       let lastBalance: number | null = null;
-      for (const key of Object.keys(datas)) {
-        // 如果今天沒有餘額，則使用昨天的餘額
-        if (datas[key]!.balance === -9999999999) {
-          // 如果昨天沒有餘額、或是計算週期有變化，則計算一次今天的餘額
-          if (lastBalance === null || checkPeriodChanged(data, lastDate, datas[key]!.endDate)) {
-            const endOfDate = getEndOfDate(datas[key]!.endDate);
-            lastBalance = getAtMomentBalance(data, endOfDate);
-          }
-          // 使用昨天的餘額
-          datas[key]!.balance = lastBalance;
+      for (let iDate = new Date(chartStartDate); iDate <= chartEndDate; iDate.setDate(iDate.getDate() + 1)) {
+        const day = new Date(iDate);
+        const agg = dayAgg[formatYYYYMMDDText(day)];
+
+        // 當日所屬期間的鍵，跨期間時鍵會改變
+        const periodKey = getPeriodKey(data, day);
+        let dayBalance: number;
+
+        // 有交易日直接採用當日收盤餘額
+        if (agg && agg.balance !== undefined) {
+          dayBalance = agg.balance;
         }
-        // 更新昨天的餘額
-        lastDate = datas[key]!.endDate;
-        lastBalance = datas[key]!.balance;
+        // 無交易日的計算
+        else {
+          // 首日（無昨日餘額可沿用）或跨入新週期時，計算當日餘額作為新的沿用基準
+          if (lastBalance === null || (lastKey !== null && periodKey !== lastKey)) {
+            lastBalance = getAtMomentBalance(data, getEndOfDate(day));
+          }
+          // 將今天的餘額設為昨天的餘額
+          dayBalance = lastBalance;
+        }
+
+        // 放入數值清單中
+        labels.push(formatMMDDText(day));
+        balance.push(dayBalance);
+        expense.push(agg?.expense ?? 0);
+        income.push(agg?.income ?? 0);
+
+        // 更新昨日資訊
+        lastKey = periodKey;
+        lastBalance = dayBalance;
       }
 
       // 回傳資料
       return {
-        labels: Object.keys(datas).map((key) => formatMMDDText(datas[key]!.endDate)),
-        data: {
-          balance: Object.keys(datas).map((key) => datas[key]!.balance as number),
-          expense: Object.keys(datas).map((key) => datas[key]!.expense as number),
-          income: Object.keys(datas).map((key) => datas[key]!.income as number),
-        }
+        labels,
+        data: { balance, expense, income },
       };
     })
   }

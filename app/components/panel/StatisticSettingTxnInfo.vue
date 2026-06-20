@@ -106,7 +106,7 @@ const chartData = computed<{
     statisticInfo: props.transactionStatisticInfo,
     start: props.startDate,
     end: props.endDate,
-    checkPeriodChanged: () => false,
+    getPeriodKey: () => 0,
     getAtMomentBalance: () => 0,
   }).value;
 });

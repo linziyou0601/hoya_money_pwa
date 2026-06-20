@@ -139,7 +139,7 @@ import type { Project } from '~/database/schemas'
 import type { ChartData } from '~/types/chart'
 
 const { locale, t: $t } = useI18n()
-const { getPeriod, getPeriodInfo } = useProjects()
+const { getPeriod, getPeriodInfo, getProjectPeriodKey } = useProjects()
 const { getProjectTransactionStatisticInfo, getChartDataByStatisticInfo } = useTransactionStatistics()
 
 // ---------- Properties ----------
@@ -224,8 +224,9 @@ const chartData = computed<{
     statisticInfo: transactionStatisticInfo.value,
     start: period.start,
     end: period.end,
-    checkPeriodChanged: (data, lastDate, currentDate) => {
-      return lastDate === null || getPeriod(data, lastDate).value.end !== getPeriod(data, currentDate).value.end;
+    getPeriodKey: (data, date) => {
+      const { start, end } = getPeriod(data, date).value;
+      return getProjectPeriodKey(start, end);
     },
     getAtMomentBalance: (data, date) => getPeriodInfo(data, date).value.balance,
   }).value;

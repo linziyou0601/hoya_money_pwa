@@ -340,5 +340,6 @@ export const useProjects = () => {
     getGroup,
     getCashFlow,
     getPeriodInfo,
+    getProjectPeriodKey,
   }
 }

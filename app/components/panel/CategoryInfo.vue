@@ -204,7 +204,7 @@ const chartData = computed<{
     statisticInfo: transactionStatisticInfo.value,
     start: period.start,
     end: period.end,
-    checkPeriodChanged: () => false,
+    getPeriodKey: () => 0,
     getAtMomentBalance: () => 0,
   }).value;
 });
