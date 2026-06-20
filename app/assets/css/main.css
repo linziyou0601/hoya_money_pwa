@@ -121,7 +121,6 @@
 /* 全域字體和基本設定 */
 body {
   font-family: var(--font-sans);
-  overscroll-behavior-y: contain;
   /* 避免雙擊放大 */
   touch-action: manipulation !important;
 }
@@ -129,6 +128,8 @@ body {
 html,body, #__nuxt, #__layout{
   height: 100dvh !important;
   width:  100dvw !important;
+  /* 關閉下拉刷新與邊緣回彈：overscroll-behavior 只對 root scroller(html) 真正生效 */
+  overscroll-behavior: none;
 }
 
 .bg-mesh {
