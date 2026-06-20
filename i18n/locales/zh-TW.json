@@ -141,6 +141,7 @@
     "start_day": "起始日",
     "start_date": "開始日期",
     "end_date": "結束日期",
+    "period": "期間",
     "total_budget": "總預算",
     "threshold": "餘額提示",
     "daily_budget": "每日預算",

@@ -141,6 +141,7 @@
     "start_day": "Start Day",
     "start_date": "Start Date",
     "end_date": "End Date",
+    "period": "Period",
     "total_budget": "Total Budget",
     "threshold": "Threshold",
     "daily_budget": "Daily Budget",

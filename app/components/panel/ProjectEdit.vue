@@ -176,18 +176,24 @@
     </div>
 
     <!-- Summary - Budget Info -->
-    <div class="glass-sm rounded-xl p-3 flex flex-col gap-1">
-      <div class="text-sm font-semibold">{{ $t('project.total_budget') }}</div>
+    <div class="glass-sm rounded-xl p-3 flex flex-col gap-2">
+      <!-- 餘額 -->
+      <div class="flex flex-col items-center gap-1">
+        <div class="text-2xs text-muted">{{ $t('account.balance') }}</div>
+        <p
+          class="text-3xl font-bold"
+          :class="projectBalance >= 0 ? 'text-amount-primary' : 'text-amount-negative'"
+        >{{ formatDecimal({ value: projectBalance, minimumFractionDigits: 0 }) }}</p>
+      </div>
+      <!-- 總預算 -->
       <div class="flex items-center justify-between">
+        <div class="text-xs text-muted">{{ $t('project.total_budget') }}</div>
         <div class="text-sm font-bold">{{ formatDecimal({ value: formData.totalBudget ?? 0, minimumFractionDigits: 0 }) }}</div>
       </div>
+      <!-- 類別預算總和 -->
       <div class="flex items-center justify-between">
         <div class="text-xs text-muted">{{ $t('project.sum_of_category_budget') }}</div>
         <div class="text-sm font-bold">{{ formatDecimal({ value: sumTypeBudgets, minimumFractionDigits: 0 }) }}</div>
-      </div>
-      <div class="flex items-center justify-between">
-        <div class="text-xs text-muted">{{ $t('project.today_rest_budget') }}</div>
-        <div class="text-sm font-bold">{{ formatDecimal({ value: projectBalance, minimumFractionDigits: 0 }) }}</div>
       </div>
     </div>
 

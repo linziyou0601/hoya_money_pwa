@@ -30,9 +30,9 @@
         <div class="flex flex-col">
           <p
             class="text-3xl font-bold"
-            :class="periodInfo.avgPerDay >= 0 ? 'text-amount-primary' : 'text-amount-negative'"
+            :class="periodInfo.balance >= 0 ? 'text-amount-primary' : 'text-amount-negative'"
           >{{ formatAmount({
-            amount: periodInfo.avgPerDay,
+            amount: periodInfo.balance,
             currency: project.currency!,
             withSymbol: false,
             compactDigits: 6
@@ -43,12 +43,19 @@
       <!-- Additional Info -->
       <div class="flex flex-col gap-2">
         <div class="flex justify-between items-center">
-          <span class="text-sm text-muted">{{ $t('project.start_date') }}</span>
+          <span class="text-sm text-muted">{{ $t('project.period') }}</span>
           <span class="text-sm font-medium">{{ projectPeriodText }}</span>
         </div>
         <div class="flex justify-between items-center">
-          <span class="text-sm text-muted">{{ $t('project.end_date') }}</span>
-          <span class="text-sm font-medium">{{ periodInfo.avgPerDay }}</span>
+          <span class="text-sm text-muted">{{ $t('project.today_rest_budget') }}</span>
+          <span
+            class="text-sm font-medium"
+            :class="periodInfo.avgPerDay >= 0 ? 'text-amount-primary' : 'text-amount-negative'"
+          >{{ formatAmount({
+            amount: periodInfo.avgPerDay,
+            currency: project.currency!,
+            withSymbol: true,
+          }) }}</span>
         </div>
       </div>
 
