@@ -1,5 +1,5 @@
 ---
-name: generate-git-message
+name: git-message
 description: 依目前 git 狀態產出符合 CONTRIBUTING 的 commit message 與（或）PR 說明：有暫存變更則對齊 staged diff，分支超前 main 則彙整可合併敘述。當使用者要提交、撰寫 commit、開 PR、整理變更摘要時使用，即使未明講 Conventional Commits。
 disable-model-invocation: true
 ---

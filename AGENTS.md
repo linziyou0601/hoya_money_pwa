@@ -50,6 +50,9 @@
 | 業務常數 | [app/assets/*.json](app/assets/) + [app/utils/options.ts](app/utils/options.ts) |
 | 環境變數 | [nuxt.config.ts](nuxt.config.ts) 的 `runtimeConfig.public` |
 | CI / 部署 | [.github/workflows/](.github/workflows/) |
+| 程式撰寫風格 | Skill `/rule-coding` |
+| 文件撰寫規範 | Skill `/rule-documentation` |
+| 精簡與反過度設計 | Skill `/rule-minimalism` |
 
 <br>
 
@@ -68,6 +71,7 @@
 | 環境變數 | 走 `runtimeConfig.public`，禁直接讀 `process.env` |
 | Commit | 不自動 commit；使用者下令才執行；commit message 不加 `Co-Authored-By` |
 | Hook | 不用 `--no-verify` 繞 hook |
+| 新增實體 | AI 裁量新增函式、欄位、型別、檔案、元件或相依前，先爬 Skill `/rule-minimalism` 的精簡階梯 |
 | 註解 | 禁出現 task 編號、milestone 代號、proposal 編號、章節代號等易變性資訊 |
 
 <br>
@@ -81,7 +85,7 @@
 | 新增 / 修改 schema | 依 [CONTRIBUTING.md](CONTRIBUTING.md) 的 migration 流程，並同步更新 [useBackup.ts](app/composables/useBackup.ts) 的版本號 |
 | 新增 i18n 字串 | 三個 locale 檔同步加；參考 [i18n/locales/zh-TW.json](i18n/locales/zh-TW.json) 的 namespace 結構 |
 | 視覺調整 | 先改 [main.css](app/assets/css/main.css) 的 token；元件層只負責組合 token |
-| Commit / PR | 依 [CONTRIBUTING.md](CONTRIBUTING.md) 的格式 |
+| Commit / PR | Skill `/git-message`；格式依 [CONTRIBUTING.md](CONTRIBUTING.md) |
 | 發版 | 依 [CONTRIBUTING.md](CONTRIBUTING.md) 的 uat / prod 流程 |
 
 <br>
@@ -97,6 +101,7 @@
 | `app/database/schemas/` | 資料模型 |
 | `i18n/locales/` | 多語系字串 |
 | `app/assets/` | 業務常數與視覺資源 |
+| `.claude/skills/` | 可重複使用的 AI Skill 與規則 |
 
 session 間需要交接時：直接更新對應文件（AGENTS / README / CONTRIBUTING / DESIGN）。單回合即可完成的小改動不需要寫額外 handoff 檔。
 
