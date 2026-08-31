@@ -7,7 +7,7 @@
     <!-- Chart -->
     <div>
       <ChartComponent
-        v-if="currentCategorAmountMap.length > 0"
+        v-if="currentCategoryPieChartData.labels.length > 0"
         type="pie"
         :labels="currentCategoryPieChartData.labels"
         :data-groups="currentCategoryPieChartData.dataGroups"
@@ -101,13 +101,15 @@ const currentCategorAmountMap = computed(() => {
 // 目前類別群組的圖表資料
 const currentCategoryPieChartData = computed<ChartData>(() => {
   const balance = currentCategorAmountMap.value.reduce((sum, cat) => sum + cat.amount, 0)
+  // 扇形只畫淨額為正的類別，負值類別仍列在下方清單
+  const pieCategories = currentCategorAmountMap.value.filter(cat => cat.amount > 0)
   return {
-    labels: currentCategorAmountMap.value.map(cat => cat.name),
+    labels: pieCategories.map(cat => cat.name),
     dataGroups: [
       {
         label: currentCategoryGroup.value,
-        data: currentCategorAmountMap.value.map(cat => cat.amount),
-        color: currentCategorAmountMap.value.map(cat => cat.color),
+        data: pieCategories.map(cat => cat.amount),
+        color: pieCategories.map(cat => cat.color),
         legend: `${$t('chart.total')} ${formatDecimal({ value: balance })}`,
       }
     ]
