@@ -991,7 +991,13 @@ export const useTransactionStatistics = () => {
       const map = statisticInfo.reduce((acc, stat) => {
         // 取得類別資訊及金額 (因為無法得知是否有排除帳戶總額計算，所以使用 amount 計算)
         const category = allCategoryMap.value[stat.txnDetails[0]!.categoryId!]
-        const amount = Math.abs(stat.income - stat.expense + stat.transferIn - stat.transferOut)
+        // 以淨額計算，再依群組的正負慣例轉向：支出以流出為正、收入以流入為正、轉移無方向取絕對值
+        const netAmount = stat.income - stat.expense + stat.transferIn - stat.transferOut
+        const amount = category!.group! === '支出'
+          ? -netAmount
+          : category!.group! === '收入'
+            ? netAmount
+            : Math.abs(netAmount)
         acc[category!.group!]![category!.id!] ??= {
           id: category!.id!,
           name: category!.name!,
@@ -1005,14 +1011,16 @@ export const useTransactionStatistics = () => {
         return acc
       }, { '支出': {}, '收入': {}, '轉移': {} } as Record<string, Record<string, CategoryStat>>)
 
-      // 計算百分比
-      const totalExpense = Object.values(map['支出'] ?? {}).reduce((sum, category) => sum + category.amount, 0)
-      const totalIncome = Object.values(map['收入'] ?? {}).reduce((sum, category) => sum + category.amount, 0)
-      const totalTransfer = Object.values(map['轉移'] ?? {}).reduce((sum, category) => sum + category.amount, 0)
+      // 計算百分比 (分母只計正值類別，淨額為負的類別不列入佔比基準，佔比歸零與未繪製的扇形一致)
+      const sumPositive = (categories: Record<string, CategoryStat>) => Object.values(categories)
+        .reduce((sum, category) => sum + Math.max(category.amount, 0), 0)
+      const totalExpense = sumPositive(map['支出'] ?? {})
+      const totalIncome = sumPositive(map['收入'] ?? {})
+      const totalTransfer = sumPositive(map['轉移'] ?? {})
       Object.entries(map).forEach(([group, categories]) => {
         Object.values(categories).forEach(category => {
           const amount = group === '支出' ? totalExpense : group === '收入' ? totalIncome : totalTransfer
-          category.percentage = Math.round((category.amount / amount) * 100)
+          category.percentage = amount === 0 ? 0 : Math.max(Math.round((category.amount / amount) * 100), 0)
         })
       })
       return Object.fromEntries(Object.entries(map).map(([group, categories]) => [
