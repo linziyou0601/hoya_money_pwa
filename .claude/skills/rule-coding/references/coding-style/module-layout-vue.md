@@ -10,7 +10,7 @@
 
 ## 預設骨架
 
-`<script setup>` 內依下列順序建立穩定前段，再進入方法區。沒有的區塊直接跳過，不留空殼。
+`<script setup>` 內依下列順序建立穩定前段，再進入方法區。沒有的區塊直接跳過。
 
 | 順序 | 區塊 | 內容 |
 |------|------|------|
@@ -42,13 +42,13 @@ const filterCategory = computed(() =>
 )
 ```
 
-當骨架順序與家族鄰近衝突時，家族鄰近優先，並把整個家族放在最貼近該語意的區段。
+**與骨架衝突時**：當骨架順序與家族鄰近衝突時，家族鄰近優先，並把整個家族放在最貼近該語意的區段。
 
-`allAccountMap` / `allCategoryMap` 由 [useStates.ts](../../../../app/composables/useStates.ts) 提供；型別為 `{ [id: string]: Entity }`（object，不是 Map），存取用 `[id]` 而非 `.get(id)`。
+**Map 型別**：`allAccountMap` / `allCategoryMap` 由 [useStates.ts](../../../../../app/composables/useStates.ts) 提供；型別為 `{ [id: string]: Entity }`（object，不是 Map），存取用 `[id]` 而非 `.get(id)`。
 
 ## 方法分組與區內排序
 
-進入 methods 區後，順序主軸改為功能分組，而不是整個 SFC 先排公開再排私有。
+進入 methods 區後，順序主軸是功能分組，每組內先入口後支援：
 
 | 原則 | 說明 |
 |------|------|

@@ -2,24 +2,13 @@
 
 本檔是 hoya_money_pwa 跨 agent 與維護者的入口頁，定義文件權威順序、主題權威來源、鐵律與工作流導航。
 
-架構細節、安裝指令、部署流程位於 [README.md](README.md) 與 [CONTRIBUTING.md](CONTRIBUTING.md)；視覺規範位於 [DESIGN.md](DESIGN.md)。本檔不重複承載細節。
-
-<br>
-
-## 冷啟動
-
-依序：
-
-1. 本檔 AGENTS.md
-2. [README.md](README.md) — 專案介紹、技術棧、架構分層、資料模型
-3. [DESIGN.md](DESIGN.md) — 視覺設計系統與元件規範
-4. [CONTRIBUTING.md](CONTRIBUTING.md) — 開發工作流、commit 格式、發版流程
+架構細節、安裝指令、部署流程位於 [README.md](README.md) 與 [CONTRIBUTING.md](CONTRIBUTING.md)；視覺規範位於 [DESIGN.md](DESIGN.md)。
 
 <br>
 
 ## 文件權威順序
 
-文件衝突時，依下列順序判定權威來源。
+依任務讀取下表中負責該主題的文件，文件衝突時依下表順序判定權威來源。
 
 | 優先順序 | 文件 | 職責 |
 |----------|------|------|
@@ -92,7 +81,7 @@
 
 ## 跨 agent 協作
 
-共享上下文留在 repository，不只存在單次對話記憶。
+共享上下文寫進 repository，下一個 session 與其他協作者都讀得到。
 
 | 路徑 | 用途 |
 |------|------|
@@ -103,7 +92,7 @@
 | `app/assets/` | 業務常數與視覺資源 |
 | `.claude/skills/` | 可重複使用的 AI Skill 與規則 |
 
-session 間需要交接時：直接更新對應文件（AGENTS / README / CONTRIBUTING / DESIGN）。單回合即可完成的小改動不需要寫額外 handoff 檔。
+**交接方式**：session 間需要交接時，直接更新對應文件（AGENTS / README / CONTRIBUTING / DESIGN）。單回合即可完成的小改動不需要寫額外 handoff 檔。
 
 <br>
 

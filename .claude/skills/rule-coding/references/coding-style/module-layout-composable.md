@@ -9,7 +9,7 @@
 
 ## 預設骨架
 
-`useXxx.ts` 內依下列順序建立穩定前段。沒有的區塊直接跳過，不留空殼。
+`useXxx.ts` 內依下列順序建立穩定前段。沒有的區塊直接跳過。
 
 | 順序 | 區塊 | 內容 |
 |------|------|------|
@@ -25,7 +25,7 @@
 
 ## 全域狀態必走 useStates
 
-共享 reactive 一律經 [useStates.ts](../../../../app/composables/useStates.ts) 註冊；禁在 composable 檔內定義 module-level `ref` / `reactive` 作為共享狀態。
+共享 reactive 一律經 [useStates.ts](../../../../../app/composables/useStates.ts) 註冊；禁在 composable 檔內定義 module-level `ref` / `reactive` 作為共享狀態。
 
 ```ts
 // 不接受（module-level reactive 作為共享狀態）：
@@ -42,13 +42,13 @@ export function useAccounts() {
 }
 ```
 
-`useAccountMapState()` 等回傳的型別為 `{ [key: string]: Entity }`（object，非 Map），存取用 `allAccountMap.value[id]` 而非 `.get(id)`。
+**Map 型別**：`useAccountMapState()` 等回傳的型別為 `{ [key: string]: Entity }`（object，非 Map），存取用 `allAccountMap.value[id]` 而非 `.get(id)`。
 
-例外：純記憶體快取（如匯率轉換 cache）可在 composable 檔內定義 module-level 變數，但必須明確標註用途。
+**例外**：純記憶體快取（如匯率轉換 cache）可在 composable 檔內定義 module-level 變數，但必須明確標註用途。
 
 ## 跨 composable 通訊走 eventBus
 
-禁直接 import 其他 composable 的內部狀態；跨層通訊一律走 [eventBus](../../../../app/utils/events.ts) 與 `APP_EVENTS`。
+禁直接 import 其他 composable 的內部狀態；跨層通訊一律走 [eventBus](../../../../../app/utils/events.ts) 與 `APP_EVENTS`。
 
 ```ts
 // 不接受：
@@ -63,7 +63,7 @@ eventBus.on(APP_EVENTS.SWITCH_DATABASE_USER, handleUserSwitch)
 
 ## 不直接讀寫 DB
 
-走 [useDatabase.ts](../../../../app/composables/useDatabase.ts) 取得 db 實例；禁在 composable 檔內直接呼叫 `getDatabase()` 或 PGlite API。
+走 [useDatabase.ts](../../../../../app/composables/useDatabase.ts) 取得 db 實例；禁在 composable 檔內直接呼叫 `getDatabase()` 或 PGlite API。
 
 ```ts
 // 要求：
@@ -71,7 +71,7 @@ const { db, drizzleSchema } = useDatabase()
 const accounts = await db.value!.select().from(drizzleSchema.accounts).where(...)
 ```
 
-`useDatabase()` 匯出 `db`（computed ref）與 `drizzleSchema`（從 useDatabase 取得，不要自行 import schema barrel）。
+**匯出內容**：`useDatabase()` 匯出 `db`（computed ref）與 `drizzleSchema`，schema 一律從 `useDatabase()` 取得。
 
 ## 公開 API 集中於 return
 
@@ -96,7 +96,7 @@ return {
 }
 ```
 
-跨域狀態（如「目前帳本」）由其擁有者 composable 匯出（如 `useLedgers` 之 `currentLedger`），不要在 `useAccounts` 內重複匯出。
+**跨域狀態**：跨域狀態（如「目前帳本」）只由其擁有者 composable 匯出（如 `useLedgers` 之 `currentLedger`）。
 
 ## 反模式
 

@@ -1,6 +1,6 @@
 ---
 name: rule-coding
-description: 程式碼撰寫規則，涵蓋 TypeScript、Vue、Tailwind、i18n、註解、檔案結構與測試敘事。修改 `.vue`、`.ts`、`.css` 時套用，即使使用者未明確提及。視覺與元件設計準則由 DESIGN.md 承載；本規則只處理可機械驗證的撰寫風格。
+description: 程式碼撰寫規則，涵蓋 TypeScript、Vue、Tailwind、i18n、註解、檔案結構與測試敘事。修改 `.vue`、`.ts`、`.css` 時套用，使用者沒有明確提及時也套用。視覺與元件設計準則由 DESIGN.md 承載，本規則處理撰寫風格。
 ---
 
 # 程式碼撰寫規則
@@ -9,7 +9,7 @@ description: 程式碼撰寫規則，涵蓋 TypeScript、Vue、Tailwind、i18n�
 
 約束本專案所有 `ts` / `vue` / `css` 程式碼的風格、結構、可維護性。目標是讓最終交付的程式碼讀起來像同一個人寫的。
 
-視覺準則（色彩、字級、元件樣式、間距、深度）由 [DESIGN.md](../../../DESIGN.md) 承載；資料層、命名規則、鐵律由 [AGENTS.md](../../../AGENTS.md) 承載；開發流程由 [CONTRIBUTING.md](../../../CONTRIBUTING.md) 承載。本規則只規範撰寫面。
+視覺準則（色彩、字級、元件樣式、間距、深度）由 [DESIGN.md](../../../DESIGN.md) 承載；資料層、命名規則、鐵律由 [AGENTS.md](../../../AGENTS.md) 承載；開發流程由 [CONTRIBUTING.md](../../../CONTRIBUTING.md) 承載。本規則規範撰寫面。
 
 | 上下文 | 必要性 | 說明 | 預設值 |
 |------|------|------|--------|
@@ -17,33 +17,33 @@ description: 程式碼撰寫規則，涵蓋 TypeScript、Vue、Tailwind、i18n�
 
 ## 參考文件
 
-開始前先確認下表。
+依修改內容讀取對應文件：
 
 | 參考 | 讀取條件 | 說明 |
 |------|---------|------|
-| [AGENTS.md](../../../AGENTS.md) | 每次必讀 | 文件入口與鐵律摘要 |
+| [AGENTS.md](../../../AGENTS.md) | 判斷鐵律與分層邊界時 | 文件入口與鐵律摘要 |
 | [DESIGN.md](../../../DESIGN.md) | 修改 UI 時必讀 | 視覺設計系統（color / typography / component / layout / depth） |
 | [README.md](../../../README.md) | 涉及架構或資料模型時 | 專案介紹、架構分層、資料模型 |
 | [CONTRIBUTING.md](../../../CONTRIBUTING.md) | 涉及新增功能流程時 | 新增 page / component / composable / schema 的步驟 |
+| [coding-style-catalog](references/coding-style-catalog.md) | 需要格式細節、骨架或範例時 | 註解規範與模組成員順序的卡片索引 |
 
 ## 指示
 
 ### 縮排與格式
 
-- 一律使用 2 空格縮排，包含 template、script 與 css
-- 禁止 tab
-- 禁止 em dash `—`、en dash `–` 與雙連字號 `--`，用逗號、分號、括號或 ` - ` 取代
-- 禁止 box-drawing 字元用於一般文字（code block 內允許）
-- 除 SVG 屬性外，不使用 px 單位
+- 一律使用 2 空格縮排（不用 tab），包含 template、script 與 css
+- 句中停頓用逗號、分號、括號或 ` - `；em dash `—`、en dash `–` 與雙連字號 `--` 不出現在程式碼與註解
+- box-drawing 字元只用在 code block 內的圖
+- px 單位只出現在 SVG 屬性
 
 ### 樣式系統
 
-色彩、字級、元件樣式、間距、深度的完整規格見 [DESIGN.md](../../../DESIGN.md)。程式碼層面的禁止事項：
+色彩、字級、元件樣式、間距、深度的完整規格見 [DESIGN.md](../../../DESIGN.md)。樣式一律經 token 與 utility 進入元件，全域調整才會生效。程式碼層面的約束：
 
 - 不寫 `<style>` 區塊
 - 不寫 `style=""`
 - `:style` 僅用於動態 css 變數或必要的動態值
-- 顏色與效果使用 `@theme` token 與 `@utility`（`glass-sm` / `glass` / `glass-lg` / `ring-input` / `text-amount-*` 等），不寫死 hex / rgba
+- 顏色與效果使用 `@theme` token 與 `@utility`（例如 `glass-sm`、`glass`、`glass-lg`、`ring-input`、`text-amount-*`），不寫死 hex / rgba
 - 字型統一 `font-sans`（SweiGothicCJKtc）；不引入第二款主字型
 - 字級依語意層級選用（`text-3xs` ~ `text-xl`），不使用 `text-2xl` 以上
 - 圖示統一使用 `<UIcon name="mdi:xxx">` 或 `<ColorableIcon>`；禁止 emoji、禁止自訂 svg icon
@@ -53,44 +53,18 @@ description: 程式碼撰寫規則，涵蓋 TypeScript、Vue、Tailwind、i18n�
 ### 註解格式
 
 - 註解使用正體中文，技術術語保留英文
-- 使用終態寫法，不寫補丁式語言（禁「原本」「之前」「此次修改」「改為」）
-- 不引用文件章節代號、task 編號、milestone 代號等易變性資料
+- 使用終態寫法，描述程式現在做什麼；「原本」「之前」「此次修改」「改為」這類過程用語留在 commit message
+- 註解、測試敘事與其他最終程式碼文字只描述程式本身。文件章節代號、task 編號、milestone 代號會隨文件演進失效，規格對照寫在報告或文件
 
-大型區塊，前空 1 行，後不空行：
-
-```ts
-/* ==================================================
- * 區塊標題
- * ================================================== */
-```
-
-中型區塊，前空 1 行，後不空行：
-
-```ts
-/* ================================================== 區塊標題 ================================================== */
-```
-
-小型區塊，前空 1 行，後不空行：
-
-```ts
-/* ------------------------------ 區塊標題 ------------------------------ */
-```
+**區塊分隔**：區塊分隔註解依區塊大小分大型、中型、小型三種格式，前空 1 行、後不空行，格式見[註解規範](references/coding-style/commenting.md)。
 
 ### Vue SFC 結構註解
 
-`<template>` 每個主要語義區塊前加 html 分隔：
-
-```html
-<!-- ========================= 頂部 Header ========================= -->
-<!-- 左 actions | 標題 | 右 actions，固定定位 -->
-<div class="...">
-```
-
-`<script setup>` 各段落（Props / Composable / ref / computed / methods）前加小型區塊分隔，格式與 ts 一致。
+`<template>` 每個主要語義區塊前加 html 分隔註解，`<script setup>` 各段落（Props / Composable / ref / computed / methods）前加小型區塊分隔，範例見[註解規範](references/coding-style/commenting.md)。
 
 ### 模組成員順序
 
-跨分類核心原則，所有 `.vue` 與 `.ts` 模組共用：
+跨分類核心原則，所有 `.vue` 與 `.ts` 模組共用。各分類的預設骨架與範例見[程式碼風格型錄](references/coding-style-catalog.md)：`*.vue` 讀 [module-layout-vue](references/coding-style/module-layout-vue.md)，`app/composables/*.ts` 讀 [module-layout-composable](references/coding-style/module-layout-composable.md)。原則如下：
 
 | 原則 | 說明 |
 |------|------|
@@ -101,33 +75,9 @@ description: 程式碼撰寫規則，涵蓋 TypeScript、Vue、Tailwind、i18n�
 | 同語意家族鄰近 | 同一語意變數的 `ref` / `computed` / `watch` 必須連續，禁分散 |
 | 對稱性優先於排序 | `encode` / `decode`、`serialize` / `deserialize` / `reset` 必須相鄰 |
 
-各分類預設骨架詳見：
-
-| 適用範圍 | 參考文件 |
-|---------|---------|
-| 跨分類原則總覽 | [module-layout-principles.md](references/module-layout-principles.md) |
-| `*.vue`（component） | [module-layout-vue.md](references/module-layout-vue.md) |
-| `app/composables/*.ts` | [module-layout-composable.md](references/module-layout-composable.md) |
-
 ### Interface / Type 欄位 JSDoc
 
-所有 exported interface 或 type 的每個欄位都必須有行內 JSDoc，不論是否「顯而易見」：
-
-```typescript
-// 不接受（無欄位說明）：
-interface Account {
-  id: string
-  currency: string
-}
-
-// 要求（每個欄位有 JSDoc）：
-interface Account {
-  /** 帳戶唯一識別碼 (UUID) */
-  id: string
-  /** 帳戶貨幣代碼 (ISO 4217)，預設 'TWD' */
-  currency: string
-}
-```
+所有 exported interface 或 type 的每個欄位都有行內 JSDoc，看起來顯而易見的欄位也寫，範例見[註解規範](references/coding-style/commenting.md)。
 
 ### Method Body 行內說明密度
 
@@ -140,36 +90,9 @@ interface Account {
 | 複雜資料處理（聚合、轉換、序列化）前 | 一句話說明這個階段在做什麼 |
 | 與外部系統互動（Firebase、PGlite、API）前 | 標出邊界與錯誤情境 |
 
-### 空泛 JSDoc 辨識（禁止）
+### JSDoc 寫出原因與邊界
 
-JSDoc 內容不可只重複函式名稱或型別資訊，必須說明「為什麼」與「邊界條件」：
-
-```typescript
-// 不接受（空泛）：
-/** 計算餘額 */
-const getAtMomentBalance = (account: Account, date: Date = new Date()): ComputedRef<number> => { ... }
-
-// 不接受（只重複型別）：
-/**
- * @param account Account
- * @param date Date
- * @returns ComputedRef<number>
- */
-
-// 要求：
-/**
- * 計算指定帳戶在指定日期結束時的餘額（reactive）。
- * 從 `account.initialBalance` 出發，掃描 `allTxnDetailMap` 中所有
- * `accountInId === account.id`（轉入加）與 `accountOutId === account.id`（轉出減）的明細，
- * 過濾 `datetime <= endOfDay`，並以 `getRate` 將 detail 幣別轉換成 `account.currency` 後加總。
- * 回傳 ComputedRef，會隨交易資料變動自動重算；用於帳戶卡片、儀表板餘額顯示。
- *
- * @param account 帳戶物件；必須有 id 與 currency
- * @param date 觀察日期；預設今日；以該日結束（隔日 00:00）為界
- * @returns ComputedRef<number>，該時刻餘額；以帳戶幣別計
- */
-const getAtMomentBalance = (account: Account, date: Date = new Date()): ComputedRef<number>
-```
+JSDoc 說明「為什麼」與「邊界條件」，只重複函式名稱或型別資訊的 JSDoc 沒有提供資訊。合格與不合格的對照見[註解規範](references/coding-style/commenting.md)。
 
 ### 元件結構
 
@@ -199,15 +122,13 @@ const getAtMomentBalance = (account: Account, date: Date = new Date()): Computed
 
 ### 相容性與遷移
 
-修改既有 type / interface / 模組 API 時，禁止透過下列方式留向後相容殼，必須直接遷移所有 callsite：
+修改既有 type / interface / 模組 API 時，直接遷移所有 callsite。向後相容殼會讓舊名與新名並存，下列方式都不使用。schema 與備份型別是唯一例外，修改 `app/database/schemas/` 或 `useBackup` 之 `BackupSnapshot` 型別時，保留向後相容反序列化邏輯（見 [CONTRIBUTING.md](../../../CONTRIBUTING.md) 「新增 / 修改 Schema」）：
 
 | 鐵律 | 說明 |
 |------|------|
 | 禁 type alias 純為改名 | `type OldName = NewName` 僅為相容舊名是反模式；要直接遷 callsite 後刪除舊名 |
 | 禁 re-export 改名 | `export { Foo as OldFoo }` 同樣禁止 |
 | Deprecated 欄位直接刪 | 不留 `/** @deprecated */` 欄位等遷移期 |
-
-例外：修改 `app/database/schemas/` 或 `useBackup` 之 `BackupSnapshot` 型別時，必須保留向後相容反序列化邏輯（見 [CONTRIBUTING.md](../../../CONTRIBUTING.md) 「新增 / 修改 Schema」）。
 
 ### Composable 設計
 
@@ -216,10 +137,6 @@ const getAtMomentBalance = (account: Account, date: Date = new Date()): Computed
 - 跨 composable 通訊走 `eventBus`（[app/utils/events.ts](../../../app/utils/events.ts) 的 `APP_EVENTS`），禁直接 import 其他 composable 的 module-level state
 - 不直接讀寫 DB；走 [useDatabase.ts](../../../app/composables/useDatabase.ts) 取得 db 實例
 - 公開 API（return 物件）放檔尾，內部 helper 放前段
-
-### Composable 與元件呼叫驗證
-
-在 Vue 元件或 composable 內呼叫其他 composable 的方法前，先確認目標模組實際有匯出。
 
 ### i18n
 
@@ -264,11 +181,6 @@ BDD 寫法：
 - 三類覆蓋：正向、反向、邊界
 - 複雜行為每個主要分支至少一個 `it`
 
-### 最終程式碼文字規範
-
-- 最終程式碼（含註解、測試敘事）不得包含文件章節代號、task 編號、milestone 代號等易變性資料
-- 規格對照可出現在報告或文件，不進入最終程式碼
-
 ## 防幻覺
 
 - 使用 Tailwind class 前先確認 token 存在於 [main.css](../../../app/assets/css/main.css)
@@ -303,18 +215,18 @@ BDD 寫法：
 | CODE-STYLE-08 | 樣式系統 | 模態以 `<TemplateModal>` 為基底；禁自製 UModal 包裝 |
 | CODE-CMT-01 | 註解格式 | 正體中文；技術術語保留英文 |
 | CODE-CMT-02 | 註解格式 | 終態寫法；禁補丁式語言 |
-| CODE-CMT-03 | 註解格式 | 禁引用文件章節代號、task / milestone 編號等易變性資料 |
+| CODE-CMT-03 | 註解格式 | 註解與測試敘事沒有文件章節代號、task / milestone 編號 |
 | CODE-SFC-01 | Vue SFC 結構註解 | template 主要語義區塊前加 html 分隔註解 |
 | CODE-SFC-02 | Vue SFC 結構註解 | script setup 各段落前加小型區塊分隔 |
-| CODE-ORDER-01 | 模組成員順序 | 跨分類核心原則；詳見 [module-layout-principles.md](references/module-layout-principles.md) |
-| CODE-ORDER-02 | 模組成員順序 | `*.vue` script setup 段落順序、同語意家族鄰近、方法分組；詳見 [module-layout-vue.md](references/module-layout-vue.md) |
-| CODE-ORDER-03 | 模組成員順序 | `app/composables/*.ts` 骨架、生命週期分區；詳見 [module-layout-composable.md](references/module-layout-composable.md) |
+| CODE-ORDER-01 | 模組成員順序 | 跨分類核心原則；詳見 [module-layout-principles](references/coding-style/module-layout-principles.md) |
+| CODE-ORDER-02 | 模組成員順序 | `*.vue` script setup 段落順序、同語意家族鄰近、方法分組；詳見 [module-layout-vue](references/coding-style/module-layout-vue.md) |
+| CODE-ORDER-03 | 模組成員順序 | `app/composables/*.ts` 骨架、生命週期分區；詳見 [module-layout-composable](references/coding-style/module-layout-composable.md) |
 | CODE-COMPAT-01 | 相容性與遷移 | 禁 `type OldName = NewName` 純為改名 |
 | CODE-COMPAT-02 | 相容性與遷移 | 禁 barrel `export { Foo as OldFoo }` 改名做相容 |
 | CODE-COMPAT-03 | 相容性與遷移 | Deprecated 欄位直接刪；schema / 備份例外（保留向後相容反序列化） |
 | CODE-DOC-01 | Interface / Type 欄位 JSDoc | exported interface / type 每欄位皆須 inline JSDoc |
 | CODE-DOC-02 | Method Body 行內說明密度 | > 15 行函式之 if / for / 複雜處理 / 外部互動須附說明 |
-| CODE-DOC-03 | 空泛 JSDoc 辨識 | JSDoc 須含 why 與邊界條件；禁只重複名稱 / 型別 |
+| CODE-DOC-03 | JSDoc 寫出原因與邊界 | JSDoc 含 why 與邊界條件，沒有只重複名稱 / 型別 |
 | CODE-VUE-01 | 元件結構 | 檔名 PascalCase；按既有目錄分群 |
 | CODE-VUE-02 | 元件結構 | script setup 段落順序：type imports → Props/Emits → Composable → 常數 → ref/reactive → computed → watch → methods → lifecycle |
 | CODE-TS-01 | TypeScript 與 JSDoc | 禁 `any` |
@@ -324,7 +236,7 @@ BDD 寫法：
 | CODE-COMP-01 | Composable 設計 | 共享狀態走 `useStates`；禁元件內 module-level reactive |
 | CODE-COMP-02 | Composable 設計 | 跨 composable 通訊走 `eventBus`；禁直接 import 其他 composable 的 module-level state |
 | CODE-COMP-03 | Composable 設計 | 不直接讀寫 DB；走 `useDatabase` 取得 db 實例 |
-| CODE-CALL-01 | Composable 呼叫驗證 | 呼叫 composable 方法前先確認匯出 |
+| CODE-CALL-01 | 防幻覺 | 呼叫 composable 方法前先確認匯出 |
 | CODE-I18N-01 | i18n | 所有使用者可見文字用 `t(...)` |
 | CODE-I18N-02 | i18n | 新增 key 同步更新 `en.json` / `zh-TW.json` / `zh-CN.json` |
 | CODE-I18N-03 | i18n | 用語以正體中文為主，台灣用語 |
@@ -338,9 +250,8 @@ BDD 寫法：
 | CODE-TEST-04 | 測試命名與敘事 | 禁「成功 / 失敗 / 邊界」抽象標籤 |
 | CODE-TEST-05 | 測試命名與敘事 | 測試體內使用 `// Given / // When / // Then` 三段式 |
 | CODE-TEST-06 | 測試命名與敘事 | 三類覆蓋（正向 / 反向 / 邊界） |
-| CODE-FINAL-01 | 最終程式碼文字規範 | 程式碼（含註解、測試敘事）不得含文件章節代號、task / milestone 編號 |
 
-### Anti-pattern 列舉
+### 反例列舉
 
 - 使用 tab 縮排，或 4 空格縮排
 - 程式碼或註解含 em dash (`—`)、en dash (`–`)、雙連字號 (`--`)

@@ -72,7 +72,7 @@ npm run preview                   # 預覽 build
 
 | 部分 | 規則 |
 |------|------|
-| `type` | `feat` / `fix` / `refactor` / `chore` / `docs` / `style` / `test` / `perf` / `build` / `ci` |
+| `type` | `feat` / `fix` / `optimize` / `refactor` / `chore` / `docs` / `style` / `test` / `perf` / `build` / `ci`；`optimize` 用於優化既有功能的體驗或穩定性，例如重試機制、同步流程 |
 | `scope` | 模組或頁面（如 `account` / `category` / `transaction` / `periodic` / `project` / `report` / `statistic` / `guide` / `backup` / `auth` / `i18n` / `pwa` / `schema` / `ui`） |
 | `subject` | 祈使語氣、現在式、首字小寫、結尾不加句號 |
 | `body` | 解釋為什麼，不解釋怎麼做（diff 已說明 how） |
