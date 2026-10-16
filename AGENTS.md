@@ -40,7 +40,7 @@
 | 環境變數 | [nuxt.config.ts](nuxt.config.ts) 的 `runtimeConfig.public` |
 | CI / 部署 | [.github/workflows/](.github/workflows/) |
 | 程式撰寫風格 | Skill `/rule-coding` |
-| 文件撰寫規範 | Skill `/rule-documentation` |
+| 文件撰寫規範 | Skill `/rule-writing` |
 | 精簡與反過度設計 | Skill `/rule-minimalism` |
 
 <br>
@@ -100,6 +100,17 @@
 
 - 使用者可見文字以正體中文為主
 - 技術識別子、檔名、API、套件名、Tailwind class 保留英文
-- 終態寫法：禁「原本」「之前」「此次修改」「改為」等過程語
-- 不使用 em dash（—）作為條列分隔
+- 現況寫法：禁「原本」「之前」「此次修改」「改為」等過程語
+- 不使用 em dash（`—`）作為條列分隔
 - 一般文字不使用 box-drawing characters
+
+<br>
+
+## 寫作檢查
+
+`rule-writing` 的 lint 使用 Node.js 20 以上，從儲存庫根目錄執行，路徑設定放在 `.claude/rule-writing/layout-profiles.tsv`。設定採一般 Markdown 版面，標題與分隔依專案寫作慣例檢查，警告與提示依參照及上下文判讀。檢查指定文件與交付文字的指令如下：
+
+```bash
+node .claude/skills/rule-writing/scripts/lint.mjs AGENTS.md --root . --project .claude/rule-writing
+node .claude/skills/rule-writing/scripts/lint.mjs --text "待檢查的交付文字"
+```

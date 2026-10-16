@@ -38,7 +38,7 @@
 
 **`<script setup>` 分隔**：各段落（Props / Composable / ref / computed / methods）前加小型區塊分隔，格式與 ts 一致。
 
-## Interface / Type 欄位 JSDoc
+## Interface 與 Type 的欄位 JSDoc
 
 所有 exported interface 或 type 的每個欄位都有行內 JSDoc，看起來顯而易見的欄位也寫：
 

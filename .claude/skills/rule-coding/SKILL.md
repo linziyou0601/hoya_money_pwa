@@ -53,7 +53,7 @@ description: 程式碼撰寫規則，涵蓋 TypeScript、Vue、Tailwind、i18n�
 ### 註解格式
 
 - 註解使用正體中文，技術術語保留英文
-- 使用終態寫法，描述程式現在做什麼；「原本」「之前」「此次修改」「改為」這類過程用語留在 commit message
+- 使用現況寫法，描述程式現在做什麼；「原本」「之前」「此次修改」「改為」這類過程用語留在 commit message
 - 註解、測試敘事與其他最終程式碼文字只描述程式本身。文件章節代號、task 編號、milestone 代號會隨文件演進失效，規格對照寫在報告或文件
 
 **區塊分隔**：區塊分隔註解依區塊大小分大型、中型、小型三種格式，前空 1 行、後不空行，格式見[註解規範](references/coding-style/commenting.md)。
@@ -75,11 +75,11 @@ description: 程式碼撰寫規則，涵蓋 TypeScript、Vue、Tailwind、i18n�
 | 同語意家族鄰近 | 同一語意變數的 `ref` / `computed` / `watch` 必須連續，禁分散 |
 | 對稱性優先於排序 | `encode` / `decode`、`serialize` / `deserialize` / `reset` 必須相鄰 |
 
-### Interface / Type 欄位 JSDoc
+### Interface 與 Type 的欄位 JSDoc
 
 所有 exported interface 或 type 的每個欄位都有行內 JSDoc，看起來顯而易見的欄位也寫，範例見[註解規範](references/coding-style/commenting.md)。
 
-### Method Body 行內說明密度
+### 函式內的說明密度
 
 超過 15 行的函式，以下位置必須有行內說明：
 
@@ -108,6 +108,8 @@ JSDoc 說明「為什麼」與「邊界條件」，只重複函式名稱或型�
   7. watch / watchEffect
   8. methods
   9. lifecycle
+
+邏輯拆分、型別放置與組合重用依 [程式組織規則](references/coding-style/module-layout-principles.md)，先判定呼叫點、狀態與相依，再選擇抽出形態。
 
 ### TypeScript 與 JSDoc
 
@@ -188,7 +190,7 @@ BDD 寫法：
 - 使用 i18n key 前先確認三個 locale 檔已有該 key，或同步補上
 - 使用 schema 欄位前先確認 [app/database/schemas/](../../../app/database/schemas/) 對應檔有定義
 
-## Reviewability Hooks
+## 審查掛鉤
 
 ### 適用檔案 glob
 
@@ -214,7 +216,7 @@ BDD 寫法：
 | CODE-STYLE-07 | 樣式系統 | `@utility` 定義於 main.css；禁寫在 SFC |
 | CODE-STYLE-08 | 樣式系統 | 模態以 `<TemplateModal>` 為基底；禁自製 UModal 包裝 |
 | CODE-CMT-01 | 註解格式 | 正體中文；技術術語保留英文 |
-| CODE-CMT-02 | 註解格式 | 終態寫法；禁補丁式語言 |
+| CODE-CMT-02 | 註解格式 | 現況寫法；禁補丁式語言 |
 | CODE-CMT-03 | 註解格式 | 註解與測試敘事沒有文件章節代號、task / milestone 編號 |
 | CODE-SFC-01 | Vue SFC 結構註解 | template 主要語義區塊前加 html 分隔註解 |
 | CODE-SFC-02 | Vue SFC 結構註解 | script setup 各段落前加小型區塊分隔 |
@@ -224,8 +226,8 @@ BDD 寫法：
 | CODE-COMPAT-01 | 相容性與遷移 | 禁 `type OldName = NewName` 純為改名 |
 | CODE-COMPAT-02 | 相容性與遷移 | 禁 barrel `export { Foo as OldFoo }` 改名做相容 |
 | CODE-COMPAT-03 | 相容性與遷移 | Deprecated 欄位直接刪；schema / 備份例外（保留向後相容反序列化） |
-| CODE-DOC-01 | Interface / Type 欄位 JSDoc | exported interface / type 每欄位皆須 inline JSDoc |
-| CODE-DOC-02 | Method Body 行內說明密度 | > 15 行函式之 if / for / 複雜處理 / 外部互動須附說明 |
+| CODE-DOC-01 | Interface 與 Type 的欄位 JSDoc | exported interface / type 每欄位皆須 inline JSDoc |
+| CODE-DOC-02 | 函式內的說明密度 | > 15 行函式之 if / for / 複雜處理 / 外部互動須附說明 |
 | CODE-DOC-03 | JSDoc 寫出原因與邊界 | JSDoc 含 why 與邊界條件，沒有只重複名稱 / 型別 |
 | CODE-VUE-01 | 元件結構 | 檔名 PascalCase；按既有目錄分群 |
 | CODE-VUE-02 | 元件結構 | script setup 段落順序：type imports → Props/Emits → Composable → 常數 → ref/reactive → computed → watch → methods → lifecycle |
