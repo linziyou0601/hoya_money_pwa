@@ -1,10 +1,7 @@
-# 文件收錄政策
+# 文件收錄政策的讀取
 
-README / AGENTS / CONTRIBUTING / DESIGN 四份檔的內容分工如下，新增主題時寫進對應的檔。文件權威順序衝突時，依 [AGENTS.md](../../../../AGENTS.md) 的「文件權威順序」表判斷：
+文件收錄位置與權威分工由 repo 根目錄 `AGENTS.md` 及專案定義表目錄的 `docs-entry-policy.md` 決定，讀取方式依 [project-policy](project-policy.md)。
 
-| 文件 | 承擔 |
-|------|------|
-| README | 專案介紹、技術棧、架構分層、資料模型、啟動流程、雲端備份、CI / CD |
-| AGENTS | 文件權威順序、主題權威來源、鐵律、工作流入口 |
-| CONTRIBUTING | 分支規範、PR 流程、新增功能模式、commit 格式、發版流程 |
-| DESIGN | 視覺設計系統（color / typography / component / layout / depth） |
+## 收錄判斷
+
+新增或修改文件前，確認讀者、用途與現有權威文件的位置。同一完整事實由其權威來源維護，其他文件以摘要與具名連結引用。入口頁、筆記連結、翻譯資源與側欄排序採專案既有的規則。
