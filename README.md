@@ -4,7 +4,26 @@
 
 <br>
 
-## 技術棧
+## 目錄
+
+- [Hoya Money](#hoya-money)
+  - [目錄](#目錄)
+  - [技術堆疊](#技術堆疊)
+  - [快速開始](#快速開始)
+  - [架構分層](#架構分層)
+  - [Component 命名規則](#component-命名規則)
+  - [Composable 功能分群](#composable-功能分群)
+  - [資料模型](#資料模型)
+  - [啟動流程](#啟動流程)
+  - [雲端備份模型](#雲端備份模型)
+  - [i18n](#i18n)
+  - [CI / CD](#ci--cd)
+  - [版本號](#版本號)
+  - [文件入口](#文件入口)
+
+<br>
+
+## 技術堆疊
 
 | 類別 | 選用 |
 |------|------|
@@ -35,7 +54,7 @@ npm run generate      # 完整靜態生成（CI 部署用）
 npm run preview       # 預覽 build
 ```
 
-開發前先複製 `.env.example` 為 `.env`（若有），填入 Firebase 設定。本地未設 `CLOUD_ENV` 時，版本號顯示為 `vX.Y.Z-next.local`。
+開發前在 `.env` 填入 Firebase 設定，變數見 [CONTRIBUTING 的開發環境](CONTRIBUTING.md#開發環境)。本地未設 `CLOUD_ENV` 時，版本號顯示為 `vX.Y.Z-next.local`。
 
 <br>
 
@@ -89,7 +108,7 @@ UI → 業務邏輯 → 資料模型 → 儲存。新增功能時遵守此方向
 | 交易 | `useTransactions`, `useTransactionStatistics` | 標頭 + 明細事務性保存、批次匯入、標籤搜尋、多條件篩選 |
 | 報表 / 統計 | `useReports`, `useReportData`, `useRateUtils` | 兩層設定分離、遞迴層級聚合、匯率轉換 |
 | 備份 / 雲端 | `useBackup`, `useFirebaseStorageApi` | gzip + SHA-256 contentHash、樂觀鎖、匿名遷移、衝突偵測 |
-| UI 狀態 | `useDialog`, `useStates`, `useProfile` | 全域 Loading / Notify / YesNo / Syncing 對話框、共享狀態、使用者偏好 |
+| UI 狀態 | `useDialog`, `useStates`, `useProfile` | 全域 Loading / Notify / YesNo / Syncing 對話方塊、共享狀態、使用者偏好 |
 | 雜項 | `useBackHandler`, `useAnnouncements` | 返回鍵 LIFO 堆疊攔截、公告 |
 
 依賴主軸：`useAppInitializer` 編排所有資料層，跨層通訊透過 [app/utils/events.ts](app/utils/events.ts) 的 `eventBus` 與 `APP_EVENTS`：
@@ -128,7 +147,7 @@ UI → 業務邏輯 → 資料模型 → 儲存。新增功能時遵守此方向
 | `txn_details.categoryId / accountInId / accountOutId` | `restrict`（避免遺孤） |
 | `txn_details.subcategoryId / projectId`、`txn_headers.periodicId` | `set null` |
 
-資料庫實例隔離：`getDatabase()` 依 `currentUserKey` 計算 `idb://hoya-money-db:${userKey}`，匿名為 `:anon`。登入後執行 `migrateAnonToCurrentUser()` 將匿名資料複製到當前 uid。
+資料庫實例隔離：`getDatabase()` 依 `currentUserKey` 計算 `idb://hoya-money-db:${userKey}`，匿名為 `:anon`。登入後執行 `migrateAnonToCurrentUser()` 將匿名資料複製到目前的 uid。
 
 <br>
 
@@ -140,8 +159,8 @@ UI → 業務邏輯 → 資料模型 → 儲存。新增功能時遵守此方向
 2. **資料庫** - `useDatabase().initDatabasePromise`，含 migration；含指數退避重試
 3. **匯率（非阻塞）** - 背景呼叫 `open.er-api.com`，localStorage 快取
 4. **帳本資料（阻塞）** - 確保 profile + 預設 ledger，並行載入 accounts / categories / projects / transactions / periodics / reports / announcements
-5. **匿名遷移 + 雲端檢查（背景）** - `migrateAnonToCurrentUser()` → `syncToLocalNow()` → 未備份 snooze 提示
-6. **同步服務** - 啟動 BroadcastChannel + 雲端定時輪詢（僅登入用戶）
+5. **匿名遷移與雲端檢查（背景）** - `migrateAnonToCurrentUser()` → `syncToLocalNow()` → 未備份 snooze 提示
+6. **同步服務** - 啟動 BroadcastChannel + 雲端定時輪詢（僅登入的使用者）
 
 `reinitializeApp()` 用於切換帳本，跳過認證 / DB / 匯率階段，只重做帳本資料載入。
 
@@ -223,7 +242,7 @@ CI 需 `fetch-depth: 0` + `fetch-tags: true` 才能讀到 tag。
 
 | 文件 | 用途 |
 |------|------|
-| [AGENTS.md](AGENTS.md) | AI agent 入口、權威順序、鐵律 |
+| [README.md](README.md) | 產品、技術堆疊、架構分層、資料模型、啟動流程與部署 |
 | [DESIGN.md](DESIGN.md) | 視覺設計系統 |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | 開發工作流、commit 格式、發版流程 |
-| [README.md](README.md) | 本檔 |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | 每種工作的步驟、程式寫法、驗證、分支、commit 與發版 |
+| [AGENTS.md](AGENTS.md) | 文件權威順序、主題權威來源、鐵律與工作流入口 |

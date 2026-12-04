@@ -1,12 +1,50 @@
-# Contributing
+# 貢獻指南
 
-Hoya Money PWA 的開發工作流、commit 格式、新增功能模式與發版流程。
+修改這個 repo 時要改哪個檔案、照什麼步驟、怎麼驗證與提交，都寫在這裡。技術堆疊、架構與資料模型見 [README.md](README.md)，鐵律與各主題的權威來源見 [AGENTS.md](AGENTS.md)，外觀見 [DESIGN.md](DESIGN.md)。
 
-撰寫程式碼前先讀 [AGENTS.md](AGENTS.md) 的鐵律與 [DESIGN.md](DESIGN.md) 的視覺規範。
+<br>
+
+## 目錄
+
+- [貢獻指南](#貢獻指南)
+  - [目錄](#目錄)
+  - [內容分類](#內容分類)
+  - [開發環境](#開發環境)
+  - [新增頁面](#新增頁面)
+  - [新增元件](#新增元件)
+  - [新增 composable](#新增-composable)
+  - [新增或修改 schema](#新增或修改-schema)
+  - [新增翻譯字串](#新增翻譯字串)
+  - [新增視覺 token](#新增視覺-token)
+  - [程式寫法](#程式寫法)
+  - [本機驗證](#本機驗證)
+  - [分支規範](#分支規範)
+  - [Commit 與 PR](#commit-與-pr)
+  - [版本與發行](#版本與發行)
+  - [疑難排解](#疑難排解)
+
+<br>
+
+## 內容分類
+
+repo 的每個檔案只有一種維護方式，類別決定要修改的是檔案本身還是它的來源：
+
+| 類別 | 路徑 | 維護方式 |
+|---|---|---|
+| 程式 | `app/`、`server/` | 手寫，依 [程式寫法](#程式寫法)，修改後執行 [本機驗證](#本機驗證) |
+| Schema | `app/database/schemas/` | 手寫，依 [新增或修改 schema](#新增或修改-schema) |
+| Migration | `app/database/migrations/` | 由 `npx drizzle-kit generate` 從 schema 產生，再登錄到 `migrate.ts` |
+| 翻譯字串 | `i18n/locales/` | 手寫，三個 locale 同步，依 [新增翻譯字串](#新增翻譯字串) |
+| 業務常數 | `app/assets/*.json` | 手寫，每筆含 `en`、`zh_TW`、`zh_CN` 欄位 |
+| 視覺 token | `app/assets/css/main.css` | 手寫，依 [新增視覺 token](#新增視覺-token)，同步更新 DESIGN.md |
+| 建置產物 | `.nuxt/`、`.output/` | 由 `npm run build` 或 `npm run generate` 產生，列入 `.gitignore` |
+| 文件 | 根目錄的 `.md` | 手寫，修改時沿用同一份文件既有的層級與句型 |
 
 <br>
 
 ## 開發環境
+
+使用 Node 24，與 CI 一致，本機可以用 `nvm use` 切換。常用指令如下：
 
 ```bash
 npm install                       # 安裝
@@ -16,12 +54,10 @@ npm run generate                  # 完整靜態生成
 npm run preview                   # 預覽 build
 ```
 
-需 Node 24 對齊 CI；本機可用 `nvm use` 切換。
-
-開發前在 `.env` 設定 Firebase 變數：
+開發之前在 `.env` 設定下列 Firebase 變數。新增環境變數時，同步更新 [nuxt.config.ts](nuxt.config.ts) 的 `runtimeConfig.public` 與下表：
 
 | 變數 | 用途 |
-|------|------|
+|---|---|
 | `FIREBASE_API_KEY` | Firebase Web API key |
 | `FIREBASE_AUTH_DOMAIN` | Auth domain |
 | `FIREBASE_PROJECT_ID` | Project ID |
@@ -29,121 +65,64 @@ npm run preview                   # 預覽 build
 | `FIREBASE_MESSAGING_SENDER_ID` | Messaging sender ID |
 | `FIREBASE_APP_ID` | App ID |
 | `FIREBASE_MEASUREMENT_ID` | GA measurement ID |
-| `CLOUD_ENV` | `prod` / `uat` / 不設定（local） |
+| `CLOUD_ENV` | `prod`、`uat`，本機不設定 |
 
 <br>
 
-## 分支規範
+## 新增頁面
 
-| 分支 | 用途 |
-|------|------|
-| `main` | 穩定版本，所有發版從此分支進行 |
-| `uat` | UAT 環境部署來源；`workflow_dispatch` 觸發 uat workflow |
-| `feature/*` | 新功能（例：`feature/budget-rollover`） |
-| `fix/*` | Bug 修復（例：`fix/dashboard-balance`） |
+步驟如下：
 
-<br>
-
-## Pull Request 流程
-
-1. 從 `main` 建立功能分支
-2. 完成開發後發起 PR 到 `main`
-3. PR 標題簡潔描述變更內容（用 commit subject 格式）
-4. PR 描述包含：
-   - **做了什麼**：變更摘要
-   - **為什麼**：動機或對應的 Issue
-   - **如何測試**：驗證步驟與測試帳號
-5. 自審：依「新增功能模式」對應 checklist 確認
-6. 合併到 `main` 後，視需要打 tag 觸發 prod 部署
+1. 在 [app/pages/](app/pages/) 建立 `.vue`，需要時建子資料夾。
+2. 功能頁套用 `MainContentLayout`，靜態頁套用 `IntroLayout`。
+3. 在 [i18n/locales/](i18n/locales/) 的三個 locale 同步加入 `pages.<name>` key。
+4. 需要放進導航時，更新 [AppLayout.vue](app/components/AppLayout.vue) 的底部導航與側邊欄。
+5. 依下列清單自審：
+   - [ ] 套用對應的 layout
+   - [ ] 看得到的文字都經由 `t('key')`
+   - [ ] 三個 locale 都已加入 key
+   - [ ] 手機與桌面都能操作，以 `lg` 為主要切換點
 
 <br>
 
-## Commit 格式
+## 新增元件
 
-採用 Conventional Commits：
+步驟如下：
 
-```
-<type>(<scope>): <subject>
-
-<body>
-
-<footer>
-```
-
-| 部分 | 規則 |
-|------|------|
-| `type` | `feat` / `fix` / `optimize` / `refactor` / `chore` / `docs` / `style` / `test` / `perf` / `build` / `ci`；`optimize` 用於優化既有功能的體驗或穩定性，例如重試機制、同步流程 |
-| `scope` | 模組或頁面（如 `account` / `category` / `transaction` / `periodic` / `project` / `report` / `statistic` / `guide` / `backup` / `auth` / `i18n` / `pwa` / `schema` / `ui`） |
-| `subject` | 祈使語氣、現在式、首字小寫、結尾不加句號 |
-| `body` | 解釋為什麼，不解釋怎麼做（diff 已說明 how） |
-| `footer` | 關聯 Issue（如 `Closes #123`）；不加 `Co-Authored-By` |
-
-範例：
-
-```
-feat(periodic): add weekly recurrence preview in editor
-
-When the user edits a periodic rrule, show the next three occurrences
-inline so they can verify the rule before saving.
-
-Closes #87
-```
-
-語言：subject 可中可英但專案內保持一致風格；body 中文。
+1. 依角色決定子目錄與命名，對照表見 [README 的 Component 命名規則](README.md#component-命名規則)。
+2. 模態以 [TemplateModal.vue](app/components/TemplateModal.vue) 為基底。
+3. 顏色、字級、圓角與 glass 依 [DESIGN.md](DESIGN.md) 的 token。
+4. 看得到的文字都經由 `t('key')`。
+5. 依 [DESIGN 的新頁面的檢查清單](DESIGN.md#新頁面的檢查清單) 自審。
 
 <br>
 
-## 新增功能模式
+## 新增 composable
 
-### 新增 Page
+步驟如下：
 
-1. 在 [app/pages/](app/pages/) 建立 `.vue`，按需要建子資料夾
-2. 套 `MainContentLayout`（功能頁）或 `IntroLayout`（靜態頁）
-3. 在 [i18n/locales/](i18n/locales/) 三個 locale 同步加 `pages.<name>` key
-4. 如需放進導航，更新 [app/components/AppLayout.vue](app/components/AppLayout.vue) 的底部導航與側邊欄
-5. 自審 checklist：
-   - [ ] 套對應 layout
-   - [ ] 所有文字走 `t('key')`
-   - [ ] 三個 locale 都已加 key
-   - [ ] 響應式（`lg` 為主切換點）
-   - [ ] 字級不超過 `text-xl`
-   - [ ] 不寫 inline `style=""`
+1. 命名 `useXxx.ts`，放在 [app/composables/](app/composables/)。
+2. 共享狀態經由 [useStates.ts](app/composables/useStates.ts) 註冊。
+3. 跨 composable 的通訊經由 [events.ts](app/utils/events.ts) 的 `eventBus`。
+4. db 實例經由 [useDatabase.ts](app/composables/useDatabase.ts) 取得。
+5. 依 [程式寫法](#程式寫法) 排列成員並寫 JSDoc。
 
-### 新增 Component
+<br>
 
-1. 依角色決定子目錄：
+## 新增或修改 schema
 
-| 你要做的 | 子目錄 | 命名 |
-|---------|-------|------|
-| 列表中的資料卡 | `card/` | `<Entity>.vue`（單數） |
-| 詳情 + 編輯成對面板 | `panel/` | `<Entity>Info.vue` + `<Entity>Edit.vue` |
-| 選擇器模態 | `choice/` | `<Entity>Modal.vue` |
-| 確認 / 通知模態 | `dialog/` | `<Verb>Modal.vue` |
-| 報表特有元件 | `report/` | 直接命名 |
-| 通用工具元件 | 直屬 `components/` | 描述性命名 |
+步驟如下：
 
-2. 模態一律以 [TemplateModal.vue](app/components/TemplateModal.vue) 為基底
-3. 按 [DESIGN.md](DESIGN.md) 的 token 走（顏色、字級、圓角、glass）
-4. 所有文字走 `t('key')`
-5. 自審 checklist 見 [DESIGN.md](DESIGN.md) Agent Prompt Guide
+1. 在 [app/database/schemas/](app/database/schemas/) 修改或新增 schema 檔。
+2. 新增表時，在 [schemas/index.ts](app/database/schemas/index.ts) 宣告 `relations`。
+3. 產生 migration：
 
-### 新增 Composable
-
-1. 命名 `useXxx.ts`，放 [app/composables/](app/composables/)
-2. 共享狀態走 [useStates.ts](app/composables/useStates.ts) 註冊
-3. 跨 composable 通訊走 `eventBus`（[app/utils/events.ts](app/utils/events.ts)），禁直接 import 其他 composable 的 module-level state
-4. 寫 JSDoc 註解（含 `@param` / `@returns`）
-5. 不直接讀寫 DB；走 [useDatabase.ts](app/composables/useDatabase.ts) 取得 db 實例
-
-### 新增 / 修改 Schema
-
-1. 在 [app/database/schemas/](app/database/schemas/) 改或新增 schema 檔
-2. 若新增表，在 [schemas/index.ts](app/database/schemas/index.ts) 註冊 `relations`
-3. 產 migration：
    ```bash
    npx drizzle-kit generate
    ```
-4. **必須**在 [app/database/migrate.ts](app/database/migrate.ts) 加 import + 加入 `MIGRATIONS` 陣列：
+
+4. 在 [migrate.ts](app/database/migrate.ts) 加入 import 並登錄到 `MIGRATIONS` 陣列。沒有登錄的 migration 不會套用：
+
    ```ts
    import MIG_NNNN from './migrations/NNNN_xxx.sql?raw'
    export const MIGRATIONS: MigrationItem[] = [
@@ -151,104 +130,182 @@ Closes #87
      { id: 'NNNN_xxx', sql: MIG_NNNN as string },
    ]
    ```
-5. 更新 [useBackup.ts](app/composables/useBackup.ts) 的 `schemaVersion` 與 `BackupSnapshot` 型別
-6. 確認反序列化保留向後相容
-7. 自審 checklist：
-   - [ ] schema 檔有完整 JSDoc
+
+5. 更新 [useBackup.ts](app/composables/useBackup.ts) 的 `schemaVersion` 與 `BackupSnapshot` 型別。
+6. 確認反序列化保留向後相容。
+7. 依下列清單自審：
+   - [ ] schema 檔有完整的 JSDoc
    - [ ] `relations` 已宣告
    - [ ] `migrate.ts` 的 `MIGRATIONS` 已更新
    - [ ] `useBackup` 的 `schemaVersion` 已遞增
-   - [ ] 備份反序列化向後相容
-   - [ ] 刪除策略明確（`cascade` / `restrict` / `set null`）
+   - [ ] 備份的反序列化向後相容
+   - [ ] 刪除策略明確：`cascade`、`restrict` 或 `set null`
 
-### 新增 i18n 字串
+<br>
 
-1. 在 [i18n/locales/en.json](i18n/locales/en.json)、[zh-TW.json](i18n/locales/zh-TW.json)、[zh-CN.json](i18n/locales/zh-CN.json) **同步**加 key
-2. Key 用 dot path，namespace 對應頁面或功能
-3. 業務常數（貨幣名、分類名）放 [app/assets/*.json](app/assets/) 的多語系欄位
-4. 元件內走 `t('namespace.key')`，禁硬編字串
+## 新增翻譯字串
 
-### 新增視覺 token
+步驟如下：
 
-1. 改 [app/assets/css/main.css](app/assets/css/main.css) 的 `@theme static`：
+1. 在 [en.json](i18n/locales/en.json)、[zh-TW.json](i18n/locales/zh-TW.json)、[zh-CN.json](i18n/locales/zh-CN.json) 同步加入 key。
+2. key 使用 dot path，namespace 對應頁面或功能，例如 `transaction.amount`、`select.account`。
+3. 業務常數，例如貨幣名與分類名，放在 [app/assets/](app/assets/) 的 JSON 多語系欄位。
+4. 元件內經由 `t('namespace.key')` 取用。正體中文使用台灣用語。
+
+<br>
+
+## 新增視覺 token
+
+步驟如下：
+
+1. 修改 [main.css](app/assets/css/main.css) 的 `@theme static`：
    - 顏色：新增 `--color-xxx-*` 階梯
    - 字級：新增 `--text-xxx`
    - 圓角：新增 `--radius-xxx`
-2. 補語義變數（如有深淺色分支，加到 `:root` 與 `.dark`）
-3. 補對應 `@utility`（如 `text-xxx` / `bg-xxx`）
-4. 更新 [DESIGN.md](DESIGN.md) 的 YAML frontmatter 與對應章節
+2. 有深淺色分支時，補上 `:root` 與 `.dark` 的語義變數。
+3. 補上對應的 `@utility`，例如 `text-xxx`、`bg-xxx`。
+4. 更新 [DESIGN.md](DESIGN.md) 的 YAML front matter 與對應章節。
 
 <br>
 
-## 程式碼風格
+## 程式寫法
 
-| 領域 | 規則 |
-|------|------|
-| 縮排 | 2 空格 |
-| 行尾 | 無 trailing whitespace |
-| TypeScript | 啟用 strict；禁 `any`；Props 用 `interface` |
-| Vue | `<script setup lang="ts">`；composition API |
-| Tailwind | 走 `@theme` token 與 `@utility`；禁 `<style>` 區塊與 inline style |
-| 註解 | 正體中文、終態寫法；JSDoc 含 `@param` / `@returns` |
-| Icon | 走 `<UIcon name="mdi:xxx">` 或 `<ColorableIcon>` |
-| 字面量 | 使用者可見文字走 `t('key')`，禁硬編 |
-| Em dash | 禁 `—`、`–`；用 `-` 或 `|` |
-| Box-drawing | 一般文字禁；code block 內形成真實 ASCII 圖可用 |
+同一種檔案用同一副骨架，讀者換一個檔案時在同樣的位置找到同樣的資訊：
+
+| 檔案 | 寫法 |
+|---|---|
+| Vue SFC | `<script setup lang="ts">` 與 composition API。Props 使用 `interface Props` 加 `withDefaults`，emits 使用泛型語法 |
+| `<script setup>` 的順序 | type imports、Props 與 Emits、composable 注入、常數、ref、computed、watch、methods、lifecycle。同一個語意變數的 ref、computed 與 watch 連續擺放，新增的方法回到所屬的功能區段，`onMounted` 只呼叫具名的初始化方法 |
+| Composable | type imports、外部相依、`useStates()` 提供的全域狀態、模組層常數、私有 helper、computed、業務操作、事件訂閱，最後以 `return { ... }` 集中匯出公開 API。純記憶體快取可以是 module-level 變數，並註明用途 |
+| 樣式 | 使用 `@theme` token、Tailwind class 與 main.css 的 `@utility`。需要 CSS 變數、`v-bind` 動態尺寸、複雜的 grid 或以 `@apply` 組成元件範圍的 class 時，使用 `<style scoped>` |
+| 圖示 | `<UIcon name="mdi:xxx">` 或 `<ColorableIcon>` |
+| 型別 | TypeScript strict。資料形狀優先使用 `interface`，union 與工具型別使用 `type`。`useStates` 的 map 是 `{ [id: string]: Entity }` 物件，以 `[id]` 存取 |
+| 相容性 | 修改型別或模組 API 時直接遷移所有呼叫端，不留改名用的 type alias、re-export 或 `@deprecated` 欄位。schema 與 `BackupSnapshot` 例外，保留向後相容的反序列化 |
+| 縮排 | 2 個空格，行尾沒有空白 |
+| 註解 | 正體中文，寫現在的行為。函式的 JSDoc 寫原因與邊界條件，`@param` 寫參數的語意，非 `void` 的 `@returns` 寫回傳內容的意義 |
 
 <br>
 
-## 發版流程
+## 本機驗證
+
+repo 沒有自動化測試，提交之前依變更的範圍執行下表的驗證：
+
+| 變更範圍 | 最低驗證 |
+|---|---|
+| `app/`、`nuxt.config.ts` | `npm run build` 通過，以 `npm run dev` 走過受影響的頁面 |
+| 畫面 | 上列驗證，加上手機與桌面寬度、深淺色模式與三個語系 |
+| Schema 與備份 | 上列驗證，加上清空 IndexedDB 重跑 migration，以及以舊備份還原 |
+| 文件 | 相對連結的檔案與錨點存在 |
+
+<br>
+
+## 分支規範
+
+| 分支 | 用途 |
+|---|---|
+| `main` | 穩定版本，所有發版從這個分支進行 |
+| `uat` | UAT 環境的部署來源，以 `workflow_dispatch` 觸發 uat workflow |
+| `feature/*` | 新功能，例如 `feature/budget-rollover` |
+| `fix/*` | 錯誤修正，例如 `fix/dashboard-balance` |
+
+<br>
+
+## Commit 與 PR
+
+commit 採用 Conventional Commits，格式如下：
+
+```text
+<type>(<scope>): <subject>
+
+<body>
+
+<footer>
+```
+
+各部分的規則：
+
+| 部分 | 規則 |
+|---|---|
+| `type` | `feat`、`fix`、`optimize`、`refactor`、`chore`、`docs`、`style`、`test`、`perf`、`build`、`ci`。`optimize` 用於改善既有功能的體驗或穩定性，例如重試機制、同步流程 |
+| `scope` | 模組或頁面：`account`、`category`、`transaction`、`periodic`、`project`、`report`、`statistic`、`guide`、`backup`、`auth`、`i18n`、`pwa`、`schema`、`ui` |
+| `subject` | 祈使語氣、現在式、首字小寫、結尾不加句號，專案內維持同一種語言 |
+| `body` | 正體中文，說明原因，做法由 diff 呈現 |
+| `footer` | 關聯的 Issue，例如 `Closes #123`，不加 `Co-Authored-By` |
+
+變更涉及 `app/database/schemas/`、`migrate.ts` 或 `useBackup.ts` 時，subject 標明 schema 變更，例如 `feat(schema): add budget_history table`，body 寫出新增、修改或刪除的欄位、migration 是否已登錄、`schemaVersion` 是否已遞增，以及備份反序列化是否向後相容。範例如下：
+
+```text
+feat(periodic): add weekly recurrence preview in editor
+
+編輯週期規則時，在表單內顯示接下來三次的發生日期，讓使用者在儲存前確認規則。
+
+Closes #87
+```
+
+PR 的流程如下：
+
+1. 從 `main` 建立功能分支。
+2. 完成開發後發起 PR 到 `main`，標題使用 commit subject 的格式。
+3. 描述寫出做了什麼、為什麼、如何測試。如何測試包含驗證步驟與測試帳號，涉及 schema 時包含 [本機驗證](#本機驗證) 的 migration 與舊備份還原。
+4. 依對應工作的自審清單確認。
+5. 合併到 `main` 後，需要時打 tag 觸發 prod 部署。
+
+<br>
+
+## 版本與發行
+
+版本號由 git tag 推導，形式見 [README 的版本號](README.md#版本號)。
 
 ### UAT
 
-1. 將 `main` 上需要測試的內容合併到 `uat` 分支
-2. `git push origin uat`
-3. 到 GitHub Actions → **firebase-hosting-merge** → **Run workflow**（選 `uat` 分支）
-4. 部署到 `https://uat-hoyamoney.web.app`
-5. 驗證：登入 / 同步 / 主要功能 smoke test
+1. 把 `main` 上需要測試的內容合併到 `uat` 分支。
+2. 執行 `git push origin uat`。
+3. 到 GitHub Actions 的 firebase-hosting-merge 選擇 Run workflow，分支選 `uat`。
+4. 部署到 [uat-hoyamoney.web.app](https://uat-hoyamoney.web.app)。
+5. 驗證登入、同步與主要功能。
 
 ### Production
 
-1. 確認 UAT 驗證通過、`main` 為最新
+1. 確認 UAT 驗證通過、`main` 是最新的。
 2. 打 tag：
+
    ```bash
    git tag v2.0.6
    git push origin v2.0.6
    ```
-3. GitHub Actions 偵測 `v*` tag 自動觸發 **firebase-hosting-pull-request**
-4. 部署到 `https://hoyamoney.web.app`
-5. 驗證 production 環境
 
-### 版本號規則（Semantic Versioning）
+3. GitHub Actions 偵測到 `v*` tag，自動觸發 firebase-hosting-pull-request。
+4. 部署到 [hoyamoney.web.app](https://hoyamoney.web.app)。
+5. 驗證 production 環境。
+
+### 版本號規則
+
+採用 Semantic Versioning。Schema 變更一定伴隨 `schemaVersion` 遞增與向後相容的反序列化，步驟見 [新增或修改 schema](#新增或修改-schema)：
 
 | 變更類型 | 版本號 | 範例 |
-|---------|--------|------|
-| Bug 修復、微調 | Patch `x.y.Z` | `v2.0.6` → `v2.0.7` |
-| 新功能、不影響既有資料模型 | Minor `x.Y.0` | `v2.0.7` → `v2.1.0` |
-| Schema 不相容變更、需要遷移 | Major `X.0.0` | `v2.9.0` → `v3.0.0` |
+|---|---|---|
+| 錯誤修正、微調 | Patch `x.y.Z` | `v2.0.6` → `v2.0.7` |
+| 新功能，不影響既有的資料模型 | Minor `x.Y.0` | `v2.0.7` → `v2.1.0` |
+| Schema 不相容、需要遷移 | Major `X.0.0` | `v2.9.0` → `v3.0.0` |
 
-Schema 變更必伴隨 `schemaVersion` 遞增與向後相容反序列化（見「新增 / 修改 Schema」）。
+### GitHub Secrets
 
-<br>
-
-## GitHub Secrets
-
-維護者在 Repository → Settings → **Secrets and variables** → **Actions** 設定：
+維護者在 Repository 的 Settings → Secrets and variables → Actions 設定：
 
 | Secret | 用途 |
-|--------|------|
-| `FIREBASE_SERVICE_ACCOUNT_HOYA_MONEY_APP` | Firebase Hosting deploy 服務帳號 JSON |
-| `FIREBASE_API_KEY` / `FIREBASE_AUTH_DOMAIN` / `FIREBASE_PROJECT_ID` / `FIREBASE_STORAGE_BUCKET` / `FIREBASE_MESSAGING_SENDER_ID` / `FIREBASE_APP_ID` / `FIREBASE_MEASUREMENT_ID` | Build time 注入的 Firebase 客戶端設定 |
+|---|---|
+| `FIREBASE_SERVICE_ACCOUNT_HOYA_MONEY_APP` | Firebase Hosting 部署的服務帳號 JSON |
+| `FIREBASE_API_KEY`、`FIREBASE_AUTH_DOMAIN`、`FIREBASE_PROJECT_ID`、`FIREBASE_STORAGE_BUCKET`、`FIREBASE_MESSAGING_SENDER_ID`、`FIREBASE_APP_ID`、`FIREBASE_MEASUREMENT_ID` | build 時注入的 Firebase 用戶端設定 |
 
 <br>
 
 ## 疑難排解
 
-| 症狀 | 原因 / 解法 |
-|------|------------|
-| 版本號顯示 `dev` | git tag 取不到；本機補 `git fetch --tags`；CI 確認 `fetch-depth: 0` + `fetch-tags: true` |
-| PGlite 初始化卡住 | 清除瀏覽器 IndexedDB 中 `hoya-money-db:*`；或執行 `useBackup.deleteFromDrive()` 後重整 |
-| 雲端備份失敗 | 確認 Firebase Storage rules 允許 `env/{CLOUD_ENV}/users/{uid}/`；確認 `ifGenerationMatch` 樂觀鎖未衝突 |
-| i18n 字串顯示 key | 三個 locale 都需有對應 key；確認 namespace 路徑正確 |
-| Migration 沒套用 | 確認在 [migrate.ts](app/database/migrate.ts) 的 `MIGRATIONS` 陣列已加入；清掉瀏覽器 `migrations` 表後重整 |
-| Modal 樣式跑掉 | 走 [TemplateModal.vue](app/components/TemplateModal.vue)，禁自製 `UModal` 包裝 |
+| 症狀 | 原因與解法 |
+|---|---|
+| 版本號顯示 `dev` | 取不到 git tag。本機執行 `git fetch --tags`，CI 確認 `fetch-depth: 0` 與 `fetch-tags: true` |
+| PGlite 初始化卡住 | 清除瀏覽器 IndexedDB 中的 `hoya-money-db:*`，或執行 `useBackup.deleteFromDrive()` 後重新整理 |
+| 雲端備份失敗 | 確認 Firebase Storage rules 允許 `env/{CLOUD_ENV}/users/{uid}/`，確認 `ifGenerationMatch` 樂觀鎖沒有衝突 |
+| i18n 字串顯示 key | 三個 locale 都要有對應的 key，確認 namespace 路徑正確 |
+| Migration 沒有套用 | 確認已登錄到 [migrate.ts](app/database/migrate.ts) 的 `MIGRATIONS` 陣列，清掉瀏覽器的 `migrations` 表後重新整理 |
+| Modal 樣式跑掉 | 改用 [TemplateModal.vue](app/components/TemplateModal.vue) 為基底 |
