@@ -24,7 +24,7 @@ import { isFiniteNumber, isRecord, isText } from '@/utils/ledger/value'
 import { describeFunctions } from '@/utils/lens/formula'
 import { isLensShape } from '@/utils/lens/lensSpec'
 import { factNames } from '@/utils/widgets/formula'
-import { daysOf, lensName } from '@/utils/widgets/shared'
+import { daysOf, lensName, newestFirst } from '@/utils/widgets/shared'
 import { bodyIdOf, itemIdOf, itemsOf, problemsOf } from '@/utils/write/check'
 import { periodsOf, plannedOf } from '@/utils/write/rule'
 import { add, createId, realize, update, writeOf } from '@/utils/write/write'
@@ -402,9 +402,7 @@ function searchOf(env: Env, input: Record<string, unknown>): Record<string, unkn
     ...(nodes === undefined ? {} : { under: nodes }),
     ...(tags === undefined ? {} : { tags }),
   }
-  const found = env.evaluator
-    .entriesOf(where, { span: { since, until } })
-    .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
+  const found = env.evaluator.entriesOf(where, { span: { since, until } }).sort(newestFirst)
   return { entries: found.slice(offset, offset + limit), offset, total: found.length }
 }
 

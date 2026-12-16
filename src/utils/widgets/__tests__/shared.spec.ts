@@ -32,8 +32,11 @@ import {
   mergeKey,
   moneyText,
   monthEnd,
+  monthName,
   monthPlus,
+  monthSpan,
   nameOf,
+  newestFirst,
   ownFace,
   pathName,
   pathOf,
@@ -380,6 +383,18 @@ describe('shared.ts', () => {
     })
   })
 
+  describe('monthSpan', () => {
+    it('一個月 → 那一個月的第一天到最後一天', () => {
+      expect(monthSpan('2026-12')).toEqual({ since: '2026-12-01', until: '2026-12-31' })
+    })
+  })
+
+  describe('monthName', () => {
+    it('一個月 → 年與月的名稱', () => {
+      expect(monthName(ENV, '2026-12')).toBe('2026 年 12 月')
+    })
+  })
+
   describe('spanText', () => {
     it('整個月 → 年與月；一天 → 那一天；其餘 → 起訖，跨年的訖寫出年份', () => {
       expect(
@@ -424,6 +439,16 @@ describe('shared.ts', () => {
       const entry = LEDGER.entries.find((e) => e.id === 'e2')
       if (!entry) throw new Error('no e2')
       expect(daysOf(entry, ENV.tz, ENV.book).length).toBe(12)
+    })
+  })
+
+  describe('newestFirst', () => {
+    it('照時刻排序 → 晚的在前，同一刻的不動', () => {
+      const list = [{ at: '2026-12-01T01:00:00.000Z' }, { at: '2026-12-07T01:00:00.000Z' }]
+      expect([
+        [...list].sort(newestFirst).map((x) => x.at.slice(8, 10)),
+        newestFirst({ at: 'a' }, { at: 'a' }),
+      ]).toEqual([['07', '01'], 0])
     })
   })
 

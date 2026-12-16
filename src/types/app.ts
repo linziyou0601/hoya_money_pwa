@@ -293,7 +293,7 @@ export interface PanelState {
   selected?: string
   /** 開著的挑選 */
   open?: string
-  /** 每一張卡看哪一段期間 */
+  /** 每一張卡看哪一段期間，檢視器與分類帳那一頁各用一個固定的鍵；沒有記的照預設，null 是全部 */
   spans?: Record<string, DateSpan | null>
   /** 期間的挑選開著的那一張卡 */
   spanCard?: string

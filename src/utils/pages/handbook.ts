@@ -1826,13 +1826,15 @@ function entryList(ex: Env, key: string, ids: string[]): Section {
 }
 
 /**
- * 一個科目的分類帳：現在的數字與每一筆之後的餘額，沒有每個月的圖。
+ * 一個科目的分類帳：看全部的期間，現在的數字與每一筆之後的餘額，沒有期間的切換與圖。
  * @param ex 例子帳本的環境
  * @param id 科目的識別
  * @returns 每一段
  */
 function ledgerOf(ex: Env, id: string): Section[] {
-  return nodeLedger(ex, id).body.filter((x) => x.ui !== 'chart')
+  return nodeLedger(ex, id, { spans: { ledger: null } }).body.filter(
+    (x) => x.ui !== 'chart' && x.ui !== 'period',
+  )
 }
 
 /**

@@ -1305,6 +1305,33 @@ describe('app.ts', () => {
       ]).toEqual(['w', ['w'], ['w', 'm', 'l']])
     })
 
+    it('分類帳 → 按期間開挑選，選上個月收起、記在那一頁，下一段回到這個月', async () => {
+      const lg = await play(
+        S0,
+        [{ to: 'nodes', type: 'go' }, 'nav'],
+        [{ id: 'bankA', type: 'node' }, 'main'],
+      )
+      const opened = await play(lg, [{ card: 'ledger', type: 'open', what: 'span' }, 'open'])
+      const last = { since: '2026-11-01', until: '2026-11-30' }
+      const picked = await play(opened, [{ type: 'span', value: last }, 'open'])
+      const next = await play(picked, [
+        { card: 'ledger', type: 'span', value: { since: '2026-12-01', until: '2026-12-31' } },
+        'open',
+      ])
+      const nameOf = (s: AppState): unknown =>
+        at(
+          screenOf(s).open?.body.find((x) => x.key === 'span'),
+          'name',
+        )
+      expect([
+        screenOf(opened).open?.pop?.key,
+        screenOf(picked).open?.pop,
+        nameOf(lg),
+        nameOf(picked),
+        nameOf(next),
+      ]).toEqual(['span', undefined, '2026 年 12 月', '2026 年 11 月', '2026 年 12 月'])
+    })
+
     it('報表的卡 → 預設看今年，上一段是去年，按年度開期間的挑選選去年收起，選自訂多一排起訖，選起那一天填進起、月曆收起', async () => {
       const rep = await play(
         start(LEDGER, config({ firstRun: true })),

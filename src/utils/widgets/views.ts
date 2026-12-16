@@ -8,6 +8,7 @@ import type { PeriodSection, Section } from '@/types/sections'
 import type {
   CardEdit,
   CardOfOptions,
+  EntryRowProps,
   Env,
   InfoCardProps,
   OutputShape,
@@ -24,17 +25,21 @@ import { dayNumber, dayOf, dayText, isDayText } from '@/utils/ledger/date'
 import { minus, plus, sumOf, times } from '@/utils/ledger/decimal'
 import { isFiniteNumber } from '@/utils/ledger/value'
 import { ev, isTrue, treeOf } from '@/utils/lens/formula'
-import { isCutKey, keyName } from '@/utils/lens/lensSpec'
+import { isCutKey, keyName, sourcesOf } from '@/utils/lens/lensSpec'
 
 import { figureCard } from './cards'
 import { cellOf, columnSum, pickOf, resultTable, seriesChart } from './charts'
+import { entryCard } from './rows'
 import {
+  daysOf,
   failOf,
   kindName,
   lensName,
   moneyText,
   monthEnd,
+  monthName,
   monthPlus,
+  newestFirst,
   rangeText,
   rowName,
 } from './shared'
@@ -43,6 +48,7 @@ import {
 const VIEW_ICONS: Record<ViewKey, IconId> = {
   area: 'ph:wave-sine',
   bars: 'ph:chart-bar',
+  entries: 'ph:receipt',
   figure: 'ph:hash',
   flow: 'ph:flow-arrow',
   heatmap: 'ph:calendar-dots',
@@ -62,10 +68,11 @@ const VIEW_ICONS: Record<ViewKey, IconId> = {
 /** 資訊卡的大小，由小到大：小、小・橫、小・直、中、大、寬、滿版 */
 const SIZES: CardSize[] = ['s', 'w', 't', 'm', 'l', 'xl', 'full']
 
-/** 每一種視角能用的大小，第一個是預設：數字與走勢是小的，有軸的圖與偏離尺至少四欄寬，錢的流向與報表要大 */
+/** 每一種視角能用的大小，第一個是預設：數字與走勢是小的，有軸的圖與偏離尺至少四欄寬，錢的流向、報表與交易清單要大 */
 const VIEW_SIZES: Record<ViewKey, CardSize[]> = {
   area: ['m', 'w', 'l', 'xl', 'full'],
   bars: ['m', 'w', 'l', 'xl', 'full'],
+  entries: ['full', 'xl'],
   figure: ['s', 'w'],
   flow: ['l', 'xl'],
   heatmap: ['l', 'm', 'xl', 'full'],
@@ -106,6 +113,15 @@ const RULER_SEARCH = { digits: 9, first: 1 / 1024, halvings: 40, reach: 1 }
  */
 function keysOf(lens: Lens): string[] {
   return (lens.by ?? []).map(keyName)
+}
+
+/**
+ * 鏡頭每月一段：報表有期間的切換、預設看今年的那一種。
+ * @param lens 鏡頭
+ * @returns 每月一段時是 true
+ */
+function isMonthly(lens: Lens): boolean {
+  return keysOf(lens).includes('month')
 }
 
 /**
@@ -341,30 +357,6 @@ function rulerItems(env: Env, lens: Lens): RulerItem[] {
 }
 
 /**
- * 期間的切換：上一段、名稱、下一段，名稱按了開期間的挑選；全部的沒有上一段與下一段。
- * @param env 環境
- * @param span 期間，全部時是沒有
- * @param card 哪一張卡
- * @returns 一段
- */
-function spanSwitch(env: Env, span: DateSpan | undefined, card: string): PeriodSection {
-  return {
-    key: 'span',
-    name: spanName(env, span),
-    on: {
-      ...(span
-        ? {
-            next: { card, type: 'span', value: shiftSpan(span, 1) },
-            prev: { card, type: 'span', value: shiftSpan(span, -1) },
-          }
-        : {}),
-      open: { card, type: 'open', what: 'span' },
-    },
-    ui: 'period',
-  }
-}
-
-/**
  * 表不寫名稱：卡的標題列與檢視器的標題已經寫了鏡頭的名稱。
  * @param table 結果的表的屬性
  * @returns 沒有名稱的表
@@ -465,7 +457,7 @@ export function shapeOf(lens: Lens): OutputShape {
 }
 
 /**
- * 可以選的視角：照輸出的形狀；有目標值的多進度環排第一，每一列各有目標比例的多偏離尺排第一，每天一段的多熱度月曆，照科目或類別分組的多報表、瀑布圖與錢的流向。
+ * 可以選的視角：照輸出的形狀；有目標值的多進度環排第一，每一列各有目標比例的多偏離尺排第一，每天一段的多熱度月曆，照科目或類別分組的多報表、瀑布圖與錢的流向，讀明細的最後多交易清單。
  * @param lens 鏡頭
  * @returns 每一個視角，第一個是預設
  */
@@ -482,8 +474,20 @@ export function viewsOf(lens: Lens): ViewKey[] {
       ...((shape === 'groups' || shape === 'matrix') && tree
         ? (['report', 'waterfall', 'flow'] as const)
         : []),
+      ...(sourcesOf(lens.from).includes('lines') ? ['entries' as const] : []),
     ]),
   ]
+}
+
+/**
+ * 一個鏡頭用哪一個視角：要的那一個這個鏡頭能用就用，不能用時取第一個。
+ * @param lens 鏡頭
+ * @param wanted 要的視角
+ * @returns 視角
+ */
+export function viewKeyOf(lens: Lens, wanted?: string): ViewKey {
+  const views = viewsOf(lens)
+  return views.find((k) => k === wanted) ?? views[0] ?? 'figure'
 }
 
 /**
@@ -588,16 +592,6 @@ export function reportTable(
 }
 
 /**
- * 今年：報表的視角預設看今年。
- * @param env 環境
- * @returns 期間
- */
-export function thisYear(env: Env): DateSpan {
-  const year = env.today.slice(0, 4)
-  return { since: `${year}-01-01`, until: `${year}-12-31` }
-}
-
-/**
  * 期間的名稱：整年寫哪一年，整月寫哪一年哪一月，其餘寫起訖；沒有期間是全部。
  * @param env 環境
  * @param span 期間
@@ -613,10 +607,7 @@ export function spanName(env: Env, span: DateSpan | null | undefined): string {
     span.since.slice(0, 7) === span.until.slice(0, 7) &&
     span.until === monthEnd(span.since.slice(0, 7))
   )
-    return env.say({
-      key: 'widgets.span.month',
-      params: { month: Number(span.since.slice(5, 7)), year },
-    })
+    return monthName(env, span.since.slice(0, 7))
   return rangeText(span.since, span.until)
 }
 
@@ -643,12 +634,73 @@ export function shiftSpan(span: DateSpan, dir: 1 | -1): DateSpan {
 }
 
 /**
- * 一個視角的內容：幾段，小的卡只放數字或小的圖，大的放完整的圖與表；報表照期間，沒有給時每月一段的看今年。
+ * 期間的切換：上一段、名稱、下一段，名稱按了開期間的挑選；全部的沒有上一段與下一段。
+ * @param env 環境
+ * @param span 期間，全部是 null
+ * @param card 哪一張卡
+ * @returns 一段
+ */
+export function spanSwitch(env: Env, span: DateSpan | null, card: string): PeriodSection {
+  return {
+    key: 'span',
+    name: spanName(env, span),
+    on: {
+      ...(span
+        ? {
+            next: { card, type: 'span', value: shiftSpan(span, 1) },
+            prev: { card, type: 'span', value: shiftSpan(span, -1) },
+          }
+        : {}),
+      open: { card, type: 'open', what: 'span' },
+    },
+    ui: 'period',
+  }
+}
+
+/**
+ * 一個視角看哪一段期間：選了的照選的；沒有選時報表每月一段的看今年，交易清單看現在的數字算到的那一段，分段的鏡頭是今天所在的那一段、其餘是鏡頭自己的期間。
+ * @param env 環境
+ * @param lens 鏡頭
+ * @param view 視角
+ * @param span 選的期間：沒有選是 undefined，全部是 null
+ * @returns 期間，看全部時是沒有
+ */
+export function spanOf(
+  env: Env,
+  lens: Lens,
+  view: ViewKey,
+  span?: DateSpan | null,
+): DateSpan | null {
+  if (span !== undefined) return span
+  if (view === 'report' && isMonthly(lens)) {
+    const year = env.today.slice(0, 4)
+    return { since: `${year}-01-01`, until: `${year}-12-31` }
+  }
+  if (view !== 'entries') return null
+
+  // 交易清單：不分段也沒有期間的鏡頭看全部
+  const cut = keysOf(lens).some((k) => isCutKey(k))
+  if (!cut && (!lens.range || 'all' in lens.range)) return null
+
+  // 其餘看今天所在的那一段，沒有時是鏡頭的期間
+  const result = env.evaluator.resultOf(lens)
+  const now = dayNumber(env.today)
+  const at =
+    result.rows[0]?.cells[result.todayIndex] ??
+    result.periods.find((p) => p.since <= now && now <= p.until) ??
+    result.periods[0]
+  return at && Number.isFinite(at.since) && Number.isFinite(at.until)
+    ? { since: dayText(at.since), until: dayText(at.until) }
+    : null
+}
+
+/**
+ * 一個視角的內容：幾段，小的卡只放數字或小的圖，大的放完整的圖與表；報表與交易清單照期間，沒有選時照各自預設的。
  * @param env 環境
  * @param lens 鏡頭
  * @param view 視角
  * @param size 大小
- * @param options 報表看哪一段期間與哪一張卡
+ * @param options 報表與交易清單看哪一段期間、哪一張卡
  * @returns 每一段
  */
 export function viewOf(
@@ -907,11 +959,44 @@ export function viewOf(
 
     // 報表：每月一段的多一段期間的切換
     case 'report': {
-      const monthly = keysOf(lens).includes('month')
-      const at = span === undefined ? (monthly ? thisYear(env) : undefined) : (span ?? undefined)
+      const at = spanOf(env, lens, view, span)
+      const table = reportTable(env, lens, { last, ...(at ? { span: at } : {}) })
       return [
-        ...(monthly ? [spanSwitch(env, at, card)] : []),
-        { key: 'report', table: unnamed(reportTable(env, lens, { last, span: at })), ui: 'table' },
+        ...(isMonthly(lens) ? [spanSwitch(env, at, card)] : []),
+        { key: 'report', table: unnamed(table), ui: 'table' },
+      ]
+    }
+
+    // 交易清單：期間的切換，下面是篩選留下的交易，照月份分段、新的在上面；一筆交易列在它落在期間裡的每一天，發生的那一天畫整筆，歸帳的那一天畫歸帳在那一天的明細
+    case 'entries': {
+      const at = spanOf(env, lens, view, span)
+      const listed = env.evaluator
+        .entriesOf(lens.where, at ? { span: at } : undefined)
+        .flatMap((entry) =>
+          daysOf(entry, env.tz, env.book)
+            .filter((day) => !at || (day >= at.since && day <= at.until))
+            .map((day) => ({ day, entry })),
+        )
+        .sort((a, b) => b.day.localeCompare(a.day) || newestFirst(a.entry, b.entry))
+      const byMonth = new Map<string, EntryRowProps[]>()
+      for (const { day, entry } of listed) {
+        const month = day.slice(0, 7)
+        const card = entryCard(env, entry, { day, withDay: true })
+        byMonth.set(month, [...(byMonth.get(month) ?? []), card])
+      }
+      return [
+        spanSwitch(env, at, card),
+        ...[...byMonth].map(([month, cards]): Section => ({
+          cards,
+          count: cards.length,
+          heading: true,
+          key: month,
+          name: monthName(env, month),
+          ui: 'group',
+        })),
+        ...(byMonth.size
+          ? []
+          : [{ key: 'empty', name: env.say({ key: 'widgets.span.none' }), ui: 'empty' as const }]),
       ]
     }
     default:
@@ -938,8 +1023,7 @@ export function cardOf(env: Env, card: StoredCard, options: CardOfOptions = {}):
       size: sizeOf('figure', card.size, sizes),
       ...(editing ? { edit: editOf(env, card, [], sizes) } : {}),
     }
-  const views = viewsOf(lens)
-  const view = views.includes(card.view) ? card.view : (views[0] ?? 'figure')
+  const view = viewKeyOf(lens, card.view)
   const size = sizeOf(view, card.size, sizes)
   return {
     body: viewOf(env, lens, view, size, { card: card.id, span }),
@@ -949,7 +1033,7 @@ export function cardOf(env: Env, card: StoredCard, options: CardOfOptions = {}):
     on: { how: { topic: lens.id, type: 'how' }, press: { id: lens.id, type: 'lens' } },
     size,
     view,
-    ...(editing ? { edit: editOf(env, { ...card, size, view }, views, sizes) } : {}),
+    ...(editing ? { edit: editOf(env, { ...card, size, view }, viewsOf(lens), sizes) } : {}),
   }
 }
 

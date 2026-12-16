@@ -46,7 +46,9 @@ import {
   fullDay,
   lookOf,
   monthEnd,
+  monthName,
   monthPlus,
+  monthSpan,
   pathOf,
   rangeText,
   shiftsOf,
@@ -69,15 +71,6 @@ const PRESETS = ['month', 'last', 'three', 'year', 'lastYear', 'all'] as const
 
 /** 一年的毫秒數 */
 const YEAR_MS = 365 * 86_400_000
-
-/**
- * 一個月的第一天與最後一天。
- * @param month 年-月
- * @returns 期間
- */
-function monthSpan(month: string): DateSpan {
-  return { since: `${month}-01`, until: monthEnd(month) }
-}
 
 /**
  * 徽章的樣子：沒有主體時畫名稱的第一個字。
@@ -666,15 +659,10 @@ export function replayOf(env: Env, options: Partial<ReplayState> = {}): ReplayPr
   const at = month ?? now
   const keys: string[] = []
   for (let key = first; key <= now; key = monthPlus(key, 1)) keys.push(key)
-  const label = (key: string): string =>
-    env.say({
-      key: 'widgets.span.month',
-      params: { month: Number(key.slice(5, 7)), year: key.slice(0, 4) },
-    })
   return {
-    label: label(at),
+    label: monthName(env, at),
     months: keys.map((key, i) => ({
-      full: label(key),
+      full: monthName(env, key),
       key,
       name: String(Number(key.slice(5, 7))),
       ...(key.endsWith('-01') || i === 0 ? { year: key.slice(0, 4) } : {}),

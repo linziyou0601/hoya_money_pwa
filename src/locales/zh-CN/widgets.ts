@@ -304,6 +304,7 @@ export default {
     flow: '钱的流向',
     table: '表',
     report: '报表',
+    entries: '交易清单',
   },
   sizes: {
     s: '小',
@@ -331,6 +332,7 @@ export default {
   },
   span: {
     all: '全部',
+    none: '这段期间没有交易',
     year: '{year} 年',
     month: '{year} 年 {month} 月',
     since: '由',

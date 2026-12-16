@@ -5,7 +5,7 @@ import type { Book } from '@/types/book'
 import type { Bar } from '@/types/fact'
 import type { Badge, Entry, Line } from '@/types/ledger'
 import type { Ledger, Unit } from '@/types/ledger'
-import type { BuiltinLens, Grain, Lens, Level } from '@/types/lens'
+import type { BuiltinLens, DateSpan, Grain, Lens, Level } from '@/types/lens'
 import type { MarketReader } from '@/types/market'
 import type { AmountError, AmountValue, IconId } from '@/types/parts'
 import type { DaySpan, Evaluator } from '@/types/result'
@@ -536,6 +536,28 @@ export function monthEnd(month: string): string {
 }
 
 /**
+ * 一個月的期間：第一天到最後一天。
+ * @param month 年-月
+ * @returns 期間
+ */
+export function monthSpan(month: string): DateSpan {
+  return { since: `${month}-01`, until: monthEnd(month) }
+}
+
+/**
+ * 年與月的名稱：2026 年 12 月。
+ * @param env 環境
+ * @param month 年-月
+ * @returns 名稱
+ */
+export function monthName(env: Env, month: string): string {
+  return env.say({
+    key: 'widgets.span.month',
+    params: { month: Number(month.slice(5, 7)), year: month.slice(0, 4) },
+  })
+}
+
+/**
  * 一段的名稱：整個月的寫年與月，一天的寫那一天，其餘寫起訖。
  * @param span 一段
  * @returns 字
@@ -585,6 +607,18 @@ export function bookedDay(line: Line, at: string, book: Book): string {
 export function daysOf(entry: Entry, tz: string, book: Book): string[] {
   const at = dayOf(entry.at, tz)
   return [...new Set([at, ...entry.lines.map((line) => bookedDay(line, at, book))])].sort()
+}
+
+/**
+ * 新的排在前面：照發生的時刻由晚到早，排序用的比較。
+ * @param a 一筆
+ * @param a.at 發生的時刻
+ * @param b 另一筆
+ * @param b.at 發生的時刻
+ * @returns 負的是 a 在前，正的是 b 在前，相同是 0
+ */
+export function newestFirst(a: { at: string }, b: { at: string }): number {
+  return a.at < b.at ? 1 : a.at > b.at ? -1 : 0
 }
 
 /**

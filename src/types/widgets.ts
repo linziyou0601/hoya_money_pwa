@@ -1237,13 +1237,13 @@ export interface CardOfOptions {
   editing?: boolean
   /** 能用的大小 */
   sizes?: CardSize[]
-  /** 報表看哪一段期間 */
+  /** 報表與交易清單看哪一段期間：undefined 照預設，null 是全部 */
   span?: DateSpan | null
 }
 
 /** 一個視角的內容的選項 */
 export interface ViewOfOptions {
-  /** 報表看哪一段期間：undefined 照預設，null 是全部 */
+  /** 報表與交易清單看哪一段期間：undefined 照預設，null 是全部 */
   span?: DateSpan | null
   /** 哪一張卡 */
   card?: string

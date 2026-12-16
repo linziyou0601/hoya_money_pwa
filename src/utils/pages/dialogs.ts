@@ -45,7 +45,15 @@ import {
 import { howOf } from '@/utils/widgets/flows'
 import { testText } from '@/utils/widgets/formula'
 import { diffRow, entryCard, lensRow, ruleCard, signalRow } from '@/utils/widgets/rows'
-import { faceOf, lensName, levelName, nameOf, pathOf, shortDay } from '@/utils/widgets/shared'
+import {
+  faceOf,
+  lensName,
+  levelName,
+  nameOf,
+  newestFirst,
+  pathOf,
+  shortDay,
+} from '@/utils/widgets/shared'
 import { previewOf } from '@/utils/widgets/views'
 import { rungs } from '@/utils/world/ladder'
 import { itemIdOf, itemsOf } from '@/utils/write/check'
@@ -929,9 +937,7 @@ export function searchDialog(
     .reverse()
     .map((day) =>
       daySection(day, `${shortDay(day, today)} ${weekdayOf(env, day)}`, {
-        cards: (byDay.get(day) ?? [])
-          .sort((x, y) => (x.at < y.at ? 1 : x.at > y.at ? -1 : 0))
-          .map((e) => entryCard(env, e, { day })),
+        cards: (byDay.get(day) ?? []).sort(newestFirst).map((e) => entryCard(env, e, { day })),
       }),
     )
   const groups = (

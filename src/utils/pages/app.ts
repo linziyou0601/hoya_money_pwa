@@ -687,7 +687,7 @@ function openOf(s: AppState, env: Env, o: StackItem): PageView {
   const me = s.dev.file.device
   switch (o.kind) {
     case 'ledger':
-      return nodeLedger(env, o.id ?? '')
+      return nodeLedger(env, o.id ?? '', ps)
     case 'rule':
       return rulePage(env, o.id ?? '', ps)
     case 'lens':
@@ -804,7 +804,7 @@ function onOpen(s: AppState, e: AppEvent, env: Env): AppState {
   if (o.kind === 'handbook' && e.type === 'open' && e.what === 'toc')
     return keep({ ...page, open: page.open === 'toc' ? undefined : 'toc' })
 
-  // 鏡頭的檢視器：放在哪幾個面板，島上那一個是釘選；換視角與期間記在那一頁
+  // 鏡頭的檢視器：放在哪幾個面板，島上那一個是釘選
   if (o.kind === 'lens' && e.type === 'place')
     return boardsTo(s, env, (bs) =>
       e.value
@@ -813,7 +813,12 @@ function onOpen(s: AppState, e: AppEvent, env: Env): AppState {
             b.id === e.board ? { ...b, cards: b.cards.filter((c) => c.lens !== e.lens) } : b,
           ),
     )
-  if (o.kind === 'lens' && ['view', 'open', 'span', 'day', 'month'].includes(e.type))
+
+  // 鏡頭的檢視器與分類帳：換視角與期間記在那一頁
+  if (
+    (o.kind === 'lens' || o.kind === 'ledger') &&
+    ['view', 'open', 'span', 'day', 'month'].includes(e.type)
+  )
     return keep(panelEvent(page, e))
 
   // 加一張卡與搜尋：打字記在那一頁；選了一個鏡頭加到那一個面板，搜尋按一列時收起再照它做

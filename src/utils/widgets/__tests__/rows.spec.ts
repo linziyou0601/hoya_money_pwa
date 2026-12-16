@@ -310,6 +310,18 @@ describe('rows.ts', () => {
         5000, 0,
       ])
     })
+
+    it('來去的理由 → 沒有給期間是這個月的合計，給了期間是那一段的，null 是全部', () => {
+      const of = (span: { since: string; until: string } | null): number =>
+        sumsOf(ENV, 'reason', span).worthOf('food')
+      const month = sumsOf(ENV, 'reason').worthOf('food')
+      expect([
+        month !== 0,
+        of({ since: '2026-12-01', until: '2026-12-31' }) === month,
+        of({ since: '2031-01-01', until: '2031-01-31' }),
+        Math.abs(of(null)) >= Math.abs(month),
+      ]).toEqual([true, true, 0, true])
+    })
   })
 
   describe('nodeCard', () => {

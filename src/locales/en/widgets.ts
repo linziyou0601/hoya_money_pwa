@@ -329,6 +329,7 @@ export default {
     flow: 'Money flow',
     table: 'Table',
     report: 'Report',
+    entries: 'Entries',
   },
   sizes: {
     s: 'Small',
@@ -356,6 +357,7 @@ export default {
   },
   span: {
     all: 'All',
+    none: 'No entries in this period',
     year: '{year}',
     month: '{month}/{year}',
     since: 'From',

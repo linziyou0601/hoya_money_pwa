@@ -15,7 +15,7 @@ import type {
   TemplateLine,
   Unit,
 } from '@/types/ledger'
-import type { Lens, Level, LineKind } from '@/types/lens'
+import type { DateSpan, Lens, Level, LineKind } from '@/types/lens'
 import type { Message } from '@/types/message'
 import type { MoneyKind } from '@/types/parts'
 import type { LensResult } from '@/types/result'
@@ -78,6 +78,7 @@ import {
   marketName,
   mergeKey,
   moneyText,
+  monthSpan,
   nameOf,
   ownFace,
   pathName,
@@ -364,12 +365,17 @@ export function entryCard(env: Env, entry: Entry, options: EntryCardOptions = {}
 }
 
 /**
- * 每一個科目的數字：持有的科目是現在的餘額與現值，來去的理由是這個月的合計。
+ * 每一個科目的數字：持有的科目是現在的餘額與現值，來去的理由是一段期間的合計。
  * @param env 環境
  * @param side 哪一邊
+ * @param span 來去的理由看哪一段期間，預設這個月，null 是全部
  * @returns 每一個科目每一種單位的數字，與連同底下的合計
  */
-export function sumsOf(env: Env, side: NodeSide = 'held'): NodeSums {
+export function sumsOf(
+  env: Env,
+  side: NodeSide = 'held',
+  span: DateSpan | null = monthSpan(env.today.slice(0, 7)),
+): NodeSums {
   const { book, evaluator, ledger } = env
   const held = side === 'held'
   const result = evaluator.resultOf(
@@ -383,22 +389,22 @@ export function sumsOf(env: Env, side: NodeSide = 'held'): NodeSums {
           where: { held: true },
         }
       : {
-          by: ['node', 'unit', 'month'],
+          by: ['node', 'unit'],
           id: 'nodes:reason',
           in: ledger.unit,
           name: 'nodes:reason',
+          range: span ? { span } : { all: {} },
           take: { q: 'quantity(amount)', w: 'sum(amount)' },
           where: { held: false },
         },
   )
 
-  // 每一個科目每一種單位：今天所在的那一段
-  const at = Math.max(0, result.todayIndex)
+  // 每一個科目每一種單位：整個期間一段
   const own = new Map<string, UnitSum[]>()
   for (const row of result.rows) {
     const [node = '', unit = ''] = row.id.split('|')
     const sums = own.get(node) ?? []
-    sums.push({ q: row.columns.q?.[at] ?? 0, unit, w: row.columns.w?.[at] ?? 0 })
+    sums.push({ q: row.columns.q?.[0] ?? 0, unit, w: row.columns.w?.[0] ?? 0 })
     own.set(node, sums)
   }
 

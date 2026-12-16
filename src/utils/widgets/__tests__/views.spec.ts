@@ -20,7 +20,9 @@ import {
   shiftSpan,
   sizeOf,
   spanName,
-  thisYear,
+  spanOf,
+  spanSwitch,
+  viewKeyOf,
   viewOf,
   viewsOf,
 } from '../views'
@@ -50,6 +52,15 @@ const BAL: Lens = {
 
 /** 每個月的結餘 */
 const FLOW = ENV.evaluator.lensById('@flowMonthly')
+
+/** 餐飲的支出：不分段、沒有期間 */
+const FOOD: Lens = {
+  id: 'foodAll',
+  in: 'TWD',
+  name: '餐飲',
+  take: 'sum(amount)',
+  where: { under: ['food'] },
+}
 
 /** 現金、銀行、證券與加密貨幣的現值的合計 */
 const HOLDINGS: Lens = {
@@ -149,10 +160,17 @@ describe('views.ts', () => {
         viewsOf(FLOW),
         viewsOf(PNL).filter((v) => ['report', 'waterfall', 'flow'].includes(v)),
       ]).toEqual([
-        ['figure'],
-        ['spark', 'bars', 'line', 'area', 'periods', 'table'],
+        ['figure', 'entries'],
+        ['spark', 'bars', 'line', 'area', 'periods', 'table', 'entries'],
         ['report', 'waterfall', 'flow'],
       ])
+    })
+
+    it('讀明細的鏡頭 → 最後多交易清單；讀 K 棒的沒有', () => {
+      expect([
+        viewsOf(FOOD).at(-1),
+        viewsOf({ ...FOOD, from: 'bars', take: 'last(close)' }).includes('entries'),
+      ]).toEqual(['entries', false])
     })
 
     it('每一列的目標都是 0 到 1 的比例 → 偏離尺排第一；目標的鍵是日期或目標大於 1 → 沒有偏離尺', () => {
@@ -162,6 +180,17 @@ describe('views.ts', () => {
         viewsOf({ ...MIX, aim: { bankG: 30000, cashG: 0.1 } }).includes('ruler'),
         viewsOf({ ...MIX, by: [] }).includes('ruler'),
       ]).toEqual(['ruler', false, false, false])
+    })
+  })
+
+  describe('viewKeyOf', () => {
+    it('要的視角這個鏡頭能用 → 用它；不能用或沒有給 → 第一個', () => {
+      expect([
+        viewKeyOf(FOOD, 'entries'),
+        viewKeyOf(FOOD, 'report'),
+        viewKeyOf(FOOD),
+        viewKeyOf(PNL, 'report'),
+      ]).toEqual(['entries', 'figure', 'figure', 'report'])
     })
   })
 
@@ -200,12 +229,6 @@ describe('views.ts', () => {
     })
   })
 
-  describe('thisYear', () => {
-    it('今天 → 今年的第一天到最後一天', () => {
-      expect(thisYear(ENV)).toEqual({ since: '2026-01-01', until: '2026-12-31' })
-    })
-  })
-
   describe('spanName', () => {
     it('全部、整年、整月與其餘 → 各自的寫法', () => {
       expect([
@@ -231,7 +254,117 @@ describe('views.ts', () => {
     })
   })
 
+  describe('spanSwitch', () => {
+    it('一個月 → 名稱是那一個月，上一段與下一段各移一個月，名稱按了開期間的挑選', () => {
+      const sw = spanSwitch(ENV, { since: '2026-12-01', until: '2026-12-31' }, 'lens')
+      expect([sw.ui, sw.name, sw.on.prev, sw.on.next, sw.on.open]).toEqual([
+        'period',
+        '2026 年 12 月',
+        { card: 'lens', type: 'span', value: { since: '2026-11-01', until: '2026-11-30' } },
+        { card: 'lens', type: 'span', value: { since: '2027-01-01', until: '2027-01-31' } },
+        { card: 'lens', type: 'open', what: 'span' },
+      ])
+    })
+
+    it('全部 → 沒有上一段與下一段', () => {
+      const sw = spanSwitch(ENV, null, 'lens')
+      expect([sw.name, sw.on.prev, sw.on.next]).toEqual(['全部', undefined, undefined])
+    })
+  })
+
+  describe('spanOf', () => {
+    it('選了期間 → 照選的，全部是 null', () => {
+      const nov = { since: '2026-11-01', until: '2026-11-30' }
+      expect([spanOf(ENV, FOOD, 'entries', nov), spanOf(ENV, PNL, 'report', null)]).toEqual([
+        nov,
+        null,
+      ])
+    })
+
+    it('報表沒有選 → 每月一段的看今年，其餘是全部', () => {
+      expect([spanOf(ENV, PNL, 'report'), spanOf(MIX_ENV, MIX, 'report')]).toEqual([
+        { since: '2026-01-01', until: '2026-12-31' },
+        null,
+      ])
+    })
+
+    it('交易清單沒有選 → 不分段也沒有期間的是全部，每月一段的是這個月，有期間的是那一段', () => {
+      expect([
+        spanOf(ENV, FOOD, 'entries'),
+        spanOf(ENV, { ...FOOD, by: ['month'] }, 'entries'),
+        spanOf(ENV, { ...FOOD, range: { last: { n: 1, unit: 'month' } } }, 'entries'),
+      ]).toEqual([
+        null,
+        { since: '2026-12-01', until: '2026-12-31' },
+        { since: '2026-11-08', until: '2026-12-07' },
+      ])
+    })
+
+    it('別的視角 → 全部', () => {
+      expect(spanOf(ENV, { ...FOOD, by: ['month'] }, 'bars')).toBeNull()
+    })
+  })
+
   describe('viewOf', () => {
+    it('交易清單 → 期間的切換，下面是篩選留下的交易照月份分段、新的在上面，按一筆打開那一筆', () => {
+      const all = viewOf(ENV, FOOD, 'entries', 'full')
+      const groups = all.flatMap((x) => (x.ui === 'group' ? [x] : []))
+      expect([
+        all[0]?.ui === 'period' ? [all[0].name, all[0].on.open] : null,
+        groups.map((g) => [g.name, g.count, (g.cards ?? []).length]),
+        groups[0]?.cards?.[0]?.on?.press?.type,
+      ]).toEqual([
+        ['全部', { card: 'lens', type: 'open', what: 'span' }],
+        [
+          ['2026 年 12 月', 1, 1],
+          ['2026 年 11 月', 3, 3],
+          ['2026 年 10 月', 3, 3],
+        ],
+        'edit',
+      ])
+    })
+
+    it('發生在上個月、歸帳在這個月的明細 → 看這個月時列在歸帳的那一天，卡上只算那一筆明細；看上個月時不列', () => {
+      const ledger = lensLedger()
+      const env = widgetEnv({
+        ...ledger,
+        entries: [
+          ...ledger.entries,
+          {
+            at: '2026-11-30T04:00:00.000Z',
+            id: 'late',
+            lines: [{ amount: 90, from: 'bankA', on: '2026-12-05', to: 'food', unit: 'TWD' }],
+            note: '月底的晚餐',
+          },
+        ],
+      })
+      const keysIn = (since: string, until: string): string[] =>
+        viewOf(env, FOOD, 'entries', 'full', { span: { since, until } }).flatMap((x) =>
+          x.ui === 'group' ? (x.cards ?? []).map((c) => c.key) : [],
+        )
+      expect([
+        keysIn('2026-12-01', '2026-12-31').includes('late@2026-12-05'),
+        keysIn('2026-11-01', '2026-11-30').some((k) => k.startsWith('late')),
+      ]).toEqual([true, false])
+    })
+
+    it('交易清單選了期間 → 只列那一段的；那一段沒有交易 → 切換留著，下面寫這段期間沒有交易', () => {
+      const of = (since: string, until: string): unknown[] =>
+        viewOf(ENV, FOOD, 'entries', 'full', { card: 'c1', span: { since, until } }).map((x) =>
+          x.ui === 'group' ? [x.name, x.count] : [x.ui, 'name' in x ? x.name : null],
+        )
+      expect([of('2026-11-01', '2026-11-30'), of('2031-01-01', '2031-01-31')]).toEqual([
+        [
+          ['period', '2026 年 11 月'],
+          ['2026 年 11 月', 3],
+        ],
+        [
+          ['period', '2031 年 1 月'],
+          ['empty', '這段期間沒有交易'],
+        ],
+      ])
+    })
+
     it('瀑布圖 → 收入由大到小在前、支出負得多的在後，最後一步是合計', () => {
       const fall = plotOf(viewOf(ENV, PNL, 'waterfall', 'l'))
       if (fall.kind !== 'waterfall') throw new Error('waterfall')

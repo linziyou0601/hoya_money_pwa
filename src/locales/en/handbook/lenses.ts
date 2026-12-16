@@ -60,7 +60,7 @@ export default {
     note: 'One lens drawn several ways',
     p1: {
       title: 'Several ways to draw',
-      text: 'One lens can be a number, a trend, bars, a pie or a table.',
+      text: 'One lens can be a number, a trend, bars, a pie or a table. A lens that reads lines also has an entry list: every entry the filter keeps, for a period you choose.',
       marks: 'Number\nTrend\nBars',
     },
   },

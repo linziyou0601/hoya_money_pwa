@@ -12,7 +12,7 @@ import type {
   PageView,
   SyncPanelInput,
 } from '@/types/page'
-import type { LensResult, ResultRow } from '@/types/result'
+import type { DaySpan, LensResult, ResultRow } from '@/types/result'
 import type { GroupSection, Section } from '@/types/sections'
 import type {
   BackupCardOptions,
@@ -80,13 +80,25 @@ import {
   marketName,
   moneyText,
   monthEnd,
+  monthName,
   monthPlus,
+  monthSpan,
+  newestFirst,
   roundTo,
   shortDay,
   weekdayName,
   weekKeyOf,
 } from '@/utils/widgets/shared'
-import { cardOf, previewOf, thisYear, viewOf, viewsOf } from '@/utils/widgets/views'
+import {
+  cardOf,
+  previewOf,
+  spanName,
+  spanOf,
+  spanSwitch,
+  viewKeyOf,
+  viewOf,
+  viewsOf,
+} from '@/utils/widgets/views'
 import { periodsOf, phaseOn } from '@/utils/write/rule'
 
 /** 可以選的鏡頭的用途，照鏡頭庫的順序 */
@@ -103,6 +115,9 @@ const LIMIT = 12
 
 /** 接下來那一段列幾期 */
 const AHEAD = 3
+
+/** 分類帳的圖一天一格最多畫幾天，再長的一個月一格 */
+const DAILY_DAYS = 62
 
 /**
  * 一個鏡頭的用途的名稱：可以選的用途與任務、成就卡照用途，其餘內建的是系統、自己的是純計算。
@@ -129,16 +144,28 @@ function cellAt(row: ResultRow | undefined, label = ''): number {
 }
 
 /**
- * 年與月的名稱：2026 年 12 月。
- * @param env 環境
- * @param month 年-月
- * @returns 名稱
+ * 分類帳的圖的每一格：短的一天一格，長的一個月一格、頭尾兩格切在期間裡。
+ * @param from 畫的第一天
+ * @param to 畫的最後一天
+ * @param edge 期間的起訖，全部時是負的與正的無限大
+ * @returns 是否一天一格，與每一格的鍵與起訖，一天一格的鍵是日、一個月一格的是年-月
  */
-function monthName(env: Env, month: string): string {
-  return env.say({
-    key: 'widgets.span.month',
-    params: { month: Number(month.slice(5, 7)), year: month.slice(0, 4) },
-  })
+function ledgerCells(
+  from: number,
+  to: number,
+  edge: DaySpan,
+): { cells: Array<DaySpan & { key: string }>; daily: boolean } {
+  const daily = to - from < DAILY_DAYS
+  const cells: Array<DaySpan & { key: string }> = []
+  if (daily) for (let d = from; d <= to; d++) cells.push({ key: dayText(d), since: d, until: d })
+  else
+    for (let m = dayText(from).slice(0, 7); m <= dayText(to).slice(0, 7); m = monthPlus(m, 1))
+      cells.push({
+        key: m,
+        since: Math.max(edge.since, dayNumber(`${m}-01`)),
+        until: Math.min(edge.until, dayNumber(monthEnd(m))),
+      })
+  return { cells, daily }
 }
 
 /**
@@ -453,7 +480,7 @@ export function entriesPanel(env: Env, state: PanelState = {}): PageView {
     .reverse()
     .map((x) => {
       const cards = [...(byDay.get(x) ?? [])]
-        .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
+        .sort(newestFirst)
         .map((e) => entryCard(env, e, { day: x }))
       const moved = cards.some((c) => c.amount.kind !== 'transfer')
       const net = -cellAt(perDay, x)
@@ -723,13 +750,15 @@ export function nodesPanel(env: Env, state: PanelState = {}): PageView {
 }
 
 /**
- * 分類帳：往下一層的一頁，標題是科目的名稱、右邊是修改這個科目；最上面是它的數字與它在樹裡的位置，接著每個月的圖，由第一筆的那個月到這個月，帳戶畫月底的餘額、分類畫每個月的合計；每一筆照月份分段、新的在上面、全部列出。
+ * 分類帳：往下一層的一頁，標題是科目的名稱、右邊是修改這個科目；最上面是它的數字與它在樹裡的位置，帳戶是現在的餘額、分類是看的那一段期間的合計；接著期間的切換，預設這個月，圖與每一筆都照它。圖短的一天一格、長的一個月一格，全部是第一筆到今天，今天之後沒有紀錄的不畫，帳戶畫每一格結束時的餘額、分類畫每一格的合計；每一筆照月份分段、新的在上面，餘額是那一筆之後的。
  * @param env 環境
  * @param id 科目的識別
+ * @param state 看哪一段期間與期間的挑選
  * @returns 一頁的屬性
  */
-export function nodeLedger(env: Env, id: string): PageView {
+export function nodeLedger(env: Env, id: string, state: PanelState = {}): PageView {
   const { book, ledger, say, today } = env
+  const { open, spans = {} } = state
   const node = book.nodes.get(id)
   const edit = action(
     'form',
@@ -743,7 +772,8 @@ export function nodeLedger(env: Env, id: string): PageView {
   )
   if (!node) return { actions: [edit], body: [], key: `ledger:${id}`, lead: 'back', name: id }
   const held = book.isHeld(id)
-  const card = nodeCard(env, node, sumsOf(env, held ? 'held' : 'reason'), {
+  const span = spans.ledger === undefined ? monthSpan(today.slice(0, 7)) : spans.ledger
+  const card = nodeCard(env, node, sumsOf(env, held ? 'held' : 'reason', span), {
     side: held ? 'held' : 'reason',
   })
 
@@ -753,52 +783,70 @@ export function nodeLedger(env: Env, id: string): PageView {
     .filter((f) => book.chain(f.node).some((c) => c.id === id))
     .sort((a, b) => a.dayNumber - b.dayNumber || a.time - b.time)
     .map((f): [typeof f, number] => {
-      const now = (sums.get(f.unit) ?? 0) + f.amount
-      sums.set(f.unit, now)
-      return [f, now]
+      const after = (sums.get(f.unit) ?? 0) + f.amount
+      sums.set(f.unit, after)
+      return [f, after]
     })
     .reverse()
   const units = [...new Set(ends.map(([f]) => f.unit))]
   const mixed = units.length > 1
 
-  // 每個月的圖：只算主要的那個單位
+  // 期間裡的每一端
+  const edge = span
+    ? { since: dayNumber(span.since), until: dayNumber(span.until) }
+    : { since: -Infinity, until: Infinity }
+  const shown = ends.filter(([f]) => f.dayNumber >= edge.since && f.dayNumber <= edge.until)
+
+  // 圖只算主要的那個單位，由期間的第一天畫到最後一天，全部時由第一筆開始，今天之後畫到期間裡最新的那一筆
   const unit = card.amount.unit ?? ledger.unit
   const mine = ends.filter(([f]) => f.unit === unit)
-  const oldest = mine.at(-1)
-  const monthOf = (n: number): string => dayText(n).slice(0, 7)
-  const months: string[] = []
-  for (
-    let m = oldest ? monthOf(oldest[0].dayNumber) : today.slice(0, 7);
-    m <= today.slice(0, 7);
-    m = monthPlus(m, 1)
-  )
-    months.push(m)
-  const values = months.map((m) =>
+  const now = dayNumber(today)
+  const from = span ? edge.since : (mine.at(-1)?.[0].dayNumber ?? now)
+  const newest = shown[0]?.[0].dayNumber ?? now
+  const to = Math.max(from, Math.min(edge.until, Math.max(now, newest)))
+  const { cells, daily } = ledgerCells(from, to, edge)
+
+  // 每一格的值：帳戶是那一格結束時的餘額，分類是那一格的合計
+  const values = cells.map((c) =>
     held
-      ? (mine.find(([f]) => monthOf(f.dayNumber) <= m)?.[1] ?? 0)
-      : Math.abs(sumOf(mine.filter(([f]) => monthOf(f.dayNumber) === m).map(([f]) => f.amount))),
+      ? (mine.find(([f]) => f.dayNumber <= c.until)?.[1] ?? 0)
+      : Math.abs(
+          sumOf(
+            mine
+              .filter(([f]) => f.dayNumber >= c.since && f.dayNumber <= c.until)
+              .map(([f]) => f.amount),
+          ),
+        ),
   )
-  const label = (m: string): string =>
-    m.endsWith('-01')
-      ? monthName(env, m)
-      : say({
-          key: 'parts.chart.month',
-          params: {
-            month: Number(m.slice(5)),
-            name: monthShort(env.locale, Number(m.slice(0, 4)), Number(m.slice(5))),
-          },
-        })
-  const title = say({ key: held ? 'pages.panels.heldChart' : 'pages.panels.reasonChart' })
+  const label = (key: string): string =>
+    daily
+      ? shortDay(key)
+      : key.endsWith('-01')
+        ? monthName(env, key)
+        : say({
+            key: 'parts.chart.month',
+            params: {
+              month: Number(key.slice(5)),
+              name: monthShort(env.locale, Number(key.slice(0, 4)), Number(key.slice(5))),
+            },
+          })
+  const title = say({
+    key: `pages.panels.${held ? 'held' : 'reason'}${daily ? 'Daily' : 'Monthly'}`,
+  })
+  const at = cells.findIndex((c) => c.since <= now && now <= c.until)
 
   // 每一筆照月份分段
-  const byMonth = [...new Set(ends.map(([f]) => monthOf(f.dayNumber)))]
-  const sections: Section[] = byMonth.map((m) => ({
+  const byMonth = new Map<string, ListRowProps[]>()
+  for (const [f, after] of shown) {
+    const month = dayText(f.dayNumber).slice(0, 7)
+    const row = ledgerRow(env, f, after, { withDay: true, withUnit: mixed })
+    byMonth.set(month, [...(byMonth.get(month) ?? []), row])
+  }
+  const sections: Section[] = [...byMonth].map(([month, rows]) => ({
     heading: true,
-    key: m,
-    name: monthName(env, m),
-    rows: ends
-      .filter(([f]) => monthOf(f.dayNumber) === m)
-      .map(([f, now]) => ledgerRow(env, f, now, { withDay: true, withUnit: mixed })),
+    key: month,
+    name: monthName(env, month),
+    rows,
     ui: 'group',
   }))
   const path = book
@@ -807,13 +855,23 @@ export function nodeLedger(env: Env, id: string): PageView {
     .reverse()
     .map((n) => n.name)
     .join(' / ')
+
+  // 沒有可以列的：期間裡沒有交易，或這個科目還沒有交易
+  const none = ends.length
+    ? { name: say({ key: 'widgets.span.none' }) }
+    : {
+        name: say({ key: 'pages.panels.noEntries' }),
+        note: say({ key: 'pages.panels.noEntriesNote' }),
+      }
   return {
     actions: [edit],
     body: [
       {
         amount: card.amount,
         key: 'head',
-        name: say({ key: held ? 'pages.panels.heldNow' : 'pages.panels.reasonMonth' }),
+        name: held
+          ? say({ key: 'pages.panels.heldNow' })
+          : dotted(env, [say({ key: 'pages.panels.reasonTotal' }), spanName(env, span)]),
         note: [
           path || say({ key: 'pages.top' }),
           ...(node.note ? [node.note] : []),
@@ -823,36 +881,30 @@ export function nodeLedger(env: Env, id: string): PageView {
         ],
         ui: 'total',
       },
-      ...(ends.length
+      ...(ends.length ? [spanSwitch(env, span, 'ledger')] : []),
+      ...(shown.length
         ? [
             {
               chart: {
                 key: `ledger:${id}`,
                 kind: held ? ('line' as const) : ('bars' as const),
-                labels: months.map(label),
+                labels: cells.map((c) => label(c.key)),
                 series: [{ name: node.name, ...(card.hue ? { hue: card.hue } : {}), values }],
                 stacked: false,
                 title: mixed ? `${unit} ${title}` : title,
-                today: months.length - 1,
+                ...(at < 0 ? {} : { today: at }),
               },
               key: 'chart',
               ui: 'chart' as const,
             },
             ...sections,
           ]
-        : [
-            {
-              icon: 'ph:receipt' as const,
-              key: 'empty',
-              name: say({ key: 'pages.panels.noEntries' }),
-              note: say({ key: 'pages.panels.noEntriesNote' }),
-              ui: 'empty' as const,
-            },
-          ]),
+        : [{ icon: 'ph:receipt' as const, key: 'empty', ...none, ui: 'empty' as const }]),
     ],
     key: `ledger:${id}`,
     lead: 'back',
     name: node.name,
+    ...(open === 'span' ? { pop: spanPop(env, span, { ...state, card: 'ledger' }) } : {}),
   }
 }
 
@@ -1132,7 +1184,7 @@ export function lensPage(
   if (!lens) return { actions: [how], body: [], key: `lens:${id}`, lead: 'back', name: id }
   const system = isSystemLens(id)
   const views = viewsOf(lens)
-  const v = views.find((k) => k === view) ?? views[0] ?? 'figure'
+  const v = viewKeyOf(lens, view)
   const span = spans.lens
   const has = (b: Board): boolean => b.cards.some((c) => c.lens === id)
 
@@ -1196,7 +1248,7 @@ export function lensPage(
     lead: 'back',
     name: lensName(env, lens),
     ...(open === 'span'
-      ? { pop: spanPop(env, span === undefined ? thisYear(env) : span, { ...state, card: 'lens' }) }
+      ? { pop: spanPop(env, spanOf(env, lens, v, span), { ...state, card: 'lens' }) }
       : {}),
   }
 }
@@ -1253,7 +1305,10 @@ export function boardsPanel(env: Env, boards: Board[], state: PanelState = {}): 
     ),
   ]
   const place = placeOf(env, 'boards')
-  const card = spanCard === undefined ? undefined : spans[spanCard]
+
+  // 期間的挑選開著的那一張卡與它的鏡頭
+  const picking = open === 'span' ? cur?.cards.find((c) => c.id === spanCard) : undefined
+  const lens = picking && env.all.find((l) => l.id === picking.lens)
   return {
     actions,
     body: [
@@ -1306,11 +1361,11 @@ export function boardsPanel(env: Env, boards: Board[], state: PanelState = {}): 
         option(b.id, b.name, b.id === cur?.id, { id: b.id, type: 'board' }),
       ),
     },
-    ...(open === 'span' && spanCard
+    ...(picking && lens
       ? {
-          pop: spanPop(env, card === undefined ? thisYear(env) : card, {
+          pop: spanPop(env, spanOf(env, lens, viewKeyOf(lens, picking.view), spans[picking.id]), {
             ...state,
-            card: spanCard,
+            card: picking.id,
           }),
         }
       : {}),
@@ -1492,7 +1547,7 @@ export function syncPanel(env: Env, input: SyncPanelInput): PageView {
   const { say } = env
   const { backups = [], closed = [], dirty = false, last, me, route, target, today, tz } = input
   const { doing, expired = false } = input
-  const sorted = [...backups].reverse().sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
+  const sorted = [...backups].reverse().sort(newestFirst)
   const place = placeOf(env, 'sync')
   const held = doing ? { disabled: true } : {}
   const syncing = doing && doing !== 'backup' ? say({ key: `pages.app.doing.${doing}` }) : undefined

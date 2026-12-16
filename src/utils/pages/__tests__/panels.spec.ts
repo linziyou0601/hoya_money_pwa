@@ -500,35 +500,119 @@ describe('panels.ts', () => {
   })
 
   describe('nodeLedger', () => {
-    it('活存的分類帳 → 標題是科目的名稱，最上面是現在的餘額與位置，接著每個月底的餘額的圖，每一筆照月份分段全部列出', () => {
+    // 分類帳的圖：種類、名稱、每一格的名稱與今天是第幾格，沒有圖時是沒有
+    const chartOf = (
+      page: PageView,
+    ): { kind: string; labels: string[]; title: string; today: number | null } | null => {
+      const x = piece(page, 'chart')
+      return x?.ui === 'chart' && (x.chart.kind === 'line' || x.chart.kind === 'bars')
+        ? {
+            kind: x.chart.kind,
+            labels: x.chart.labels,
+            title: x.chart.title,
+            today: x.chart.today ?? null,
+          }
+        : null
+    }
+
+    // 分類帳照月份分的每一段：名稱與幾筆
+    const groupsOf = (page: PageView): Array<[string | undefined, number]> =>
+      page.body
+        .filter((x): x is GroupSection => x.ui === 'group' && Boolean(x.heading))
+        .map((x) => [x.name, (x.rows ?? []).length])
+
+    it('活存的分類帳 → 標題是科目的名稱，最上面是現在的餘額與位置，期間預設這個月，圖一天一格畫到期間裡最新的那一筆，只列這個月的', () => {
       const lg = nodeLedger(ENV, 'bankA')
       const head = piece(lg, 'head')
-      const chart = piece(lg, 'chart')
+      const span = piece(lg, 'span')
+      const chart = chartOf(lg)
       expect([
         lg.name,
         lg.lead,
         lg.actions[0]?.on.press,
         head?.ui === 'total' ? [head.ui, head.name, head.note] : null,
-        chart?.ui === 'chart'
-          ? [
-              chart.chart.kind,
-              chart.chart.labels.length === chart.chart.series[0]?.values.length,
-              chart.chart.today === chart.chart.labels.length - 1,
-            ]
-          : null,
-        lg.body
-          .filter((x): x is GroupSection => x.ui === 'group' && Boolean(x.heading))
-          .reduce((a, x) => a + (x.rows ?? []).length, 0),
-        lg.body.some((x) => x.key === 'more'),
+        span?.ui === 'period' ? [span.name, span.on.open] : null,
+        chart ? [chart.kind, chart.title, chart.labels[0], chart.labels[19], chart.today] : null,
+        groupsOf(lg),
+        lg.pop,
       ]).toEqual([
         '虛構銀行活存',
         'back',
         { id: 'bankA', type: 'form' },
         ['total', '現在的餘額', ['資產 / 銀行']],
-        ['line', true, true],
-        28,
-        false,
+        ['2026 年 12 月', { card: 'ledger', type: 'open', what: 'span' }],
+        ['line', '每一天的餘額', '12/01', '12/20', 6],
+        [['2026 年 12 月', 1]],
+        undefined,
       ])
+    })
+
+    it('期間選全部 → 圖一個月一格，由第一筆的那個月畫到最新的那一筆，每一筆照月份分段全部列出', () => {
+      const lg = nodeLedger(ENV, 'bankA', { spans: { ledger: null } })
+      const span = piece(lg, 'span')
+      expect([
+        span?.ui === 'period' ? [span.name, span.on.prev, span.on.next] : null,
+        chartOf(lg),
+        groupsOf(lg).reduce((a, [, n]) => a + n, 0),
+      ]).toEqual([
+        ['全部', undefined, undefined],
+        {
+          kind: 'line',
+          labels: ['10 月', '11 月', '12 月', '2027 年 1 月'],
+          title: '每個月底的餘額',
+          today: 2,
+        },
+        28,
+      ])
+    })
+
+    it('分類看上個月 → 最上面是那個月的合計，圖一天一格、沒有今天，只列那個月的', () => {
+      const lg = nodeLedger(ENV, 'food', {
+        spans: { ledger: { since: '2026-11-01', until: '2026-11-30' } },
+      })
+      const head = piece(lg, 'head')
+      const chart = chartOf(lg)
+      expect([
+        head?.ui === 'total' ? [head.name, head.amount?.value] : null,
+        chart ? [chart.kind, chart.title, chart.labels.length, chart.today] : null,
+        groupsOf(lg),
+      ]).toEqual([
+        ['合計・2026 年 11 月', -670],
+        ['bars', '每一天的合計', 30, null],
+        [['2026 年 11 月', 3]],
+      ])
+    })
+
+    it('分類看今年 → 圖一個月一格畫到這個月', () => {
+      const lg = nodeLedger(ENV, 'food', {
+        spans: { ledger: { since: '2026-01-01', until: '2026-12-31' } },
+      })
+      const chart = chartOf(lg)
+      expect(chart ? [chart.title, chart.labels.length, chart.today] : null).toEqual([
+        '每個月的合計',
+        12,
+        11,
+      ])
+    })
+
+    it('期間裡沒有交易 → 期間的切換留著，下面寫這段期間沒有交易', () => {
+      const lg = nodeLedger(ENV, 'food', {
+        spans: { ledger: { since: '2031-01-01', until: '2031-01-31' } },
+      })
+      expect(lg.body.map((x) => [x.ui, 'name' in x ? x.name : null]).slice(1)).toEqual([
+        ['period', '2031 年 1 月'],
+        ['empty', '這段期間沒有交易'],
+      ])
+    })
+
+    it('開著期間的挑選 → 彈出預設的期間與自訂，選取的是這個月', () => {
+      const pop = nodeLedger(ENV, 'bankA', { open: 'span', spanCard: 'ledger' }).pop
+      const picker = pop?.body[0]
+      expect([
+        pop?.key,
+        pop?.dismiss,
+        picker?.ui === 'span' ? picker.picker.options.find((x) => x.selected)?.key : null,
+      ]).toEqual(['span', { card: 'ledger', type: 'open', what: 'span' }, 'month'])
     })
   })
 
@@ -751,7 +835,7 @@ describe('panels.ts', () => {
         ['how', 'form'],
         ['how'],
         ['switch', 'figures', 'plot', 'say', 'choice'],
-        ['spark', 'bars', 'line', 'area', 'periods', 'table'],
+        ['spark', 'bars', 'line', 'area', 'periods', 'table', 'entries'],
         'ring',
         [
           true,
@@ -767,6 +851,17 @@ describe('panels.ts', () => {
       expect(
         lensPage(MORE, 'out', { boards: BOARDS, view: 'table' }).body.map((x) => x.ui),
       ).toContain('table')
+    })
+
+    it('換成交易清單 → 期間預設今天所在的那一段，開期間的挑選時選取的是這個月', () => {
+      const list = lensPage(MORE, 'out', { boards: BOARDS, open: 'span', view: 'entries' })
+      const span = piece(list, 'span')
+      const picker = list.pop?.body[0]
+      expect([
+        span?.ui === 'period' ? span.name : null,
+        list.body.some((x) => x.ui === 'group' && (x.cards ?? []).length > 0),
+        picker?.ui === 'span' ? picker.picker.options.find((x) => x.selected)?.key : null,
+      ]).toEqual(['2026 年 12 月', true, 'month'])
     })
   })
 
@@ -816,7 +911,7 @@ describe('panels.ts', () => {
         ],
         ['input', 'board', 'buttons'],
         [
-          ['spark', 'bars', 'line', 'area', 'periods', 'table'],
+          ['spark', 'bars', 'line', 'area', 'periods', 'table', 'entries'],
           ['w', 'm', 'l', 'xl', 'full'],
           { id: 'stats-1', remove: true, type: 'card' },
         ],

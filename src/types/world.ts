@@ -42,6 +42,7 @@ export type ViewKey =
   | 'flow'
   | 'table'
   | 'report'
+  | 'entries'
 
 /** 資訊卡的大小 */
 export type CardSize = 's' | 'w' | 't' | 'm' | 'l' | 'xl' | 'full'
