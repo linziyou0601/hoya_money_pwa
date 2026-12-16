@@ -39,6 +39,8 @@ import type {
   StageEvent,
   StageInset,
   StageOptions,
+  StagePair,
+  StagePairKind,
   StagePick,
   StageShot,
   StageView,
@@ -148,13 +150,54 @@ function shadowTexture(ink: string): CanvasTexture {
 }
 
 /**
- * 前兩根手指之間的距離。
+ * 前兩根手指在畫面上量到的：之間的距離、連線的方向與各自的高。
  * @param touches 每一根手指的 x 與 y
- * @returns 距離
+ * @returns 量到的
  */
-function spreadOf(touches: Map<number, [number, number]>): number {
+function pairOf(touches: Map<number, [number, number]>): StagePair {
   const [one = [0, 0], other = [0, 0]] = [...touches.values()]
-  return Math.hypot(one[0] - other[0], one[1] - other[1])
+  return {
+    spread: Math.hypot(other[0] - one[0], other[1] - one[1]),
+    angle: Math.atan2(other[1] - one[1], other[0] - one[0]),
+    heights: [one[1], other[1]],
+  }
+}
+
+/**
+ * 由一個方向轉到另一個方向的角度，取近的那一邊。
+ * @param from 原來的方向，單位是弧度
+ * @param to 後來的方向，單位是弧度
+ * @returns 轉的弧度，畫面上順時針是正的
+ */
+function swingOf(from: number, to: number): number {
+  return Math.atan2(Math.sin(to - from), Math.cos(to - from))
+}
+
+/**
+ * 兩指的中點往下移動的像素。
+ * @param from 原來量到的
+ * @param now 後來量到的
+ * @returns 移動的像素，往上是負的
+ */
+function dropOf(from: StagePair, now: StagePair): number {
+  return (now.heights[0] + now.heights[1] - from.heights[0] - from.heights[1]) / 2
+}
+
+/**
+ * 兩指的手勢是哪一個：每一根手指張開或捏合、繞著轉、一起上下拖曳各移動了多少像素，最多的那一個超過 CONTROLS.grip 時認定是它；一起上下拖曳取移動得少的那一根，方向相反與有一根沒有動時是 0。
+ * @param from 手勢開始時量到的
+ * @param now 這一次量到的
+ * @returns 手勢，還看不出來時沒有
+ */
+function pairKindOf(from: StagePair, now: StagePair): StagePairKind | undefined {
+  const [one, other] = [now.heights[0] - from.heights[0], now.heights[1] - from.heights[1]]
+  const stretch = Math.abs(now.spread - from.spread) / 2
+  const arc = (Math.abs(swingOf(from.angle, now.angle)) * from.spread) / 2
+  const slide = one * other > 0 ? Math.min(Math.abs(one), Math.abs(other)) : 0
+  const most = Math.max(stretch, arc, slide)
+  if (most <= CONTROLS.grip) return undefined
+  if (most === stretch) return 'zoom'
+  return most === arc ? 'twist' : 'tilt'
 }
 
 /**
@@ -605,16 +648,23 @@ export function stageOf(palette: ScenePalette, options: StageOptions = {}): Stag
     renderer.render(world, camera)
   }
 
-  // 接上畫布的手勢與每一格的計時：拖曳平移，Shift 或右鍵拖曳旋轉，滾輪與兩指縮放，雙擊歸位，沒怎麼移動就放開時點選；晝夜依時鐘或循環到時間就重算，動畫依每秒的上限動一格，閒置超過 SCENE.motion.rest 秒時停下
+  // 接上畫布的手勢與每一格的計時：拖曳平移，Shift 或右鍵拖曳旋轉，滾輪縮放，兩指張開與捏合是縮放、繞著轉是偏航、一起上下拖曳是俯仰，雙擊歸位，沒怎麼移動就放開時點選；晝夜依時鐘或循環到時間就重算，動畫依每秒的上限動一格，閒置超過 SCENE.motion.rest 秒時停下
   function listen(surface: HTMLCanvasElement, send: (...event: StageEvent) => void): void {
     // 按著的每一根手指的位置與這一次按下的手勢，最後一次操作的時間、上一次重算晝夜與上一次動畫的時間
     const touches = new Map<number, [number, number]>()
-    let press: { moved: number; turn: boolean; spread: number } | undefined
+    let press: { moved: number; turn: boolean; pair?: StagePair; kind?: StagePairKind } | undefined
     let active = performance.now()
     let refreshedAt = 0
     let animatedAt = 0
 
-    // 右鍵拖曳是旋轉，地圖上不出右鍵選單；按下時捉住指標，記下這一次平移或旋轉，第二根手指放下時記下兩指的距離，之後依它的變化縮放
+    // 俯仰多轉畫面上的一段像素，夾在 CONTROLS.tilt 的範圍內，畫面的高是半圈
+    const tiltBy = (dy: number): number =>
+      Math.max(
+        CONTROLS.tilt[0],
+        Math.min(CONTROLS.tilt[1], viewing.tilt + (dy / surface.clientHeight) * Math.PI),
+      )
+
+    // 右鍵拖曳是旋轉，地圖上不出右鍵選單；按下時捉住指標，記下這一次平移或旋轉，第二根手指放下時記下兩指量到的，之後依它的變化認定手勢
     surface.addEventListener('contextmenu', (event) => event.preventDefault())
     surface.addEventListener('pointerdown', (event) => {
       surface.setPointerCapture(event.pointerId)
@@ -622,11 +672,11 @@ export function stageOf(palette: ScenePalette, options: StageOptions = {}): Stag
       press = {
         moved: 0,
         turn: event.shiftKey || event.button === 2,
-        spread: touches.size === 2 ? spreadOf(touches) : 0,
+        pair: touches.size === 2 ? pairOf(touches) : undefined,
       }
     })
 
-    // 移動：沒有按下的指標只是經過；兩指時依兩指距離的變化縮放，第一次量到時只記下來；旋轉時左右是偏航、不設限，上下是俯仰、夾在範圍內，平移時島隨游標移動
+    // 移動：沒有按下的指標只是經過；兩指時先和手勢開始時量到的比，認定了手勢才動，之後只做那一個手勢，每一次和上一次量到的比，縮放照距離的比例、偏航照連線轉的角度、俯仰照兩指的中點移動的高；旋轉時左右是偏航、不設限，上下是俯仰、夾在範圍內，平移時島隨游標移動
     surface.addEventListener('pointermove', (event) => {
       const current = press
       const last = touches.get(event.pointerId)
@@ -635,18 +685,25 @@ export function stageOf(palette: ScenePalette, options: StageOptions = {}): Stag
       touches.set(event.pointerId, [event.clientX, event.clientY])
       current.moved += Math.abs(dx) + Math.abs(dy)
       if (touches.size === 2) {
-        const spread = spreadOf(touches)
-        if (current.spread) zoomBy(spread / current.spread)
-        current.spread = spread
+        const pair = pairOf(touches)
+        const from = current.pair ?? pair
+        current.pair = pair
+        if (current.kind === 'zoom') {
+          if (from.spread) zoomBy(pair.spread / from.spread)
+        } else if (current.kind === 'twist') {
+          moveView({ turn: viewing.turn + swingOf(from.angle, pair.angle) })
+        } else if (current.kind === 'tilt') {
+          moveView({ tilt: tiltBy(dropOf(from, pair)) })
+        } else {
+          current.kind = pairKindOf(from, pair)
+          if (!current.kind) current.pair = from
+        }
         return
       }
       if (current.turn) {
         moveView({
           turn: viewing.turn + (dx / surface.clientWidth) * Math.PI * 2,
-          tilt: Math.max(
-            CONTROLS.tilt[0],
-            Math.min(CONTROLS.tilt[1], viewing.tilt + (dy / surface.clientHeight) * Math.PI),
-          ),
+          tilt: tiltBy(dy),
         })
       } else {
         moveView({ pan: [viewing.pan[0] + dx, viewing.pan[1] + dy] })

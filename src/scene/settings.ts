@@ -357,12 +357,14 @@ export const THUMB = {
 /**
  * 地圖的操作。
  * - click：按下到放開移動幾個像素以內算點選
+ * - grip：兩指移動超過幾個像素才認定是哪一個手勢
  * - zoom、wheel、step：縮放的最小與最大倍數，滾輪一格的縮放比例，按一次縮放鍵的倍數
  * - turn：按一次旋轉鍵轉幾弧度
  * - tilt：拖曳旋轉時俯仰比預設低與高的範圍，單位是弧度，預設的俯仰在 SCENE.view
  */
 export const CONTROLS = {
   click: 4,
+  grip: 8,
   zoom: [0.6, 4],
   wheel: 0.0015,
   step: 1.25,

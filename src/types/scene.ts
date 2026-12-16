@@ -805,6 +805,19 @@ export interface StageOptions {
   emit?: (...event: StageEvent) => void
 }
 
+/** 兩根手指在畫面上量到的 */
+export interface StagePair {
+  /** 兩指之間的距離，單位是像素 */
+  spread: number
+  /** 兩指連線的方向，單位是弧度 */
+  angle: number
+  /** 每一根手指的高，單位是像素 */
+  heights: readonly [number, number]
+}
+
+/** 兩指的手勢：zoom 是張開與捏合，twist 是繞著轉，tilt 是一起上下拖曳 */
+export type StagePairKind = 'zoom' | 'twist' | 'tilt'
+
 /** 舞台的視角：手勢與按鍵疊在預設取景上的平移、縮放與轉向 */
 export interface StageView {
   /** 島在畫面上平移的像素 */

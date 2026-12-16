@@ -294,6 +294,75 @@ describe('stage.ts', () => {
       expect(events.at(-1)).toEqual(['pick', 'holding', 'h1'])
     })
 
+    it('兩指的手勢 → 認定之後只做那一個：繞著轉時島往手指轉的方向轉，一起往下拖曳時相機抬高，張開時視野變小', () => {
+      const canvas = Object.assign(document.createElement('canvas'), {
+        setPointerCapture: () => undefined,
+      })
+      Object.defineProperty(canvas, 'clientHeight', { value: 240 })
+      const stage = stageOf(paletteOf(), { canvas, emit: () => undefined })
+      const [near, far] = [
+        new Mesh(new BoxGeometry(), new MeshBasicMaterial()),
+        new Mesh(new BoxGeometry(), new MeshBasicMaterial()),
+      ]
+      stage.draw({
+        cells: [cellOf(0, 0, 0), cellOf(2, 0, 0)],
+        objects: [
+          { object: near, cell: [0, 0] },
+          { object: far, cell: [2, 0] },
+        ],
+      })
+
+      // 拍一張，交出近的物件到遠的物件在畫面上的方向、相機的高與視野的寬
+      const look = (): { angle: number; high: number; wide: number } => {
+        stage.shoot({ width: 320, height: 240 })
+        const camera = lastShot()?.camera
+        if (!camera) throw new Error('no shot')
+        const [one, other] = [near, far].map((object) => {
+          object.updateMatrixWorld(true)
+          return new Vector3().setFromMatrixPosition(object.matrixWorld).project(camera)
+        })
+        return {
+          angle: Math.atan2(
+            -((other?.y ?? 0) - (one?.y ?? 0)) * 240,
+            ((other?.x ?? 0) - (one?.x ?? 0)) * 320,
+          ),
+          high: camera.position.y,
+          wide: camera.right - camera.left,
+        }
+      }
+
+      // 兩根手指依序走過每一組位置，再一起放開
+      const drag = (...steps: [number, number, number, number][]): void => {
+        steps.forEach(([x1, y1, x2, y2], i) => {
+          const type = i ? 'pointermove' : 'pointerdown'
+          canvas.dispatchEvent(new PointerEvent(type, { pointerId: 1, clientX: x1, clientY: y1 }))
+          canvas.dispatchEvent(new PointerEvent(type, { pointerId: 2, clientX: x2, clientY: y2 }))
+        })
+        canvas.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1 }))
+        canvas.dispatchEvent(new PointerEvent('pointerup', { pointerId: 2 }))
+      }
+
+      // 繞著轉：連線順時針轉，島在畫面上也順時針轉，相機的高不變
+      const home = look()
+      drag([100, 120, 220, 120], [100, 100, 220, 140], [100, 80, 220, 160])
+      const turned = look()
+      expect(Math.sin(turned.angle - home.angle)).toBeGreaterThan(0)
+      expect(turned.high).toBeCloseTo(home.high)
+
+      // 一起往下拖曳：相機抬高
+      stage.steer('home')
+      drag([100, 60, 220, 60], [100, 66, 220, 66], [100, 72, 220, 72], [100, 100, 220, 100])
+      const tilted = look()
+      expect(tilted.high).toBeGreaterThan(home.high)
+
+      // 張開：認定之後視野照距離的比例變小，相機的高不變
+      stage.steer('home')
+      drag([130, 120, 190, 120], [110, 120, 210, 120], [70, 120, 250, 120])
+      const zoomed = look()
+      expect(zoomed.wide).toBeCloseTo(home.wide / (180 / 80))
+      expect(zoomed.high).toBeCloseTo(home.high)
+    })
+
     it('dispose → 釋放繪製器與 WebGL 環境', () => {
       const stage = stageOf(paletteOf())
       const renderer = fake.renderers.at(-1)
