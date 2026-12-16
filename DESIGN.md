@@ -1,106 +1,74 @@
 ---
-version: alpha
+version: 1
 name: Hoya Money
-description: 晨曦霧面玻璃 + 動態漸層光暈，為個人記帳 PWA 量身打造，講求安心、清晰、可長時間注視
+description: 浮在 3D 島嶼上的面板，玻璃與海圖紙兩種表面的記帳介面的視覺、版面、互動與可存取性規範
 colors:
-  primary: "#143E5A"
-  primary-dark: "#2DA8CF"
-  highlight: "#c81e4e"
-  highlight-dark: "#e1406d"
-  surface-base: "#f0f8ff"
-  surface-base-dark: "#041218"
-  surface-muted: "#f0f8ff"
-  surface-muted-dark: "#091f28"
-  surface-elevated: "#e0f1fe"
-  surface-elevated-dark: "#091f28"
-  surface-accented: "#bae2fd"
-  surface-accented-dark: "#0c2938"
-  amount-success: "#088286"
-  amount-success-dark: "#09ab77"
-  amount-negative: "#de123e"
-  amount-negative-dark: "#d32e52"
-  amount-primary: "#0b758d"
-  amount-primary-dark: "#0aaec0"
-  amount-neutral: "#8d6e63"
-  amount-warning: "#d58a07"
-  amount-warning-dark: "#f6ad1a"
+  primary: oklch(0.745 0.103 231)
+  primary-ink: oklch(0.3 0.053 229)
+  text: oklch(0.975 0.001 237)
+  secondary-text: oklch(0.975 0.001 237 / 0.74)
+  faint-text: oklch(0.975 0.001 237 / 0.56)
+  critical: oklch(0.745 0.13 26)
+  up: oklch(0.745 0.13 26)
+  down: oklch(0.745 0.118 184)
+  inflow: oklch(0.745 0.118 184)
+  outflow: oklch(0.745 0.13 26)
+  transfer: oklch(0.745 0.121 252)
+surfaces:
+  glass: oklch(0.21 0.006 237 / 0.69)，後面模糊 14px，深色
+  paper: oklch(0.975 0.02 90 / 0.96)，不模糊，淺色
+  scrim: oklch(0.21 0.006 237 / 0.6)
+  shadow: 0 0.5rem 1.5rem oklch(0.21 0 0 / 0.28)
 typography:
-  font-family: SweiGothicCJKtc, system-ui, -apple-system, sans-serif
-  text-3xs: 0.5rem
-  text-2xs: 0.625rem
-  text-xs: 0.75rem
-  text-sm: 0.875rem
-  text-base: 1rem
-  text-lg: 1.125rem
-  text-xl: 1.25rem
+  family: SweiGothicCJKtc, system-ui, sans-serif
+  display: clamp(2rem, 4vw + 1rem, 3rem)
+  figure: 1.875rem
+  title: 1.25rem
+  body: 1rem
+  note: 0.875rem
+  micro: 0.75rem
+  tiny: 0.625rem
 rounded:
-  xs: 0.375rem
-  sm: 0.5rem
-  md: 0.75rem
-  lg: 1rem
-  xl: 1.25rem
-  modal: 2rem
+  panel: 1rem
+  control: 0.5rem
+  key: 0.25rem
+  swatch: 0.1875rem
+  bar: 0.125rem
+  pill: 62.5rem
 spacing:
-  xs: 0.25rem
-  sm: 0.5rem
-  md: 0.75rem
-  lg: 1rem
-  xl: 1.5rem
-breakpoints:
-  sm: 640px
-  md: 768px
-  lg: 1024px
-  xl: 1280px
-  2xl: 1536px
-  3xl: 1920px
+  unit: 0.25rem
+  hair: 0.125rem
+  line: 0.25rem
+  item: 0.5rem
+  section: 0.75rem
+  panel: 1rem
+  gutter: 2rem
+  band: 3rem
+layout:
+  tablet-min: 48rem
+  desk-min: 80rem
+  pane: 30rem
+  tip: 16rem
+  doc: 42rem
+  split: 50rem
+  site: 64rem
 components:
-  card:
-    backgroundColor: "{surface.glass}"
-    rounded: "{rounded.lg}"
-    padding: "{spacing.md}"
-  card-active:
-    backgroundColor: "{surface.glass-active}"
-  panel:
-    backgroundColor: "{surface.glass}"
-    rounded: "{rounded.xl}"
-  modal:
-    backgroundColor: "{surface.glass-lg}"
-    rounded: "{rounded.modal}"
-    overlay: bg-black/30 dark:bg-black/40 backdrop-blur-sm
-  button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "#ffffff"
-    rounded: "{rounded.sm}"
-  button-error:
-    backgroundColor: "{colors.amount-negative}"
-    textColor: "#ffffff"
-  button-neutral:
-    backgroundColor: neutral-600/60
-    textColor: "#ffffff"
-  input:
-    backgroundColor: neutral-200/20
-    ring: ring-1 ring-primary/10 focus-visible:ring-primary/20
-  amount-positive:
-    textColor: "{colors.amount-success}"
-  amount-negative:
-    textColor: "{colors.amount-negative}"
-  amount-balance:
-    textColor: "{colors.amount-primary}"
-  amount-warning:
-    textColor: "{colors.amount-warning}"
-  bottom-nav-item:
-    textColor: var(--ui-text-muted)
-    active-textColor: var(--ui-primary)
-    active-backgroundColor: neutral-500/20
-  sidebar-item:
-    textColor: var(--ui-text-muted)
-    active-textColor: var(--ui-primary)
-    active-backgroundColor: "{surface.glass-sm-active}"
+  control-height: 2.25rem
+  icon: 1.25rem
+  key-height: 1.25rem
+  keypad-key-height: 3.25rem
+  thumb: 6rem
+  portrait: 4rem
+  ring: 0.125rem
+motion:
+  quick: 0.18s
+  ease-out: cubic-bezier(0.2, 0.8, 0.2, 1)
+  ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1)
 ---
 
-# 前端設計系統
+# 介面設計系統
 
-Hoya Money 前端視覺的權威參照，AI agent 與維護者修改畫面時引用本文件。token 的權威來源是 [main.css](app/assets/css/main.css) 的 `@theme static` 與 `@utility`，YAML front matter 提供 token 的機讀格式，各章描述設計意圖與用法。
+Hoya Money 介面的權威參照，AI agent 與維護者修改畫面時引用本文件。YAML front matter 記錄設計變數的名稱與值，完整的定義在 [main.css](src/assets/main.css)，場景的色在 [scene.css](src/assets/scene.css)，色票由 [palette.ts](src/constants/palette.ts) 算出。
 
 <br>
 <br>
@@ -110,34 +78,29 @@ Hoya Money 前端視覺的權威參照，AI agent 與維護者修改畫面時引
 ---
 # 視覺主題與氛圍
 
-Hoya Money 是以 Nuxt 4、PGlite 與 Firebase 打造的個人記帳 PWA。視覺語言是「晨曦霧面玻璃與動態漸層光暈」，為財務工具量身打造，讓人安心、信任，可以長時間注視。霓虹、純黑高對比與擬物的 Material You 都不屬於這套語言。
+應用程式是一座 3D 的島嶼，頁面是浮在海上的面板。島嶼撐滿螢幕，頂列、導覽、任務追蹤與目前的頁面浮在它上面，打開的一頁疊在最上層。網站的主頁、隱私權政策與服務條款用同一套零件、材質、框線、圓角與字級，整個網站浮在同一片海上。
 
 ## 設計原則
 
-### 安心
+### 島嶼在後，面板在前
 
-畫面不刺激、沒有告警感。金額與重要文字靠顏色與字重強調，焦點態才使用 `ring-primary/20`，其餘不加 glow 或外框光暈，保持霧面安靜的氛圍。
+島嶼是背景與成果，面板是工作的地方。玻璃的面板讓後面的島嶼模糊透出來，HUD 空白的地方點得到後面的島。
 
-### 清晰
+### 同一組名稱換一種表面
 
-金額的閱讀沒有歧義，正負一眼可辨。金額使用獨立於主色的語意色，深色模式下語意不反轉。
+顏色都是語意的名稱，每一種表面各有自己的值。零件只寫 `bg-surface`、`text-dim` 這類名稱，換表面、換漲跌的顏色或換色系時整片一起換。
 
-### 沉穩
+### 相同語意共用零件
 
-深藍主軸傳達信任，品牌只用 primary 與 highlight 兩個主色。
+同一種東西在每一頁用同一個零件：一筆是 `BaseRow`，一個數字是 `BaseAmount`，一個徽章是 `BaseBadge`。零件只收資料、畫出來，判斷與計算在下層的純函式。
 
-### 輕盈
+### 數字是主角
 
-玻璃面板與 mesh 背景取代實心卡片，避免會計軟體的厚重感。
+金額與數量用等寬的數字、千分位與固定的小數位數，小數縮小一級，單位小一級、弱化。隱藏金額時每一個數字與字裡的個人金額換成點。
 
-<br>
+### 狀態可以辨識
 
-## 辨識元素
-
-- 主色 deep navy `{colors.primary}`，深色模式為 `{colors.primary-dark}`，也是 PWA 的 `theme_color`
-- 動態 mesh 漸層背景，由可以漂浮的 orb 與靜態光暈組成
-- 三階 `glass` 玻璃面板取代實心卡片
-- 頂部 Dynamic Island 顯示同步進度，互動參考 iPhone 14 Pro
+選取、按下去、停用、等待、錯誤與燈號的等級都有文字、圖示或形狀的語意，顏色之外還有另一種分辨的方式。燈號的色點每一個等級一個形狀。
 
 <br>
 <br>
@@ -147,52 +110,70 @@ Hoya Money 是以 Nuxt 4、PGlite 與 Firebase 打造的個人記帳 PWA。視�
 ---
 # 色盤與角色
 
-所有顏色 token 使用語義角色，分成品牌、表面與金額三組。品牌色使用 `primary` 與 `highlight`，金額使用 `text-amount-*`，Tailwind 的通用色票，例如 `bg-blue-500`、`text-green-500`，不代表品牌或金額。
-
 ## 品牌色
 
-兩個主色各有完整的 50 到 950 色階，定義在 [main.css](app/assets/css/main.css)：
+主要的強調色是 `--color-accent`，選取的按鈕、目前的那一頁與焦點都用它，上面的字是 `--color-accent-ink`。顏色以 oklch 寫成，三個數字是明度、彩度與色相。PWA 的主題色與背景色寫在 [vite.config.ts](vite.config.ts) 的 manifest：
 
-| Role | Light | Dark | 用途 |
-|---|---|---|---|
-| `primary` | `#143E5A` | `#2DA8CF` | 主動作、品牌標誌、PWA theme color |
-| `highlight` | `#c81e4e` | `#e1406d` | 次要強調、刪除動作、警示色塊 |
+| 角色 | 玻璃 `glass` | 海圖紙 `paper` |
+|---|---|---|
+| 強調色 `accent` | `oklch(0.745 0.103 231)`，sky-400 混入四分之一的 ink-400 | `oklch(0.525 0.093 229)`，sky-600 與 sky-700 各半 |
+| 強調色上的字 `accent-ink` | `oklch(0.3 0.053 229)`，sky-900 | `oklch(0.975 0.001 237)`，ink-50 |
+| PWA 的主題色 | `#143E5A` | `#143E5A` |
+| PWA 的背景色 | `#151B23` | `#151B23` |
+
+色票是十一個色系、每一個十一階，定義在 [main.css](src/assets/main.css) 的 `--color-{色系}-{階}`，由 `node scripts/buildPalette.ts` 算出。同一階的明度相同，數字愈大愈深；彩度是那一階的目標值，那個色相在 sRGB 放不下時取放得下的九成。色相是`red` 26、`orange` 62、`yellow` 90、`lime` 128、`green` 160、`teal` 184、`sky` 229、`blue` 252、`violet` 296、`pink` 350，`ink` 是色相 237、彩度是目標值 0.16 倍的中性色。下表是每一階的值：
+
+| 階 | `red` | `orange` | `yellow` | `lime` | `green` | `teal` | `sky` | `blue` | `violet` | `pink` | `ink` |
+|---:|---|---|---|---|---|---|---|---|---|---|---|
+| 50 | `oklch(0.975 0.01 26)` | `oklch(0.975 0.014 62)` | `oklch(0.975 0.02 90)` | `oklch(0.975 0.02 128)` | `oklch(0.975 0.02 160)` | `oklch(0.975 0.02 184)` | `oklch(0.975 0.013 229)` | `oklch(0.975 0.01 252)` | `oklch(0.975 0.011 296)` | `oklch(0.975 0.012 350)` | `oklch(0.975 0.001 237)` |
+| 100 | `oklch(0.945 0.024 26)` | `oklch(0.945 0.031 62)` | `oklch(0.945 0.04 90)` | `oklch(0.945 0.04 128)` | `oklch(0.945 0.04 160)` | `oklch(0.945 0.04 184)` | `oklch(0.945 0.029 229)` | `oklch(0.945 0.024 252)` | `oklch(0.945 0.026 296)` | `oklch(0.945 0.029 350)` | `oklch(0.945 0.004 237)` |
+| 200 | `oklch(0.9 0.046 26)` | `oklch(0.9 0.059 62)` | `oklch(0.9 0.065 90)` | `oklch(0.9 0.065 128)` | `oklch(0.9 0.065 160)` | `oklch(0.9 0.065 184)` | `oklch(0.9 0.055 229)` | `oklch(0.9 0.044 252)` | `oklch(0.9 0.049 296)` | `oklch(0.9 0.055 350)` | `oklch(0.9 0.008 237)` |
+| 300 | `oklch(0.83 0.084 26)` | `oklch(0.83 0.1 62)` | `oklch(0.83 0.1 90)` | `oklch(0.83 0.1 128)` | `oklch(0.83 0.1 160)` | `oklch(0.83 0.1 184)` | `oklch(0.83 0.096 229)` | `oklch(0.83 0.078 252)` | `oklch(0.83 0.086 296)` | `oklch(0.83 0.1 350)` | `oklch(0.83 0.014 237)` |
+| 400 | `oklch(0.745 0.13 26)` | `oklch(0.745 0.13 62)` | `oklch(0.745 0.13 90)` | `oklch(0.745 0.13 128)` | `oklch(0.745 0.13 160)` | `oklch(0.745 0.118 184)` | `oklch(0.745 0.13 229)` | `oklch(0.745 0.121 252)` | `oklch(0.745 0.13 296)` | `oklch(0.745 0.13 350)` | `oklch(0.745 0.02 237)` |
+| 500 | `oklch(0.66 0.14 26)` | `oklch(0.66 0.136 62)` | `oklch(0.66 0.121 90)` | `oklch(0.66 0.14 128)` | `oklch(0.66 0.134 160)` | `oklch(0.66 0.105 184)` | `oklch(0.66 0.117 229)` | `oklch(0.66 0.14 252)` | `oklch(0.66 0.14 296)` | `oklch(0.66 0.14 350)` | `oklch(0.66 0.02 237)` |
+| 600 | `oklch(0.57 0.15 26)` | `oklch(0.57 0.118 62)` | `oklch(0.57 0.104 90)` | `oklch(0.57 0.134 128)` | `oklch(0.57 0.116 160)` | `oklch(0.57 0.09 184)` | `oklch(0.57 0.101 229)` | `oklch(0.57 0.15 252)` | `oklch(0.57 0.15 296)` | `oklch(0.57 0.15 350)` | `oklch(0.57 0.017 237)` |
+| 700 | `oklch(0.48 0.14 26)` | `oklch(0.48 0.099 62)` | `oklch(0.48 0.088 90)` | `oklch(0.48 0.112 128)` | `oklch(0.48 0.097 160)` | `oklch(0.48 0.076 184)` | `oklch(0.48 0.085 229)` | `oklch(0.48 0.129 252)` | `oklch(0.48 0.14 296)` | `oklch(0.48 0.14 350)` | `oklch(0.48 0.015 237)` |
+| 800 | `oklch(0.39 0.12 26)` | `oklch(0.39 0.08 62)` | `oklch(0.39 0.071 90)` | `oklch(0.39 0.091 128)` | `oklch(0.39 0.079 160)` | `oklch(0.39 0.062 184)` | `oklch(0.39 0.069 229)` | `oklch(0.39 0.105 252)` | `oklch(0.39 0.12 296)` | `oklch(0.39 0.12 350)` | `oklch(0.39 0.012 237)` |
+| 900 | `oklch(0.3 0.09 26)` | `oklch(0.3 0.062 62)` | `oklch(0.3 0.055 90)` | `oklch(0.3 0.07 128)` | `oklch(0.3 0.061 160)` | `oklch(0.3 0.047 184)` | `oklch(0.3 0.053 229)` | `oklch(0.3 0.08 252)` | `oklch(0.3 0.09 296)` | `oklch(0.3 0.09 350)` | `oklch(0.3 0.009 237)` |
+| 950 | `oklch(0.21 0.06 26)` | `oklch(0.21 0.043 62)` | `oklch(0.21 0.038 90)` | `oklch(0.21 0.049 128)` | `oklch(0.21 0.042 160)` | `oklch(0.21 0.033 184)` | `oklch(0.21 0.037 229)` | `oklch(0.21 0.056 252)` | `oklch(0.21 0.06 296)` | `oklch(0.21 0.06 350)` | `oklch(0.21 0.006 237)` |
 
 <br>
 
 ## 表面色
 
-| Token | Light | Dark | 用途 |
-|---|---|---|---|
-| `--ui-bg` | mix(primary-50, gray-200) | `primary-950` | 頁面基底，疊在 `bg-mesh` 漸層上 |
-| `--ui-bg-muted` | `primary-50` | `primary-900` | 次層背景 |
-| `--ui-bg-elevated` | `primary-100` | `primary-900` | 卡片背景 |
-| `--ui-bg-accented` | `primary-200` | `primary-800` | 強調區塊 |
-| `--ui-primary` | `primary-600` | `primary-500` | 主動作色 |
-| `--ui-secondary` | `highlight-600` | `highlight-500` | 次動作色 |
+同一組顏色的名稱在每一種表面各有自己的值，設定裡選一種，根元素預設是玻璃。色系畫在玻璃上取 400 階，畫在海圖紙上取 600 階：
+
+| 角色 | 玻璃 `glass` | 海圖紙 `paper` |
+|---|---|---|
+| 面板的底 `surface` | ink-950 `oklch(0.21 0.006 237)` 的 69% 不透明，後面的場景模糊 14px | yellow-50 `oklch(0.975 0.02 90)` 的 96% 不透明，不模糊 |
+| 字 `text` | ink-50 `oklch(0.975 0.001 237)` | ink-900 `oklch(0.3 0.009 237)` |
+| 弱化與最弱的字 `dim`、`faint` | 字的 74% 與 56% | 字的 74% 與 56% |
+| 框線 `line`、`line-soft` | 字的 12% 與 7% | 字的 12% 與 7% |
+| 按鈕與輸入框的底 `fill` | 字的 6%，滑過 10%、按下 14% | 字的 6%，滑過 10%、按下 14% |
+| 選取的列 `picked` | 強調色的 30% | 強調色的 30% |
+| 標籤的底 `chip` | 色系的 30% 半透明底，字是 `text` | 色系的實心底，字是紙色 yellow-50 |
+| 暗幕 `scrim` | ink-950 的 60% | ink-950 的 60% |
+| 陰影 `shadow-panel` | `0 0.5rem 1.5rem oklch(0.21 0 0 / 0.28)` | `0 0.5rem 1.5rem oklch(0.21 0 0 / 0.28)` |
+| 系統的明暗 | `color-scheme: dark` | `color-scheme: light` |
 
 <br>
 
-## 金額語意色
+## 語意色
 
-金額語意色獨立於 primary，正綠負紅的語意在深色模式下不會反轉。Tailwind utility 是 `text-amount-success`、`bg-amount-negative` 這一組，定義在 main.css 的 `@utility` 區塊：
+科目、標籤與圖例各自選一個色系，零件以 `data-hue` 讀那一個色系在這一種表面上的那一階。漲跌、買賣與收支的顏色由同一組名稱畫，設定裡可以各自對調，頁面的根標上 `data-rise`、`data-trade`、`data-flow`，K 線、收支的圖、標籤與交叉的記號一起換，對調之後兩個名稱的色系互換：
 
-| Token | Light | Dark | 用途 |
-|---|---|---|---|
-| `amount-success` | `#088286` | `#09ab77` | 收入、預算內 |
-| `amount-negative` | `#de123e` | `#d32e52` | 支出、超支、刪除 |
-| `amount-primary` | `#0b758d` | `#0aaec0` | 餘額、中性金額 |
-| `amount-neutral` | `#8d6e63` | `#8d6e63` | 轉移、灰色金額 |
-| `amount-warning` | `#d58a07` | `#f6ad1a` | 即將超支、警示金額 |
-
-<br>
-
-## 文字對比
-
-- 正文的對比至少達到 WCAG AA 4.5:1，涵蓋金額數字、卡片標題與按鈕文字
-- 大字（18pt 以上，或 14pt 以上的粗體）至少 3:1
-- 金額語意色在淺色與深色模式下，對 `--ui-bg-elevated` 都已達標
-- 新增顏色時以 `npx @google/design.md lint`、axe 或 Stark 驗證對比
+| 名稱 | 色系 | 玻璃 | 海圖紙 | 用途 |
+|---|---|---|---|---|
+| `up`、`buy`、`outflow`、`negative` | `red` | `oklch(0.745 0.13 26)` | `oklch(0.57 0.15 26)` | 增加與 K 棒的漲、買進、支出、負的餘額 |
+| `down`、`sell`、`inflow` | `teal` | `oklch(0.745 0.118 184)` | `oklch(0.57 0.09 184)` | 減少與 K 棒的跌、賣出、收入 |
+| `transfer` | `blue` | `oklch(0.745 0.121 252)` | `oklch(0.57 0.15 252)` | 轉帳 |
+| `good` | `green` | `oklch(0.745 0.13 160)` | `oklch(0.57 0.116 160)` | 燈號：良好 |
+| `warning`、`glow` | `yellow` | `oklch(0.745 0.13 90)` | `oklch(0.57 0.104 90)` | 燈號：注意，與達成的卡外面的柔光 |
+| `serious` | `orange` | `oklch(0.745 0.13 62)` | `oklch(0.57 0.118 62)` | 燈號：嚴重 |
+| `critical` | `red` | `oklch(0.745 0.13 26)` | `oklch(0.57 0.15 26)` | 燈號：危急 |
+| `neutral` | - | 弱化的字 | 弱化的字 | 沒有等級的燈號 |
+| `critical-fill` | `red` | `oklch(0.745 0.13 26)` | `oklch(0.525 0.145 26)`，red-600 與 red-700 各半 | 危險的按鈕的底 |
+| `critical-ink` | - | red-900 `oklch(0.3 0.09 26)` | ink-50 `oklch(0.975 0.001 237)` | 危險的按鈕上的字 |
 
 <br>
 <br>
@@ -204,57 +185,35 @@ Hoya Money 是以 Nuxt 4、PGlite 與 Firebase 打造的個人記帳 PWA。視�
 
 ## 字型堆疊
 
-主字型是 SweiGothicCJKtc（獅尾圓體 CJK 繁體），由 jsDelivr CDN 載入 100 到 900 的字重，定義在 [fonts.css](app/assets/css/fonts.css)。CJK 字型優先，西文以系統字型 fallback，數字與英文共用同一個堆疊，不引入第二款主字型：
-
-```text
-{typography.font-family}
-→ SweiGothicCJKtc, system-ui, -apple-system, BlinkMacSystemFont,
-  "Segoe UI", Roboto, sans-serif
-```
-
-<br>
-
-## 根字級
-
-根字級維持瀏覽器預設的 16 px，`1rem` 等於 16 px。
+字型是獅尾圓體 Swei Gothic 的 CJK TC，`font-family` 寫成 `SweiGothicCJKtc, system-ui, sans-serif`。裝置上有就用裝置上的，沒有時由 jsDelivr 載入 Medium 與 Bold 兩種字重，載入前與載入不了時是系統的字型。
 
 <br>
 
 ## 字級階層
 
-字級以小字為主，標題以 `font-bold`、`font-black` 加重。各字級的用途如下：
+字級由大到小如下，每一級寫大小、行高與用在哪裡：
 
-| Tailwind | rem | px @16 | 建議字重 | 用途 |
-|---|---:|---:|---|---|
-| `text-3xs` | 0.5 | 8 | `font-medium` | 底部導航的 label |
-| `text-2xs` | 0.625 | 10 | `font-normal` | 標籤、小注解 |
-| `text-xs` | 0.75 | 12 | `font-normal` | Dynamic Island、卡片的副資訊 |
-| `text-sm` | 0.875 | 14 | `font-normal` | 卡片內文、表單欄位 |
-| `text-base` | 1 | 16 | `font-normal` | 內文預設 |
-| `text-lg` | 1.125 | 18 | `font-bold` | Modal 標題、區塊標題 |
-| `text-xl` | 1.25 | 20 | `font-bold` | 頁面副標 |
-| `text-3xl` | 1.875 | 30 | `font-bold` | 各頁面與詳情、編輯面板的主標題 |
-| `text-2xl` 以上的其他字級 | - | - | - | 歡迎頁、時間選擇器的數字與鎖屏這類展示字 |
+| 名稱 | 大小與行高 | 內容 |
+|---|---|---|
+| `text-display` | 2rem 到 3rem 照視窗的寬，行高 1.25 | 網站的大標題 |
+| `text-figure` | 1.875rem / 2.25rem | 總數與大數字 |
+| `text-title` | 1.25rem / 1.75rem | 標題 |
+| `text-body` | 1rem / 1.5rem | 名稱與數值 |
+| `text-note` | 0.875rem / 1.25rem | 說明 |
+| `text-micro` | 0.75rem / 1rem | 最小的字、小標 |
+| `text-tiny` | 0.625rem / 0.875rem | 圖上的刻度 |
 
 <br>
 
 ## 字重
 
-| Tailwind | 字重 | 用途 |
-|---|---:|---|
-| `font-light` | 300 | 數字金額，呈現細長感 |
-| `font-normal` | 400 | 內文 |
-| `font-medium` | 500 | 卡片標題、選中項 |
-| `font-bold` | 700 | Modal 標題、強調 |
-| `font-black` | 900 | 儀表板的大金額、品牌字 |
+`display`、`figure`、`title` 是 700，`body`、`note`、`micro`、`tiny` 是 500；`body`、`note`、`micro` 另有 700 的 `-strong`。小標用 `micro` 加上 `tracking-caption` 的 0.08em 字距。
 
 <br>
 
 ## 排版
 
-- 金額、餘額與百分比使用 `font-light`，欄位需要對齊時加 `tabular-nums`
-- CJK 行高使用 Tailwind 預設的 `leading-normal`，`leading-none` 會切到 CJK 字框
-- 日期顯示使用 [utils.ts](app/utils/utils.ts) 的 `formatYYYYMMDDEEEEHHmmText(locale, date)` 這一組函式
+數字靠右、等寬、不換行，小數由 `BaseFractions` 縮小，SVG 圖裡的字與提示裡的字照原樣。名稱太長時省略，完整的寫在提示；列的名稱可以換行時，左邊那一格對著第一行。給人看的字都來自語系，中文與英文、數字之間留一個空格。
 
 <br>
 <br>
@@ -264,111 +223,95 @@ Hoya Money 是以 Nuxt 4、PGlite 與 Firebase 打造的個人記帳 PWA。視�
 ---
 # 元件樣式
 
-元件的權威來源是 [app/components/](app/components/) 與 main.css 的 `@utility`。元件依角色分子目錄，命名的後綴對應角色，對照表見 [README 的 Component 命名規則](README.md#component-命名規則)。
+## 明暗外觀
 
-## 暗色模式
-
-淺色與深色模式由 `:root` 與 `.dark` 兩套變數切換，色彩模式由 @nuxtjs/color-mode 管理，提供 light、dark 與 system。新增的語義變數同時定義兩套值。
+玻璃是深色、海圖紙是淺色，明暗跟著表面，不讀系統的深淺色偏好。設定裡的表面、漲跌的顏色與晝夜各自選，場景的天空照晝夜換。
 
 <br>
 
-## TemplateModal
+## 元件對照
 
-[TemplateModal.vue](app/components/TemplateModal.vue) 是全應用唯一的 Modal 框架，choice、dialog、`transaction/EditModal` 與 `InfoModal` 都以它為基底。結構由上而下如下：
+新增畫面前先確認相同職責是否已有共用的零件，零件依職責分資料夾：
 
-```text
-overlay: {modal.overlay}
-└── content: {modal.backgroundColor} {modal.rounded} py-4 px-4 gap-4
-    ├── Icon         (12×12 rounded-lg bg-neutral-500/20)
-    ├── Header       (左 actions | 標題 text-lg font-bold | 右 actions)
-    ├── Content slot (flex-1 overflow-y-auto no-scrollbar)
-    └── Footer       (UButton 群，rounded-xl py-2)
-```
-
-Props 是 `icon`、`title`、`headerLeftActions`、`headerRightActions`、`actions` 與 `zIndex`。actions 的型別是 `ActionItems[]`，包含 label、icon、color 與 onClick。按鈕色由 `action.color` 對應：
-
-| action.color | 對應的 component | 實際 class |
-|---|---|---|
-| `blue` | `{components.button-primary}` | `bg-sky-600/60 dark:bg-sky-500/60 text-white` |
-| `red` | `{components.button-error}` | `bg-error-600/60 dark:bg-error-500/60 text-white` |
-| `gray` | `{components.button-neutral}` | `bg-neutral-600/60 dark:bg-neutral-500/60 text-white` |
-
-<br>
-
-## 資料卡
-
-容器是 `{components.card}`，hover 時加 `glass-hoverable`，選中時加 `active`。版面左側是 `ColorableIcon`（可以上色的圓形或圓角矩形圖示），中間是標題（`font-medium text-sm`）與副資訊（`text-xs text-muted`），右側是金額（`font-light` 加對應正負的 `text-amount-*`）。
-
-<br>
-
-## 詳情與編輯面板
-
-容器是 `{components.panel}`，顯示在 `MainContentLayout` 的 detail slot，由唯讀詳情與編輯表單成對組成：
-
-| 元件 | 用途 |
+| 資料夾 | 零件 |
 |---|---|
-| `XxxInfo.vue` | 唯讀詳情，含 `ChartComponent` 趨勢圖與相關的交易列表 |
-| `XxxEdit.vue` | 編輯表單，欄位以 `<InputFieldGroup>` 統一 label 與輸入容器 |
+| `src/components/base/container/` | 面板 `BasePanel`、整頁 `BasePage`、視窗 `BaseDialog`、彈出的一層 `BasePop`、卡 `BaseCard`、暗幕 `BaseScrim`、捲動的容器 `BaseScroller`、浮著的導覽後面的底 `BaseShade`、把手 `BaseGrab` |
+| `src/components/base/control/` | 按鈕 `BaseButton`、一排按鈕 `BaseActions`、輸入框 `BaseInput`、一欄 `BaseField`、搜尋框 `BaseSearch`、標籤的輸入 `BaseTagInput`、開關 `BaseToggle`、勾選框 `BaseCheckbox` 與 `BaseChecks`、切換鈕 `BaseSwitches`、一排籤 `BaseStrip`、滑桿 `BaseSlider`、加減 `BaseStepper`、滾輪 `BaseWheel` 與 `BaseWheels`、月曆 `BaseCalendar`、期間的切換 `BasePeriodSwitch`、月份的回放 `BaseMonths`、拖曳的把手 `BaseHandle` |
+| `src/components/base/list/` | 清單 `BaseList`、分開的清單 `BaseCards`、列 `BaseRow`、一段 `BaseGroup`、小標 `BaseHeading`、收合列 `BaseFold`、設定的卡 `BaseSettings` 與一列 `BaseSetting`、格子 `BaseTile` 與 `BaseTiles`、搜尋清單 `BasePicker`、空的狀態 `BaseEmpty` |
+| `src/components/base/label/` | 字 `BaseText`、數字 `BaseAmount`、字裡的小數 `BaseFractions`、總數 `BaseTotal`、標籤 `BaseChip`、色點 `BaseDot`、長條 `BaseMeter`、鍵帽 `BaseKey` |
+| `src/components/base/chart/` | 長條、折線、面積、瀑布、圓餅、分段條、期間條、橫條排行、熱度月曆、進度環、小走勢、K 線、推導圖、錢的流向、時間軸、一串箭頭、偏離尺，共用外框 `BaseChartFrame`、刻度欄 `BaseChartColumn` 與圖例 `BaseLegend` |
+| `src/components/base/menu/` | 提示訊息 `BaseToast`、提醒框 `BaseCallout`、提示 `BaseTip`、選單 `BaseMenu`、下拉的選單 `BaseSelect` |
+| `src/components/base/navigation/` | 導覽 `BaseNav` 與項目 `BaseNavItem`、標題列 `BaseTitlebar`、翻頁的一排 `BasePager` |
+| `src/components/base/formula/` | 數字鍵盤 `BaseKeypad`、算式的一格 `BaseFormulaCell`、函式 `BaseFormulaCall`、游標 `BaseCaret` |
+| `src/components/base/badge/` | 徽章 `BaseBadge` 與它的一塊 `BaseBadgePiece` |
+| `src/components/base/icon/` | 圖示 `BaseIcon`、等級的圖示 `BaseLevelIcon` |
+| `src/components/base/table/` | 表格 `BaseTable` |
+
+<br>
+
+## 面板與視窗
+
+面板、整頁、視窗與提示共用 `panel-material`：這一種表面的底、面板的陰影與字，後面的場景模糊畫在墊在內容後面的一層。面板有名稱時最上面是標題列，圖示與名稱、最右邊是動作；捲動的面板標題列固定，內容在面板裡捲動。視窗由上到下是標題列、釘住的幾段、內容與最下面一排等寬的動作，最寬是 `--container-pane`。
+
+<br>
+
+## 清單與設定
+
+一筆是一列 `BaseRow`：左邊一格是徽章、圖示或色點，第一行是名稱與靠右的數字，下面一行是說明與小字，整列是一顆按鈕。設定放在設定的卡 `BaseSettings`，按鈕的底、面板的圓角，列和列之間一條框線；一列 `BaseSetting` 左邊是加粗的名稱與一行弱化的說明，右邊是控制。
 
 <br>
 
 ## 按鈕
 
-按鈕以 `<UButton>` 或 `<TemplateModal>` 的 action 為基底：
-
-| 用途 | Props |
-|---|---|
-| 主動作 | `color="primary"` |
-| 次動作 | `color="neutral" variant="soft"` |
-| 危險動作 | `color="error" variant="soft"` |
+按鈕高 `--spacing-control`、圓角 `--radius-control`，名稱太長時省略，圖示平常空心、選取時實心。種類是一般、主要 `primary`、外框 `outline`、透明 `ghost` 與危險 `danger`，透明的平常沒有底、滑過與按下各換一種底。切換鈕按下去不彈起時畫成 `aria-pressed`，一組裡選一個的選取是強調色。只有圖示的按鈕把名稱與快捷鍵寫在提示。
 
 <br>
 
 ## 輸入
 
-表單欄位以 `<InputFieldGroup label="...">` 包住 label 與輸入元件，輸入框使用 `ring-input` utility：
+輸入框由上到下是名稱、框、一句最弱的說明或危急的顏色的問題，數字靠右、等寬。布林值用開關，幾個裡選一個用切換鈕或下拉的選單，數字用數字鍵盤或滑桿，日期用月曆，時間用滾輪。打完才送的一格在打字當中只記在自己裡面，按 Enter 或離開時送一次，按 Esc 收回打的字。
 
-```css
-ring-1 ring-primary/10 focus-visible:ring-primary/20
-bg-neutral-200/20 dark:bg-neutral-800/20
-```
+<br>
+
+## 視窗與彈出
+
+彈出的一層 `BasePop` 疊在所在的那一塊上面：手機上由下面升起來、後面一層暗幕，桌機上浮在錨點的那一格下面、放不下時翻到上面，幕是透明的。數字鍵盤是五欄的一片鍵，四則是天藍色，清除是危險的、等於是主要的、佔兩列高。
 
 <br>
 
 ## 圖表
 
-[ChartComponent.vue](app/components/ChartComponent.vue) 包住 Chart.js，支援 `bar`、`line`、`pie` 與 `horizontal-bar`。色彩繼承 primary、highlight、`amount-*` 與 `--ui-text-muted`，字型繼承 `{typography.font-family}`。
+有橫軸的圖共用外框：上面是選填的圖例，下面是固定的刻度欄、橫向捲動的繪圖區與末端的字，第一次排好時捲到今天或錨點。滑過一段時那一段有底，提示寫出每一個數列的值。漲跌、收支與增減照語意色，數列照色系，面積與區間是 `--opacity-wash` 的淡填。K 線最後一根的收盤是一條虛線，接到刻度欄裡的現價標籤，記號和相鄰的標籤疊到時往外推開。
 
 <br>
 
-## Dynamic Island
+## 導覽與頂列
 
-位置是 `fixed top-2 left-1/2 -translate-x-1/2 z-[100]`，由 `globalSyncingState.show` 控制展開與收合。動畫是 0.4s 的 `cubic-bezier(0.34, 1.56, 0.64, 1)` 回彈加上 0.8s 的 opacity，`pointer-events-none` 讓它不擋操作。
+導覽是浮起來的一條膠囊，目前的那一頁是強調色的膠囊、圖示實心，有要處理的事時圖示右上角是紅色的筆數。手機上是前面幾頁、更多與旁邊浮起來的圓按鈕記一筆；平板與桌機上在下面中間，每一頁一顆只有圖示的按鈕，最後是寫名稱的記一筆。頂列左上是島主的頭像、時代與四格資源，右上是搜尋、同步的狀態、隱藏金額與任務追蹤的開關。
 
 <br>
 
-## 底部導航與側邊欄
+## 提示訊息與提醒框
 
-斷點以 `lg` 切換，各狀態的樣式如下：
+兩種提示用同一組等級，等級的圖示與顏色都由 `BaseLevelIcon` 決定：
 
-| 狀態 | 樣式 |
-|---|---|
-| 預設 | `text-muted` |
-| Hover | `bg-neutral-500/10` |
-| Active（側邊欄） | `text-primary` 加 `glass-sm` |
-| Active（底部） | `text-primary` 加 `bg-neutral-500/20` |
+| 元件 | 位置 | 樣子與行為 |
+|---|---|---|
+| 提示訊息 `BaseToast` | 浮在畫面下方 | 做完一件事時出現一下，等級的圖示、一句名稱、選填的說明、動作與關閉，過一段時間自己收起 |
+| 提醒框 `BaseCallout` | 頁面的內容裡 | 貼平在頁面上的固定說明，等級的圖示、選填的名稱與說明，沒有關閉 |
+| 提示 `BaseTip` | 滑過、長按或聚焦的元素旁邊 | 第一行是名稱，其餘是弱化的字，最寬是 `--container-tip` |
 
 <br>
 
 ## 捲軸
 
-全域自訂 webkit scrollbar，寬度細，thumb 使用 `--ui-text-muted`。長列表加 `no-scrollbar`，隱藏捲軸並保留捲動。
+捲動在面板與整頁自己裡面，頁面不整頁捲動。橫向捲動的一排與圖的捲動框用細的捲軸，還有東西的那一頭由 `fade-x`、`fade-y` 淡出。
 
 <br>
 
 ## 圖示系統
 
-圖示使用 `<UIcon>`（`mdi:`、`heroicons:`）或可以上色的 `<ColorableIcon>`。
+圖示是 Phosphor 的線條與實心兩種，加上 `hoya:` 開頭的銀行與支付品牌的圖示，名稱寫成「圖示集:名稱」，線條或實心由零件決定，顏色是所在的地方的字的顏色。徽章由底形、主體、主色、輔色與裝飾疊成，主體是實心的圖示，沒有圖示時是名稱的第一個字。PWA 與 favicon 的圖示在 `public/`。
 
 <br>
 <br>
@@ -378,67 +321,64 @@ bg-neutral-200/20 dark:bg-neutral-800/20
 ---
 # 版面原則
 
-## 全頁尺寸
+## 螢幕尺寸
 
-全頁容器使用 `dvh` 與 `dvw`，iOS Safari 工具列的高度變化才不會切到內容。`overscroll-behavior-y: contain` 防止 pull-to-refresh，`touch-action: manipulation` 避免雙擊放大：
+螢幕的種類照視窗的寬，由 `useScreenSize` 交出：
 
-```css
-html, body, #__nuxt, #__layout {
-  height: 100dvh !important;
-  width:  100dvw !important;
-}
-```
+| 種類 | 寬 | 目前的頁面 | 打開的一頁 |
+|---|---|---|---|
+| 手機 | 48rem 以下 | 由下面升起的底部面板，停在滿、一般、總覽與最低其中一段 | 整頁，HUD 藏起來留在畫面上 |
+| 平板 | 48rem 以上 | 浮在島上的面板，按住標題列拖、右緣的把手換寬度 | 視窗，後面一層暗幕 |
+| 桌機 | 80rem 以上 | 同平板 | 同平板 |
+
+<br>
+
+## 島嶼與 HUD
+
+由下往上是島、HUD 與打開的一頁。HUD 是頂列、任務追蹤、目前的頁面、導覽後面的一層底、導覽與提示訊息。島放在 HUD 讓出的範圍裡置中，可以拖曳、旋轉與縮放。
 
 <br>
 
 ## 間距
 
-| 場景 | 建議值 |
+`--spacing` 是一格 0.25rem，間距與尺寸都是一格的幾倍：
+
+| 名稱 | 格數 | 用途 |
+|---|---:|---|
+| `hair` | 0.5 | 緊密的格子之間的細縫、開關的圓鈕離軌道的邊 |
+| `line` | 1 | 一段裡的每一行之間 |
+| `item` | 2 | 相關的項目之間 |
+| `section` | 3 | 面板裡每一段之間 |
+| `panel` | 4 | 面板的內距 |
+| `gutter` | 8 | 網站上並排的欄之間 |
+| `band` | 12 | 網站的一段的上下 |
+| `control` | 9 | 按鈕、輸入框與清單的列的高 |
+| `icon` | 5 | 圖示的邊長 |
+| `key` | 5 | 鍵帽、標籤與開關的高 |
+| `keypad` | 13 | 數字鍵盤一顆鍵的高 |
+| `thumb` | 24 | 一樣東西的縮圖 |
+| `portrait` | 16 | 頂列的島主頭像 |
+
+<br>
+
+## 導覽與內容邊界
+
+島嶼那一頁只有 HUD，其餘每一頁是目前的頁面。往下一層的頁面與表單在手機上是整頁、在平板與桌機上是視窗，要人確認的一律是視窗。百科是一本書，疊在打開的那一頁上；網站的每一段照自己的寬並排或換行，沒有斷點。
+
+<br>
+
+## 圓角與形狀
+
+每一種元件的圓角如下：
+
+| 元件 | 圓角 |
 |---|---|
-| 卡片內距 | `{spacing.md}`（`p-3` 到 `p-4`） |
-| 卡片之間 | `{spacing.sm}` 到 `{spacing.md}`（`gap-2`、`gap-3`） |
-| 區塊之間 | `{spacing.lg}` 到 `{spacing.xl}`（`gap-4`、`gap-6`） |
-| 頁面內距 | `px-4 lg:px-6` |
-| Modal 內距 | `p-4` |
-
-<br>
-
-## 背景
-
-`body.bg-mesh` 以多層 radial-gradient 疊出朦朧光暈，深色與淺色模式各一組，由 `app.vue` 的 `useHead` 注入。動態 orb（`--orb1-x` 到 `--orb6-y`）的位置由 JS 調整，產生緩慢的漂浮感。新的背景疊在 mesh 上，不另外鋪實心色：
-
-```html
-<body class="bg-mesh">
-```
-
-<br>
-
-## 導航留白
-
-頁面內容加上對應的 nav-spacing，才不會被導航蓋住：
-
-| Utility | 等同 |
-|---|---|
-| `top-nav-spacing` | `pt-20 lg:pt-16` |
-| `top-inner-nav-spacing` | `pt-16 md:pt-0` |
-| `bottom-nav-spacing` | `pb-20 lg:pb-0` |
-| `bottom-inner-nav-spacing` | `pb-20 md:pb-0` |
-
-<br>
-
-## 圓角的比例尺
-
-模態的 2rem 圓角和卡片刻意拉開差距，強化浮層感。正方硬邊不與玻璃霧面混用，造型語言保持一致：
-
-| Token | 值 | 用途 |
-|---|---|---|
-| `{rounded.xs}` | `6px` | 小元件、tag、chip |
-| `{rounded.sm}` | `8px` | 按鈕、輸入框 |
-| `{rounded.md}` | `12px` | 卡片 |
-| `{rounded.lg}` | `16px` | 大卡片、Modal header 的 icon |
-| `{rounded.xl}` | `20px` | 面板 |
-| `{rounded.modal}` | `2rem`（Tailwind `rounded-4xl`） | TemplateModal 的主框架 |
-| `rounded-full` | - | avatar、icon container 這類圓形元素，以及標籤與 chip |
+| 面板、視窗、設定的卡 | `--radius-panel` 1rem |
+| 按鈕、列、輸入框 | `--radius-control` 0.5rem |
+| 鍵帽、標籤 | `--radius-key` 0.25rem |
+| 色塊 | `--radius-swatch` 0.1875rem |
+| 長條 | `--radius-bar` 0.125rem |
+| 導覽、導覽的項目、開關 | `--radius-pill`，兩端全圓 |
 
 <br>
 <br>
@@ -448,51 +388,19 @@ html, body, #__nuxt, #__layout {
 ---
 # 深度與 elevation
 
-層次由 glass、inset shadow 與 backdrop-blur 製造，卡片不使用 Material 式的 drop-shadow。
-
-## 三階 glass
-
-`glass-sm`、`glass` 與 `glass-lg` 定義在 main.css 的 `@utility`，所有面板與模態都使用其中一種：
-
-| Utility | backdrop-blur | 背景透明度 | inset shadow | 用途 |
-|---|---|---|---|---|
-| `glass-sm` | `backdrop-blur-xs` | `white/30`、`gray-800/30` | 細 | 側邊欄選中項、小型強調區塊 |
-| `glass` | `backdrop-blur-xs` | `white/30`、`gray-800/30` | 中 | 一般卡片、面板 |
-| `glass-lg` | `backdrop-blur-xs` | `white/60`、`gray-800/60` | 厚 | 大型模態（TemplateModal）、Hero |
-
-每一階都有 `.active` 與 `.glass-hoverable` 變體：
-
-```html
-<div class="glass glass-hoverable" :class="{ active: isSelected }">…</div>
-```
-
-<br>
+面板的陰影是 `--shadow-panel`，視窗背後是 `--color-scrim` 的暗幕。打開的一層時後面的島與 HUD 帶 `inert`，焦點與點擊都留在打開的那一層。
 
 ## Elevation 層級
 
-| 層級 | 做法 | 用途 |
+由下往上共五層，每一層的元件與做法如下：
+
+| 層級 | 元件 | 做法 |
 |---|---|---|
-| 0 - Surface | `bg-mesh` 漸層 | 頁面底層 |
-| 1 - Card | `glass` 加 `{rounded.md}` | 列表項目 |
-| 2 - Panel | `glass` 加 `{rounded.xl}` | 詳情、編輯區 |
-| 3 - Modal | `glass-lg` 加 `{rounded.modal}` 與 overlay `bg-black/30 backdrop-blur-sm` | TemplateModal |
-| 4 - Toast、Island | `bg-black/80 backdrop-blur-md border border-white/10 shadow-lg` | Dynamic Island |
-| 5 - Lock | 全螢幕 `z-9999` | LockScreen |
-
-<br>
-
-## z-index
-
-新增浮層時使用能蓋過目標的最低值：
-
-| z | 角色 |
-|---:|---|
-| 0 | 一般內容 |
-| 10 | 卡片 hover、輕量浮層 |
-| 50 | Nuxt UI 預設的 dropdown、popover |
-| 100 | Dynamic Island |
-| 1000+ | TemplateModal，由 `zIndex` prop 控制 |
-| 9999 | LockScreen，蓋住所有內容 |
+| 0 - 島 | `TheIsland` | 撐滿螢幕的場景 |
+| 1 - HUD | 頂列、任務追蹤、目前的頁面、導覽、提示訊息 | 空白的地方點得到後面的島 |
+| 2 - 打開的一頁 | 整頁或視窗 | 視窗後面一層暗幕，HUD 帶 `inert` |
+| 3 - 彈出的一層 | `BasePop` | `<dialog open>` 畫在所在的那一層，疊在那一頁的最上面 |
+| 4 - 下拉的選單與提示 | `BaseSelect`、`BaseTip` | 下拉的選單在瀏覽器的頂層，提示由 `useTips` 放在根裡 |
 
 <br>
 <br>
@@ -502,24 +410,19 @@ html, body, #__nuxt, #__layout {
 ---
 # 禁止的模式與替代
 
-以下模式在本專案的前端程式中禁止：
+以下模式在本專案的介面程式中禁止：
 
 | 禁止的模式 | 正確的替代 | 原因 |
 |---|---|---|
-| 在元件內寫死顏色、間距或字級的數值 | `@theme` token、Tailwind class 與 main.css 的 `@utility`。`<style scoped>` 只用於 CSS 變數、`v-bind` 動態尺寸、複雜的 grid 與 `@apply` 組成的 class | 樣式集中在 token 系統，全域調整才會生效 |
-| `bg-white`、`bg-gray-800` 實心面板 | `glass`、`glass-lg` | 維持霧面玻璃的語言 |
-| `text-green-500`、`text-red-500` 表示金額 | `text-amount-success`、`text-amount-negative` | 金額語意獨立於主色，深色模式才正確 |
-| `drop-shadow`、`box-shadow` 讓卡片浮起 | glass 的 inset shadow | 不破壞霧面的氛圍 |
-| 寫死的字串 | `t('key')`，三個 locale 同步 | i18n 完整 |
-| 另外包裝 `UModal` | `TemplateModal` | 統一的 Modal 框架 |
-| 自製 `<button>` 加自訂樣式 | `<UButton>` 或 `<TemplateModal>` 的 action | 按鈕色與狀態統一 |
-| 自製 `border` 樣式的輸入框 | `<InputFieldGroup>` 加 `ring-input` | 表單外觀統一 |
-| `px` 單位 | Tailwind spacing 或 `rem` | 縮放友善 |
-| 第三個主色 | `{colors.primary}`、`{colors.highlight}` 與 `amount-*` | 品牌色只有兩個，畫面的色彩才一致 |
-| 第二款主字型 | SweiGothicCJKtc | 字體統一 |
-| `leading-none` | 預設的 `leading-normal` | 避免切到 CJK 字框 |
-| 任意挑選 `z-index` 數字 | 能蓋過目標的最低值 | 層級可控 |
-| 低於 32×32 px 的觸控目標 | 36 px 以上 | 觸控友善 |
+| 元件寫 `<style>`、任意值或設計變數以外的顏色 | template 裡的 utility 與設計變數 | 換表面與色系時不會跟著換 |
+| 兩個 utility 寫同一個屬性 | 每一種狀態只交出一個 utility | 生效的是產生的 CSS 裡後面的那一個 |
+| 同一條樣式規則在幾個零件各寫一份 | `src/assets/main.css` 的 `@utility` | 規則改一處時其他處不會跟著改 |
+| 元件裡判斷或計算 | 下層的純函式交出屬性 | 畫面與 AI 工具讀到的結果會不同 |
+| 自己做一種提示或警告的樣子 | `BaseToast` 或 `BaseCallout` | 等級的圖示與顏色要一致 |
+| 視窗用 `showModal()` 送進瀏覽器的頂層 | `<dialog open>` 畫在所在的那一層 | 彈出要留在所在的框與層 |
+| 用顏色當成唯一的分辨 | 加上圖示、形狀或文字 | 色覺不同的人分不出等級 |
+| 元件直接 import three | `src/components/scene/` 的元件 | WebGL 資源要集中收乾淨 |
+| 漲跌與收支寫成固定的紅綠 | `up`、`down`、`inflow`、`outflow` 這組名稱 | 對調的設定會失效 |
 
 <br>
 <br>
@@ -529,26 +432,25 @@ html, body, #__nuxt, #__layout {
 ---
 # 回應式行為
 
-## 斷點
+回應的對象是視窗的寬、手機鍵盤、語系的文字長度與輔助設定。
 
-斷點採用 Tailwind 預設加上自訂的 `3xl`：`sm 640`、`md 768`、`lg 1024`、`xl 1280`、`2xl 1536`、`3xl 1920`。`lg`（1024 px）是最重要的斷點，手機的底部導航與桌面的側邊欄、Master-Detail 的顯示模式都在這裡切換。
+## 可用空間
 
-<br>
-
-## 手機與桌面的差異
-
-| 裝置 | 行為 |
-|---|---|
-| 手機（< lg） | 底部固定導航，中央的「+」浮起。Master-Detail 折疊成單欄，detail 覆蓋全螢幕 |
-| 桌面（≥ lg） | 左側固定 sidebar，Master-Detail 並列，hover 狀態完整 |
+螢幕的種類換了時，底部面板與視窗的監聽整批收掉、照現在的螢幕重接。底部面板停的那一段、拖過的位置與寬照頁面記住，回到那一頁時放回去。手機鍵盤遮住的高由 `useKeyboard` 讀 `visualViewport` 寫進根的 `--keyboard`，viewport 帶 `interactive-widget=resizes-content`。
 
 <br>
 
-## 觸控
+## 文字長度
 
-- 觸控目標的高度至少 36 px
-- 全頁設定 `touch-action: manipulation` 與 `overscroll-behavior-y: contain`
-- 手機與桌面斷點都要能完成每個操作
+三種語系的長度不同。名稱太長時省略、完整的寫在提示，提示訊息與提醒框的字換行，網站的頁首在手機上每一樣只畫圖示。
+
+<br>
+
+## 鍵盤、焦點與可存取性
+
+鍵盤焦點的外框是 `focus-ring` 或貼著邊的 `focus-ring-inset`，粗 0.125rem。打開的一層時焦點移進第一個可以聚焦的元素，關掉時回到打開它的那一顆。Esc 一次關掉最上面的一層，下拉的選單開著時只收起選單，組字當中的 Esc 交給輸入法。頁首的動作、導覽與頂列有各自的快捷鍵，`⌘K` 打開搜尋，`?` 打開百科，鍵帽在觸控的裝置不畫。
+
+打開用淡入 `fade-in` 與升上來 `rise-in`，收合與展開的變形用 View Transitions，滑過與切換是 0.18 秒。系統要求減少動態時，滑過與切換直接到位，游標不閃，網站的淡入、飄動與海面的光不播，場景照減少動態畫。
 
 <br>
 <br>
@@ -558,23 +460,23 @@ html, body, #__nuxt, #__layout {
 ---
 # AI agent 的 prompt 指引
 
-AI agent 產生前端程式時，依下列速查表、元件 prompt 範例與新頁面檢查清單撰寫與確認。
+AI agent 產生介面程式時，依下列速查表、元件 prompt 範例與新頁面檢查清單撰寫與確認。
 
 ## 色彩速查
 
-| 情境 | 語意角色 |
+每一種情境用下表的 utility：
+
+| 情境 | utility |
 |---|---|
-| 頁面背景 | `bg-mesh` 上的 `--ui-bg` |
-| 卡片與面板 | `glass`，選中加 `active` |
-| 模態 | `glass-lg` 加 `{rounded.modal}` |
-| 主動作 | `primary` |
-| 刪除與危險動作 | `error`，或 `highlight` |
-| 收入、預算內 | `text-amount-success` |
-| 支出、超支 | `text-amount-negative` |
-| 餘額 | `text-amount-primary` |
-| 轉移 | `text-amount-neutral` |
-| 即將超支 | `text-amount-warning` |
-| 次要文字 | `text-muted` |
+| 面板的底 | `panel-material` 或 `bg-surface` |
+| 一般、弱化與最弱的字 | `text-text`、`text-dim`、`text-faint` |
+| 框線 | `border-line`、`border-line-soft` |
+| 按鈕與輸入框的底 | `bg-fill`，滑過 `bg-fill-hover` |
+| 選取的按鈕 | `bg-accent`、`text-accent-ink` |
+| 選取的列 | `bg-picked` |
+| 收入、支出、轉帳 | `text-inflow`、`text-outflow`、`text-transfer` |
+| 燈號的等級 | `text-good`、`text-warning`、`text-serious`、`text-critical` |
+| 視窗背後 | `bg-scrim` |
 
 <br>
 
@@ -582,30 +484,25 @@ AI agent 產生前端程式時，依下列速查表、元件 prompt 範例與新
 
 以下是要求特定元件時的描述方向，佔位符號替換為實際值。
 
-### 列表資料卡
+### 新的一段
 
-在 `card/` 新增 `{Entity}.vue`，容器使用 `{components.card}`，hover 加 `glass-hoverable`，選中加 `active`。左側是 `ColorableIcon`，中間是標題 `font-medium text-sm` 與副資訊 `text-xs text-muted`，右側是 `font-light` 的金額並依正負套用 `text-amount-*`。文字經由 `t('key')`，三個 locale 同步。
+在 `src/types/sections.ts` 加一種段「{段的名稱}」，`src/utils/pages/` 的純函式交出它的屬性與按了要送的 `AppEvent`，`src/components/sections/` 照 `src/components/sections/SectionPress.vue` 的骨架畫，只用既有的零件，給人看的字放進三份語系。
 
-### 選擇器模態
+### 新的資訊卡
 
-在 `choice/` 新增 `{Entity}Modal.vue`，以 `TemplateModal` 為基底，傳入 `icon`、`title` 與 `actions`，取消使用 `gray`，確認使用 `blue`。內容區的列表加 `no-scrollbar`，手機與桌面寬度都能操作。
+在 `src/utils/widgets/` 加一個純函式，由環境與鏡頭的結果交出卡的屬性，換算不了的值不畫，色系照科目的徽章；`BaseCard` 不寫內距與排法，由放它的地方以 class 給。
 
 <br>
 
 ## 新頁面的檢查清單
 
-交付新的頁面或元件之前逐項確認：
+交付新的畫面或元件前逐項確認：
 
-- [ ] 卡片、面板與模態使用 `{components.card}`、`{components.panel}`、`{components.modal}` 對應的 glass utility
-- [ ] 金額使用 `text-amount-*` 語意色
-- [ ] 按鈕使用 `<UButton>` 加 `color="primary|error|neutral"`
-- [ ] 模態以 `<TemplateModal>` 為基底，以 `actions` props 產生 footer
-- [ ] 表單欄位使用 `<InputFieldGroup>` 加 `ring-input`
-- [ ] 圖示使用 `<ColorableIcon>` 或 `<UIcon>`
-- [ ] 響應式以 `lg:` 為主要切換點
-- [ ] 主標題使用 `text-3xl`，區塊與 Modal 標題使用 `text-lg font-bold`
-- [ ] 卡片左側是圖示與文字，右側是金額或狀態
-- [ ] 全螢幕的寬高使用 `dvh`、`dvw`
-- [ ] 需要隱藏捲軸的捲動容器加 `no-scrollbar`
-- [ ] 觸控目標的高度至少 36 px
-- [ ] 文字都經由 `t('key')`，三個 locale 同步
+- [ ] 判斷與計算在 `src/utils/`，元件只收屬性、發事件
+- [ ] 只用設計變數與既有的零件，同一個屬性每一種狀態只有一個 utility
+- [ ] 玻璃與海圖紙兩種表面都看過，漲跌與收支的顏色對調之後跟著換
+- [ ] 手機、平板與桌機的寬都看過，底部面板的每一段都排得下
+- [ ] 打開的一層留住焦點，Esc 關掉最上面的一層
+- [ ] 三種語系的長文字完整顯示或省略之後有提示
+- [ ] 系統要求減少動態時沒有多餘的動畫
+- [ ] 鍵盤可以操作，只有圖示的按鈕有提示

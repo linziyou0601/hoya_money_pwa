@@ -1,0 +1,58 @@
+/** 零件自己寫的字 */
+
+/** 這個領域的字 */
+export default {
+  back: '返回',
+  backspace: '刪除前一個字',
+  calendar: {
+    month: '{year} 年 {month} 月',
+    next: '下個月',
+    prev: '上個月',
+  },
+  chart: {
+    less: '少',
+    lowClose: '低 {low}　收 {close}',
+    month: '{month} 月',
+    more: '多',
+    net: '淨值',
+    now: '現在 {value}',
+    openHigh: '開 {open}　高 {high}',
+    other: '其他',
+    over: '超支',
+    price: '現價 {price}',
+    reach: '走到　{value}',
+    rest: '結餘',
+    target: '目標 {target}，{low} 到 {high}',
+    value: '{name}　{value}',
+    volume: '成交量',
+  },
+  choice: '{name}：{value}',
+  clear: '清除',
+  collapse: '收起',
+  done: '完成',
+  empty: '-',
+  expand: '展開',
+  keypad: '數字鍵盤',
+  less: '少一格',
+  more: '多一格',
+  next: '下一段',
+  pause: '暫停',
+  period: '期間',
+  picker: {
+    none: '沒有符合的項目',
+  },
+  play: '播放',
+  prev: '上一段',
+  removeTag: '移除 {name}',
+  resize: '換高度',
+  stage: {
+    failed: '本裝置畫不出場景',
+    island: '島嶼',
+    loading: '載入中',
+  },
+  sum: '合計',
+  wheel: {
+    next: '{name}往後一格',
+    prev: '{name}往前一格',
+  },
+}

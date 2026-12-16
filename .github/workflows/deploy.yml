@@ -1,0 +1,66 @@
+# 部署：推到主分支時先跑檢查，通過之後建置網站，用 GitHub Pages 的官方 actions 部署。
+# 網站的根由 Pages 的設定交出，其餘的部署設定由 repo 的 variables 交進來，沒有設定的那一項不開。
+# 改了 variables 之後由 Actions 的頁面手動執行一次，重新建置。
+name: 部署
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 同一時間只部署一次，進行中的部署做完才換下一次
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    name: 建置
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Node 的版本照 package.json 的 engines
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      - run: npm ci
+
+      # 網站的根：自訂網域與使用者網站是空的，專案網站是 /<repo 的名稱>
+      - id: pages
+        uses: actions/configure-pages@v6
+
+      - name: 建置網站
+        run: npm run build
+        env:
+          VITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+          VITE_ANALYTICS_ID: ${{ vars.VITE_ANALYTICS_ID }}
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          VITE_WEBMCP_TRIAL_TOKEN: ${{ vars.VITE_WEBMCP_TRIAL_TOKEN }}
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: 部署
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

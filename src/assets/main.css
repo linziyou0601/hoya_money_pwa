@@ -1,0 +1,705 @@
+/** 設計變數：Tailwind 的主題變數、字型，與隨表面、色系、漲跌改變的值 */
+
+@import 'tailwindcss';
+@import './scene.css';
+
+/* ==================================================
+ * 字型
+ * ================================================== */
+
+/* 獅尾圓體 Swei Gothic：max32002/swei-gothic 的 2.129 版，SweiGothicCJKtc 的 Medium 與 Bold，裝置上有就用裝置上的，沒有時由 jsDelivr 載入 */
+@font-face {
+  font-family: SweiGothicCJKtc;
+  src:
+    local('SweiGothicCJKtc-Medium'),
+    url('https://cdn.jsdelivr.net/gh/max32002/swei-gothic@2.129/WebFont/CJK%20TC/SweiGothicCJKtc-Medium.woff2')
+      format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: SweiGothicCJKtc;
+  src:
+    local('SweiGothicCJKtc-Bold'),
+    url('https://cdn.jsdelivr.net/gh/max32002/swei-gothic@2.129/WebFont/CJK%20TC/SweiGothicCJKtc-Bold.woff2')
+      format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* ==================================================
+ * 主題變數
+ * ================================================== */
+
+/* 先清掉 Tailwind 預設的，只留這裡的。名稱照 Tailwind 的命名空間，產生 bg-surface、p-item、size-control、text-body 這些 utility；值是根元素上的值，根元素的表面是玻璃 */
+@theme static {
+  --*: initial;
+
+  /* 色票：每一個色系十一階，數字愈大愈深。同一階的明度相同，彩度是那一階的目標值，色相放不下時取它放得下的九成。ink 是中性色 */
+  /* 色票：開始。這一段由 scripts/buildPalette.ts 寫入，不手改 */
+  --color-red-50: oklch(0.975 0.01 26);
+  --color-red-100: oklch(0.945 0.024 26);
+  --color-red-200: oklch(0.9 0.046 26);
+  --color-red-300: oklch(0.83 0.084 26);
+  --color-red-400: oklch(0.745 0.13 26);
+  --color-red-500: oklch(0.66 0.14 26);
+  --color-red-600: oklch(0.57 0.15 26);
+  --color-red-700: oklch(0.48 0.14 26);
+  --color-red-800: oklch(0.39 0.12 26);
+  --color-red-900: oklch(0.3 0.09 26);
+  --color-red-950: oklch(0.21 0.06 26);
+  --color-orange-50: oklch(0.975 0.014 62);
+  --color-orange-100: oklch(0.945 0.031 62);
+  --color-orange-200: oklch(0.9 0.059 62);
+  --color-orange-300: oklch(0.83 0.1 62);
+  --color-orange-400: oklch(0.745 0.13 62);
+  --color-orange-500: oklch(0.66 0.136 62);
+  --color-orange-600: oklch(0.57 0.118 62);
+  --color-orange-700: oklch(0.48 0.099 62);
+  --color-orange-800: oklch(0.39 0.08 62);
+  --color-orange-900: oklch(0.3 0.062 62);
+  --color-orange-950: oklch(0.21 0.043 62);
+  --color-yellow-50: oklch(0.975 0.02 90);
+  --color-yellow-100: oklch(0.945 0.04 90);
+  --color-yellow-200: oklch(0.9 0.065 90);
+  --color-yellow-300: oklch(0.83 0.1 90);
+  --color-yellow-400: oklch(0.745 0.13 90);
+  --color-yellow-500: oklch(0.66 0.121 90);
+  --color-yellow-600: oklch(0.57 0.104 90);
+  --color-yellow-700: oklch(0.48 0.088 90);
+  --color-yellow-800: oklch(0.39 0.071 90);
+  --color-yellow-900: oklch(0.3 0.055 90);
+  --color-yellow-950: oklch(0.21 0.038 90);
+  --color-lime-50: oklch(0.975 0.02 128);
+  --color-lime-100: oklch(0.945 0.04 128);
+  --color-lime-200: oklch(0.9 0.065 128);
+  --color-lime-300: oklch(0.83 0.1 128);
+  --color-lime-400: oklch(0.745 0.13 128);
+  --color-lime-500: oklch(0.66 0.14 128);
+  --color-lime-600: oklch(0.57 0.134 128);
+  --color-lime-700: oklch(0.48 0.112 128);
+  --color-lime-800: oklch(0.39 0.091 128);
+  --color-lime-900: oklch(0.3 0.07 128);
+  --color-lime-950: oklch(0.21 0.049 128);
+  --color-green-50: oklch(0.975 0.02 160);
+  --color-green-100: oklch(0.945 0.04 160);
+  --color-green-200: oklch(0.9 0.065 160);
+  --color-green-300: oklch(0.83 0.1 160);
+  --color-green-400: oklch(0.745 0.13 160);
+  --color-green-500: oklch(0.66 0.134 160);
+  --color-green-600: oklch(0.57 0.116 160);
+  --color-green-700: oklch(0.48 0.097 160);
+  --color-green-800: oklch(0.39 0.079 160);
+  --color-green-900: oklch(0.3 0.061 160);
+  --color-green-950: oklch(0.21 0.042 160);
+  --color-teal-50: oklch(0.975 0.02 184);
+  --color-teal-100: oklch(0.945 0.04 184);
+  --color-teal-200: oklch(0.9 0.065 184);
+  --color-teal-300: oklch(0.83 0.1 184);
+  --color-teal-400: oklch(0.745 0.118 184);
+  --color-teal-500: oklch(0.66 0.105 184);
+  --color-teal-600: oklch(0.57 0.09 184);
+  --color-teal-700: oklch(0.48 0.076 184);
+  --color-teal-800: oklch(0.39 0.062 184);
+  --color-teal-900: oklch(0.3 0.047 184);
+  --color-teal-950: oklch(0.21 0.033 184);
+  --color-sky-50: oklch(0.975 0.013 229);
+  --color-sky-100: oklch(0.945 0.029 229);
+  --color-sky-200: oklch(0.9 0.055 229);
+  --color-sky-300: oklch(0.83 0.096 229);
+  --color-sky-400: oklch(0.745 0.13 229);
+  --color-sky-500: oklch(0.66 0.117 229);
+  --color-sky-600: oklch(0.57 0.101 229);
+  --color-sky-700: oklch(0.48 0.085 229);
+  --color-sky-800: oklch(0.39 0.069 229);
+  --color-sky-900: oklch(0.3 0.053 229);
+  --color-sky-950: oklch(0.21 0.037 229);
+  --color-blue-50: oklch(0.975 0.01 252);
+  --color-blue-100: oklch(0.945 0.024 252);
+  --color-blue-200: oklch(0.9 0.044 252);
+  --color-blue-300: oklch(0.83 0.078 252);
+  --color-blue-400: oklch(0.745 0.121 252);
+  --color-blue-500: oklch(0.66 0.14 252);
+  --color-blue-600: oklch(0.57 0.15 252);
+  --color-blue-700: oklch(0.48 0.129 252);
+  --color-blue-800: oklch(0.39 0.105 252);
+  --color-blue-900: oklch(0.3 0.08 252);
+  --color-blue-950: oklch(0.21 0.056 252);
+  --color-violet-50: oklch(0.975 0.011 296);
+  --color-violet-100: oklch(0.945 0.026 296);
+  --color-violet-200: oklch(0.9 0.049 296);
+  --color-violet-300: oklch(0.83 0.086 296);
+  --color-violet-400: oklch(0.745 0.13 296);
+  --color-violet-500: oklch(0.66 0.14 296);
+  --color-violet-600: oklch(0.57 0.15 296);
+  --color-violet-700: oklch(0.48 0.14 296);
+  --color-violet-800: oklch(0.39 0.12 296);
+  --color-violet-900: oklch(0.3 0.09 296);
+  --color-violet-950: oklch(0.21 0.06 296);
+  --color-pink-50: oklch(0.975 0.012 350);
+  --color-pink-100: oklch(0.945 0.029 350);
+  --color-pink-200: oklch(0.9 0.055 350);
+  --color-pink-300: oklch(0.83 0.1 350);
+  --color-pink-400: oklch(0.745 0.13 350);
+  --color-pink-500: oklch(0.66 0.14 350);
+  --color-pink-600: oklch(0.57 0.15 350);
+  --color-pink-700: oklch(0.48 0.14 350);
+  --color-pink-800: oklch(0.39 0.12 350);
+  --color-pink-900: oklch(0.3 0.09 350);
+  --color-pink-950: oklch(0.21 0.06 350);
+  --color-ink-50: oklch(0.975 0.001 237);
+  --color-ink-100: oklch(0.945 0.004 237);
+  --color-ink-200: oklch(0.9 0.008 237);
+  --color-ink-300: oklch(0.83 0.014 237);
+  --color-ink-400: oklch(0.745 0.02 237);
+  --color-ink-500: oklch(0.66 0.02 237);
+  --color-ink-600: oklch(0.57 0.017 237);
+  --color-ink-700: oklch(0.48 0.015 237);
+  --color-ink-800: oklch(0.39 0.012 237);
+  --color-ink-900: oklch(0.3 0.009 237);
+  --color-ink-950: oklch(0.21 0.006 237);
+  /* 色票：結束 */
+
+  /* 字：獅尾圓體 Swei Gothic，還沒載入或載入不了時是系統的字型。display 是網站的大標題，照視窗的寬縮放，figure 是大數字，title 是標題，body 是名稱與數值，note 是說明，micro 是最小的字，tiny 是圖上的刻度；-strong 是加粗的。tracking-caption 是小標的字距 */
+  --font-sans: SweiGothicCJKtc, system-ui, sans-serif;
+  --default-font-family: var(--font-sans);
+  --text-display: clamp(2rem, 4vw + 1rem, 3rem);
+  --text-display--line-height: 1.25;
+  --text-display--font-weight: 700;
+  --text-figure: 1.875rem;
+  --text-figure--line-height: 2.25rem;
+  --text-figure--font-weight: 700;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.75rem;
+  --text-title--font-weight: 700;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-body--font-weight: 500;
+  --text-note: 0.875rem;
+  --text-note--line-height: 1.25rem;
+  --text-note--font-weight: 500;
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1rem;
+  --text-micro--font-weight: 500;
+  --text-tiny: 0.625rem;
+  --text-tiny--line-height: 0.875rem;
+  --text-tiny--font-weight: 500;
+  --text-body-strong: 1rem;
+  --text-body-strong--line-height: 1.5rem;
+  --text-body-strong--font-weight: 700;
+  --text-note-strong: 0.875rem;
+  --text-note-strong--line-height: 1.25rem;
+  --text-note-strong--font-weight: 700;
+  --text-micro-strong: 0.75rem;
+  --text-micro-strong--line-height: 1rem;
+  --text-micro-strong--font-weight: 700;
+  --tracking-caption: 0.08em;
+
+  /* 間距：--spacing 是一格。hair 是半格，緊密的格子之間的細縫與開關的圓鈕離軌道的邊；line 是一段裡的每一行之間，item 是相關的項目之間，section 是面板裡每一段之間，panel 是面板的內距；gutter 是網站上並排的欄之間與一段裡的大塊之間，band 是網站的一段的上下 */
+  --spacing: 0.25rem;
+  --spacing-hair: calc(var(--spacing) * 0.5);
+  --spacing-line: calc(var(--spacing) * 1);
+  --spacing-item: calc(var(--spacing) * 2);
+  --spacing-section: calc(var(--spacing) * 3);
+  --spacing-panel: calc(var(--spacing) * 4);
+  --spacing-gutter: calc(var(--spacing) * 8);
+  --spacing-band: calc(var(--spacing) * 12);
+
+  /* 尺寸：都是一格的幾倍。control 是按鈕、輸入框與清單的列的高，icon 是圖示的邊長，key 是鍵帽、標籤與開關的高，icon-small 是排序的箭頭與標籤裡的圖示，inner 是框裡的小按鈕的高與最窄的寬，按鈕的高減兩行，dot 是色點，bar 是長條的粗，face 是標題旁邊大的徽章，keypad 是數字鍵盤一顆鍵的高，thumb 是一樣東西的縮圖，portrait 是頂列的島主頭像，prize 是成就卡的徽章，prize-large 是放大的成就卡的徽章，header 是網站黏在頂端的頁首連同後面淡出的底佔的高，黏住的目錄與捲到的一段停在它下面 */
+  --spacing-control: calc(var(--spacing) * 9);
+  --spacing-icon: calc(var(--spacing) * 5);
+  --spacing-icon-small: calc(var(--spacing) * 3.5);
+  --spacing-inner: calc(var(--spacing-control) - 2 * var(--spacing-line));
+  --spacing-key: calc(var(--spacing) * 5);
+  --spacing-dot: calc(var(--spacing) * 2.5);
+  --spacing-bar: calc(var(--spacing) * 1);
+  --spacing-face: calc(var(--spacing) * 14);
+  --spacing-keypad: calc(var(--spacing) * 13);
+  --spacing-thumb: calc(var(--spacing) * 24);
+  --spacing-portrait: calc(var(--spacing) * 16);
+  --spacing-prize: calc(var(--spacing) * 18);
+  --spacing-prize-large: calc(var(--spacing) * 40);
+  --spacing-header: calc(var(--spacing) * 18);
+
+  /* 圓角：panel 是面板，control 是按鈕與列，key 是鍵帽與標籤，swatch 是色塊，bar 是長條，pill 是兩端全圓 */
+  --radius-panel: 1rem;
+  --radius-control: 0.5rem;
+  --radius-key: 0.25rem;
+  --radius-swatch: 0.1875rem;
+  --radius-bar: 0.125rem;
+  --radius-pill: 62.5rem;
+
+  /* 寬：pane 是視窗標準的寬，tip 是提示最寬的寬，doc 是網站的文件最寬的寬，網站的條款、承諾與頁尾寬過它時並排成幾欄，split 是網站的主視覺與展示寬過它時並排成兩欄，site 是網站的頁首、頁尾與主頁最寬的寬 */
+  --container-pane: 30rem;
+  --container-tip: 16rem;
+  --container-doc: 42rem;
+  --container-split: 50rem;
+  --container-site: 64rem;
+
+  /* 線：圖用的線的粗細。hair 是格線、刻度與影線，thin 是面積的上緣與小走勢，line 是折線、軌道與目標；dash 是虛線，SVG 的 stroke-dasharray 用 */
+  --stroke-hair: 1px;
+  --stroke-thin: 1.5px;
+  --stroke-line: 2px;
+  --dash: 4 4;
+
+  /* 焦點框：ring 是鍵盤焦點的外框粗細，ring-offset 是它和零件的距離 */
+  --ring: 0.125rem;
+  --ring-offset: 0.0625rem;
+
+  /* 動態與狀態：duration-quick 是滑過與切換的時間，ease-out 是緩動，ease-spring 是稍微衝過頭再回來的緩動。opacity-away 是停用的零件的不透明度，mix-picked 是選取的列混入它的顏色的比例，mix-glow 是柔光混入它的顏色的比例，opacity-wash 是面積與區間的淡填，scale-grow 是滑過時圖上的點放大幾倍，filter-lit 是滑過時直條與船變亮。transition 這一組 utility 預設用滑過與切換的時間與緩動 */
+  --duration-quick: 0.18s;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --opacity-away: 0.5;
+  --mix-picked: 30%;
+  --mix-glow: 28%;
+  --opacity-wash: 0.28;
+  --scale-grow: 1.8;
+  --filter-lit: brightness(1.3);
+  --default-transition-duration: var(--duration-quick);
+  --default-transition-timing-function: var(--ease-out);
+
+  /* 動畫：fade-in 淡入、rise-in 由下面升上來、grow-in 由 0 長到自己的高，都是滑過與切換的時間；caret 是游標一閃一閃；appear 是網站的一塊打開時淡入並往上浮，drift 是網站上浮著的卡慢慢上下飄，tide 是網站的海面上的光慢慢移動；系統要求減少動態時 appear、drift、tide 不播 */
+  --animate-fade-in: fade-in var(--duration-quick) var(--ease-out);
+  --animate-rise-in: rise-in var(--duration-quick) var(--ease-out);
+  --animate-grow-in: grow-in var(--duration-quick) var(--ease-out);
+  --animate-caret: caret 1s steps(1) infinite;
+  --animate-appear: appear 0.8s var(--ease-out) both;
+  --animate-drift: drift 6s ease-in-out infinite alternate;
+  --animate-tide: tide 18s ease-in-out infinite alternate;
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise-in {
+    from {
+      translate: 0 100%;
+    }
+  }
+  @keyframes grow-in {
+    from {
+      height: 0;
+      opacity: 0;
+    }
+  }
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      translate: 0 1.5rem;
+    }
+  }
+  @keyframes drift {
+    to {
+      translate: 0 -0.75rem;
+    }
+  }
+  @keyframes tide {
+    to {
+      background-position:
+        12% 8%,
+        88% 92%;
+    }
+  }
+
+  /* 表面：玻璃的值。surface-solid 是不透明的底，text 是字，accent 是選取的按鈕的底，accent-ink 是它上面的字，critical-fill 是危險的按鈕的底，critical-ink 是它上面的字，on-chip 是標籤上的字 */
+  --color-surface-solid: var(--color-ink-950);
+  --color-text: var(--color-ink-50);
+  --color-accent: color-mix(in oklch, var(--color-sky-400) 75%, var(--color-ink-400));
+  --color-accent-ink: var(--color-sky-900);
+  --color-critical-fill: var(--tone-red);
+  --color-critical-ink: var(--color-red-900);
+  --color-on-chip: var(--color-text);
+
+  /* 表面上的顏色：由表面的值算出來。surface 是面板的底，dim、faint 是弱化與最弱的字，line 是框線，line-soft 是一塊裡面細分的框線，fill 是按鈕與輸入框的底，滑過時是 fill-hover，按下時是 fill-press，glow 是達成的卡外面的柔光，picked 是選取的那一列的底；accent-key、accent-key-line、accent-key-text 是選取的按鈕裡鍵帽的底、框線與字。up、down 是增加與減少，buy、sell 是買進與賣出，inflow、outflow 是收入與支出，transfer 是轉帳，negative 是負的餘額；good、warning、serious、critical 是燈號的等級，neutral 是沒有等級的。shadow-panel 是面板的陰影，scrim 是視窗背後的暗幕，chip 是沒有色系的標籤的底 */
+  --color-surface: color-mix(
+    in oklch,
+    var(--color-surface-solid) var(--surface-alpha),
+    transparent
+  );
+  --color-dim: color-mix(in oklch, var(--color-text) 74%, transparent);
+  --color-faint: color-mix(in oklch, var(--color-text) 56%, transparent);
+  --color-line: color-mix(in oklch, var(--color-text) 12%, transparent);
+  --color-line-soft: color-mix(in oklch, var(--color-text) 7%, transparent);
+  --color-fill: color-mix(in oklch, var(--color-text) 6%, transparent);
+  --color-fill-hover: color-mix(in oklch, var(--color-text) 10%, transparent);
+  --color-fill-press: color-mix(in oklch, var(--color-text) 14%, transparent);
+  --color-glow: color-mix(in oklch, var(--tone-yellow) var(--mix-glow), transparent);
+  --color-picked: color-mix(in oklch, var(--color-accent) var(--mix-picked), transparent);
+  --color-accent-key: color-mix(in oklch, var(--color-accent-ink) 14%, transparent);
+  --color-accent-key-line: color-mix(in oklch, var(--color-accent-ink) 24%, transparent);
+  --color-accent-key-text: color-mix(in oklch, var(--color-accent-ink) 80%, transparent);
+  --color-up: var(--tone-red);
+  --color-down: var(--tone-teal);
+  --color-buy: var(--tone-red);
+  --color-sell: var(--tone-teal);
+  --color-inflow: var(--tone-teal);
+  --color-outflow: var(--tone-red);
+  --color-transfer: var(--tone-blue);
+  --color-negative: var(--tone-red);
+  --color-good: var(--tone-green);
+  --color-warning: var(--tone-yellow);
+  --color-serious: var(--tone-orange);
+  --color-critical: var(--tone-red);
+  --color-neutral: var(--color-dim);
+  --color-scrim: color-mix(in oklch, var(--color-ink-950) 60%, transparent);
+  --color-chip: color-mix(in oklch, var(--color-accent) var(--mix-chip), transparent);
+  --shadow-panel: 0 0.5rem 1.5rem oklch(0.21 0 0 / 0.28);
+}
+
+/* ==================================================
+ * 共用的樣式
+ * ================================================== */
+
+/* 規格裡同一條規則管幾個零件的樣式：每一個 utility 寫那一條規則，零件以一個 class 用它 */
+
+/* 鍵盤焦點的框：畫在零件外面，對到每一個零件的 :focus-visible 外框；帶焦點的元素不是零件自己時，由呼叫端在前面加 variant */
+@utility focus-ring {
+  @apply outline-(length:--ring) outline-offset-(length:--ring-offset) outline-(color:--tone-sky) outline-solid;
+}
+
+/* 鍵盤焦點的框：畫在零件裡面，上下相鄰的零件切不到它；對到列、格、選單的項目這些貼著邊的零件的 :focus-visible 外框 */
+@utility focus-ring-inset {
+  @apply outline-(length:--ring) -outline-offset-(length:--ring) outline-(color:--tone-sky) outline-solid;
+}
+
+/* 可以按的：游標與鍵盤焦點的框，對到 button[data-ui="card"] 與 button[data-ui="slot"] 的游標與焦點 */
+@utility pressable {
+  @apply cursor-pointer focus-visible:focus-ring;
+}
+
+/* 上下都放不下的選單：貼著畫面的上緣隔一個面板的邊距，蓋過打開它的按鈕；由下拉的選單放在翻面之後的最後一個位置 */
+@position-try --menu-pinned {
+  top: var(--spacing-panel);
+  bottom: auto;
+  margin-block: 0;
+}
+
+/* 面板的材質：這一種表面的底、陰影與字，後面的場景模糊畫在墊在內容後面的一層；對到 :where([data-ui="panel"], [data-ui="page"], [data-ui="dialog"], [data-ui="tip"]) 的材質，框與圓角由用它的零件照所在的邊給 */
+@utility panel-material {
+  @apply relative isolate box-border min-w-0 border-line bg-surface text-body text-text shadow-panel before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:[backdrop-filter:var(--blur-panel)];
+}
+
+/* 標出來的一塊：細的框加外面一圈柔光，預設是達成的黃框與柔光，--glow-tone 換框的顏色、--glow-light 換光的顏色；對到 [data-ui="card"][data-done] 的框與光 */
+@utility glow-frame {
+  @apply shadow-[inset_0_0_0_var(--stroke-thin)_var(--glow-tone,var(--tone-yellow)),0_0_var(--spacing-section)_var(--glow-light,var(--color-glow))];
+}
+
+/* 橫向捲動的一排，還有東西的那一頭淡出：data-more 由 useFade 寫，end 是右邊還有、start 是左邊還有、start end 是兩頭都有；對到橫向捲動的一排、圖的捲動框的淡出 */
+@utility fade-x {
+  &[data-more='end'] {
+    mask-image: linear-gradient(to left, transparent, black var(--spacing-panel));
+  }
+  &[data-more='start'] {
+    mask-image: linear-gradient(to right, transparent, black var(--spacing-panel));
+  }
+  &[data-more='start end'] {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--spacing-panel),
+      black calc(100% - var(--spacing-panel)),
+      transparent
+    );
+  }
+}
+
+/* 縱向捲動的一排，還有東西的那一頭淡出：end 是下面還有、start 是上面還有、start end 是兩頭都有；對到縱向捲動的一排的淡出 */
+@utility fade-y {
+  &[data-more='end'] {
+    mask-image: linear-gradient(to top, transparent, black var(--spacing-panel));
+  }
+  &[data-more='start'] {
+    mask-image: linear-gradient(to bottom, transparent, black var(--spacing-panel));
+  }
+  &[data-more='start end'] {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      black var(--spacing-panel),
+      black calc(100% - var(--spacing-panel)),
+      transparent
+    );
+  }
+}
+
+/* 圖的捲動框：橫向捲動、細的捲軸、還有東西的那一頭淡出，捏合交給零件；小的資訊卡裡不畫捲軸；對到 [data-ui="chart"] [data-scroll] */
+@utility chart-scroll {
+  @apply fade-x grid min-w-0 content-start gap-y-item overflow-x-auto @container [scrollbar-color:var(--color-line)_transparent] [scrollbar-width:thin] [touch-action:pan-x_pan-y];
+  [data-ui='card'][data-info]:not([data-size='full']) [data-ui='chart'] & {
+    scrollbar-width: none;
+  }
+}
+
+/* 透明的底：平常沒有底，滑過與按下各換一種底；對到透明按鈕與選單的按鈕的底 */
+@utility ghost-fill {
+  @apply bg-transparent hover:bg-fill-hover active:bg-fill-press;
+}
+
+/* 一列的三欄：兩邊至少一顆按鈕寬、平分剩下的寬，中間的字在正中間；對到 [data-ui="titlebar"] 與 [data-ui="pager"] 的排法 */
+@utility bar-columns {
+  @apply grid min-h-control grid-cols-[minmax(var(--spacing-control),1fr)_minmax(0,auto)_minmax(var(--spacing-control),1fr)] items-center gap-item;
+}
+
+/* 圖的外框：上下一欄，字是弱化的最小的字；對到 [data-ui="chart"] 的外框 */
+@utility chart-figure {
+  @apply m-0 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-item text-micro text-dim;
+}
+
+/* 每一段一格：撐滿繪圖區的留白裡面，一段一欄；對到 [data-ui="chart"] [data-cols] */
+@utility chart-slots {
+  @apply absolute inset-x-0 inset-y-item grid grid-cols-[repeat(var(--slots),minmax(0,1fr))];
+}
+
+/* 一段：長條的圓角，滑過時有底；對到 [data-ui="chart"] [data-col] 的滑過 */
+@utility chart-slot {
+  @apply relative rounded-bar hover:bg-fill data-hover:bg-fill;
+}
+
+/* 今天那一段：長條的圓角，一直有底；對到 [data-ui="chart"] [data-col] 的 [data-today] */
+@utility chart-slot-today {
+  @apply relative rounded-bar bg-fill;
+}
+
+/* 繪圖區的 SVG：撐滿繪圖區的留白裡面，線可以畫到外面；對到 [data-ui="chart"] 的 svg */
+@utility chart-canvas {
+  @apply absolute top-item left-0 h-[calc(100%-2*var(--spacing-item))] w-full overflow-visible;
+}
+
+/* 一條線：線的粗細，那一個色系或強調色，圓角；對到 [data-ui="chart"] 的折線 */
+@utility chart-stroke {
+  @apply fill-none stroke-(color:--color-hue,var(--color-accent)) stroke-(length:--stroke-line) [stroke-linecap:round] [stroke-linejoin:round];
+}
+
+/* 網站的海：這一種表面不透明的底，右上一團青綠、左下一團藍的光，光的顏色是這一種表面的色系；對到網站整頁後面的那一片 */
+@utility site-sea {
+  @apply bg-surface-solid bg-[radial-gradient(70rem_45rem_at_80%_10%,color-mix(in_oklch,var(--tone-teal)_20%,transparent),transparent),radial-gradient(60rem_40rem_at_10%_90%,color-mix(in_oklch,var(--tone-blue)_18%,transparent),transparent)] bg-no-repeat;
+}
+
+/* 網站的一段的寬：置中，最寬是網站的寬，左右一個面板的內距；對到網站的頁首、頁尾與每一段 */
+@utility site-width {
+  @apply mx-auto box-border w-full max-w-site px-panel;
+}
+
+/* ==================================================
+ * 隨表面、色系與設定改變的值
+ * ================================================== */
+
+@layer base {
+  /* 高度的過渡：展開一段時可以由 0 長到自己的高；系統要求減少動態時，滑過與切換直接到位，網站的淡入、飄動與海面的光不播 */
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --duration-quick: 0s;
+      --animate-appear: none;
+      --animate-drift: none;
+      --animate-tide: none;
+    }
+  }
+
+  /* 收合與展開的變形：任務追蹤與搜尋和頂列右上角那一顆之間，時間是兩倍的切換時間，稍微衝過頭再回來 */
+  ::view-transition-group(hud-morph) {
+    animation-duration: calc(var(--duration-quick) * 2);
+    animation-timing-function: var(--ease-spring);
+  }
+
+  /* 頁面的字：名稱與數值的字級 */
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-weight: var(--text-body--font-weight);
+  }
+
+  /* 表面：同一組名稱在每一種表面各有自己的值。玻璃是深色半透明的底、淺色的字，後面的場景模糊；海圖紙是暖白的紙、深色的字。surface-alpha 是底的不透明度，blur-panel 是後面的場景模糊多少，mix-chip 是標籤的底混入強調色的比例，tone-* 是每一個色系畫在這一種表面上用的那一階 */
+  :root,
+  [data-surface='glass'] {
+    --color-surface-solid: var(--color-ink-950);
+    --surface-alpha: 69%;
+    --color-text: var(--color-ink-50);
+    --color-accent: color-mix(in oklch, var(--color-sky-400) 75%, var(--color-ink-400));
+    --color-accent-ink: var(--color-sky-900);
+    --color-critical-fill: var(--tone-red);
+    --color-critical-ink: var(--color-red-900);
+    --blur-panel: blur(14px) saturate(1.15);
+    --mix-chip: 30%;
+    --color-on-chip: var(--color-text);
+    --tone-red: var(--color-red-400);
+    --tone-orange: var(--color-orange-400);
+    --tone-yellow: var(--color-yellow-400);
+    --tone-lime: var(--color-lime-400);
+    --tone-green: var(--color-green-400);
+    --tone-teal: var(--color-teal-400);
+    --tone-sky: var(--color-sky-400);
+    --tone-blue: var(--color-blue-400);
+    --tone-violet: var(--color-violet-400);
+    --tone-pink: var(--color-pink-400);
+    --tone-ink: var(--color-ink-400);
+    color-scheme: dark;
+  }
+  [data-surface='paper'] {
+    --color-surface-solid: var(--color-yellow-50);
+    --surface-alpha: 96%;
+    --color-text: var(--color-ink-900);
+    --color-accent: color-mix(in oklch, var(--color-sky-600) 50%, var(--color-sky-700));
+    --color-accent-ink: var(--color-ink-50);
+    --color-critical-fill: color-mix(in oklch, var(--color-red-600) 50%, var(--color-red-700));
+    --color-critical-ink: var(--color-ink-50);
+    --blur-panel: none;
+    --mix-chip: 100%;
+    --color-on-chip: var(--color-surface-solid);
+    --tone-red: var(--color-red-600);
+    --tone-orange: var(--color-orange-600);
+    --tone-yellow: var(--color-yellow-600);
+    --tone-lime: var(--color-lime-600);
+    --tone-green: var(--color-green-600);
+    --tone-teal: var(--color-teal-600);
+    --tone-sky: var(--color-sky-600);
+    --tone-blue: var(--color-blue-600);
+    --tone-violet: var(--color-violet-600);
+    --tone-pink: var(--color-pink-600);
+    --tone-ink: var(--color-ink-600);
+    color-scheme: light;
+  }
+
+  /* 表面上的顏色：CSS 的變數在宣告的元素上算好再往下傳，所以每一種表面由它自己的值重算一次 */
+  [data-surface] {
+    --color-surface: color-mix(
+      in oklch,
+      var(--color-surface-solid) var(--surface-alpha),
+      transparent
+    );
+    --color-dim: color-mix(in oklch, var(--color-text) 74%, transparent);
+    --color-faint: color-mix(in oklch, var(--color-text) 56%, transparent);
+    --color-line: color-mix(in oklch, var(--color-text) 12%, transparent);
+    --color-line-soft: color-mix(in oklch, var(--color-text) 7%, transparent);
+    --color-fill: color-mix(in oklch, var(--color-text) 6%, transparent);
+    --color-fill-hover: color-mix(in oklch, var(--color-text) 10%, transparent);
+    --color-fill-press: color-mix(in oklch, var(--color-text) 14%, transparent);
+    --color-glow: color-mix(in oklch, var(--tone-yellow) var(--mix-glow), transparent);
+    --color-picked: color-mix(in oklch, var(--color-accent) var(--mix-picked), transparent);
+    --color-accent-key: color-mix(in oklch, var(--color-accent-ink) 14%, transparent);
+    --color-accent-key-line: color-mix(in oklch, var(--color-accent-ink) 24%, transparent);
+    --color-accent-key-text: color-mix(in oklch, var(--color-accent-ink) 80%, transparent);
+    --color-up: var(--tone-red);
+    --color-down: var(--tone-teal);
+    --color-buy: var(--tone-red);
+    --color-sell: var(--tone-teal);
+    --color-inflow: var(--tone-teal);
+    --color-outflow: var(--tone-red);
+    --color-transfer: var(--tone-blue);
+    --color-negative: var(--tone-red);
+    --color-good: var(--tone-green);
+    --color-warning: var(--tone-yellow);
+    --color-serious: var(--tone-orange);
+    --color-critical: var(--tone-red);
+    --color-neutral: var(--color-dim);
+    --color-scrim: color-mix(in oklch, var(--color-ink-950) 60%, transparent);
+    --color-chip: color-mix(in oklch, var(--color-accent) var(--mix-chip), transparent);
+  }
+  :root,
+  [data-surface] {
+    color: var(--color-text);
+  }
+
+  /* 漲跌、買賣、收支的顏色對調：設定選了另一種時，頁面的根標上它，裡面每一個表面照著換；預設的那一種也寫出來，設定裡的預覽在另一種的頁面裡畫出預設的顏色 */
+  [data-rise='green'],
+  [data-rise='green'] [data-surface] {
+    --color-up: var(--tone-teal);
+    --color-down: var(--tone-red);
+  }
+  [data-trade='green'],
+  [data-trade='green'] [data-surface] {
+    --color-buy: var(--tone-teal);
+    --color-sell: var(--tone-red);
+  }
+  [data-flow='red'],
+  [data-flow='red'] [data-surface] {
+    --color-inflow: var(--tone-red);
+    --color-outflow: var(--tone-teal);
+  }
+  [data-rise='red'] [data-rise='red'],
+  [data-rise='green'] [data-rise='red'] {
+    --color-up: var(--tone-red);
+    --color-down: var(--tone-teal);
+  }
+  [data-trade='red'] [data-trade='red'],
+  [data-trade='green'] [data-trade='red'] {
+    --color-buy: var(--tone-red);
+    --color-sell: var(--tone-teal);
+  }
+  [data-flow='red'] [data-flow='green'],
+  [data-flow='green'] [data-flow='green'] {
+    --color-inflow: var(--tone-teal);
+    --color-outflow: var(--tone-red);
+  }
+
+  /* 帶色系的東西：科目、標籤、圖例各自選一個色系，畫在哪一種表面就取那一種表面的那一階。hue-picked 是選取的那一列的底，hue-wash 是區間的淡填，hue-chip 是標籤的底，hue-glow 是那一個色系的柔光；帶買賣的標籤照買賣的顏色一樣算 */
+  [data-hue='red'] {
+    --color-hue: var(--tone-red);
+  }
+  [data-hue='orange'] {
+    --color-hue: var(--tone-orange);
+  }
+  [data-hue='yellow'] {
+    --color-hue: var(--tone-yellow);
+  }
+  [data-hue='lime'] {
+    --color-hue: var(--tone-lime);
+  }
+  [data-hue='green'] {
+    --color-hue: var(--tone-green);
+  }
+  [data-hue='teal'] {
+    --color-hue: var(--tone-teal);
+  }
+  [data-hue='sky'] {
+    --color-hue: var(--tone-sky);
+  }
+  [data-hue='blue'] {
+    --color-hue: var(--tone-blue);
+  }
+  [data-hue='violet'] {
+    --color-hue: var(--tone-violet);
+  }
+  [data-hue='pink'] {
+    --color-hue: var(--tone-pink);
+  }
+  [data-hue='ink'] {
+    --color-hue: var(--tone-ink);
+  }
+
+  /* 增減與流向當成色系：漲、跌、流入、流出與轉移讀同名的設計變數，畫面的選擇對調時一起換 */
+  [data-hue='up'] {
+    --color-hue: var(--color-up);
+  }
+  [data-hue='down'] {
+    --color-hue: var(--color-down);
+  }
+  [data-hue='inflow'] {
+    --color-hue: var(--color-inflow);
+  }
+  [data-hue='outflow'] {
+    --color-hue: var(--color-outflow);
+  }
+  [data-hue='transfer'] {
+    --color-hue: var(--color-transfer);
+  }
+  [data-hue],
+  [data-ui='chip'][data-trade] {
+    --color-hue-picked: color-mix(in oklch, var(--color-hue) var(--mix-picked), transparent);
+    --color-hue-wash: color-mix(
+      in oklch,
+      var(--color-hue) calc(var(--opacity-wash) * 100%),
+      transparent
+    );
+    --color-hue-chip: color-mix(in oklch, var(--color-hue) var(--mix-chip), transparent);
+    --color-hue-glow: color-mix(in oklch, var(--color-hue) var(--mix-glow), transparent);
+  }
+}

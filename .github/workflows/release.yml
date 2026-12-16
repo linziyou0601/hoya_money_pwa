@@ -1,0 +1,42 @@
+# 發版：推 v 開頭的 tag 時建立 GitHub release，附上打包成一個檔的本地的 MCP 伺服器。
+# tag 去掉 v 之後要和 package.json 的 version 相同。
+name: 發版
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: 發版
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Node 的版本照 package.json 的 engines
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      - name: 確認版本號和 tag 相同
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "$version" != "${GITHUB_REF_NAME#v}" ]; then
+            echo "::error file=package.json::version $version 和 tag $GITHUB_REF_NAME 不同"
+            exit 1
+          fi
+
+      - run: npm ci
+
+      - name: 建置本地的 MCP 伺服器
+        run: npm run build:mcp
+
+      # release 附上 mcp/dist/hoya-money-mcp.mjs，下載之後以 node 執行
+      - name: 建立 GitHub release
+        run: gh release create "$GITHUB_REF_NAME" mcp/dist/hoya-money-mcp.mjs --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}

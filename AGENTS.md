@@ -3,10 +3,6 @@
 本檔是 Hoya Money 給 AI 與維護者的入口頁，定義文件的權威順序、各主題的權威來源、鐵律與每種任務的入口。
 
 <br>
-
-產品、技術堆疊、架構、資料模型與部署見 [README.md](README.md)，開發的步驟、程式寫法、驗證與發版見 [CONTRIBUTING.md](CONTRIBUTING.md)，外觀見 [DESIGN.md](DESIGN.md)。
-
-<br>
 <br>
 <br>
 
@@ -14,17 +10,18 @@
 ---
 # 文件權威順序
 
-文件互相衝突時，依下表取順序在前者。文件與程式不一致時，外觀以 [DESIGN.md](DESIGN.md) 與 [main.css](app/assets/css/main.css) 為準，其餘行為以設定與程式為準更新文件：
+文件互相衝突時，依下表取順序在前者，每一份的職責見 [README 的文件入口](README.md#文件入口)。文件與程式不一致時，外觀與互動以 [DESIGN.md](DESIGN.md) 為準修正程式，其餘行為以原始碼與測試為準更新文件：
 
-| 優先順序 | 文件 | 職責 |
-|---:|---|---|
-| 1 | [AGENTS.md](AGENTS.md) | 鐵律、各主題的權威來源、任務的入口 |
-| 2 | [DESIGN.md](DESIGN.md) | 前端視覺與設計系統 |
-| 3 | [README.md](README.md) | 產品、技術堆疊、架構分層、資料模型、啟動流程與部署 |
-| 4 | [CONTRIBUTING.md](CONTRIBUTING.md) | 每種工作的步驟、程式寫法、驗證、分支、commit 與發版 |
-| 5 | [nuxt.config.ts](nuxt.config.ts) | runtime 行為、modules、PWA、i18n |
-| 6 | [app/database/schemas/](app/database/schemas/) | 資料模型 |
-| 7 | [package.json](package.json) | 相依與腳本 |
+| 優先順序 | 文件 |
+|---:|---|
+| 1 | [AGENTS.md](AGENTS.md) |
+| 2 | [DESIGN.md](DESIGN.md) |
+| 3 | [README.md](README.md) |
+| 4 | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| 5 | [docs/open-api.md](docs/open-api.md) |
+| 6 | [mcp/README.md](mcp/README.md) |
+| 7 | [package.json](package.json) |
+| 8 | [THIRD_PARTY.md](THIRD_PARTY.md) |
 
 <br>
 <br>
@@ -34,25 +31,34 @@
 ---
 # 主題權威來源
 
+行為的權威是原始碼，下表是每一個主題的原始檔：
+
 | 主題 | 權威來源 |
 |---|---|
-| 技術堆疊、架構分層、元件命名、composable 分群 | [README 的技術堆疊](README.md#技術堆疊)、[架構分層](README.md#架構分層)、[Component 命名規則](README.md#component-命名規則)、[Composable 功能分群](README.md#composable-功能分群) |
-| 每類檔案的維護方式 | [CONTRIBUTING 的內容分類](CONTRIBUTING.md#內容分類) |
-| 程式的骨架、成員順序與註解 | [CONTRIBUTING 的程式寫法](CONTRIBUTING.md#程式寫法) |
-| 驗證、分支、commit、發版 | [CONTRIBUTING.md](CONTRIBUTING.md) |
-| 視覺元件的規範 | [DESIGN.md](DESIGN.md) |
-| 色票與 token | [main.css](app/assets/css/main.css) 的 `@theme static` 與 `@utility` |
-| Modal 框架 | [TemplateModal.vue](app/components/TemplateModal.vue) |
-| 全域共享狀態 | [useStates.ts](app/composables/useStates.ts) |
-| 啟動流程 | [useAppInitializer.ts](app/composables/useAppInitializer.ts) |
-| 雲端備份 | [useBackup.ts](app/composables/useBackup.ts) |
-| 跨 composable 事件 | [events.ts](app/utils/events.ts) 的 `eventBus` 與 `APP_EVENTS` |
-| 資料模型 | [app/database/schemas/](app/database/schemas/) 與 [schemas/index.ts](app/database/schemas/index.ts) 的 `relations` |
-| Migration runner | [migrate.ts](app/database/migrate.ts) |
-| i18n 字串 | [i18n/locales/](i18n/locales/) |
-| 業務常數 | [app/assets/](app/assets/) 的 JSON 與 [options.ts](app/utils/options.ts) |
-| 環境變數 | [nuxt.config.ts](nuxt.config.ts) 的 `runtimeConfig.public` |
-| CI 與部署 | [.github/workflows/](.github/workflows/) |
+| 設計變數 | [main.css](src/assets/main.css) |
+| 型別 | `src/types/` |
+| 帳本的格式 | [ledger.ts](src/types/ledger.ts)、[saveFile.ts](src/utils/file/saveFile.ts) |
+| 帳本的書、換算與過帳 | [book.ts](src/utils/ledger/book.ts)、[posting.ts](src/utils/ledger/posting.ts) |
+| 寫入與檢查 | [write.ts](src/utils/write/write.ts)、[check.ts](src/utils/write/check.ts) |
+| 規則的每一期 | [rule.ts](src/utils/write/rule.ts) |
+| 鏡頭的寫法、算式與求值 | [lensSpec.ts](src/utils/lens/lensSpec.ts)、[formula.ts](src/utils/lens/formula.ts)、[evaluator.ts](src/utils/lens/evaluator.ts)、[valueKind.ts](src/utils/lens/valueKind.ts) |
+| 內建的鏡頭、燈號與 K 線的指標 | [builtinLenses.ts](src/constants/builtinLenses.ts)、[kline.ts](src/constants/kline.ts) |
+| 島嶼與進展 | [world.ts](src/utils/world/world.ts)、[ladder.ts](src/utils/world/ladder.ts)、[tech.ts](src/utils/world/tech.ts)、[unlock.ts](src/utils/world/unlock.ts) |
+| 市場、資料源與記下來的價格 | [market.ts](src/utils/ledger/market.ts)、[keptMarket.ts](src/services/keptMarket.ts)、[builtinPlugs.ts](src/services/builtinPlugs.ts) |
+| 同步與備份 | [sync.ts](src/utils/file/sync.ts)、[device.ts](src/utils/file/device.ts) |
+| 儲存的地方 | [builtinStores.ts](src/services/builtinStores.ts)、`src/services/spaces/` |
+| 本裝置那一筆 | [deviceStore.ts](src/services/deviceStore.ts) |
+| 跨裝置的轉移 | [transfer.ts](src/services/transfer.ts) |
+| 應用程式的狀態與事件 | [app.ts](src/utils/pages/app.ts)、[app.ts](src/stores/app.ts) |
+| 每一頁、表單與視窗 | [panels.ts](src/utils/pages/panels.ts)、[forms.ts](src/utils/pages/forms.ts)、[dialogs.ts](src/utils/pages/dialogs.ts)、[sheet.ts](src/utils/pages/sheet.ts) |
+| 給 AI 的工具 | [webmcp.ts](src/constants/webmcp.ts)、[webmcp.ts](src/services/webmcp.ts)、[mcp/README.md](mcp/README.md) |
+| hoya 開放介面 | [docs/open-api.md](docs/open-api.md)，檢查在 [openApi.ts](src/utils/pages/openApi.ts) |
+| 語系 | [index.ts](src/locales/index.ts)，型別的來源是 `src/locales/zh-TW/` |
+| 百科的內容與插圖 | `src/locales/zh-TW/handbook/`、[handbook.ts](src/utils/pages/handbook.ts) |
+| 網站的路徑、主頁與條款 | [site.ts](src/constants/site.ts)、[landing.ts](src/constants/landing.ts)、[index.ts](src/router/index.ts) |
+| 3D 的場景 | `src/scene/` |
+| 用字、註解、測試與骨架的檢查 | [checkWords.ts](scripts/checkWords.ts)、[checkComments.ts](scripts/checkComments.ts)、[checkTests.ts](scripts/checkTests.ts)、[checkSkeleton.ts](scripts/checkSkeleton.ts) |
+| PWA 與建置 | [vite.config.ts](vite.config.ts) |
 
 <br>
 <br>
@@ -62,21 +68,23 @@
 ---
 # 鐵律
 
+修改這個 repo 時每一條都要遵守：
+
 | 領域 | 規則 |
 |---|---|
-| Local-first | 所有操作先寫 PGlite，雲端是次要的備援 |
-| 分層 | Component 經由 composable 讀寫 DB 與 Firebase，composable 經由 [useDatabase.ts](app/composables/useDatabase.ts) 取得 db 實例 |
-| 跨層通訊 | Composable 之間經由 `eventBus` 通訊，不 import 其他 composable 的 module-level state |
-| 共享狀態 | 經由 `useStates()` 註冊，元件與 composable 不定義 module-level reactive 作為共享狀態 |
-| Modal | 以 [TemplateModal.vue](app/components/TemplateModal.vue) 為基底，不另外包裝 `UModal` |
-| i18n | 使用者看得到的文字經由 `t('key')`，`en`、`zh-TW`、`zh-CN` 三個 locale 同步維護 |
-| Schema 變更 | 新增 migration 時更新 [migrate.ts](app/database/migrate.ts) 的 `MIGRATIONS` 陣列，備份的 `version` 與 `schemaVersion` 同步遞增，反序列化保留向後相容 |
-| 視覺 token | 顏色、字級、圓角、間距的變更先改 [main.css](app/assets/css/main.css) 的 `@theme static`，元件只組合 token |
-| 環境變數 | 經由 `runtimeConfig.public` 讀取，程式不直接讀 `process.env` |
-| 現況 | 文件與註解寫現在的行為，task 編號、milestone、proposal 與章節代號這類會失效的資訊寫在 commit message 與 PR 描述 |
-| 交接 | 跨 session 的交接直接更新對應的 AGENTS、README、CONTRIBUTING 或 DESIGN |
-| 提交 | 維護者明確要求時才 commit，commit message 不加 `Co-Authored-By` |
-| Hook | 不以 `--no-verify` 略過 hook |
+| 分層 | 下層不 import 上層，判斷與計算放在 `src/utils/`，元件只收屬性、發事件 |
+| 型別 | 每一個匯出的型別在 `src/types/`，核心的型別只有一份 |
+| 狀態 | 應用程式的狀態只由 `src/utils/pages/app.ts` 的狀態機改，瀏覽器的 API 由設定交進來 |
+| 給人看的字 | 核心交出語系的鍵與值，畫面照語系換成字，三份語系同一組鍵 |
+| 資料的歸屬 | 帳本只放在使用者的裝置與他自己選的儲存的地方，這個網站不提供預先設定的服務、金鑰與 OAuth 設定 |
+| 留在本裝置 | 金鑰、權杖、選的儲存的地方與同步自己的記錄留在本裝置，其餘的設定存在檔案裡隨著同步 |
+| AI 的界線 | 給 AI 的工具不做清空、刪除所有資料、還原備份與轉移，也不碰金鑰與權杖 |
+| 綠地 | repo 只放這個應用程式自己的東西，沒有其他應用程式的格式與轉換、相容的分支、做一半的功能與描述經過的註解 |
+| 測試 | 該有測試的檔都有測試，測試不連外面的網路 |
+| 來源與授權 | 新加的第三方程式、字型、圖示與商標記錄在 [THIRD_PARTY.md](THIRD_PARTY.md) |
+| 現況 | 文件與註解寫現在的行為，變更的經過寫在 commit message 與 PR 描述 |
+| 提交 | 維護者明確要求時才 stage、commit、push、merge、stash 或 reset，使用者的資料不刪除 |
+| 發行 | 版本、標籤、部署設定與對外發佈由維護者明確要求後執行 |
 
 <br>
 <br>
@@ -86,16 +94,4 @@
 ---
 # 工作流入口
 
-每種任務從下表的入口開始，指令見 [CONTRIBUTING 的開發環境](CONTRIBUTING.md#開發環境)：
-
-| 任務 | 入口 |
-|---|---|
-| 新增頁面 | [CONTRIBUTING 的新增頁面](CONTRIBUTING.md#新增頁面) |
-| 新增元件 | [CONTRIBUTING 的新增元件](CONTRIBUTING.md#新增元件)、[DESIGN.md](DESIGN.md) |
-| 新增 composable | [CONTRIBUTING 的新增 composable](CONTRIBUTING.md#新增-composable) |
-| 新增或修改 schema | [CONTRIBUTING 的新增或修改 schema](CONTRIBUTING.md#新增或修改-schema) |
-| 新增 i18n 字串 | [CONTRIBUTING 的新增翻譯字串](CONTRIBUTING.md#新增翻譯字串) |
-| 視覺調整或新增 token | [CONTRIBUTING 的新增視覺 token](CONTRIBUTING.md#新增視覺-token)、[DESIGN.md](DESIGN.md) |
-| 寫文件、程式註解、commit message 或 PR 描述 | [CONTRIBUTING 的程式寫法](CONTRIBUTING.md#程式寫法)、[Commit 與 PR](CONTRIBUTING.md#commit-與-pr) |
-| 提交之前的驗證 | [CONTRIBUTING 的本機驗證](CONTRIBUTING.md#本機驗證) |
-| 發版 | [CONTRIBUTING 的版本與發行](CONTRIBUTING.md#版本與發行) |
+每一種工作的步驟、驗證與提交在 [CONTRIBUTING.md](CONTRIBUTING.md)，一種工作一節，由它的目錄進去；動到外觀時另外照 [DESIGN 的新頁面的檢查清單](DESIGN.md#新頁面的檢查清單)。

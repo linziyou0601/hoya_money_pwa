@@ -1,0 +1,1225 @@
+{
+  "ACME_BARS": [
+    {
+      "day": "2026-10-20",
+      "open": 99,
+      "high": 101,
+      "low": 98,
+      "close": 100,
+      "volume": 1000
+    },
+    {
+      "day": "2026-10-21",
+      "open": 100,
+      "high": 103,
+      "low": 99,
+      "close": 102,
+      "volume": 1010
+    },
+    {
+      "day": "2026-10-22",
+      "open": 102,
+      "high": 103,
+      "low": 100,
+      "close": 101,
+      "volume": 1020
+    },
+    {
+      "day": "2026-10-23",
+      "open": 101,
+      "high": 105,
+      "low": 100,
+      "close": 104,
+      "volume": 1030
+    },
+    {
+      "day": "2026-10-24",
+      "open": 104,
+      "high": 107,
+      "low": 103,
+      "close": 106,
+      "volume": 1040
+    },
+    {
+      "day": "2026-10-25",
+      "open": 106,
+      "high": 107,
+      "low": 104,
+      "close": 105,
+      "volume": 1050
+    },
+    {
+      "day": "2026-10-26",
+      "open": 105,
+      "high": 106,
+      "low": 102,
+      "close": 103,
+      "volume": 1060
+    },
+    {
+      "day": "2026-10-27",
+      "open": 103,
+      "high": 105,
+      "low": 102,
+      "close": 104,
+      "volume": 1070
+    },
+    {
+      "day": "2026-10-28",
+      "open": 104,
+      "high": 108,
+      "low": 103,
+      "close": 107,
+      "volume": 1080
+    },
+    {
+      "day": "2026-10-29",
+      "open": 107,
+      "high": 110,
+      "low": 106,
+      "close": 109,
+      "volume": 1090
+    },
+    {
+      "day": "2026-10-30",
+      "open": 109,
+      "high": 110,
+      "low": 107,
+      "close": 108,
+      "volume": 1100
+    },
+    {
+      "day": "2026-10-31",
+      "open": 108,
+      "high": 111,
+      "low": 107,
+      "close": 110,
+      "volume": 1110
+    },
+    {
+      "day": "2026-11-01",
+      "open": 110,
+      "high": 113,
+      "low": 109,
+      "close": 112,
+      "volume": 1120
+    },
+    {
+      "day": "2026-11-02",
+      "open": 112,
+      "high": 113,
+      "low": 110,
+      "close": 111,
+      "volume": 1130
+    },
+    {
+      "day": "2026-11-03",
+      "open": 111,
+      "high": 112,
+      "low": 108,
+      "close": 109,
+      "volume": 1140
+    },
+    {
+      "day": "2026-11-04",
+      "open": 109,
+      "high": 110,
+      "low": 107,
+      "close": 108,
+      "volume": 1150
+    },
+    {
+      "day": "2026-11-05",
+      "open": 108,
+      "high": 111,
+      "low": 107,
+      "close": 110,
+      "volume": 1160
+    },
+    {
+      "day": "2026-11-06",
+      "open": 110,
+      "high": 114,
+      "low": 109,
+      "close": 113,
+      "volume": 1170
+    },
+    {
+      "day": "2026-11-07",
+      "open": 113,
+      "high": 116,
+      "low": 112,
+      "close": 115,
+      "volume": 1180
+    },
+    {
+      "day": "2026-11-08",
+      "open": 115,
+      "high": 116,
+      "low": 113,
+      "close": 114,
+      "volume": 1190
+    },
+    {
+      "day": "2026-11-09",
+      "open": 114,
+      "high": 117,
+      "low": 113,
+      "close": 116,
+      "volume": 1200
+    },
+    {
+      "day": "2026-11-10",
+      "open": 116,
+      "high": 119,
+      "low": 115,
+      "close": 118,
+      "volume": 1210
+    },
+    {
+      "day": "2026-11-11",
+      "open": 118,
+      "high": 119,
+      "low": 116,
+      "close": 117,
+      "volume": 1220
+    },
+    {
+      "day": "2026-11-12",
+      "open": 117,
+      "high": 118,
+      "low": 114,
+      "close": 115,
+      "volume": 1230
+    },
+    {
+      "day": "2026-11-13",
+      "open": 115,
+      "high": 116,
+      "low": 112,
+      "close": 113,
+      "volume": 1240
+    },
+    {
+      "day": "2026-11-14",
+      "open": 113,
+      "high": 115,
+      "low": 112,
+      "close": 114,
+      "volume": 1250
+    },
+    {
+      "day": "2026-11-15",
+      "open": 114,
+      "high": 117,
+      "low": 113,
+      "close": 116,
+      "volume": 1260
+    },
+    {
+      "day": "2026-11-16",
+      "open": 116,
+      "high": 120,
+      "low": 115,
+      "close": 119,
+      "volume": 1270
+    },
+    {
+      "day": "2026-11-17",
+      "open": 119,
+      "high": 122,
+      "low": 118,
+      "close": 121,
+      "volume": 1280
+    },
+    {
+      "day": "2026-11-18",
+      "open": 121,
+      "high": 122,
+      "low": 119,
+      "close": 120,
+      "volume": 1290
+    },
+    {
+      "day": "2026-11-19",
+      "open": 120,
+      "high": 121,
+      "low": 117,
+      "close": 118,
+      "volume": 1300
+    },
+    {
+      "day": "2026-11-20",
+      "open": 118,
+      "high": 119,
+      "low": 116,
+      "close": 117,
+      "volume": 1310
+    },
+    {
+      "day": "2026-11-21",
+      "open": 117,
+      "high": 120,
+      "low": 116,
+      "close": 119,
+      "volume": 1320
+    },
+    {
+      "day": "2026-11-22",
+      "open": 119,
+      "high": 123,
+      "low": 118,
+      "close": 122,
+      "volume": 1330
+    },
+    {
+      "day": "2026-11-23",
+      "open": 122,
+      "high": 125,
+      "low": 121,
+      "close": 124,
+      "volume": 1340
+    },
+    {
+      "day": "2026-11-24",
+      "open": 124,
+      "high": 125,
+      "low": 122,
+      "close": 123,
+      "volume": 1350
+    },
+    {
+      "day": "2026-11-25",
+      "open": 123,
+      "high": 126,
+      "low": 122,
+      "close": 125,
+      "volume": 1360
+    },
+    {
+      "day": "2026-11-26",
+      "open": 125,
+      "high": 128,
+      "low": 124,
+      "close": 127,
+      "volume": 1370
+    },
+    {
+      "day": "2026-11-27",
+      "open": 127,
+      "high": 128,
+      "low": 125,
+      "close": 126,
+      "volume": 1380
+    },
+    {
+      "day": "2026-11-28",
+      "open": 126,
+      "high": 129,
+      "low": 125,
+      "close": 128,
+      "volume": 1390
+    }
+  ],
+  "ACME_CLOSES": [
+    100, 102, 101, 104, 106, 105, 103, 104, 107, 109, 108, 110, 112, 111, 109, 108, 110, 113, 115,
+    114, 116, 118, 117, 115, 113, 114, 116, 119, 121, 120, 118, 117, 119, 122, 124, 123, 125, 127,
+    126, 128
+  ],
+  "ledger": {
+    "unit": "TWD",
+    "week": "MO",
+    "level": 2,
+    "nodes": [
+      {
+        "id": "assets",
+        "name": "資產",
+        "up": null,
+        "worth": 1
+      },
+      {
+        "id": "cashG",
+        "name": "現金",
+        "up": "assets"
+      },
+      {
+        "id": "bankG",
+        "name": "銀行",
+        "up": "assets"
+      },
+      {
+        "id": "secG",
+        "name": "證券",
+        "up": "assets"
+      },
+      {
+        "id": "cryptoG",
+        "name": "加密貨幣",
+        "up": "assets"
+      },
+      {
+        "id": "relG",
+        "name": "往來",
+        "up": "assets"
+      },
+      {
+        "id": "liab",
+        "name": "負債",
+        "up": null,
+        "worth": 1
+      },
+      {
+        "id": "cardG",
+        "name": "信用卡",
+        "up": "liab"
+      },
+      {
+        "id": "loanG",
+        "name": "貸款",
+        "up": "liab"
+      },
+      {
+        "id": "income",
+        "name": "收入",
+        "up": null
+      },
+      {
+        "id": "salary",
+        "name": "薪資",
+        "up": "income"
+      },
+      {
+        "id": "interest",
+        "name": "利息與股利",
+        "up": "income"
+      },
+      {
+        "id": "otherIn",
+        "name": "其他收入",
+        "up": "income"
+      },
+      {
+        "id": "expense",
+        "name": "支出",
+        "up": null
+      },
+      {
+        "id": "food",
+        "name": "餐飲",
+        "up": "expense"
+      },
+      {
+        "id": "traffic",
+        "name": "交通",
+        "up": "expense"
+      },
+      {
+        "id": "housing",
+        "name": "居住",
+        "up": "expense"
+      },
+      {
+        "id": "fun",
+        "name": "娛樂",
+        "up": "expense"
+      },
+      {
+        "id": "medical",
+        "name": "醫療",
+        "up": "expense"
+      },
+      {
+        "id": "tax",
+        "name": "稅與手續費",
+        "up": "expense"
+      },
+      {
+        "id": "badDebt",
+        "name": "呆帳損失",
+        "up": "expense"
+      },
+      {
+        "id": "otherOut",
+        "name": "其他支出",
+        "up": "expense"
+      },
+      {
+        "id": "opening",
+        "name": "期初",
+        "up": null,
+        "worth": 0,
+        "hidden": true
+      },
+      {
+        "id": "cashTWD",
+        "name": "錢包",
+        "up": "cashG",
+        "unit": "TWD"
+      },
+      {
+        "id": "cashJPY",
+        "name": "日圓現鈔",
+        "up": "cashG",
+        "unit": "JPY"
+      },
+      {
+        "id": "bankA",
+        "name": "虛構銀行活存",
+        "up": "bankG",
+        "unit": "TWD"
+      },
+      {
+        "id": "bankUSD",
+        "name": "虛構銀行外幣",
+        "up": "bankG",
+        "unit": "USD"
+      },
+      {
+        "id": "broker",
+        "name": "虛構複委託",
+        "up": "secG",
+        "unit": "ACME"
+      },
+      {
+        "id": "friend",
+        "name": "阿明",
+        "up": "relG",
+        "worth": 0
+      },
+      {
+        "id": "friend2",
+        "name": "小美",
+        "up": "relG"
+      },
+      {
+        "id": "cardX",
+        "name": "虛構卡",
+        "up": "cardG",
+        "unit": "TWD"
+      },
+      {
+        "id": "loanA",
+        "name": "虛構信貸",
+        "up": "loanG",
+        "unit": "TWD"
+      }
+    ],
+    "units": [
+      {
+        "code": "TWD",
+        "name": "新台幣",
+        "decimals": 0,
+        "market": "fiat",
+        "symbol": "TWD"
+      },
+      {
+        "code": "USD",
+        "name": "美元",
+        "decimals": 2,
+        "market": "fiat",
+        "symbol": "USD"
+      },
+      {
+        "code": "JPY",
+        "name": "日圓",
+        "decimals": 0,
+        "market": "fiat",
+        "symbol": "JPY"
+      },
+      {
+        "code": "ACME",
+        "name": "虛構公司",
+        "decimals": 0,
+        "market": "us",
+        "symbol": "ACME"
+      }
+    ],
+    "entries": [
+      {
+        "id": "e1",
+        "at": "2026-09-30T16:30:00.000Z",
+        "note": "期初",
+        "lines": [
+          {
+            "from": "opening",
+            "to": "bankA",
+            "amount": 100000,
+            "unit": "TWD"
+          },
+          {
+            "from": "opening",
+            "to": "cashTWD",
+            "amount": 5000,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e2",
+        "at": "2026-10-01T04:00:00.000Z",
+        "note": "網路年繳",
+        "lines": [
+          {
+            "from": "bankA",
+            "to": "housing",
+            "unit": "TWD",
+            "amount": 1000,
+            "on": "2026-10-01"
+          },
+          {
+            "from": "bankA",
+            "to": "housing",
+            "unit": "TWD",
+            "amount": 1000,
+            "on": "2026-11-01"
+          },
+          {
+            "from": "bankA",
+            "to": "housing",
+            "unit": "TWD",
+            "amount": 1000,
+            "on": "2026-12-01"
+          },
+          {
+            "from": "bankA",
+            "to": "housing",
+            "unit": "TWD",
+            "amount": 1000,
+            "on": "2027-01-01"
+          },
+          {
+            "from": "bankA",
+            "to": "housing",
+            "unit": "TWD",
+            "amount": 1000,
+            "on": "2027-02-01"
+          },
+          {
+            "from": "bankA",
+            "to": "housing",
+            "unit": "TWD",
+            "amount": 1000,
+            "on": "2027-03-01"
+          },
+          {
+            "from": "bankA",
+            "to": "housing",
+            "unit": "TWD",
+            "amount": 1000,
+            "on": "2027-04-01"
+          },
+          {
+            "from": "bankA",
+            "to": "housing",
+            "unit": "TWD",
+            "amount": 1000,
+            "on": "2027-05-01"
+          },
+          {
+            "from": "bankA",
+            "to": "housing",
+            "unit": "TWD",
+            "amount": 1000,
+            "on": "2027-06-01"
+          },
+          {
+            "from": "bankA",
+            "to": "housing",
+            "unit": "TWD",
+            "amount": 1000,
+            "on": "2027-07-01"
+          },
+          {
+            "from": "bankA",
+            "to": "housing",
+            "unit": "TWD",
+            "amount": 1000,
+            "on": "2027-08-01"
+          },
+          {
+            "from": "bankA",
+            "to": "housing",
+            "unit": "TWD",
+            "amount": 1000,
+            "on": "2027-09-01"
+          }
+        ]
+      },
+      {
+        "id": "e3",
+        "at": "2026-10-05T15:30:00.000Z",
+        "note": "十月薪資",
+        "rule": "salary",
+        "lines": [
+          {
+            "from": "salary",
+            "to": "bankA",
+            "amount": 60000,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e4",
+        "at": "2026-10-05T16:30:00.000Z",
+        "note": "換美元",
+        "lines": [
+          {
+            "from": "bankA",
+            "to": "bankUSD",
+            "amount": 32000,
+            "unit": "TWD",
+            "toAmount": 1000,
+            "toUnit": "USD"
+          }
+        ]
+      },
+      {
+        "id": "e5",
+        "at": "2026-10-08T04:00:00.000Z",
+        "note": "咖啡 拿鐵",
+        "lines": [
+          {
+            "from": "cardX",
+            "to": "food",
+            "amount": 150,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e6",
+        "at": "2026-10-10T15:30:00.000Z",
+        "note": "信貸撥款",
+        "lines": [
+          {
+            "from": "loanA",
+            "to": "bankA",
+            "amount": 100000,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e7",
+        "at": "2026-10-11T16:30:00.000Z",
+        "note": "晚餐",
+        "lines": [
+          {
+            "from": "cardX",
+            "to": "food",
+            "amount": 300,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e8",
+        "at": "2026-10-15T04:00:00.000Z",
+        "note": "借阿明",
+        "lines": [
+          {
+            "from": "bankA",
+            "to": "friend",
+            "amount": 5000,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e9",
+        "at": "2026-10-18T15:30:00.000Z",
+        "note": "機場捷運",
+        "lines": [
+          {
+            "from": "cashTWD",
+            "to": "traffic",
+            "amount": 200,
+            "unit": "TWD",
+            "tags": ["旅行"]
+          }
+        ]
+      },
+      {
+        "id": "e10",
+        "at": "2026-10-19T16:30:00.000Z",
+        "note": "串流訂閱",
+        "rule": "sub",
+        "lines": [
+          {
+            "from": "cardX",
+            "to": "fun",
+            "amount": 390,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e11",
+        "at": "2026-10-21T04:00:00.000Z",
+        "note": "買 ACME",
+        "lines": [
+          {
+            "from": "bankUSD",
+            "to": "broker",
+            "amount": 1000,
+            "unit": "USD",
+            "toAmount": 10,
+            "toUnit": "ACME"
+          }
+        ]
+      },
+      {
+        "id": "e12",
+        "at": "2026-10-25T15:30:00.000Z",
+        "note": "演唱會",
+        "lines": [
+          {
+            "from": "cardX",
+            "to": "fun",
+            "amount": 2000,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e13",
+        "at": "2026-10-25T16:30:00.000Z",
+        "note": "電影",
+        "lines": [
+          {
+            "from": "cardX",
+            "to": "fun",
+            "amount": 800,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e14",
+        "at": "2026-10-28T04:00:00.000Z",
+        "note": "繳卡費",
+        "lines": [
+          {
+            "from": "bankA",
+            "to": "cardX",
+            "amount": 450,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e15",
+        "at": "2026-10-30T15:30:00.000Z",
+        "note": "聚餐",
+        "lines": [
+          {
+            "from": "cardX",
+            "to": "food",
+            "amount": 500,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e16",
+        "at": "2026-11-04T16:30:00.000Z",
+        "note": "十一月薪資",
+        "rule": "salary",
+        "lines": [
+          {
+            "from": "salary",
+            "to": "bankA",
+            "amount": 60000,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e17",
+        "at": "2026-11-06T04:00:00.000Z",
+        "note": "咖啡",
+        "lines": [
+          {
+            "from": "cardX",
+            "to": "food",
+            "amount": 120,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e18",
+        "at": "2026-11-10T15:30:00.000Z",
+        "note": "信貸第一期",
+        "rule": "loan",
+        "lines": [
+          {
+            "from": "bankA",
+            "to": "tax",
+            "amount": 255,
+            "unit": "TWD"
+          },
+          {
+            "from": "bankA",
+            "to": "loanA",
+            "amount": 4043,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e19",
+        "at": "2026-11-09T16:30:00.000Z",
+        "note": "代墊小美",
+        "lines": [
+          {
+            "from": "bankA",
+            "to": "friend2",
+            "amount": 1500,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e20",
+        "at": "2026-11-12T04:00:00.000Z",
+        "note": "旅館",
+        "lines": [
+          {
+            "from": "bankA",
+            "to": "housing",
+            "amount": 3000,
+            "unit": "TWD",
+            "tags": ["旅行"]
+          }
+        ]
+      },
+      {
+        "id": "e21",
+        "at": "2026-11-15T15:30:00.000Z",
+        "note": "咖啡廳 桌遊",
+        "lines": [
+          {
+            "from": "cashTWD",
+            "to": "fun",
+            "amount": 350,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e22",
+        "at": "2026-11-17T16:30:00.000Z",
+        "note": "賣 ACME",
+        "lines": [
+          {
+            "from": "broker",
+            "to": "bankUSD",
+            "amount": 4,
+            "unit": "ACME",
+            "toAmount": 440,
+            "toUnit": "USD"
+          }
+        ]
+      },
+      {
+        "id": "e23",
+        "at": "2026-11-20T04:00:00.000Z",
+        "note": "串流訂閱",
+        "rule": "sub",
+        "lines": [
+          {
+            "from": "cardX",
+            "to": "fun",
+            "amount": 390,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e24",
+        "at": "2026-11-20T15:30:00.000Z",
+        "note": "小美還錢",
+        "lines": [
+          {
+            "from": "friend2",
+            "to": "bankA",
+            "amount": 1500,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e25",
+        "at": "2026-11-21T16:30:00.000Z",
+        "note": "咖啡豆",
+        "lines": [
+          {
+            "from": "cardX",
+            "to": "food",
+            "amount": 250,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e26",
+        "at": "2026-11-24T04:00:00.000Z",
+        "note": "早午餐",
+        "lines": [
+          {
+            "from": "cardX",
+            "to": "food",
+            "amount": 300,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e27",
+        "at": "2026-11-25T15:30:00.000Z",
+        "note": "利息",
+        "lines": [
+          {
+            "from": "interest",
+            "to": "bankA",
+            "amount": 30,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e28",
+        "at": "2026-11-25T16:30:00.000Z",
+        "note": "繳卡費",
+        "lines": [
+          {
+            "from": "bankA",
+            "to": "cardX",
+            "amount": 3810,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e29",
+        "at": "2026-11-28T04:00:00.000Z",
+        "note": "換日圓",
+        "lines": [
+          {
+            "from": "bankUSD",
+            "to": "cashJPY",
+            "amount": 100,
+            "unit": "USD",
+            "toAmount": 15000,
+            "toUnit": "JPY"
+          }
+        ]
+      },
+      {
+        "id": "e30",
+        "at": "2026-12-02T15:30:00.000Z",
+        "note": "聚餐",
+        "lines": [
+          {
+            "from": "cardX",
+            "to": "food",
+            "amount": 500,
+            "unit": "TWD"
+          }
+        ]
+      },
+      {
+        "id": "e32",
+        "at": "2027-01-04T16:30:00.000Z",
+        "note": "十二月電費",
+        "lines": [
+          {
+            "from": "bankA",
+            "to": "housing",
+            "amount": 800,
+            "unit": "TWD",
+            "on": "2026-12-31"
+          }
+        ]
+      },
+      {
+        "id": "e31",
+        "at": "2026-12-20T04:00:00.000Z",
+        "note": "預付票券",
+        "lines": [
+          {
+            "from": "bankA",
+            "to": "fun",
+            "amount": 1000,
+            "unit": "TWD"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "id": "salary",
+        "name": "薪資",
+        "phases": [
+          {
+            "since": "2026-10-05",
+            "rrule": "FREQ=MONTHLY;BYMONTHDAY=5",
+            "lines": [
+              {
+                "from": "salary",
+                "to": "bankA",
+                "amount": 60000,
+                "unit": "TWD"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sub",
+        "name": "串流訂閱",
+        "phases": [
+          {
+            "since": "2026-10-20",
+            "rrule": "FREQ=MONTHLY;BYMONTHDAY=20",
+            "lines": [
+              {
+                "from": "cardX",
+                "to": "fun",
+                "amount": 390,
+                "unit": "TWD"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "loan",
+        "name": "信貸",
+        "until": "2028-10-10",
+        "phases": [
+          {
+            "since": "2026-10-11",
+            "rrule": "FREQ=MONTHLY;BYMONTHDAY=10",
+            "lines": [
+              {
+                "name": "interest",
+                "from": "bankA",
+                "to": "tax",
+                "amount": "round(-balance(\"loanA\") * 0.03 * days / 365)",
+                "unit": "TWD"
+              },
+              {
+                "from": "bankA",
+                "to": "loanA",
+                "amount": "round(pmt(100000, 0.03 / 12, 24)) - interest",
+                "unit": "TWD"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "coffee",
+        "name": "兩杯咖啡",
+        "phases": [
+          {
+            "since": "2026-10-01",
+            "vars": ["price", "qty"],
+            "lines": [
+              {
+                "from": "cardX",
+                "to": "food",
+                "amount": "price * qty",
+                "unit": "TWD"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "lenses": [],
+    "sources": []
+  },
+  "market": {},
+  "marketData": [
+    {
+      "market": "fiat",
+      "symbol": "USD",
+      "quote": {
+        "market": "fiat",
+        "symbol": "TWD"
+      },
+      "values": [
+        ["2026-09-30", 32],
+        ["2026-10-31", 32.4],
+        ["2026-11-28", 31.5],
+        ["2026-12-05", 31]
+      ]
+    },
+    {
+      "market": "fiat",
+      "symbol": "JPY",
+      "quote": {
+        "market": "fiat",
+        "symbol": "USD"
+      },
+      "values": [
+        ["2026-09-30", 0.007],
+        ["2026-11-28", 0.0065]
+      ]
+    },
+    {
+      "market": "us",
+      "symbol": "ACME",
+      "quote": {
+        "market": "fiat",
+        "symbol": "USD"
+      },
+      "values": [
+        ["2026-10-20", 100],
+        ["2026-10-21", 102],
+        ["2026-10-22", 101],
+        ["2026-10-23", 104],
+        ["2026-10-24", 106],
+        ["2026-10-25", 105],
+        ["2026-10-26", 103],
+        ["2026-10-27", 104],
+        ["2026-10-28", 107],
+        ["2026-10-29", 109],
+        ["2026-10-30", 108],
+        ["2026-10-31", 110],
+        ["2026-11-01", 112],
+        ["2026-11-02", 111],
+        ["2026-11-03", 109],
+        ["2026-11-04", 108],
+        ["2026-11-05", 110],
+        ["2026-11-06", 113],
+        ["2026-11-07", 115],
+        ["2026-11-08", 114],
+        ["2026-11-09", 116],
+        ["2026-11-10", 118],
+        ["2026-11-11", 117],
+        ["2026-11-12", 115],
+        ["2026-11-13", 113],
+        ["2026-11-14", 114],
+        ["2026-11-15", 116],
+        ["2026-11-16", 119],
+        ["2026-11-17", 121],
+        ["2026-11-18", 120],
+        ["2026-11-19", 118],
+        ["2026-11-20", 117],
+        ["2026-11-21", 119],
+        ["2026-11-22", 122],
+        ["2026-11-23", 124],
+        ["2026-11-24", 123],
+        ["2026-11-25", 125],
+        ["2026-11-26", 127],
+        ["2026-11-27", 126],
+        ["2026-11-28", 128]
+      ]
+    }
+  ]
+}

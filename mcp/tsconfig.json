@@ -1,0 +1,11 @@
+{
+  // 本地的 MCP 伺服器：照應用程式的設定讀 src 的程式，在 Node 執行，也讀瀏覽器的型別
+  "extends": ["../tsconfig.app.json", "../tsconfig.node.json"],
+  "include": ["../env.d.ts", "src/**/*", "vite.config.ts"],
+  "exclude": [],
+  "compilerOptions": {
+    "lib": ["es2025", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "tsBuildInfoFile": "../node_modules/.tmp/tsconfig.mcp.tsbuildinfo"
+  }
+}

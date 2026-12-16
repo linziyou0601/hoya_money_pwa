@@ -1,0 +1,54 @@
+# 檢查：型別、lint、各支檢查、單元測試與端對端測試。
+# PR 送來時由這裡觸發；推到主分支時由部署的 workflow 先叫這一支，通過才建置與部署。
+# fork 送來的 PR 由 pull_request 觸發，權杖只能讀、讀不到 secrets，只跑檢查。
+name: 檢查
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: 檢查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Node 的版本照 package.json 的 engines
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      - run: npm ci
+
+      # 端對端測試用的 Chromium 與它要的系統套件
+      - name: 安裝 Playwright 的瀏覽器
+        run: npx playwright install --with-deps chromium
+
+      - name: 型別、lint 與各支檢查
+        run: npm run check:quick
+
+      - name: 單元測試
+        run: npm run check:unit
+
+      - name: 端對端測試
+        run: npm run check:e2e
+
+      # 端對端測試失敗時留下報告與追蹤
+      - name: 留下 Playwright 的報告
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

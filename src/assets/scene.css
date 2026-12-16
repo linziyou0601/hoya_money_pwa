@@ -1,0 +1,200 @@
+/** 場景的色：3D 的引擎由頁面上的變數讀出色票，地、水面在每一個時刻的顏色、光、黏土、角色與金屬；只有場景讀這一份，面板的顏色在 main.css，名稱和 main.css 不重複，顏色一律寫成 oklch */
+
+:root {
+  /* 色票：場景另外讀的階。primary 是主色，warning 是警示，ink-990 是最深的中性色 */
+  --color-primary-300: oklch(0.742 0.095 228.8);
+  --color-primary-500: oklch(0.654 0.105 229);
+  --color-primary-950: oklch(0.33 0.049 230.6);
+  --color-warning-300: oklch(0.764 0.138 64.5);
+  --color-ink-990: oklch(0.148 0.019 237.4);
+
+  /* 地：land-1 起依序是每一個類別的陸地色，同一個類別每一檔持倉由它往淺或往深調 */
+  --color-land-1: oklch(0.906 0.058 127.8);
+  --color-land-2: oklch(0.825 0.05 252);
+  --color-land-3: oklch(0.827 0.06 295.7);
+  --color-land-4: oklch(0.842 0.057 180.7);
+  --color-land-5: oklch(0.868 0.068 64.6);
+  --color-land-6: oklch(0.835 0.065 350);
+  --color-land-7: oklch(0.893 0.094 90.8);
+  --color-land-8: oklch(0.894 0.014 231.2);
+
+  /* 類別：cat-1 起依序是每一個類別的資料色，比陸地色深，cat-8 是其他 */
+  --color-cat-1: oklch(0.7 0.11 130);
+  --color-cat-2: oklch(0.63 0.095 252);
+  --color-cat-3: oklch(0.631 0.106 294.8);
+  --color-cat-4: oklch(0.638 0.106 188.4);
+  --color-cat-5: oklch(0.72 0.12 64);
+  --color-cat-6: oklch(0.65 0.125 350);
+  --color-cat-7: oklch(0.78 0.13 88);
+  --color-cat-8: var(--color-ink-400);
+
+  /* 燈號：good、warning、serious、critical 是燈號的等級，neutral 是沒有等級的 */
+  --color-status-good: oklch(0.76 0.11 160);
+  --color-status-warning: oklch(0.86 0.13 92);
+  --color-status-serious: oklch(0.79 0.13 62);
+  --color-status-critical: oklch(0.7 0.16 26);
+  --color-status-neutral: oklch(0.7 0.012 245);
+
+  /* 漲跌與收付：delta-up、delta-down 是漲與跌，inbound、outbound 是進港與出港的船身，loan-1 起依序是每一筆負債的貨物 */
+  --color-delta-up: oklch(0.73 0.13 26);
+  --color-delta-down: oklch(0.74 0.1 182);
+  --color-inbound: oklch(0.703 0.102 235.7);
+  --color-outbound: oklch(0.693 0.138 28.7);
+  --color-loan-1: oklch(0.766 0.106 34.1);
+  --color-loan-2: oklch(0.848 0.088 71.2);
+  --color-loan-3: oklch(0.807 0.053 342.7);
+
+  /* 報酬：gain、loss 是賺與賠，-pale 是同一個顏色的淡色 */
+  --color-gain: oklch(0.746 0.118 29.7);
+  --color-loss: oklch(0.738 0.091 184.5);
+  --color-gain-pale: oklch(0.935 0.02 40);
+  --color-loss-pale: oklch(0.94 0.025 175);
+
+  /* 地圖：paper 是紙色，顏色往淺調時的終點，focus 是選取的光，bridge 是橋，border 是粗界線 */
+  --color-paper: oklch(0.922 0.01 87.5);
+  --color-focus: oklch(0.9 0.16 88);
+  --color-bridge: oklch(0.932 0.021 85.9);
+  --color-border: oklch(1 0 0);
+
+  /* 水面：每一種顏色在每一個時刻各一個，字尾是時刻。deep 是深水，sea 是海，shallow 是陸棚，glint 是亮紋，foam 是泡沫，sand 是乾沙，wet 是濕沙 */
+  --color-deep-dawn: oklch(0.73 0.035 235);
+  --color-deep-noon: oklch(0.698 0.033 232.6);
+  --color-deep-dusk: oklch(0.52 0.055 268);
+  --color-deep-night: oklch(0.222 0.027 232);
+  --color-sea-dawn: oklch(0.79 0.034 226);
+  --color-sea-noon: oklch(0.749 0.03 220.6);
+  --color-sea-dusk: oklch(0.6 0.058 250);
+  --color-sea-night: oklch(0.262 0.032 229.6);
+  --color-shallow-dawn: oklch(0.87 0.032 208);
+  --color-shallow-noon: oklch(0.817 0.031 200.6);
+  --color-shallow-dusk: oklch(0.72 0.048 215);
+  --color-shallow-night: oklch(0.338 0.039 205.6);
+  --color-glint-dawn: oklch(0.91 0.026 204);
+  --color-glint-noon: oklch(0.863 0.029 198.3);
+  --color-glint-dusk: oklch(0.85 0.08 72);
+  --color-glint-night: oklch(0.405 0.036 201);
+  --color-foam-dawn: oklch(0.985 0.006 210);
+  --color-foam-noon: oklch(0.971 0.008 205.9);
+  --color-foam-dusk: oklch(0.95 0.03 76);
+  --color-foam-night: oklch(0.78 0.016 208);
+  --color-sand-dawn: oklch(0.86 0.022 86);
+  --color-sand-noon: oklch(0.836 0.021 88.6);
+  --color-sand-dusk: oklch(0.78 0.05 66);
+  --color-sand-night: oklch(0.495 0.021 90.9);
+  --color-wet-dawn: oklch(0.79 0.026 80);
+  --color-wet-noon: oklch(0.776 0.025 75.6);
+  --color-wet-dusk: oklch(0.68 0.05 56);
+  --color-wet-night: oklch(0.404 0.021 78.6);
+
+  /* 光：light-sky 是天光，light-ground 是地面反光，light-sun 是太陽光 */
+  --color-light-sky: oklch(1 0 0);
+  --color-light-ground: oklch(0.702 0.038 239.4);
+  --color-light-sun: oklch(0.969 0.026 76.8);
+
+  /* 黏土：素材的固定色。wall、wall-shade、trim 是牆、陰面的牆與飾條，window、glass 是窗與玻璃，wood、wood-dark、trunk 是木頭、深色的木頭與樹幹，leaf-1 起是葉子，rock、metal、ink 是石頭、金屬與洞口裡的深色，adobe 是泥磚，concrete 是清水混凝土，其餘是素材共用的色 */
+  --color-clay-wall: oklch(0.959 0.014 84.6);
+  --color-clay-wall-shade: oklch(0.901 0.024 79.7);
+  --color-clay-trim: oklch(0.853 0.03 80.6);
+  --color-clay-window: oklch(0.474 0.039 234);
+  --color-clay-glass: oklch(0.905 0.042 219.4);
+  --color-clay-wood: oklch(0.672 0.078 61.9);
+  --color-clay-wood-dark: oklch(0.554 0.065 60.8);
+  --color-clay-trunk: oklch(0.585 0.066 57.9);
+  --color-clay-leaf-1: oklch(0.757 0.108 136.5);
+  --color-clay-leaf-2: oklch(0.804 0.104 130.6);
+  --color-clay-leaf-3: oklch(0.699 0.099 142);
+  --color-clay-rock: oklch(0.808 0.009 247.9);
+  --color-clay-metal: oklch(0.757 0.022 232.2);
+  --color-clay-ink: oklch(0.34 0.026 239.6);
+  --color-clay-coral: var(--color-outbound);
+  --color-clay-amber: var(--color-warning-300);
+  --color-clay-gold: oklch(0.834 0.141 85.4);
+  --color-clay-teal: var(--color-cat-4);
+  --color-clay-blue: oklch(0.56 0.12 252);
+  --color-clay-terracotta: oklch(0.66 0.12 46);
+  --color-clay-brick: oklch(0.56 0.115 33);
+  --color-clay-slate: oklch(0.5 0.02 250);
+  --color-clay-verdigris: oklch(0.74 0.065 172);
+  --color-clay-adobe: oklch(0.7 0.07 60);
+  --color-clay-concrete: oklch(0.72 0.009 85);
+
+  /* 圖：tide-above、tide-below 是潮汐圖高於與低於的一側，line-fast、line-slow 是快線與慢線，line-band 是帶狀的範圍，line-index 是指數 */
+  --color-tide-above: oklch(0.72 0.09 200);
+  --color-tide-below: oklch(0.74 0.12 45);
+  --color-line-fast: oklch(0.84 0.12 88);
+  --color-line-slow: oklch(0.73 0.11 300);
+  --color-line-band: oklch(0.78 0.06 230);
+  --color-line-index: var(--color-line-fast);
+
+  /* 玻璃上的字：glass-text 是字，glass-dim、glass-faint 是弱化與最弱的字，glass-fill 是填色 */
+  --color-glass-text: var(--color-ink-50);
+  --color-glass-dim: color-mix(in oklch, var(--color-ink-50) 64%, transparent);
+  --color-glass-faint: color-mix(in oklch, var(--color-ink-50) 40%, transparent);
+  --color-glass-fill: oklch(1 0 0 / 0.1);
+
+  /* 卡面：seal 是印章，card-ink、card-ink-light 是卡面上的字與淺一階的字，card-line 是框線 */
+  --color-seal: oklch(0.56 0.185 28);
+  --color-card-ink: oklch(0.2 0.025 255);
+  --color-card-ink-light: oklch(0.29 0.03 250);
+  --color-card-line: oklch(0.15 0.02 255 / 0.9);
+
+  /* 金屬：common、rare、epic、legend 是卡的稀有度，每一種有亮面、本色與暗面 */
+  --color-metal-common-light: oklch(0.93 0.01 250);
+  --color-metal-common: oklch(0.76 0.015 250);
+  --color-metal-common-dark: oklch(0.52 0.015 250);
+  --color-metal-rare-light: oklch(0.9 0.05 235);
+  --color-metal-rare: oklch(0.68 0.08 235);
+  --color-metal-rare-dark: oklch(0.45 0.07 240);
+  --color-metal-epic-light: oklch(0.88 0.06 300);
+  --color-metal-epic: oklch(0.64 0.1 300);
+  --color-metal-epic-dark: oklch(0.42 0.09 300);
+  --color-metal-legend-light: oklch(0.95 0.08 95);
+  --color-metal-legend: oklch(0.8 0.13 85);
+  --color-metal-legend-dark: oklch(0.56 0.1 70);
+
+  /* 角色：每一個物種的毛色與淺色，robot-joint 是機器人的關節，panda-dark 是熊貓的黑，turtle-shell 是龜殼，screen、glow 是螢幕與螢幕的光，beak、eye、cheek、nose、iris 是嘴喙、眼睛、腮紅、鼻子與貓的虹膜，daily、rain、sailor、tie、work、winter、festive、suit、space 是每一套衣服，-trim、-strap 是那一套的飾邊與吊帶，scarf 是冬裝的圍巾，beret 是貝雷帽，piggy、pouch、can 是存錢筒、錢袋與澆水壺 */
+  --color-figure-otter: oklch(0.57 0.07 50);
+  --color-figure-otter-light: oklch(0.92 0.03 75);
+  --color-figure-bear: oklch(0.96 0.01 85);
+  --color-figure-bear-light: oklch(0.88 0.016 80);
+  --color-figure-penguin: oklch(0.32 0.03 255);
+  --color-figure-penguin-light: oklch(0.975 0.006 85);
+  --color-figure-owl: oklch(0.56 0.05 55);
+  --color-figure-owl-light: oklch(0.88 0.035 75);
+  --color-figure-robot: oklch(0.95 0.006 240);
+  --color-figure-robot-joint: oklch(0.7 0.025 235);
+  --color-figure-screen: oklch(0.26 0.022 245);
+  --color-figure-glow: oklch(0.86 0.11 190);
+  --color-figure-beak: oklch(0.78 0.14 65);
+  --color-figure-eye: oklch(0.22 0.015 250);
+  --color-figure-cheek: oklch(0.78 0.09 25);
+  --color-figure-nose: oklch(0.3 0.02 40);
+  --color-figure-daily: oklch(0.64 0.08 235);
+  --color-figure-rain: oklch(0.85 0.14 90);
+  --color-figure-sailor: oklch(0.975 0.005 240);
+  --color-figure-sailor-trim: oklch(0.45 0.09 255);
+  --color-figure-tie: oklch(0.64 0.16 27);
+  --color-figure-work: oklch(0.56 0.07 245);
+  --color-figure-work-strap: oklch(0.78 0.12 70);
+  --color-figure-cat: oklch(0.74 0.12 62);
+  --color-figure-cat-light: oklch(0.95 0.03 85);
+  --color-figure-iris: oklch(0.74 0.16 138);
+  --color-figure-fox: oklch(0.66 0.15 45);
+  --color-figure-fox-light: oklch(0.97 0.008 85);
+  --color-figure-rabbit: oklch(0.94 0.018 80);
+  --color-figure-rabbit-light: oklch(0.86 0.06 8);
+  --color-figure-panda: oklch(0.97 0.005 95);
+  --color-figure-panda-dark: oklch(0.28 0.012 260);
+  --color-figure-turtle: oklch(0.68 0.11 150);
+  --color-figure-turtle-light: oklch(0.9 0.08 98);
+  --color-figure-turtle-shell: oklch(0.52 0.08 62);
+  --color-figure-winter: oklch(0.52 0.08 165);
+  --color-figure-scarf: oklch(0.6 0.18 27);
+  --color-figure-festive: oklch(0.54 0.18 25);
+  --color-figure-suit: oklch(0.34 0.03 262);
+  --color-figure-space: oklch(0.96 0.006 250);
+  --color-figure-beret: oklch(0.46 0.13 15);
+  --color-figure-piggy: oklch(0.83 0.08 2);
+  --color-figure-pouch: oklch(0.7 0.06 72);
+  --color-figure-can: oklch(0.63 0.1 215);
+}

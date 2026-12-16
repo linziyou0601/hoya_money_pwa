@@ -1,0 +1,58 @@
+/** 零件自己寫的字 */
+
+/** 這個領域的字 */
+export default {
+  back: 'Back',
+  backspace: 'Delete the previous character',
+  calendar: {
+    month: '{name} {year}',
+    next: 'Next month',
+    prev: 'Previous month',
+  },
+  chart: {
+    less: 'Less',
+    lowClose: 'L {low}  C {close}',
+    month: '{name}',
+    more: 'More',
+    net: 'Net worth',
+    now: 'Now {value}',
+    openHigh: 'O {open}  H {high}',
+    other: 'Other',
+    over: 'Overspent',
+    price: 'Last {price}',
+    reach: 'Reaches {value}',
+    rest: 'Surplus',
+    target: 'Target {target}, {low} to {high}',
+    value: '{name}  {value}',
+    volume: 'Volume',
+  },
+  choice: '{name}: {value}',
+  clear: 'Clear',
+  collapse: 'Collapse',
+  done: 'Done',
+  empty: '-',
+  expand: 'Expand',
+  keypad: 'Keypad',
+  less: 'One step less',
+  more: 'One step more',
+  next: 'Next period',
+  pause: 'Pause',
+  period: 'Period',
+  picker: {
+    none: 'No matching items',
+  },
+  play: 'Play',
+  prev: 'Previous period',
+  removeTag: 'Remove {name}',
+  resize: 'Resize',
+  stage: {
+    failed: "This device can't draw the scene",
+    island: 'Island',
+    loading: 'Loading',
+  },
+  sum: 'Total',
+  wheel: {
+    next: 'Next {name}',
+    prev: 'Previous {name}',
+  },
+}
