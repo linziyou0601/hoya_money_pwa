@@ -1,7 +1,7 @@
-/** BaseInput.vue 的測試：名稱、框、說明或問題由上到下，多行、數字與沒有框的框，打字與填好了發出事件，畫出來時游標在開頭 */
+/** BaseInput.vue 的測試：名稱、框、說明或問題由上到下，多行的照內容長高、數字與沒有框的框，打字與填好了發出事件，畫出來時游標在開頭 */
 
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import BaseInput from '../BaseInput.vue'
 
@@ -26,15 +26,41 @@ describe('BaseInput.vue', () => {
     expect(wrong.get('input').attributes('aria-invalid')).toBe('true')
   })
 
-  it('多行 → textarea 照行數、可以往下拉高；數字 → 小數的鍵盤、靠右、等寬', () => {
+  it('多行 → textarea 最少是給的行數、沒有拉高的把手；數字 → 小數的鍵盤、靠右、等寬', () => {
     const lines = mount(BaseInput, { props: { lines: 3, name: '備註' } })
     const number = mount(BaseInput, { props: { name: '計入比例', number: true, value: '0.5' } })
     expect(lines.get('textarea').attributes('rows')).toBe('3')
-    expect(lines.get('textarea').classes()).toEqual(expect.arrayContaining(['py-item', 'resize-y']))
+    expect(lines.get('textarea').classes()).toEqual(
+      expect.arrayContaining(['py-item', 'resize-none']),
+    )
     expect(number.get('input').attributes('inputmode')).toBe('decimal')
     expect(number.get('input').classes()).toEqual(
       expect.arrayContaining(['text-end', 'tabular-nums']),
     )
+  })
+
+  it('多行的值換了 → 高照內容，最高到上限的行數，一行的高照字的行高', async () => {
+    const wrapper = mount(BaseInput, {
+      attachTo: document.body,
+      props: { lines: 2, name: '備註' },
+    })
+    const box = wrapper.get('textarea').element
+    const tall = { content: 120 }
+    Object.defineProperties(box, {
+      clientHeight: { get: () => 56 },
+      offsetHeight: { get: () => 58 },
+      scrollHeight: { get: () => tall.content },
+    })
+    const style = document.createElement('p').style
+    style.lineHeight = '24px'
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue(style)
+    await wrapper.setProps({ value: '一\n二\n三\n四\n五' })
+    const grown = box.style.height
+    tall.content = 900
+    await wrapper.setProps({ value: '很長的備註' })
+    expect([grown, box.style.height]).toEqual(['122px', '250px'])
+    wrapper.unmount()
+    vi.restoreAllMocks()
   })
 
   it('沒有框 → 沒有底、框線與內距，滑過不換底', () => {

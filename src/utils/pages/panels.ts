@@ -1483,9 +1483,9 @@ export function backupRow(
 }
 
 /**
- * 同步與備份：頁首一顆匯出與匯入；同步的狀態、儲存的地方，現在同步、現在備份、轉移到另一台裝置與從另一台裝置接收的按鈕，主要的那一顆照狀態，最下面每一份備份一張卡，新的在上面，時間不明的照列出的順序排在後面。
+ * 同步與備份：頁首一顆匯出與匯入；同步的狀態、儲存的地方，現在同步、現在備份、轉移到另一台裝置與從另一台裝置接收的按鈕，主要的那一顆照狀態，正在同步或備份時那一顆寫正在做、同步與備份都停用，最下面每一份備份一張卡，新的在上面，時間不明的照列出的順序排在後面。
  * @param env 環境
- * @param input 走了哪一條、有沒有還沒上傳的修改、每一份備份、時區、收合的、本裝置、上次同步的那一刻、今天與儲存的地方的名稱
+ * @param input 走了哪一條、有沒有還沒上傳的修改、每一份備份、時區、收合的、本裝置、上次同步的那一刻、今天、儲存的地方的名稱與正在做的那一件事
  * @returns 一頁的屬性
  */
 export function syncPanel(env: Env, input: SyncPanelInput): PageView {
@@ -1493,6 +1493,9 @@ export function syncPanel(env: Env, input: SyncPanelInput): PageView {
   const { backups = [], closed = [], dirty = false, last, me, route, target, today, tz } = input
   const sorted = [...backups].reverse().sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
   const place = placeOf(env, 'sync')
+  const held = input.doing ? { disabled: true } : {}
+  const syncing = input.doing === 'sync' ? say({ key: 'pages.app.doing.sync' }) : undefined
+  const backing = input.doing === 'backup' ? say({ key: 'pages.app.doing.backup' }) : undefined
   return {
     actions: [
       action(
@@ -1517,21 +1520,25 @@ export function syncPanel(env: Env, input: SyncPanelInput): PageView {
           route === 'needsChoice'
             ? action(
                 'sync',
-                say({ key: 'pages.panels.choose' }),
+                syncing ?? say({ key: 'pages.panels.choose' }),
                 'ph:git-merge',
                 { type: 'sync' },
-                { kind: 'primary' },
+                { kind: 'primary', ...held },
               )
             : action(
                 'sync',
-                say({ key: 'pages.panels.syncNow' }),
+                syncing ?? say({ key: 'pages.panels.syncNow' }),
                 'ph:arrows-clockwise',
                 { type: 'sync' },
-                dirty ? { kind: 'primary' } : {},
+                { ...(dirty ? { kind: 'primary' as const } : {}), ...held },
               ),
-          action('backup', say({ key: 'pages.panels.backupNow' }), 'ph:cloud-arrow-up', {
-            type: 'backup',
-          }),
+          action(
+            'backup',
+            backing ?? say({ key: 'pages.panels.backupNow' }),
+            'ph:cloud-arrow-up',
+            { type: 'backup' },
+            held,
+          ),
           action('handoff', say({ key: 'pages.panels.handoff' }), 'ph:paper-plane-tilt', {
             type: 'open',
             what: 'handoff',

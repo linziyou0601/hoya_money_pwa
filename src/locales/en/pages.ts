@@ -717,6 +717,11 @@ export default {
       tooManyRetries: 'Sync failed: storage kept changing',
     },
     backedUp: 'Backed up a copy',
+    doing: {
+      sync: 'Syncing',
+      backup: 'Backing up',
+    },
+    undone: 'Not finished, please try again',
     restored: 'Restored this backup',
     droppedBackup: 'Deleted a backup',
     droppedTag: 'Deleted tag {tag}',

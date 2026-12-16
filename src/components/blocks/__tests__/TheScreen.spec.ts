@@ -138,6 +138,35 @@ describe('TheScreen.vue', () => {
     ])
   })
 
+  it('打開的一層有游標先放進去的地方 → 焦點在它裡面的輸入，前面的按鈕不搶', async () => {
+    const open = ref(false)
+    const wrapper = mount(
+      defineComponent({
+        setup: () => () =>
+          h(
+            TheScreen,
+            { screen: { open: open.value ? 'dialog' : undefined, size: 'desk' } },
+            {
+              ...SLOTS,
+              ...(open.value
+                ? {
+                    open: () =>
+                      h(BaseDialog, { name: '搜尋' }, () =>
+                        h('div', { 'data-first': '' }, h('input', { 'data-typed': '' })),
+                      ),
+                  }
+                : {}),
+            },
+          ),
+      }),
+      { attachTo: document.body },
+    )
+    open.value = true
+    await flushPromises()
+    expect(document.activeElement).toBe(wrapper.get('[data-typed]').element)
+    wrapper.unmount()
+  })
+
   it('平板與桌機 → 任務追蹤在右邊，目前的頁面的右緣一個調寬度的把手，標題列可以拖', async () => {
     const tracker = (): unknown => h('section', { 'data-ui': 'panel' })
     const wrapper = screenOf({ size: 'desk' }, { ...SLOTS, tracker })

@@ -702,6 +702,11 @@ export default {
       tooManyRetries: '同步失敗：儲存的地方一直在變',
     },
     backedUp: '備份了一份',
+    doing: {
+      sync: '正在同步',
+      backup: '正在備份',
+    },
+    undone: '沒有完成，請再試一次',
     restored: '還原了這一份備份',
     droppedBackup: '刪除了一份備份',
     droppedTag: '刪除了標籤 {tag}',

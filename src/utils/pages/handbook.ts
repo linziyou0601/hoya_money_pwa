@@ -524,22 +524,38 @@ const BOOK = [
         key: 'recordCases.lend',
         pages: [
           ['recordCases.lend.p1', (ex: Env): Section[] => sheetOf(ex, 'lend'), ['from', 'to']],
-          ['recordCases.lend.p2', (ex: Env): Section[] => ledgerOf(ex, 'ming'), ['head', '2026-11']],
+          [
+            'recordCases.lend.p2',
+            (ex: Env): Section[] => ledgerOf(ex, 'ming'),
+            ['head', '2026-11'],
+          ],
         ],
       },
       {
         icon: 'ph:handshake',
         key: 'recordCases.advance',
         pages: [
-          ['recordCases.advance.p1', (ex: Env): Section[] => sheetOf(ex, 'dinner', 1), ['lines', 'to']],
-          ['recordCases.advance.p2', (ex: Env): Section[] => ledgerOf(ex, 'mei'), ['head', '2026-12']],
+          [
+            'recordCases.advance.p1',
+            (ex: Env): Section[] => sheetOf(ex, 'dinner', 1),
+            ['lines', 'to'],
+          ],
+          [
+            'recordCases.advance.p2',
+            (ex: Env): Section[] => ledgerOf(ex, 'mei'),
+            ['head', '2026-12'],
+          ],
         ],
       },
       {
         icon: 'ph:receipt-x',
         key: 'recordCases.badDebt',
         pages: [
-          ['recordCases.badDebt.p1', (ex: Env): Section[] => sheetOf(ex, 'writeOff'), ['from', 'to']],
+          [
+            'recordCases.badDebt.p1',
+            (ex: Env): Section[] => sheetOf(ex, 'writeOff'),
+            ['from', 'to'],
+          ],
           [
             'recordCases.badDebt.p2',
             (ex: Env): Section[] => [
@@ -554,7 +570,11 @@ const BOOK = [
         icon: 'ph:arrow-u-up-left',
         key: 'recordCases.refund',
         pages: [
-          ['recordCases.refund.p1', (ex: Env): Section[] => sheetOf(ex, 'lampBack'), ['from', 'to']],
+          [
+            'recordCases.refund.p1',
+            (ex: Env): Section[] => sheetOf(ex, 'lampBack'),
+            ['from', 'to'],
+          ],
           [
             'recordCases.refund.p2',
             (ex: Env): Section[] => [entryList(ex, 'back', ['lamp', 'lampBack', 'rail', 'claim'])],
@@ -567,7 +587,11 @@ const BOOK = [
         key: 'recordCases.exchange',
         pages: [
           ['recordCases.exchange.p1', (ex: Env): Section[] => sheetOf(ex, 'fx'), ['from', 'to']],
-          ['recordCases.exchange.p2', (ex: Env): Section[] => ledgerOf(ex, 'usd'), ['head', '2026-10']],
+          [
+            'recordCases.exchange.p2',
+            (ex: Env): Section[] => ledgerOf(ex, 'usd'),
+            ['head', '2026-10'],
+          ],
         ],
       },
       {
@@ -590,7 +614,11 @@ const BOOK = [
         key: 'recordCases.trade',
         pages: [
           ['recordCases.trade.p1', (ex: Env): Section[] => sheetOf(ex, 'sell'), ['from', 'to']],
-          ['recordCases.trade.p2', (ex: Env): Section[] => ledgerOf(ex, 'broker'), ['head', '2026-12']],
+          [
+            'recordCases.trade.p2',
+            (ex: Env): Section[] => ledgerOf(ex, 'broker'),
+            ['head', '2026-12'],
+          ],
         ],
       },
       {
@@ -623,7 +651,11 @@ const BOOK = [
         icon: 'ph:credit-card',
         key: 'recordCases.installment',
         pages: [
-          ['recordCases.installment.p1', (ex: Env): Section[] => sheetOf(ex, 'camera'), ['from', 'to']],
+          [
+            'recordCases.installment.p1',
+            (ex: Env): Section[] => sheetOf(ex, 'camera'),
+            ['from', 'to'],
+          ],
           [
             'recordCases.installment.p2',
             (ex: Env): Section[] => shown(rulePage(ex, 'camera', { horizon: 80, limit: 2 })),
@@ -636,23 +668,43 @@ const BOOK = [
         key: 'recordCases.card',
         pages: [
           ['recordCases.card.p1', (ex: Env): Section[] => sheetOf(ex, 'payCard'), ['from', 'to']],
-          ['recordCases.card.p2', (ex: Env): Section[] => ledgerOf(ex, 'card'), ['head', '2026-12']],
+          [
+            'recordCases.card.p2',
+            (ex: Env): Section[] => ledgerOf(ex, 'card'),
+            ['head', '2026-12'],
+          ],
         ],
       },
       {
         icon: 'ph:hourglass',
         key: 'recordCases.deposit',
         pages: [
-          ['recordCases.deposit.p1', (ex: Env): Section[] => sheetOf(ex, 'deposit'), ['from', 'to']],
-          ['recordCases.deposit.p2', (ex: Env): Section[] => sheetOf(ex, 'final', 1), ['lines', 'from']],
+          [
+            'recordCases.deposit.p1',
+            (ex: Env): Section[] => sheetOf(ex, 'deposit'),
+            ['from', 'to'],
+          ],
+          [
+            'recordCases.deposit.p2',
+            (ex: Env): Section[] => sheetOf(ex, 'final', 1),
+            ['lines', 'from'],
+          ],
         ],
       },
       {
         icon: 'ph:flag',
         key: 'recordCases.opening',
         pages: [
-          ['recordCases.opening.p1', (ex: Env): Section[] => sheetOf(ex, 'open', 2), ['lines', 'from']],
-          ['recordCases.opening.p2', (ex: Env): Section[] => nodesOf(ex, ['liabilities']), ['study']],
+          [
+            'recordCases.opening.p1',
+            (ex: Env): Section[] => sheetOf(ex, 'open', 2),
+            ['lines', 'from'],
+          ],
+          [
+            'recordCases.opening.p2',
+            (ex: Env): Section[] => nodesOf(ex, ['liabilities']),
+            ['study'],
+          ],
         ],
       },
       {
@@ -699,7 +751,11 @@ const BOOK = [
         icon: 'ph:airplane',
         key: 'recordCases.travel',
         pages: [
-          ['recordCases.travel.p1', (ex: Env): Section[] => sheetOf(ex, 'travel'), ['from', 'tags']],
+          [
+            'recordCases.travel.p1',
+            (ex: Env): Section[] => sheetOf(ex, 'travel'),
+            ['from', 'tags'],
+          ],
           [
             'recordCases.travel.p2',
             (ex: Env): Section[] => [
@@ -729,7 +785,11 @@ const BOOK = [
         icon: 'ph:piggy-bank',
         key: 'recordCases.saving',
         pages: [
-          ['recordCases.saving.p1', (ex: Env): Section[] => lensForm(ex, 'netGoal'), ['show', 'aim']],
+          [
+            'recordCases.saving.p1',
+            (ex: Env): Section[] => lensForm(ex, 'netGoal'),
+            ['show', 'aim'],
+          ],
           [
             'recordCases.saving.p2',
             (ex: Env): Section[] => shown(lensesPanel(ex), ['goal', 'budget', 'checkpoint']),
@@ -741,7 +801,11 @@ const BOOK = [
         icon: 'ph:scales',
         key: 'recordCases.reconcile',
         pages: [
-          ['recordCases.reconcile.p1', (ex: Env): Section[] => sheetOf(ex, 'bankFee'), ['to', 'head']],
+          [
+            'recordCases.reconcile.p1',
+            (ex: Env): Section[] => sheetOf(ex, 'bankFee'),
+            ['to', 'head'],
+          ],
           [
             'recordCases.reconcile.p2',
             (ex: Env): Section[] => [

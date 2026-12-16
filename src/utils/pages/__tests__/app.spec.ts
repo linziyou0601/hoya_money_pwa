@@ -31,8 +31,10 @@ import {
   withAsking,
   withBars,
   withClock,
+  withDoing,
   withMarket,
   withNames,
+  withoutDoing,
   withSecret,
   withSpace,
 } from '../app'
@@ -314,6 +316,68 @@ describe('app.ts', () => {
       expect([screenOf(asking).env.asking, screenOf(S0).env.asking, withAsking(S0, false)]).toEqual(
         [true, false, S0],
       )
+    })
+  })
+
+  describe('withDoing', () => {
+    it('同步與備份 → 記下正在做的那一件、寫一句，同步與備份那一頁的那一顆寫正在做、同步與備份都停用；其餘的事件 → 原來的狀態', async () => {
+      const page = await play(S0, [{ to: 'sync', type: 'go' }, 'nav'])
+      const syncing = withDoing(page, { type: 'sync' })
+      const backing = withDoing(page, { type: 'backup' })
+      const buttons = (s: AppState): unknown =>
+        screenOf(s)
+          .main?.body.flatMap((b) => (b.ui === 'buttons' ? b.actions : []))
+          .filter((a) => a.key === 'sync' || a.key === 'backup')
+          .map((a) => [a.name, a.disabled === true])
+      expect([
+        [syncing.doing, syncing.toast?.name, buttons(syncing)],
+        [backing.doing, backing.toast?.name, buttons(backing)],
+        buttons(page),
+        withDoing(page, { type: 'close' }),
+      ]).toEqual([
+        [
+          'sync',
+          '正在同步',
+          [
+            ['正在同步', true],
+            ['現在備份', true],
+          ],
+        ],
+        [
+          'backup',
+          '正在備份',
+          [
+            ['現在同步', true],
+            ['正在備份', true],
+          ],
+        ],
+        [
+          ['現在同步', false],
+          ['現在備份', false],
+        ],
+        page,
+      ])
+    })
+  })
+
+  describe('withoutDoing', () => {
+    it('做完了 → 不再記著，做完時寫的那一句留著；什麼都沒寫 → 開始時的那一句收掉；沒有做完 → 寫一句沒有完成；沒有記著 → 原來的狀態', async () => {
+      const started = withDoing(S0, { type: 'backup' })
+      const done = await run(started, { type: 'backup' }, 'main')
+      const ended = withoutDoing(done, started)
+      const quiet = withoutDoing(started, started)
+      const failed = withoutDoing(started, started, true)
+      expect([
+        [ended.doing, ended.toast?.name],
+        [quiet.doing, quiet.toast],
+        [failed.doing, failed.toast?.name, failed.toast?.level],
+        withoutDoing(S0, S0),
+      ]).toEqual([
+        [undefined, '備份了一份'],
+        [undefined, null],
+        [undefined, '沒有完成，請再試一次', 'critical'],
+        S0,
+      ])
     })
   })
 

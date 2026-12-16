@@ -123,7 +123,8 @@ export default {
   settingsUnitMissing: 'Booking unit not found: {code}',
   showShape: 'show must be non-empty text',
   sourceKey: 'The implementation must be text',
-  sourceMarket: 'Declared market {n} needs a lowercase key that no other market uses, a name and a readable symbol pattern',
+  sourceMarket:
+    'Declared market {n} needs a lowercase key that no other market uses, a name and a readable symbol pattern',
   sourceOn: 'Enabled must be yes or no',
   stampMissing: 'The stamped rule does not exist: {id}',
   stillUsed: 'Still in use by: {items}',

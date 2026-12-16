@@ -394,6 +394,8 @@ export interface SyncPanelInput extends PanelState {
   today?: string
   /** 儲存的地方的名稱 */
   target?: string
+  /** 正在等儲存的地方做完的那一件事 */
+  doing?: 'sync' | 'backup'
 }
 
 /** 面板的事件的結果 */

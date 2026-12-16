@@ -1634,7 +1634,13 @@ describe('forms.ts', () => {
         custom && 'body' in custom ? custom.body : undefined,
         builtin && 'body' in builtin ? builtin.body : undefined,
       ]).toEqual([
-        { key: 'hoya:prices.example', markets: [jp], on: true, rank: 1, url: 'https://prices.example' },
+        {
+          key: 'hoya:prices.example',
+          markets: [jp],
+          on: true,
+          rank: 1,
+          url: 'https://prices.example',
+        },
         { key: 'twse', on: true, rank: 1, url: 'https://prices.example' },
       ])
     })
@@ -1683,8 +1689,7 @@ describe('forms.ts', () => {
           note: '',
         },
       ]
-      const form = (key: string): PageView =>
-        storageFormBlock(ENV, storageDraft({ key }), stores)
+      const form = (key: string): PageView => storageFormBlock(ENV, storageDraft({ key }), stores)
       expect([
         at(piece(form('github'), 'login'), 'rows', 0, 'name'),
         at(piece(form('github'), 'login'), 'rows', 0, 'act'),

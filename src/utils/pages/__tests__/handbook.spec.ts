@@ -306,7 +306,10 @@ describe('handbook.ts', () => {
     })
 
     it('手機上目錄打開、收合一章 → 書標上目錄打開，那一章收起', () => {
-      const page = handbookBook(ENV, 'recordCases.lend', 0, { closed: ['recordCases'], open: 'toc' })
+      const page = handbookBook(ENV, 'recordCases.lend', 0, {
+        closed: ['recordCases'],
+        open: 'toc',
+      })
       const cases = page.book?.toc.find((x) => x.key === 'recordCases')
       expect([
         page.book?.index,
@@ -330,7 +333,11 @@ describe('handbook.ts', () => {
         search([texts.join(' ')], '借錢', (x) => x).length > 0
       const rows = handbookFound(ENV, has)
       expect(rows.map((r) => [r.key, r.note, r.on?.press])).toEqual([
-        ['recordCases.lend', '記帳的情境', { page: 0, topic: 'recordCases.lend', type: 'handbook' }],
+        [
+          'recordCases.lend',
+          '記帳的情境',
+          { page: 0, topic: 'recordCases.lend', type: 'handbook' },
+        ],
       ])
     })
   })

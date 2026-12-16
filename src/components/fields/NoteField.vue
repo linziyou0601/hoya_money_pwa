@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** 備註：兩行高的輸入框，名稱寫在提示裡。打字送出修改的事件，組字的時候不送、組完字送一次 */
+/** 備註：最少 LINES 行、照內容長高的輸入框，名稱寫在提示裡。打字送出修改的事件，組字的時候不送、組完字送一次 */
 
 import type { AppEvent } from '@/types/app'
 import type { NoteFieldProps } from '@/types/widgets'
@@ -18,7 +18,7 @@ const emit = defineEmits<{
   send: [event: AppEvent]
 }>()
 
-/** 備註的行數 */
+/** 備註最少的行數 */
 const LINES = 2
 
 /**

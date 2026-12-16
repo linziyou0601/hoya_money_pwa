@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** 搜尋那一頁最上面的一格：放大鏡、輸入與清除；打字時送出打的字，按了清除送出空的字 */
+/** 搜尋那一頁最上面的一格：放大鏡、輸入與清除；打字時送出打的字，按了清除送出空的字；帶著 data-first，打開這一頁時游標放進來 */
 
 import type { AppEvent } from '@/types/app'
 import type { FindSection } from '@/types/sections'
@@ -29,6 +29,7 @@ function type(value: string): void {
 
 <template>
   <BaseSearch
+    data-first
     :data-key="section.key"
     :hint="section.hint"
     :query="section.value"

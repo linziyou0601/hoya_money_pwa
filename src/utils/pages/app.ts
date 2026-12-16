@@ -553,6 +553,7 @@ function mainOf(s: AppState, env: Env): PageView | null {
         today: s.cfg.today,
         tz: s.cfg.tz,
         ...(s.sync.last ? { last: s.sync.last } : {}),
+        ...(s.doing ? { doing: s.doing } : {}),
       })
     case 'settings':
       return settingsBlock(env, { ...ps, locales: s.cfg.locales, state: s.dev.file.state })
@@ -1440,6 +1441,32 @@ export function withMarket(s: AppState, from: KeptMarket[], market: KeptMarket[]
  */
 export function withAsking(s: AppState, asking: boolean): AppState {
   return s.asking === asking ? s : { ...s, asking }
+}
+
+/**
+ * 要等儲存的地方的事件開始了：同步與備份記下正在做的那一件、寫一句，畫面在做完之前先換上。
+ * @param s 狀態
+ * @param e 事件
+ * @returns 新的狀態；其餘的事件是原來的狀態
+ */
+export function withDoing(s: AppState, e: AppEvent): AppState {
+  if (e.type !== 'sync' && e.type !== 'backup') return s
+  return said({ ...s, doing: e.type }, message(`pages.app.doing.${e.type}`), 'neutral')
+}
+
+/**
+ * 等儲存的地方的那一件事結束了：不再記著；開始時寫的那一句還在時收掉，沒有做完時換成一句沒有完成。
+ * @param s 狀態
+ * @param started 開始時的狀態
+ * @param failed 沒有做完
+ * @returns 新的狀態；沒有記著時是原來的狀態
+ */
+export function withoutDoing(s: AppState, started: AppState, failed = false): AppState {
+  if (!s.doing) return s
+  const next = { ...s }
+  delete next.doing
+  if (failed) return said(next, message('pages.app.undone'), 'critical')
+  return next.toast === started.toast ? { ...next, toast: null } : next
 }
 
 /**

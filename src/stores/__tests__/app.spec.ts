@@ -296,6 +296,36 @@ describe('app.ts', () => {
       expect(store.state?.dev.file.ledger.units.map((u) => u.code)).toContain('JPY')
     })
 
+    it('備份的期間 → 狀態記著正在備份，做完之後不再記著；儲存的地方出錯 → 不再記著，寫一句沒有完成', async () => {
+      let release = (): void => undefined
+      const gate = new Promise<void>((resolve) => {
+        release = resolve
+      })
+      const inner = spaceOf({}, () => 0.5)
+      const broken = { now: false }
+      const space = {
+        ...inner,
+        keep: async (body: string) => {
+          await gate
+          if (broken.now) throw new Error('offline')
+          return inner.keep(body)
+        },
+      }
+      const store = useAppStore()
+      store.open({ copy: COPY, secrets: {} }, { ...CONFIG, space })
+      const sent = store.send({ type: 'backup' }, 'main')
+      await vi.waitFor(() => expect(store.state?.doing).toBe('backup'), WAIT)
+      release()
+      await sent
+      expect([store.state?.doing, store.state?.toast?.name]).toEqual([undefined, '備份了一份'])
+      broken.now = true
+      await store.send({ type: 'backup' }, 'main')
+      expect([store.state?.doing, store.state?.toast?.name]).toEqual([
+        undefined,
+        '沒有完成，請再試一次',
+      ])
+    })
+
     it('問價格的期間 → 狀態記著正在問，問完之後不再記著', async () => {
       let release = (): void => undefined
       const gate = new Promise<void>((resolve) => {

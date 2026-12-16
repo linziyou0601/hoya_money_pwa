@@ -438,6 +438,8 @@ export interface AppState {
   masked: boolean
   /** 正在向資料源問價格 */
   asking: boolean
+  /** 正在等儲存的地方做完的那一件事 */
+  doing?: 'sync' | 'backup'
   /** 手機上頂列的四格資源展開 */
   top: boolean
   /** 導覽的更多開著 */

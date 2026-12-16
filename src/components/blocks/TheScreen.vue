@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** 撐滿螢幕的一頁：由下往上是島、HUD 與打開的一頁。HUD 是頂列、任務追蹤、目前的頁面、導覽後面的一層底、導覽與提示訊息，空白的地方點得到後面的島；打開的是整頁時它佔滿螢幕、HUD 藏起來，是視窗時後面一層暗幕。有打開的一層時後面的島與 HUD 帶 inert，焦點與點擊都留在打開的那一層；打開時焦點移進那一層，關掉時回到打開它的那一顆。手機上目前的頁面是由下面升起的底部面板，停在滿、一般、總覽、最低其中一段，按住把手或標題列上下拖、放開時停到最近的一段，按把手換下一段，焦點在把手上時按上下鍵。平板與桌機上目前的頁面與打開的視窗按住標題列拖、留在螢幕裡，右緣的把手往左右拉換寬度、放開時吸到最近的一種寬，按一下換下一種，焦點在把手上時按左右鍵。停的那一段、拖過的位置與寬記在這裡，照頁面的鍵放回去 */
+/** 撐滿螢幕的一頁：由下往上是島、HUD 與打開的一頁。HUD 是頂列、任務追蹤、目前的頁面、導覽後面的一層底、導覽與提示訊息，空白的地方點得到後面的島；打開的是整頁時它佔滿螢幕、HUD 藏起來，是視窗時後面一層暗幕。有打開的一層時後面的島與 HUD 帶 inert，焦點與點擊都留在打開的那一層；打開時焦點移進那一層、搜尋那一頁是打字的那一格，關掉時回到打開它的那一顆。手機上目前的頁面是由下面升起的底部面板，停在滿、一般、總覽、最低其中一段，按住把手或標題列上下拖、放開時停到最近的一段，按把手換下一段，焦點在把手上時按上下鍵。平板與桌機上目前的頁面與打開的視窗按住標題列拖、留在螢幕裡，右緣的把手往左右拉換寬度、放開時吸到最近的一種寬，按一下換下一種，焦點在把手上時按左右鍵。停的那一段、拖過的位置與寬記在這裡，照頁面的鍵放回去 */
 
 import {
   computed,
@@ -70,6 +70,9 @@ const TAP = 4
 /** 可以聚焦的元素 */
 const FOCUSABLE =
   'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+
+/** 打開一層時游標先放進去的地方：搜尋那一頁最上面的一格 */
+const FIRST = '[data-first] input'
 
 /** 一頁：撐滿一種螢幕，裡面的幾層疊在一起，量自己的大小；拖過的視窗照 --dx 與 --dy 移位，拉過寬的視窗照 --width 取寬，都是沒有單位的數；正在收合或展開的那一個帶著變形的名稱 */
 const SCREEN =
@@ -609,12 +612,13 @@ function attach(): void {
 }
 
 /**
- * 焦點移進打開的那一層：由前往後第一個聚焦得了的元素；那一層裡已經有焦點時留著。
+ * 焦點移進打開的那一層：有游標先放進去的地方時是它，其餘由前往後第一個聚焦得了的元素；那一層裡已經有焦點時留著。
  */
 function focusIn(): void {
   const layer = openBox.value
   if (!layer || layer.contains(document.activeElement)) return
-  for (const el of layer.querySelectorAll<HTMLElement>(FOCUSABLE)) {
+  const first = layer.querySelectorAll<HTMLElement>(FIRST)
+  for (const el of [...first, ...layer.querySelectorAll<HTMLElement>(FOCUSABLE)]) {
     el.focus()
     if (document.activeElement === el) return
   }

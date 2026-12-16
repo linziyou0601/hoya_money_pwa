@@ -43,8 +43,8 @@ const STOCK_MARKETS = new Set(['tw', 'us'])
 /** 算過的環境：同一本帳本、同一份狀態、同一個市場與同一天只算一次 */
 const ENVS = new WeakMap<Ledger, WeakMap<WorldState, WeakMap<object, Map<string, Env>>>>()
 
-/** 每一個環境照問到的 K 棒的求值：同一個環境、同一份 K 棒、同一個單位與長度建一次 */
-const BARS_EVALUATORS = new WeakMap<Env, WeakMap<Bar[], Map<string, Evaluator>>>()
+/** 每一個環境照問到的 K 棒的求值：同一個環境的求值、同一份 K 棒、同一個單位與長度建一次 */
+const BARS_EVALUATORS = new WeakMap<Evaluator, WeakMap<Bar[], Map<string, Evaluator>>>()
 
 /** 沒有狀態時的狀態 */
 const NO_STATE: WorldState = {}
@@ -93,7 +93,7 @@ function isIconId(value: string): value is IconId {
 }
 
 /**
- * 元件、區塊與頁面的函式要的環境：帳本、書、時區、今天、算鏡頭的求值、全部的鏡頭與世界；同一本帳本、同一份狀態、同一個市場與同一天只算一次。
+ * 元件、區塊與頁面的函式要的環境：帳本、書、時區、今天、現在、算鏡頭的求值、全部的鏡頭與世界；同一本帳本、同一份狀態、同一個市場與同一天只算一次，現在換了時書、求值與世界沿用算好的那一份。
  * @param ledger 帳本
  * @param options 時區、今天、現在、市場與正在問價格與否
  * @param state 檔案裡的狀態
@@ -119,12 +119,12 @@ export function envOf(
   const asking = options.asking === true
   const dayKey = `${options.today}|${locale}`
   const known = byDay.get(`${dayKey}|${asking}`)
-  if (known) return known
+  if (known?.now === options.now) return known
 
-  // 只差在正在問價格與否的：書、求值與世界沿用算好的那一份
-  const other = byDay.get(`${dayKey}|${!asking}`)
+  // 只差在現在與正在問價格與否的：書、求值與世界沿用算好的那一份
+  const other = known ?? byDay.get(`${dayKey}|${!asking}`)
   if (other) {
-    const same: Env = { ...other, asking }
+    const same: Env = { ...other, asking, now: options.now }
     byDay.set(`${dayKey}|${asking}`, same)
     return same
   }
@@ -150,7 +150,7 @@ export function envOf(
 }
 
 /**
- * 照問到的 K 棒求值：價格讀環境的市場，那個單位的 K 棒是問到的每一天一根，日 K 照原樣，週 K 與月 K 照週或月合成；同一個環境、同一份 K 棒、同一個單位與長度建一次。
+ * 照問到的 K 棒求值：價格讀環境的市場，那個單位的 K 棒是問到的每一天一根，日 K 照原樣，週 K 與月 K 照週或月合成；同一個環境的求值、同一份 K 棒、同一個單位與長度建一次。
  * @param env 環境
  * @param code 單位的代號
  * @param bars 問到的每一天一根
@@ -158,8 +158,8 @@ export function envOf(
  * @returns 求值
  */
 export function barsEvaluator(env: Env, code: string, bars: Bar[], grain: Grain): Evaluator {
-  const byBars = BARS_EVALUATORS.get(env) ?? new WeakMap<Bar[], Map<string, Evaluator>>()
-  BARS_EVALUATORS.set(env, byBars)
+  const byBars = BARS_EVALUATORS.get(env.evaluator) ?? new WeakMap<Bar[], Map<string, Evaluator>>()
+  BARS_EVALUATORS.set(env.evaluator, byBars)
   const known = byBars.get(bars) ?? new Map<string, Evaluator>()
   byBars.set(bars, known)
   const key = `${code}|${grain}`

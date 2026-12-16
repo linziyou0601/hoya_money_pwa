@@ -93,6 +93,18 @@ describe('shared.ts', () => {
       ])
       expect(envOf(LEDGER, { ...options, asking: true }, state, ENV.say, 'zh-TW')).toBe(asking)
     })
+
+    it('同一天裡現在換了 → 環境的現在照新的，求值與世界沿用算好的那一份；同樣的現在交回同一個', () => {
+      const state = {}
+      const options = { now: ENV.now, today: ENV.today, tz: ENV.tz }
+      const later = `${ENV.today}T23:00:00.000Z`
+      const first = envOf(LEDGER, options, state, ENV.say, 'zh-TW')
+      const moved = envOf(LEDGER, { ...options, now: later }, state, ENV.say, 'zh-TW')
+      expect([moved.now, moved.evaluator === first.evaluator, moved.world === first.world]).toEqual(
+        [later, true, true],
+      )
+      expect(envOf(LEDGER, { ...options, now: later }, state, ENV.say, 'zh-TW')).toBe(moved)
+    })
   })
 
   describe('barsEvaluator', () => {

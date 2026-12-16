@@ -31,8 +31,10 @@ import {
   withAsking,
   withBars,
   withClock,
+  withDoing,
   withMarket,
   withNames,
+  withoutDoing,
   withSecret,
   withSpace,
 } from '@/utils/pages/app'
@@ -223,7 +225,7 @@ export const useAppStore = defineStore('app', () => {
     void refresh().catch(() => undefined)
   }
 
-  // 送出一個事件：排在前一個後面，換上這一刻的時間交給頁面的狀態機，選的地方或它的憑證換了時接上新的儲存空間，做完存進本裝置，K 線要的 K 棒不等它問到，帳本的單位、定價或歸帳的單位變了時再檢查一次記下來的市場；刪除所有資料時先取消還沒存的那一次，到下一個事件之前不存；一個事件失敗時狀態不變，下一個照常
+  // 送出一個事件：排在前一個後面，換上這一刻的時間交給頁面的狀態機，同步與備份在做完之前畫面先記著正在做、做完或失敗之後不再記著，選的地方或它的憑證換了時接上新的儲存空間，做完存進本裝置，K 線要的 K 棒不等它問到，帳本的單位、定價或歸帳的單位變了時再檢查一次記下來的市場；刪除所有資料時先取消還沒存的那一次，到下一個事件之前不存；一個事件失敗時狀態不變，下一個照常
   const send = (e: AppEvent, where: From): Promise<void> => {
     queue = queue
       .then(async () => {
@@ -232,7 +234,16 @@ export const useAppStore = defineStore('app', () => {
         if (erased) clearTimeout(saving)
         const before = linkOf(state.value)
         const priced = pricedOf(state.value)
-        const next = await run(withClock(state.value, new Date().toISOString()), e, where)
+        const now = withClock(state.value, new Date().toISOString())
+        const started = withDoing(now, e)
+        if (started !== now) state.value = started
+        const next = await run(started, e, where).then(
+          (done) => withoutDoing(done, started),
+          (problem: unknown) => {
+            if (state.value === started) state.value = withoutDoing(started, started, true)
+            throw problem
+          },
+        )
         state.value = linkOf(next) === before ? next : await linked(next)
         persist(state.value)
         ask()
