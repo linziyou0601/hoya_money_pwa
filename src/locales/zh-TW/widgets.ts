@@ -154,7 +154,7 @@ export default {
   },
   sync: {
     routes: {
-      same: { name: '已經同步', note: '本裝置與雲端的內容相同' },
+      same: { name: '已經同步', note: '同步時本裝置與雲端的內容相同' },
       upload: { name: '已經同步', note: '本裝置的修改已上傳到雲端' },
       adoptRemote: { name: '已經同步', note: '已換成雲端上較新的那一份' },
       choseLocal: { name: '已經同步', note: '已採用本裝置的版本，雲端上的那一份已存成備份' },
@@ -164,6 +164,7 @@ export default {
       tooManyRetries: { name: '沒有同步', note: '其他裝置持續在修改，請稍後再試' },
     },
     never: { name: '還沒同步', note: '還沒有同步過' },
+    expired: { name: '需要重新登入', note: '登入過期了，重新登入之後才能同步' },
     waiting: { name: '有尚未同步的修改', note: '本裝置有修改尚未上傳' },
     unreadable: '讀不出雲端的檔案',
     last: '上次同步 {day} {time}',

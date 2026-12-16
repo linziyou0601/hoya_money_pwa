@@ -164,7 +164,10 @@ export default {
   },
   sync: {
     routes: {
-      same: { name: 'Synced', note: 'This device and the cloud hold the same copy' },
+      same: {
+        name: 'Synced',
+        note: 'This device and the cloud held the same copy at the last sync',
+      },
       upload: { name: 'Synced', note: 'Changes on this device are uploaded to the cloud' },
       adoptRemote: { name: 'Synced', note: 'Switched to the newer copy in the cloud' },
       choseLocal: {
@@ -186,6 +189,7 @@ export default {
       },
     },
     never: { name: 'Never synced', note: 'This device has not synced yet' },
+    expired: { name: 'Sign in again', note: 'The sign-in expired, sign in again to sync' },
     waiting: { name: 'Changes not synced', note: 'This device has changes not uploaded yet' },
     unreadable: 'Cannot read the cloud file',
     last: 'Last synced {day} {time}',

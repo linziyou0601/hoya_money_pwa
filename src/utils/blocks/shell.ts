@@ -87,12 +87,20 @@ export function placeOf(env: Env, key: RouteKey): Place {
 /**
  * 頂列：左上是島主的頭像、時代的長條與四格資源；右上角固定搜尋、同步的狀態、隱藏金額的眼睛與任務追蹤的開關；任務追蹤收起時開關寫到期的期數。
  * @param env 環境
- * @param options 走了哪一條、本裝置有沒有還沒上傳的修改、展開、隱藏金額、任務追蹤收起與島主的樣子
+ * @param options 走了哪一條、本裝置有沒有還沒上傳的修改、登入過期了沒有、展開、隱藏金額、任務追蹤收起與島主的樣子
  * @returns 頂列的屬性
  */
 export function topBar(env: Env, options: TopBarOptions = {}): TopBarProps {
-  const { dirty = false, keeper, masked = false, open = false, route, shut = false } = options
-  const sync = syncRow(env, route, dirty)
+  const {
+    dirty = false,
+    expired = false,
+    keeper,
+    masked = false,
+    open = false,
+    route,
+    shut = false,
+  } = options
+  const sync = syncRow(env, route, dirty, { expired })
   const due = dueRows(env).length
   return {
     gauge: eraGauge(env),

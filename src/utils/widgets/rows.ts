@@ -866,11 +866,11 @@ export function goalRow(env: Env, lens: Lens, goal: LensState, flag?: Flag['flag
 }
 
 /**
- * 同步的狀態：走了哪一條的名稱、等級與說明；本裝置有還沒上傳的修改時是注意；同步交回讀不出遠端的問題時是嚴重，說明寫那一句。
+ * 同步的狀態：走了哪一條的名稱、等級與說明；本裝置有還沒上傳的修改時是注意；同步交回讀不出遠端的問題時是嚴重，說明寫那一句；儲存的地方的登入過期時寫需要重新登入。
  * @param env 環境
  * @param route 走了哪一條，或同步交回的問題，沒有同步過時是沒有
  * @param dirty 本裝置有還沒上傳的修改
- * @param options 上次同步的那一刻、時區與今天
+ * @param options 上次同步的那一刻、時區、今天與登入過期了沒有
  * @returns 列的屬性
  */
 export function syncRow(
@@ -879,9 +879,14 @@ export function syncRow(
   dirty: boolean,
   options: SyncRowOptions = {},
 ): SyncRowProps {
-  const { last, today, tz = env.tz } = options
-  const [name, level, note] =
-    route === undefined
+  const { expired = false, last, today, tz = env.tz } = options
+  const [name, level, note] = expired
+    ? [
+        env.say({ key: 'widgets.sync.expired.name' }),
+        dirty ? ('warning' as const) : ('neutral' as const),
+        env.say({ key: 'widgets.sync.expired.note' }),
+      ]
+    : route === undefined
       ? [
           env.say({ key: 'widgets.sync.never.name' }),
           'neutral' as const,

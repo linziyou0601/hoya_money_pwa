@@ -154,7 +154,7 @@ export default {
   },
   sync: {
     routes: {
-      same: { name: '已经同步', note: '本装置与云端的内容相同' },
+      same: { name: '已经同步', note: '同步时本装置与云端的内容相同' },
       upload: { name: '已经同步', note: '本装置的修改已上传到云端' },
       adoptRemote: { name: '已经同步', note: '已换成云端上较新的那一份' },
       choseLocal: { name: '已经同步', note: '已采用本装置的版本，云端上的那一份已存成备份' },
@@ -164,6 +164,7 @@ export default {
       tooManyRetries: { name: '没有同步', note: '其他装置持续在修改，请稍后再试' },
     },
     never: { name: '还没同步', note: '还没有同步过' },
+    expired: { name: '需要重新登录', note: '登录过期了，重新登录之后才能同步' },
     waiting: { name: '有尚未同步的修改', note: '本装置有修改尚未上传' },
     unreadable: '读不出云端的档案',
     last: '上次同步 {day} {time}',

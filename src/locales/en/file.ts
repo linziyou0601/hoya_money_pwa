@@ -23,7 +23,7 @@ export default {
     },
     drive: {
       name: 'Google Drive',
-      note: 'Kept in a Hoya folder in your Drive; connect your Google account and the files show up in Drive',
+      note: 'Kept in a Hoya folder in your Drive; connect your Google account and the files show up in Drive. The Google sign-in expires after about an hour; sign in again when syncing after that',
       field: 'OAuth client ID',
       fieldHint: '0000-abc.apps.googleusercontent.com',
       login: 'Connect Google Drive',

@@ -89,14 +89,16 @@ async function loadedOAuth(): Promise<Record<string, unknown>> {
 }
 
 /**
- * 用 token client 要一個權杖：跳出 Google 的登入視窗，關掉或拒絕時是沒有。
+ * 用 token client 要一個權杖：跳出 Google 的登入視窗，關掉或拒絕時是沒有；知道上一次登入的人時照那個帳號要，同意過的不再問，視窗自己關掉。
  * @param oauth Google Identity Services 的 oauth2
  * @param client OAuth 用戶端 ID
+ * @param hint 上一次登入的人，沒有登入過時是沒有
  * @returns 權杖與幾秒後到期，沒有登入時是沒有
  */
 function tokenOf(
   oauth: Record<string, unknown>,
   client: string,
+  hint?: string,
 ): Promise<{ token: string; seconds: number } | undefined> {
   return new Promise((resolve) => {
     const init = oauth.initTokenClient
@@ -123,6 +125,7 @@ function tokenOf(
         client_id: client,
         error_callback: closed,
         scope: SCOPE,
+        ...(hint ? { login_hint: hint, prompt: '' } : {}),
       },
     ])
     const request = isRecord(tokens) ? tokens.requestAccessToken : undefined
@@ -134,10 +137,11 @@ function tokenOf(
 /**
  * 用 OAuth 用戶端 ID 登入雲端硬碟，只要讀寫這個應用程式建的檔的權限。
  * @param client OAuth 用戶端 ID，部署設定給的或自架的人填的，網站的網址要加進那個用戶端允許的來源
+ * @param hint 上一次登入的人，沒有登入過時是沒有
  * @returns 權杖、登入的帳號與到期的時間，關掉登入的視窗或拒絕時是沒有
  */
-export async function driveLogin(client: string): Promise<OAuthSecret | undefined> {
-  const got = await tokenOf(await loadedOAuth(), client)
+export async function driveLogin(client: string, hint?: string): Promise<OAuthSecret | undefined> {
+  const got = await tokenOf(await loadedOAuth(), client, hint)
   if (!got) return undefined
 
   // 登入的帳號：讀雲端硬碟的使用者，讀不到時是空的

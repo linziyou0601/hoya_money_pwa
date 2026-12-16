@@ -935,6 +935,33 @@ describe('panels.ts', () => {
       ])
     })
 
+    it('儲存的地方的登入過期了 → 狀態寫需要重新登入，主要的那一顆是重新登入並同步、送出登入，備份停用', () => {
+      const sync = syncPanel(ENV, { expired: true, route: 'same', tz: 'Asia/Taipei' })
+      const state = piece(sync, 'state')
+      const doing = piece(sync, 'do')
+      expect([
+        state?.ui === 'list' ? state.rows[0]?.name : null,
+        doing?.ui === 'buttons'
+          ? doing.actions
+              .slice(0, 2)
+              .map((a) => [a.name, a.on.press.type, a.kind ?? null, a.disabled === true])
+          : null,
+      ]).toEqual([
+        '需要重新登入',
+        [
+          ['重新登入並同步', 'login', 'primary', false],
+          ['現在備份', 'backup', null, true],
+        ],
+      ])
+    })
+
+    it('狀態的下面 → 一句同步會做什麼：比對兩邊，只有一邊改過時照那一邊，兩邊都改過時由人選', () => {
+      const words = piece(syncPanel(ENV, { route: 'same', tz: 'Asia/Taipei' }), 'say')
+      expect(words?.ui === 'say' ? words.text : null).toBe(
+        '同步會先比對本裝置與雲端：只有本裝置改過時上傳，只有雲端改過時換成雲端的那一份，兩邊都改過時由你選',
+      )
+    })
+
     it('時間不明的備份 → 排在時間讀得出的後面，新的在上面', () => {
       const backups = [
         { at: '', device: '手機', entries: 1, key: 'u1' },

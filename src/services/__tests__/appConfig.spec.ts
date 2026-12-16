@@ -5,9 +5,19 @@ import { describe, expect, it } from 'vitest'
 
 import { i18n } from '@/locales'
 
-import { configOf, namesOf, sayOf } from '../appConfig'
+import { configOf, deviceName, namesOf, sayOf } from '../appConfig'
 
 describe('appConfig.ts', () => {
+  describe('deviceName', () => {
+    it('取一個名稱 → 裝置的種類接隨機的幾個字，每一次取的不同', () => {
+      const names = [deviceName(sayOf()), deviceName(sayOf())]
+      expect([names.map((name) => /^\S+ [0-9A-F]{4}$/.test(name)), names[0] === names[1]]).toEqual([
+        [true, true],
+        false,
+      ])
+    })
+  })
+
   describe('sayOf', () => {
     it('一句字 → 照現在的語系換成字', () => {
       expect(sayOf()({ key: 'site.start' })).toBe('開始使用')
@@ -19,10 +29,10 @@ describe('appConfig.ts', () => {
       i18n.global.locale.value = 'en'
       const names = namesOf()
       i18n.global.locale.value = 'zh-TW'
-      expect([
-        names.plugs.find((p) => p.key === 'cnyes')?.name,
-        names.stores?.[0]?.name,
-      ]).toEqual(['Anue', 'This browser'])
+      expect([names.plugs.find((p) => p.key === 'cnyes')?.name, names.stores?.[0]?.name]).toEqual([
+        'Anue',
+        'This browser',
+      ])
     })
   })
 
@@ -42,12 +52,7 @@ describe('appConfig.ts', () => {
     it('一個時刻 → 現在是那一刻，今天照這台裝置的時區；儲存空間讀得到', async () => {
       const at = new Date('2026-12-14T03:00:00.000Z')
       const cfg = configOf('zh-TW', 'desk', at)
-      expect([
-        cfg.now,
-        cfg.today,
-        cfg.size,
-        await cfg.space.read(),
-      ]).toEqual([
+      expect([cfg.now, cfg.today, cfg.size, await cfg.space.read()]).toEqual([
         at.toISOString(),
         new Intl.DateTimeFormat('en-CA', { timeZone: cfg.tz }).format(at),
         'desk',

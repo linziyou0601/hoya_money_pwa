@@ -405,6 +405,8 @@ export interface SyncRowOptions {
   tz?: string
   /** 今天 */
   today?: string
+  /** 儲存的地方的登入過期了 */
+  expired?: boolean
 }
 
 /** 同步的狀態的列 */

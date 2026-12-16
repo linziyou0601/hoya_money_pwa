@@ -1,4 +1,4 @@
-/** 應用程式的設定：照執行的環境交出頁面的狀態機要的設定，時區、今天與現在照這台裝置，字照選的語系，可以選的語系是支援的每一種，資料源的實作與儲存的地方是內建的每一種，儲存空間一開始是這個瀏覽器；換了語系時重寫照語系寫的名稱 */
+/** 應用程式的設定：照執行的環境交出頁面的狀態機要的設定，時區、今天與現在照這台裝置，字照選的語系，可以選的語系是支援的每一種，資料源的實作與儲存的地方是內建的每一種，儲存空間一開始是這個瀏覽器；換了語系時重寫照語系寫的名稱；還沒有名稱的裝置取一個名稱 */
 
 import type { AppConfig, ConfigNames } from '@/types/app'
 import type { Locale } from '@/types/message'
@@ -18,6 +18,23 @@ import { loginTo } from './oauth'
 import { browserSpace } from './spaces/browser'
 import { copyText, pickText, saveText } from './textFile'
 import { openRecord, sealRecord } from './transfer'
+
+/** 裝置的種類：瀏覽器報的字裡有那個詞時是那一種，寫在前面的先認 */
+const KINDS = ['iPhone', 'iPad', 'Android', 'Mac', 'Windows', 'Linux']
+
+/** 裝置的名稱後面接的隨機的字有幾個 */
+const TAIL = 4
+
+/**
+ * 取一個本裝置的名稱：裝置的種類接隨機的幾個字，備份與檔案照它記是哪一台寫的；認不出種類時種類寫本裝置。
+ * @param say 換字的函式
+ * @returns 名稱
+ */
+export function deviceName(say: Translate): string {
+  const kind =
+    KINDS.find((k) => navigator.userAgent.includes(k)) ?? say({ key: 'pages.app.device' })
+  return `${kind} ${crypto.randomUUID().slice(0, TAIL).toUpperCase()}`
+}
 
 /**
  * 照現在的語系換成字：vue-i18n 的字，數量照語系的複數。

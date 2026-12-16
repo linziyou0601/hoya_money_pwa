@@ -1483,19 +1483,20 @@ export function backupRow(
 }
 
 /**
- * 同步與備份：頁首一顆匯出與匯入；同步的狀態、儲存的地方，現在同步、現在備份、轉移到另一台裝置與從另一台裝置接收的按鈕，主要的那一顆照狀態，正在同步或備份時那一顆寫正在做、同步與備份都停用，最下面每一份備份一張卡，新的在上面，時間不明的照列出的順序排在後面。
+ * 同步與備份：頁首一顆匯出與匯入；同步的狀態、一句同步會做什麼、儲存的地方，現在同步、現在備份、轉移到另一台裝置與從另一台裝置接收的按鈕，主要的那一顆照狀態，登入過期時是重新登入並同步、備份停用，正在同步、備份、登入或讀取儲存的地方時那一顆寫正在做、同步與備份都停用，最下面每一份備份一張卡，新的在上面，時間不明的照列出的順序排在後面。
  * @param env 環境
- * @param input 走了哪一條、有沒有還沒上傳的修改、每一份備份、時區、收合的、本裝置、上次同步的那一刻、今天、儲存的地方的名稱與正在做的那一件事
+ * @param input 走了哪一條、有沒有還沒上傳的修改、每一份備份、時區、收合的、本裝置、上次同步的那一刻、今天、儲存的地方的名稱、正在做的那一件事與登入過期了沒有
  * @returns 一頁的屬性
  */
 export function syncPanel(env: Env, input: SyncPanelInput): PageView {
   const { say } = env
   const { backups = [], closed = [], dirty = false, last, me, route, target, today, tz } = input
+  const { doing, expired = false } = input
   const sorted = [...backups].reverse().sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
   const place = placeOf(env, 'sync')
-  const held = input.doing ? { disabled: true } : {}
-  const syncing = input.doing === 'sync' ? say({ key: 'pages.app.doing.sync' }) : undefined
-  const backing = input.doing === 'backup' ? say({ key: 'pages.app.doing.backup' }) : undefined
+  const held = doing ? { disabled: true } : {}
+  const syncing = doing && doing !== 'backup' ? say({ key: `pages.app.doing.${doing}` }) : undefined
+  const backing = doing === 'backup' ? say({ key: 'pages.app.doing.backup' }) : undefined
   return {
     actions: [
       action(
@@ -1509,7 +1510,12 @@ export function syncPanel(env: Env, input: SyncPanelInput): PageView {
       ),
     ],
     body: [
-      { key: 'state', rows: [syncRow(env, route, dirty, { last, today, tz })], ui: 'list' },
+      {
+        key: 'state',
+        rows: [syncRow(env, route, dirty, { expired, last, today, tz })],
+        ui: 'list',
+      },
+      { key: 'say', text: say({ key: 'pages.panels.syncSay' }), ui: 'say' },
       {
         key: 'where',
         rows: [press('target', say({ key: 'pages.panels.target' }), target ?? '-', 'target')],
@@ -1517,27 +1523,35 @@ export function syncPanel(env: Env, input: SyncPanelInput): PageView {
       },
       {
         actions: [
-          route === 'needsChoice'
+          expired
             ? action(
                 'sync',
-                syncing ?? say({ key: 'pages.panels.choose' }),
-                'ph:git-merge',
-                { type: 'sync' },
+                syncing ?? say({ key: 'pages.panels.loginSync' }),
+                'ph:sign-in',
+                { type: 'login' },
                 { kind: 'primary', ...held },
               )
-            : action(
-                'sync',
-                syncing ?? say({ key: 'pages.panels.syncNow' }),
-                'ph:arrows-clockwise',
-                { type: 'sync' },
-                { ...(dirty ? { kind: 'primary' as const } : {}), ...held },
-              ),
+            : route === 'needsChoice'
+              ? action(
+                  'sync',
+                  syncing ?? say({ key: 'pages.panels.choose' }),
+                  'ph:git-merge',
+                  { type: 'sync' },
+                  { kind: 'primary', ...held },
+                )
+              : action(
+                  'sync',
+                  syncing ?? say({ key: 'pages.panels.syncNow' }),
+                  'ph:arrows-clockwise',
+                  { type: 'sync' },
+                  { ...(dirty ? { kind: 'primary' as const } : {}), ...held },
+                ),
           action(
             'backup',
             backing ?? say({ key: 'pages.panels.backupNow' }),
             'ph:cloud-arrow-up',
             { type: 'backup' },
-            held,
+            expired ? { disabled: true } : held,
           ),
           action('handoff', say({ key: 'pages.panels.handoff' }), 'ph:paper-plane-tilt', {
             type: 'open',

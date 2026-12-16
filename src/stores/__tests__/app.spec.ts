@@ -1,10 +1,11 @@
-/** app.ts 的測試：沒有存過時開一本新帳、先打開開始使用；存過時接著用，最新的備份太久以前時問要不要備份，按否的那一刻存進本裝置；事件依序交給狀態機；換了狀態之後存進本裝置，刪除所有資料之後到下一個事件之前不存；打開時與換了選的地方之後接上那一個儲存空間、讀回備份；打開之後、每一次回到這一頁與新增指到市場的單位之後檢查記下來的市場、補上缺的與最晚的幾天；K 線的那一頁先換頁再問 K 棒，同一個單位與長度只問一次，晚回來的舊的回答不換掉新的；換上照語系寫的名稱 */
+/** app.ts 的測試：沒有存過時開一本新帳、先打開開始使用；存過時接著用，本裝置的名稱與同步的狀態照存的，打開之後自己看一次儲存的地方，登入過期時按同步先登入再同步；最新的備份太久以前時問要不要備份，按否的那一刻存進本裝置；事件依序交給狀態機；換了狀態之後存進本裝置，刪除所有資料之後到下一個事件之前不存；打開時與換了選的地方之後接上那一個儲存空間、讀回備份；打開之後、每一次回到這一頁與新增指到市場的單位之後檢查記下來的市場、補上缺的與最晚的幾天；K 線的那一頁先換頁再問 K 棒，同一個單位與長度只問一次，晚回來的舊的回答不換掉新的；換上照語系寫的名稱 */
 
 import 'fake-indexeddb/auto'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AppConfig, ScreenView } from '@/types/app'
+import type { SaveFile } from '@/types/file'
 import type { BarsReply } from '@/types/market'
 
 import { say } from '@/__fixtures__/say'
@@ -48,6 +49,12 @@ const COPY = storedOf(
   }),
 )
 
+/** 自訂的儲存的地方 */
+const TARGET = { key: 'hoya:files.example', url: 'https://files.example' }
+
+/** 雲端上別的裝置寫的那一份：同一本帳，沒有交易 */
+const OTHER: SaveFile = { ...COPY.file, ledger: { ...COPY.file.ledger, entries: [] } }
+
 /** 問到的網址 */
 const asked: string[] = []
 
@@ -79,6 +86,20 @@ function barsHeld(
 function klineOf(view: ScreenView | undefined): string | undefined {
   const kline = view?.main?.body.find((x) => x.key === 'kline')
   return kline?.ui === 'empty' ? kline.name : kline?.ui
+}
+
+/**
+ * 模擬的自訂的儲存的地方：規格宣告留、列出、讀與寫，沒有備份，最新的一份是交進來的那一份檔案。
+ * @param file 最新的一份
+ */
+function stubService(file: SaveFile): void {
+  vi.stubGlobal('fetch', async (url: URL | string) => {
+    const path = new URL(String(url)).pathname
+    const spec = { capabilities: callsOf('keep', 'list', 'read', 'write'), hoya: 1 }
+    const head = { body: JSON.stringify(file), tag: 'v1' }
+    const body = path === '/.well-known/hoya' ? spec : path === '/file' ? head : []
+    return { json: async () => body, ok: true, status: 200 }
+  })
 }
 
 /**
@@ -180,6 +201,69 @@ describe('app.ts', () => {
       expect([store.state?.target, store.state?.store.log[0]?.at]).toEqual([
         target,
         '2026-12-14T03:00:00.000Z',
+      ])
+    })
+
+    it('沒有存過本裝置的名稱 → 取一個，檔案記著它', () => {
+      const store = useAppStore()
+      store.open({ copy: COPY, secrets: {} }, CONFIG)
+      expect(store.state?.dev.file.device).toMatch(/^\S+ [0-9A-F]{4}$/)
+    })
+
+    it('存過本裝置的名稱與同步的狀態 → 打開時照存的，檔案記著那個名稱；存進本裝置時帶著', async () => {
+      const sync = { last: '2026-12-06T04:00:00.000Z', route: 'upload' } as const
+      const store = useAppStore()
+      store.open({ copy: COPY, name: 'Mac 1A2B', secrets: {}, sync }, CONFIG)
+      expect([store.state?.dev.file.device, store.state?.sync]).toEqual(['Mac 1A2B', sync])
+      await vi.waitFor(
+        async () => expect(await loadDevice()).toMatchObject({ name: 'Mac 1A2B', sync }),
+        WAIT,
+      )
+    })
+
+    it('選了地方、沒有存過同步的狀態 → 還沒同步；打開之後自己看一次，那裡的內容相同 → 記下相同與看的那一刻', async () => {
+      stubService(COPY.file)
+      const store = useAppStore()
+      store.open({ copy: COPY, secrets: {}, target: TARGET }, CONFIG)
+      const before = store.state?.sync
+      await vi.waitFor(() => expect(store.state?.sync.route).toBe('same'), WAIT)
+      expect([before, typeof store.state?.sync.last, store.state?.toast ?? null]).toEqual([
+        {},
+        'string',
+        null,
+      ])
+    })
+
+    it('打開時儲存的地方的內容換了 → 自己同步，換成那一份，寫一句', async () => {
+      stubService(OTHER)
+      const store = useAppStore()
+      store.open({ copy: COPY, secrets: {}, sync: { route: 'same' }, target: TARGET }, CONFIG)
+      await vi.waitFor(() => expect(store.state?.sync.route).toBe('adoptRemote'), WAIT)
+      expect([store.state?.dev.file.ledger.entries, store.state?.toast?.name]).toEqual([
+        [],
+        '換成了其他裝置的版本',
+      ])
+    })
+
+    it('選的地方的登入過期時按同步 → 帶著上一次登入的人先登入，接上新的儲存空間之後接著同步，不再記著正在等', async () => {
+      stubService(OTHER)
+      const calls: unknown[] = []
+      const login: NonNullable<AppConfig['login']> = async (target, who) => {
+        calls.push([target, who])
+        return { token: 'new', until: '2099-01-01T00:00:00.000Z', who: 'me' }
+      }
+      const stale = { token: 'stale', until: '2026-01-01T00:00:00.000Z', who: 'me' }
+      const store = useAppStore()
+      store.open(
+        { copy: COPY, secrets: { [TARGET.key]: stale }, sync: { route: 'same' }, target: TARGET },
+        { ...CONFIG, login },
+      )
+      await store.send({ type: 'sync' }, 'main')
+      await vi.waitFor(() => expect(store.state?.sync.route).toBe('adoptRemote'), WAIT)
+      expect([calls, store.state?.doing, store.state?.dev.file.ledger.entries]).toEqual([
+        [[TARGET, 'me']],
+        undefined,
+        [],
       ])
     })
 

@@ -443,7 +443,7 @@ function calendar(
 }
 
 /**
- * 驗證那一段：照驗證的方式，不用驗證沒有欄位，金鑰一格，OAuth2 一張狀態的卡，還沒登入與過期時下面一顆整排寬的登入、按鈕照宣告的字；資料源與儲存的地方共用。
+ * 驗證那一段：照驗證的方式，不用驗證沒有欄位，金鑰一格，OAuth2 一張狀態的卡，還沒登入與過期時下面一顆整排寬的登入、按鈕照宣告的字，正在等登入的視窗時寫正在登入、不能按；資料源與儲存的地方共用。
  * @param env 環境
  * @param auth 驗證的方式，沒有時不用驗證
  * @param draft 草稿
@@ -509,13 +509,18 @@ function authOf(
         name: say({ key: 'pages.forms.auth.out' }),
         note,
       }
-  const name = cred.has
-    ? say({ key: 'pages.forms.auth.again' })
-    : (login ?? say({ key: 'pages.forms.auth.login' }))
+  const name = cred.busy
+    ? say({ key: 'pages.app.doing.login' })
+    : cred.has
+      ? say({ key: 'pages.forms.auth.again' })
+      : (login ?? say({ key: 'pages.forms.auth.login' }))
+  const held = cred.busy ? { disabled: true } : {}
   return [
     { key: 'login', rows: [card], ui: 'cards' },
     {
-      actions: [action('signIn', name, 'ph:sign-in', { type: 'login' }, { kind: 'primary' })],
+      actions: [
+        action('signIn', name, 'ph:sign-in', { type: 'login' }, { kind: 'primary', ...held }),
+      ],
       key: 'signIn',
       ui: 'buttons',
     },

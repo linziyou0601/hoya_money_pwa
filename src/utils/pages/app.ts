@@ -17,7 +17,14 @@ import type {
   StackItem,
   WriteAction,
 } from '@/types/app'
-import type { DeviceCopy, DeviceRecord, OAuthSecret, StorageSpace, SyncRoute } from '@/types/file'
+import type {
+  DeviceCopy,
+  DeviceRecord,
+  OAuthSecret,
+  StorageSpace,
+  StorageTarget,
+  SyncRoute,
+} from '@/types/file'
 import type { Ledger } from '@/types/ledger'
 import type { Level } from '@/types/lens'
 import type { BarsReply, KeptMarket, MarketReader } from '@/types/market'
@@ -41,6 +48,7 @@ import {
   storedOf,
   write,
 } from '@/utils/file/device'
+import { hashOf } from '@/utils/file/hash'
 import { readFile } from '@/utils/file/saveFile'
 import { syncNow } from '@/utils/file/sync'
 import { dayNumber, dayOf, dayText, isInstantText } from '@/utils/ledger/date'
@@ -373,6 +381,26 @@ function lastBackupOf(s: AppState): string | undefined {
 }
 
 /**
+ * 選的儲存的地方的登入過期了沒有：還沒選地方、不用登入與還沒登入時不算過期。
+ * @param s 狀態
+ * @returns 過期了時是 true
+ */
+function expiredOf(s: AppState): boolean {
+  return s.target !== undefined && credOf(s.secrets[s.target.key], s.cfg.now).expired === true
+}
+
+/**
+ * 登入一個地方：等登入的視窗，登入了存進本裝置的憑證；登入過時帶著上一次登入的人，同一個帳號不用再選。
+ * @param s 狀態
+ * @param target 儲存的地方或資料源
+ * @returns 存了新憑證的狀態；沒有登入時是原來的狀態
+ */
+async function loggedIn(s: AppState, target: StorageTarget): Promise<AppState> {
+  const got = await s.cfg.login?.(target, credOf(s.secrets[target.key], s.cfg.now).who)
+  return got ? { ...s, secrets: { ...s.secrets, [target.key]: got } } : s
+}
+
+/**
  * 儲存的地方的名稱：內建的寫它的名稱，自訂的寫主機名稱。
  * @param s 狀態
  * @returns 字
@@ -554,6 +582,7 @@ function mainOf(s: AppState, env: Env): PageView | null {
         tz: s.cfg.tz,
         ...(s.sync.last ? { last: s.sync.last } : {}),
         ...(s.doing ? { doing: s.doing } : {}),
+        expired: expiredOf(s),
       })
     case 'settings':
       return settingsBlock(env, { ...ps, locales: s.cfg.locales, state: s.dev.file.state })
@@ -572,6 +601,7 @@ function mainOf(s: AppState, env: Env): PageView | null {
 function formOf(s: AppState, env: Env, o: OpenForm): PageView {
   const { cfg, secrets } = s
   const icons = cfg.icons ?? []
+  const busy = s.doing === 'login' ? { busy: true } : {}
   switch (o.form) {
     case 'sheet':
       return sheetFormBlock(env, o.draft)
@@ -585,11 +615,11 @@ function formOf(s: AppState, env: Env, o: OpenForm): PageView {
       return unitFormBlock(env, o.draft, marketOptions(env))
     case 'source':
       return sourceFormBlock(env, o.draft, plugsOf(env.ledger.sources, cfg.plugs), {
-        cred: credOf(secrets[o.draft.body.key], cfg.now),
+        cred: { ...credOf(secrets[o.draft.body.key], cfg.now), ...busy },
       })
     case 'storage':
       return storageFormBlock(env, o.draft, cfg.stores ?? [], {
-        cred: credOf(secrets[o.draft.body.key], cfg.now),
+        cred: { ...credOf(secrets[o.draft.body.key], cfg.now), ...busy },
       })
     default:
       return realizeFormBlock(env, o.draft)
@@ -1345,10 +1375,7 @@ async function step(s: AppState, e: AppEvent, where: From): Promise<AppState> {
       const doc = await s.cfg.discover?.(specUrl(form.draft.body.url))
       return swap(s, formEvent(form, { doc, type: 'spec' }, envFor(s)).form)
     }
-    if (e.type === 'login' && key !== undefined) {
-      const got = await s.cfg.login?.(form.draft.body)
-      return got ? { ...s, secrets: { ...s.secrets, [key]: got } } : s
-    }
+    if (e.type === 'login' && key !== undefined) return loggedIn(s, form.draft.body)
   }
 
   // 匯出與匯入
@@ -1362,6 +1389,9 @@ async function step(s: AppState, e: AppEvent, where: From): Promise<AppState> {
     const moved = await moveFlow(s, opened, e)
     if (moved) return moved
   }
+
+  // 要先登入選的地方：等登入的視窗
+  if (s.target && needsLogin(s, e, where)) return loggedIn(s, s.target)
 
   // 現在同步與現在備份；問要不要備份時按現在備份，收起那個視窗再備份
   if (where !== 'open' && e.type === 'sync') return syncFlow(s)
@@ -1399,7 +1429,7 @@ export function start(ledger: Ledger, cfg: AppConfig): AppState {
 }
 
 /**
- * 接著用：由本裝置存的那一筆開始，本機的那一份、憑證、選的儲存的地方與備份的提醒按否的那一刻照存的，其餘和開始相同、不打開開始使用；儲存空間由應用程式的 store 照選的地方接上。
+ * 接著用：由本裝置存的那一筆開始，本機的那一份、憑證、選的儲存的地方與備份的提醒按否的那一刻照存的，同步的狀態存過時照存的、沒有存過而選了地方時是還沒同步，其餘和開始相同、不打開開始使用；儲存空間由應用程式的 store 照選的地方接上。
  * @param record 本裝置存的那一筆
  * @param copy 存的本機的那一份
  * @param cfg 設定
@@ -1418,6 +1448,7 @@ export function resume(
     secrets: record.secrets,
     ...(record.target ? { target: record.target } : {}),
     ...(record.declined ? { declined: record.declined } : {}),
+    ...(record.sync ? { sync: record.sync } : record.target ? { sync: {} } : {}),
   }
 }
 
@@ -1444,28 +1475,83 @@ export function withAsking(s: AppState, asking: boolean): AppState {
 }
 
 /**
- * 要等儲存的地方的事件開始了：同步與備份記下正在做的那一件、寫一句，畫面在做完之前先換上。
+ * 這個事件要先登入選的地方：選了地方、事件由打開的那一層以外的地方來，按的是登入，或登入過期時按的同步；登入之後接上新的儲存空間，再由應用程式的 store 接著同步。
  * @param s 狀態
  * @param e 事件
- * @returns 新的狀態；其餘的事件是原來的狀態
+ * @param where 從哪一塊來
+ * @returns 要先登入時是 true
  */
-export function withDoing(s: AppState, e: AppEvent): AppState {
-  if (e.type !== 'sync' && e.type !== 'backup') return s
-  return said({ ...s, doing: e.type }, message(`pages.app.doing.${e.type}`), 'neutral')
+export function needsLogin(s: AppState, e: AppEvent, where: From): boolean {
+  if (where === 'open' || !s.target) return false
+  return e.type === 'login' || (e.type === 'sync' && expiredOf(s))
 }
 
 /**
- * 等儲存的地方的那一件事結束了：不再記著；開始時寫的那一句還在時收掉，沒有做完時換成一句沒有完成。
+ * 要等的事件開始了：同步、備份與登入記下正在做的那一件、寫一句，畫面在做完之前先換上；要先登入的同步等的是登入。
+ * @param s 狀態
+ * @param e 事件
+ * @param where 從哪一塊來
+ * @returns 新的狀態；其餘的事件是原來的狀態
+ */
+export function withDoing(s: AppState, e: AppEvent, where: From): AppState {
+  if (e.type !== 'sync' && e.type !== 'backup' && e.type !== 'login') return s
+  const doing = needsLogin(s, e, where) ? 'login' : e.type
+  return said({ ...s, doing }, message(`pages.app.doing.${doing}`), 'neutral')
+}
+
+/**
+ * 要接上新的儲存空間了：記下正在讀取儲存的地方，畫面在讀回備份之前先換上，換上新的儲存空間時不再記著。
+ * @param s 狀態
+ * @returns 新的狀態
+ */
+export function withLinking(s: AppState): AppState {
+  return { ...s, doing: 'link' }
+}
+
+/**
+ * 可以自己看一次儲存的地方：選了地方、登入沒有過期、沒有正在等的事、本裝置沒有還沒上傳的修改，而且打開的只有問要不要備份的視窗或什麼都沒有打開。
+ * @param s 狀態
+ * @returns 可以看時是 true
+ */
+export function peekable(s: AppState): boolean {
+  if (!s.target || s.doing || expiredOf(s) || isDirty(s.dev)) return false
+  return s.stack.every((o) => isPage(o) && o.kind === 'backupAsk')
+}
+
+/**
+ * 看一次儲存的地方最新的那一份：內容和本裝置上一次同步時的相同與否。
+ * @param s 狀態
+ * @returns 不同時是 true，相同時是 false；那裡還沒有檔案或讀不出來時是沒有
+ */
+export async function peek(s: AppState): Promise<boolean | undefined> {
+  const head = await s.store.read()
+  const read = head ? readFile(head.body) : undefined
+  if (!read || !('file' in read)) return undefined
+  return hashOf(read.file.ledger, read.file.state) !== s.dev.synced
+}
+
+/**
+ * 看過了而且兩邊相同：記下相同與看的那一刻；看的當中狀態變得不能自己看時不記。
+ * @param s 狀態
+ * @param at 看的那一刻
+ * @returns 新的狀態
+ */
+export function withPeeked(s: AppState, at: string): AppState {
+  return peekable(s) ? { ...s, sync: { last: at, route: 'same' } } : s
+}
+
+/**
+ * 等的那一件事結束了：不再記著；開始時寫的那一句還在時收掉，沒有做完時換成交進來的那一句。
  * @param s 狀態
  * @param started 開始時的狀態
- * @param failed 沒有做完
+ * @param failed 沒有做完時寫的那一句
  * @returns 新的狀態；沒有記著時是原來的狀態
  */
-export function withoutDoing(s: AppState, started: AppState, failed = false): AppState {
+export function withoutDoing(s: AppState, started: AppState, failed?: Message): AppState {
   if (!s.doing) return s
   const next = { ...s }
   delete next.doing
-  if (failed) return said(next, message('pages.app.undone'), 'critical')
+  if (failed) return said(next, failed, 'critical')
   return next.toast === started.toast ? { ...next, toast: null } : next
 }
 
@@ -1482,14 +1568,16 @@ export function withSecret(s: AppState, key: string, secret: OAuthSecret): AppSt
 }
 
 /**
- * 換上新的儲存空間：選的地方或它的憑證換了之後，同步與備份改用交進來的空間，記下的備份換成它列出的。
+ * 換上新的儲存空間：選的地方或它的憑證換了之後，同步與備份改用交進來的空間，記下的備份換成它列出的；記著正在讀取儲存的地方時不再記著。
  * @param s 狀態
  * @param space 儲存空間
  * @param backups 那個空間裡的每一份備份，由舊到新
  * @returns 新的狀態
  */
 export function withSpace(s: AppState, space: StorageSpace, backups: BackupLogItem[]): AppState {
-  return { ...s, store: storeOf(space, backups) }
+  const next = { ...s, store: storeOf(space, backups) }
+  if (next.doing === 'link') delete next.doing
+  return next
 }
 
 /**
@@ -1588,6 +1676,7 @@ export function screenOf(s: AppState): ScreenView {
     toast: s.toast ?? null,
     top: topBar(island, {
       dirty: isDirty(s.dev),
+      expired: expiredOf(s),
       keeper: look,
       masked: s.masked,
       open: s.top,

@@ -107,6 +107,9 @@ export default {
     target: '儲存的地方',
     choose: '選擇採用哪一邊',
     syncNow: '現在同步',
+    loginSync: '重新登入並同步',
+    syncSay:
+      '同步會先比對本裝置與雲端：只有本裝置改過時上傳，只有雲端改過時換成雲端的那一份，兩邊都改過時由你選',
     backupNow: '現在備份',
     handoff: '轉移到其他裝置',
     receive: '從其他裝置接收',
@@ -705,6 +708,8 @@ export default {
     doing: {
       sync: '正在同步',
       backup: '正在備份',
+      login: '正在登入',
+      link: '正在讀取儲存的地方',
     },
     undone: '沒有完成，請再試一次',
     restored: '還原了這一份備份',

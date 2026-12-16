@@ -16,13 +16,16 @@ import { callsOf } from '@/__fixtures__/spec'
 import { NOW, seen, widgetEnv } from '@/__fixtures__/widgetEnv'
 import { PINNED_SIZES } from '@/constants/seeds'
 import { LANGUAGE_NAMES, LOCALES } from '@/locales'
-import { deviceOf, storedOf } from '@/utils/file/device'
+import { backup, deviceOf, storedOf } from '@/utils/file/device'
 import { message, MessageError } from '@/utils/ledger/message'
 import { sizeOf, viewsOf } from '@/utils/widgets/views'
 
 import {
   askBars,
   event,
+  needsLogin,
+  peek,
+  peekable,
   remind,
   resume,
   run,
@@ -32,9 +35,11 @@ import {
   withBars,
   withClock,
   withDoing,
+  withLinking,
   withMarket,
   withNames,
   withoutDoing,
+  withPeeked,
   withSecret,
   withSpace,
 } from '../app'
@@ -56,6 +61,12 @@ const S0 = start(LEDGER, config())
 /** 手機上開始的畫面 */
 const V0 = screenOf(S0)
 
+/** 設定的現在之前的一刻：到這一刻的登入過期了 */
+const PAST = '2026-12-07T03:00:00.000Z'
+
+/** 設定的現在之後的一刻：到這一刻的登入還有效 */
+const LATER = '2026-12-07T05:00:00.000Z'
+
 /**
  * 設定：台北的今天、虛構的市場、手機、支援的每一種語系、一份證交所的實作與模擬的儲存空間，字照正體中文。
  * @param more 其餘的設定
@@ -76,6 +87,37 @@ function config(more: Partial<AppConfig> = {}): AppConfig {
     tz: TZ,
     ...more,
   }
+}
+
+/**
+ * 選了雲端硬碟的狀態：登入到交進來的那一刻。
+ * @param s 狀態
+ * @param until 登入到什麼時候
+ * @returns 選了雲端硬碟、帶著那一份憑證的狀態
+ */
+function driven(s: AppState, until: string): AppState {
+  return {
+    ...s,
+    secrets: { drive: { token: 't', until, who: 'me@example.com' } },
+    target: { key: 'drive' },
+  }
+}
+
+/**
+ * 同步與備份那一頁的狀態的名稱、同步與備份那兩顆的名稱與停用了沒有。
+ * @param s 狀態，在同步與備份那一頁
+ * @returns 狀態的名稱與那兩顆
+ */
+function syncLook(s: AppState): unknown {
+  const body = screenOf(s).main?.body ?? []
+  const state = body.find((b) => b.key === 'state')
+  return [
+    state?.ui === 'list' ? state.rows[0]?.name : null,
+    body
+      .flatMap((b) => (b.ui === 'buttons' ? b.actions : []))
+      .filter((a) => a.key === 'sync' || a.key === 'backup')
+      .map((a) => [a.name, a.disabled === true]),
+  ]
 }
 
 /**
@@ -292,6 +334,21 @@ describe('app.ts', () => {
       expect('problem' in back ? null : back.target).toEqual(target)
     })
 
+    it('存過同步的狀態 → 照存的；沒有存過而選了地方 → 還沒同步；沒有選地方 → 和開始相同', () => {
+      const copy = storedOf(S0.dev)
+      const target = { key: 'github', url: 'me/data' }
+      const sync = { last: '2026-12-05T00:00:00.000Z', route: 'upload' } as const
+      const syncOf = (record: DeviceRecord): unknown => {
+        const back = resume(record, copy, config())
+        return 'problem' in back ? null : back.sync
+      }
+      expect([
+        syncOf({ copy, secrets: {}, sync, target }),
+        syncOf({ copy, secrets: {}, target }),
+        syncOf({ copy, secrets: {} }),
+      ]).toEqual([sync, {}, S0.sync])
+    })
+
     it('存的那一筆有備份的提醒按否的那一刻 → 接著用時帶著它', () => {
       const copy = storedOf(S0.dev)
       const declined = '2026-12-05T00:00:00.000Z'
@@ -319,11 +376,25 @@ describe('app.ts', () => {
     })
   })
 
+  describe('needsLogin', () => {
+    it('登入過期時按的同步與按的登入 → 要先登入；登入有效時的同步、打開的那一層送來的與還沒選地方 → 不用', () => {
+      const stale = driven(S0, PAST)
+      expect([
+        needsLogin(stale, { type: 'sync' }, 'main'),
+        needsLogin(stale, { type: 'login' }, 'main'),
+        needsLogin(driven(S0, LATER), { type: 'sync' }, 'main'),
+        needsLogin(stale, { type: 'login' }, 'open'),
+        needsLogin(S0, { type: 'login' }, 'main'),
+        needsLogin(stale, { type: 'backup' }, 'main'),
+      ]).toEqual([true, true, false, false, false, false])
+    })
+  })
+
   describe('withDoing', () => {
     it('同步與備份 → 記下正在做的那一件、寫一句，同步與備份那一頁的那一顆寫正在做、同步與備份都停用；其餘的事件 → 原來的狀態', async () => {
       const page = await play(S0, [{ to: 'sync', type: 'go' }, 'nav'])
-      const syncing = withDoing(page, { type: 'sync' })
-      const backing = withDoing(page, { type: 'backup' })
+      const syncing = withDoing(page, { type: 'sync' }, 'main')
+      const backing = withDoing(page, { type: 'backup' }, 'main')
       const buttons = (s: AppState): unknown =>
         screenOf(s)
           .main?.body.flatMap((b) => (b.ui === 'buttons' ? b.actions : []))
@@ -333,7 +404,7 @@ describe('app.ts', () => {
         [syncing.doing, syncing.toast?.name, buttons(syncing)],
         [backing.doing, backing.toast?.name, buttons(backing)],
         buttons(page),
-        withDoing(page, { type: 'close' }),
+        withDoing(page, { type: 'close' }, 'main'),
       ]).toEqual([
         [
           'sync',
@@ -358,15 +429,110 @@ describe('app.ts', () => {
         page,
       ])
     })
+
+    it('登入 → 記下正在登入、寫一句；選的地方的登入過期時同步 → 等的是登入，那一頁寫需要重新登入、主要的那一顆是重新登入並同步，等的時候寫正在登入；登入有效時同步 → 等的是同步', async () => {
+      const page = driven(await play(S0, [{ to: 'sync', type: 'go' }, 'nav']), PAST)
+      const login = withDoing(page, { type: 'login' }, 'open')
+      const sync = withDoing(page, { type: 'sync' }, 'main')
+      expect([
+        [login.doing, login.toast?.name],
+        [sync.doing, withDoing(driven(page, LATER), { type: 'sync' }, 'main').doing],
+        syncLook(page),
+        syncLook(sync),
+      ]).toEqual([
+        ['login', '正在登入'],
+        ['login', 'sync'],
+        [
+          '需要重新登入',
+          [
+            ['重新登入並同步', false],
+            ['現在備份', true],
+          ],
+        ],
+        [
+          '需要重新登入',
+          [
+            ['正在登入', true],
+            ['現在備份', true],
+          ],
+        ],
+      ])
+    })
+  })
+
+  describe('withLinking', () => {
+    it('要接上新的儲存空間 → 記下正在讀取，那一頁的同步寫正在讀取、同步與備份都停用；換上新的儲存空間 → 不再記著，寫的那一句留著', async () => {
+      const page = await play(S0, [{ to: 'sync', type: 'go' }, 'nav'], [{ type: 'backup' }, 'main'])
+      const linking = withLinking(page)
+      const done = withSpace(
+        linking,
+        spaceOf({}, () => 0.5),
+        [],
+      )
+      expect([linking.doing, syncLook(linking), done.doing, done.toast?.name]).toEqual([
+        'link',
+        [
+          '已經同步',
+          [
+            ['正在讀取儲存的地方', true],
+            ['現在備份', true],
+          ],
+        ],
+        undefined,
+        '備份了一份',
+      ])
+    })
+  })
+
+  describe('peekable', () => {
+    it('選了地方、登入有效、沒有修改、什麼都沒打開 → 可以自己看，只打開問要不要備份也可以；沒選地方、登入過期、有修改、正在等與打開了表單 → 不看', async () => {
+      const ready = driven(S0, LATER)
+      expect([
+        peekable(ready),
+        peekable({ ...ready, stack: [{ kind: 'backupAsk' }] }),
+        peekable(S0),
+        peekable(driven(S0, PAST)),
+        peekable({ ...ready, dev: { ...ready.dev, synced: 'old' } }),
+        peekable({ ...ready, doing: 'sync' }),
+        peekable(await play(ready, [{ type: 'open', what: 'target' }, 'main'])),
+      ]).toEqual([true, true, false, false, false, false, false])
+    })
+  })
+
+  describe('peek', () => {
+    it('儲存的地方最新的那一份 → 內容和上一次同步時相同是 false、不同是 true；還沒有檔案與讀不出來 → 沒有', async () => {
+      const space = spaceOf({}, () => 0.5)
+      const s = withSpace(S0, space, [])
+      const none = await peek(s)
+      await space.write(backup(s.dev), null)
+      const broken = spaceOf({}, () => 0.5)
+      await broken.write('not a file', null)
+      expect([
+        none,
+        await peek(s),
+        await peek({ ...s, dev: { ...s.dev, synced: 'old' } }),
+        await peek(withSpace(S0, broken, [])),
+      ]).toEqual([undefined, false, true, undefined])
+    })
+  })
+
+  describe('withPeeked', () => {
+    it('看過了而且相同 → 記下相同與看的那一刻；狀態不能自己看 → 原來的狀態', () => {
+      const ready = { ...driven(S0, LATER), sync: {} }
+      expect([withPeeked(ready, LATER).sync, withPeeked(S0, LATER)]).toEqual([
+        { last: LATER, route: 'same' },
+        S0,
+      ])
+    })
   })
 
   describe('withoutDoing', () => {
-    it('做完了 → 不再記著，做完時寫的那一句留著；什麼都沒寫 → 開始時的那一句收掉；沒有做完 → 寫一句沒有完成；沒有記著 → 原來的狀態', async () => {
-      const started = withDoing(S0, { type: 'backup' })
+    it('做完了 → 不再記著，做完時寫的那一句留著；什麼都沒寫 → 開始時的那一句收掉；沒有做完 → 寫交進來的那一句；沒有記著 → 原來的狀態', async () => {
+      const started = withDoing(S0, { type: 'backup' }, 'main')
       const done = await run(started, { type: 'backup' }, 'main')
       const ended = withoutDoing(done, started)
       const quiet = withoutDoing(started, started)
-      const failed = withoutDoing(started, started, true)
+      const failed = withoutDoing(started, started, message('pages.app.undone'))
       expect([
         [ended.doing, ended.toast?.name],
         [quiet.doing, quiet.toast],
@@ -1498,6 +1664,24 @@ describe('app.ts', () => {
         { key: 'github', url: 'me/data' },
         { route: 'upload' },
       ])
+    })
+
+    it('選的地方的登入過期時按同步 → 先等登入的視窗，帶著上一次登入的人，登入了換上新的憑證、還沒同步；關掉登入的視窗 → 原來的狀態', async () => {
+      const asked: unknown[] = []
+      const fresh = { token: 'new', until: LATER, who: 'me@example.com' }
+      const login: NonNullable<AppConfig['login']> = async (target, who) => {
+        asked.push([target, who])
+        return fresh
+      }
+      const s = driven(start(LEDGER, config({ login })), PAST)
+      const next = await run(s, { type: 'sync' }, 'main')
+      const closed = { ...s, cfg: config({ login: async () => undefined }) }
+      expect([
+        asked,
+        next.secrets,
+        next.sync === s.sync,
+        (await run(closed, { type: 'login' }, 'main')).secrets === s.secrets,
+      ]).toEqual([[[{ key: 'drive' }, 'me@example.com']], { drive: fresh }, true, true])
     })
 
     it('現在同步與現在備份 → 提示訊息寫上傳到儲存的地方了與備份了一份', async () => {

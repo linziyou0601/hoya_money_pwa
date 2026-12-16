@@ -60,6 +60,10 @@ export interface DeviceRecord {
   target?: StorageTarget
   /** 備份的提醒按否的那一刻，沒有按過時是沒有 */
   declined?: string
+  /** 本裝置的名稱，還沒有取過時是沒有 */
+  name?: string
+  /** 同步的狀態，還沒有記過時是沒有 */
+  sync?: SyncStatus
 }
 
 /** 封裝的結果：轉移的內容與用的轉移碼，或問題 */
@@ -111,6 +115,14 @@ export type SyncRoute =
   | 'same'
   | 'tooManyRetries'
   | 'upload'
+
+/** 同步的狀態 */
+export interface SyncStatus {
+  /** 走了哪一條，選的地方還沒有同步過時是沒有 */
+  route?: SyncRoute
+  /** 上次同步的那一刻 */
+  last?: string
+}
 
 /** 同步碰一次儲存空間停一步 */
 export type SyncStep = 'backup' | 'read' | 'rejected' | 'verified' | 'writeInterrupted' | 'written'

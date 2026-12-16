@@ -19,7 +19,7 @@ export default {
     },
     drive: {
       name: 'Google 云端硬盘',
-      note: '存在你云端硬盘里的 Hoya 文件夹，用 Google 账号连接，文件在云端硬盘里看得到',
+      note: '存在你云端硬盘里的 Hoya 文件夹，用 Google 账号连接，文件在云端硬盘里看得到。Google 的登录大约一小时过期，过期之后同步时再登录一次',
       field: 'OAuth 客户端 ID',
       fieldHint: '0000-abc.apps.googleusercontent.com',
       login: '连接 Google 云端硬盘',

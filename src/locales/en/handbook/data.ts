@@ -33,7 +33,7 @@ export default {
     note: 'One ledger on several devices',
     p1: {
       title: 'Sync now',
-      text: 'The top bar shows when changes are not synced yet, and a tap syncs.',
+      text: 'The top bar shows when changes are not synced yet, and a tap syncs. On opening and returning to the app it checks the cloud once, and takes the newer copy when another device has uploaded one.',
       marks: 'Sync state\nSync now and back up now',
     },
   },

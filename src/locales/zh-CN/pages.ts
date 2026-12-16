@@ -107,6 +107,9 @@ export default {
     target: '保存的地方',
     choose: '选择采用哪一边',
     syncNow: '现在同步',
+    loginSync: '重新登录并同步',
+    syncSay:
+      '同步会先比对本装置与云端：只有本装置改过时上传，只有云端改过时换成云端的那一份，两边都改过时由你选',
     backupNow: '现在备份',
     handoff: '转移到其他装置',
     receive: '从其他装置接收',
@@ -705,6 +708,8 @@ export default {
     doing: {
       sync: '正在同步',
       backup: '正在备份',
+      login: '正在登录',
+      link: '正在读取保存的地方',
     },
     undone: '没有完成，请再试一次',
     restored: '还原了这一份备份',

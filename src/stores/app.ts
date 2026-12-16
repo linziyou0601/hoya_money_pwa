@@ -1,4 +1,4 @@
-/** 應用程式的狀態：Pinia 的 store 記著整個應用程式的狀態，事件依序交給頁面的狀態機，畫面由狀態算出來；換了狀態之後過一下子把本機的那一份、憑證、選的儲存的地方與備份的提醒按否的那一刻存進本裝置，刪除所有資料之後到下一個事件之前不存。打開時與選的地方或它的憑證換了之後，接上那一個儲存空間、讀回裡面的備份，打開時照讀回的備份看要不要問備份；打開、回到這一頁、換了一天與帳本的單位、定價或歸帳的單位變了之後檢查記下來的市場、補上缺的，正在問時那一輪換上之後再問一輪；每一個事件、回到這一頁與換了一天時換上這一刻的時間。K 線的那一頁要的 K 棒在換好頁之後向資料源問，問到之後排在事件後面換上；換了語系之後換上照語系寫的名稱；OAuth2 的權杖換到新的時換上新的憑證 */
+/** 應用程式的狀態：Pinia 的 store 記著整個應用程式的狀態，事件依序交給頁面的狀態機，畫面由狀態算出來；換了狀態之後過一下子把本機的那一份、憑證、選的儲存的地方與備份的提醒按否的那一刻存進本裝置，刪除所有資料之後到下一個事件之前不存。打開時與選的地方或它的憑證換了之後，接上那一個儲存空間、讀回裡面的備份，打開時照讀回的備份看要不要問備份；接上之後與回到這一頁時自己看一次儲存的地方，那裡的內容換了時同步，相同時記下看的那一刻；打開、回到這一頁、換了一天與帳本的單位、定價或歸帳的單位變了之後檢查記下來的市場、補上缺的，正在問時那一輪換上之後再問一輪；每一個事件、回到這一頁與換了一天時換上這一刻的時間。K 線的那一頁要的 K 棒在換好頁之後向資料源問，問到之後排在事件後面換上；換了語系之後換上照語系寫的名稱；OAuth2 的權杖換到新的時換上新的憑證 */
 
 import { defineStore } from 'pinia'
 import { computed, onScopeDispose, shallowRef } from 'vue'
@@ -14,6 +14,7 @@ import type {
 } from '@/types/app'
 import type { DeviceRecord } from '@/types/file'
 
+import { deviceName } from '@/services/appConfig'
 import { spaceOf } from '@/services/builtinStores'
 import { saveDevice } from '@/services/deviceStore'
 import { refreshKept } from '@/services/keptMarket'
@@ -21,8 +22,12 @@ import { onRenewed } from '@/services/oauth'
 import { backupAt } from '@/services/spaces/shared'
 import { storedOf } from '@/utils/file/device'
 import { dayOf } from '@/utils/ledger/date'
+import { message, MessageError } from '@/utils/ledger/message'
 import {
   askBars,
+  needsLogin,
+  peek,
+  peekable,
   remind,
   resume,
   run,
@@ -32,9 +37,11 @@ import {
   withBars,
   withClock,
   withDoing,
+  withLinking,
   withMarket,
   withNames,
   withoutDoing,
+  withPeeked,
   withSecret,
   withSpace,
 } from '@/utils/pages/app'
@@ -46,11 +53,14 @@ const SAVE_MS = 400
 /** 開著的時候多久看一次換了一天沒有，毫秒 */
 const MINUTE_MS = 60_000
 
+/** 回到這一頁時離上一次看儲存的地方多久才再看，毫秒 */
+const PEEK_MS = 60_000
+
 /** 存進本裝置的計時 */
 let saving: ReturnType<typeof setTimeout> | undefined
 
 /**
- * 過一下子存進本裝置：本機的那一份、憑證、選的儲存的地方與備份的提醒按否的那一刻，連續的只存最後一次。
+ * 過一下子存進本裝置：本機的那一份、憑證、選的儲存的地方、備份的提醒按否的那一刻、本裝置的名稱與同步的狀態，連續的只存最後一次。
  * @param s 狀態
  */
 function save(s: AppState): void {
@@ -61,6 +71,8 @@ function save(s: AppState): void {
       secrets: s.secrets,
       ...(s.target ? { target: s.target } : {}),
       ...(s.declined ? { declined: s.declined } : {}),
+      ...(s.dev.file.device ? { name: s.dev.file.device } : {}),
+      sync: s.sync,
     })
   }, SAVE_MS)
 }
@@ -101,12 +113,13 @@ async function linked(s: AppState): Promise<AppState> {
 }
 
 /**
- * 打開時的狀態：本裝置存過時接著用，沒有存過或讀不出來時開一本照語系的新帳、先打開開始使用；憑證、選的儲存的地方與備份的提醒按否的那一刻照存的。
+ * 打開時的狀態：本裝置存過時接著用，沒有存過或讀不出來時開一本照語系的新帳、先打開開始使用；憑證、選的儲存的地方與備份的提醒按否的那一刻照存的；本裝置的名稱是存過的那一個，沒有存過時照設定，設定也沒有時取一個。
  * @param record 本裝置存的那一筆
- * @param cfg 設定
+ * @param given 設定
  * @returns 狀態
  */
-function opened(record: DeviceRecord, cfg: AppConfig): AppState {
+function opened(record: DeviceRecord, given: AppConfig): AppState {
+  const cfg = { ...given, device: record.name ?? given.device ?? deviceName(given.say) }
   const resumed = record.copy ? resume(record, record.copy, cfg) : undefined
   if (resumed && !('problem' in resumed)) return resumed
   const fresh = start(starterLedger(cfg.say, cfg.locale), { ...cfg, firstRun: true })
@@ -137,6 +150,12 @@ export const useAppStore = defineStore('app', () => {
 
   // 問過的畫面上的 K 棒：同一個單位與長度只問一次
   let asked: LiveBars | undefined
+
+  // 正在看儲存的地方：同一時間只看一次
+  let peeking = false
+
+  // 上一次看儲存的地方的那一刻，毫秒
+  let peeked = 0
 
   // 一個畫面要畫的每一塊，還沒打開時是沒有
   const view = computed((): ScreenView | undefined => state.value && screenOf(state.value))
@@ -213,44 +232,79 @@ export const useAppStore = defineStore('app', () => {
     })
   }
 
-  // 打開：照本裝置存的那一筆與設定，打開之後存一次，排著接上選的地方的儲存空間、照讀回的備份看要不要問備份，再更新記下來的市場
+  // 做一個事件：換上這一刻的時間交給頁面的狀態機，同步、備份與登入在做完之前畫面先記著正在做、做完或失敗之後不再記著，失敗時寫出問題的那一句；選的地方或它的憑證換了時畫面先換上、記著正在讀取，接上新的儲存空間之後，要先登入的那個事件接著同步，其餘的自己看一次儲存的地方；做完存進本裝置，K 線要的 K 棒不等它問到，帳本的單位、定價或歸帳的單位變了時再檢查一次記下來的市場；刪除所有資料時先取消還沒存的那一次，到下一個事件之前不存
+  const handle = async (e: AppEvent, where: From): Promise<void> => {
+    if (!state.value) return
+    erased = e.type === 'erase'
+    if (erased) clearTimeout(saving)
+    const before = linkOf(state.value)
+    const priced = pricedOf(state.value)
+    const now = withClock(state.value, new Date().toISOString())
+    const started = withDoing(now, e, where)
+    if (started !== now) state.value = started
+    const next = await run(started, e, where).then(
+      (done) => withoutDoing(done, started),
+      (problem: unknown) => {
+        const words = problem instanceof MessageError ? problem.detail : message('pages.app.undone')
+        if (state.value === started) state.value = withoutDoing(started, started, words)
+        throw problem
+      },
+    )
+
+    // 選的地方或它的憑證換了：畫面先換上再接上新的儲存空間
+    const moved = linkOf(next) !== before
+    state.value = moved ? withLinking(next) : next
+    if (moved) state.value = await linked(state.value)
+    persist(state.value)
+    ask()
+    if (pricedOf(state.value) !== priced) void refresh().catch(() => undefined)
+    if (moved && needsLogin(now, e, where)) void send({ type: 'sync' }, where)
+    else if (moved) void peekOnce().catch(() => undefined)
+  }
+
+  // 送出一個事件：排在前一個後面做；一個事件失敗時狀態不變，下一個照常
+  const send = (e: AppEvent, where: From): Promise<void> => {
+    queue = queue.then(() => handle(e, where)).catch(() => undefined)
+    return queue
+  }
+
+  // 自己看一次儲存的地方：不排在事件裡，看的當中畫面照常用；那裡的內容和上一次同步時不同時排一個同步，輪到它的那一刻狀態還能自己看才做；相同時排在事件後面記下看的那一刻再存；狀態不能自己看、正在看與看不到時不做
+  const peekOnce = async (): Promise<void> => {
+    const s = state.value
+    if (!s || peeking || !peekable(s)) return
+    peeking = true
+    peeked = Date.now()
+    try {
+      const differs = await peek(s)
+      if (differs === undefined) return
+      queue = queue
+        .then(async () => {
+          if (!state.value) return
+          if (differs && peekable(state.value)) await handle({ type: 'sync' }, 'main')
+          if (differs) return
+          const next = withPeeked(state.value, new Date().toISOString())
+          if (next === state.value) return
+          state.value = next
+          persist(next)
+        })
+        .catch(() => undefined)
+      await queue
+    } finally {
+      peeking = false
+    }
+  }
+
+  // 打開：照本裝置存的那一筆與設定，打開之後存一次，排著接上選的地方的儲存空間、照讀回的備份看要不要問備份，接上之後自己看一次儲存的地方，再更新記下來的市場
   const open = (record: DeviceRecord, cfg: AppConfig): void => {
     state.value = opened(record, cfg)
     save(state.value)
     queue = queue
       .then(async () => {
         if (state.value) state.value = remind(await linked(state.value))
+        void peekOnce().catch(() => undefined)
       })
       .catch(() => undefined)
     void refresh().catch(() => undefined)
-  }
-
-  // 送出一個事件：排在前一個後面，換上這一刻的時間交給頁面的狀態機，同步與備份在做完之前畫面先記著正在做、做完或失敗之後不再記著，選的地方或它的憑證換了時接上新的儲存空間，做完存進本裝置，K 線要的 K 棒不等它問到，帳本的單位、定價或歸帳的單位變了時再檢查一次記下來的市場；刪除所有資料時先取消還沒存的那一次，到下一個事件之前不存；一個事件失敗時狀態不變，下一個照常
-  const send = (e: AppEvent, where: From): Promise<void> => {
-    queue = queue
-      .then(async () => {
-        if (!state.value) return
-        erased = e.type === 'erase'
-        if (erased) clearTimeout(saving)
-        const before = linkOf(state.value)
-        const priced = pricedOf(state.value)
-        const now = withClock(state.value, new Date().toISOString())
-        const started = withDoing(now, e)
-        if (started !== now) state.value = started
-        const next = await run(started, e, where).then(
-          (done) => withoutDoing(done, started),
-          (problem: unknown) => {
-            if (state.value === started) state.value = withoutDoing(started, started, true)
-            throw problem
-          },
-        )
-        state.value = linkOf(next) === before ? next : await linked(next)
-        persist(state.value)
-        ask()
-        if (pricedOf(state.value) !== priced) void refresh().catch(() => undefined)
-      })
-      .catch(() => undefined)
-    return queue
   }
 
   // 換了語系之後：設定裡照語系寫的名稱換成交進來的，排在事件後面
@@ -285,9 +339,11 @@ export const useAppStore = defineStore('app', () => {
       .catch(() => undefined)
   })
 
-  // 回到這一頁時換上這一刻的時間；開著的時候每分鐘看一次，換了一天才換上；store 收掉時不再聽
+  // 回到這一頁時換上這一刻的時間，離上一次看儲存的地方夠久時再看一次；開著的時候每分鐘看一次，換了一天才換上；store 收掉時不再聽
   const visible = (): void => {
-    if (document.visibilityState === 'visible') tick()
+    if (document.visibilityState !== 'visible') return
+    tick()
+    if (Date.now() - peeked >= PEEK_MS) void peekOnce().catch(() => undefined)
   }
   const daily = setInterval(() => {
     const s = state.value

@@ -263,11 +263,11 @@ export async function tokenFor(
 /**
  * 登入一個儲存的地方或資料源：自訂的服務用授權碼加 PKCE，Google 雲端硬碟用部署設定給的 OAuth 用戶端 ID，沒有給時用填的，其餘的不用登入。
  * @param target 儲存的地方或資料源：鍵與填的網址或一欄
+ * @param who 上一次登入的人：Google 雲端硬碟照它登入同一個帳號，沒有登入過時是沒有
  * @returns 權杖、登入的人、到期的時間與更新用的權杖，不用登入、少了網址或用戶端 ID、沒有登入時是沒有
  */
-export function loginTo(target: StorageTarget): Promise<OAuthSecret | undefined> {
-  if (isCustom(target.key))
-    return target.url ? customLogin(target.url) : Promise.resolve(undefined)
+export function loginTo(target: StorageTarget, who?: string): Promise<OAuthSecret | undefined> {
+  if (isCustom(target.key)) return target.url ? customLogin(target.url) : Promise.resolve(undefined)
   const client = GOOGLE_CLIENT_ID || target.url
-  return target.key === 'drive' && client ? driveLogin(client) : Promise.resolve(undefined)
+  return target.key === 'drive' && client ? driveLogin(client, who) : Promise.resolve(undefined)
 }

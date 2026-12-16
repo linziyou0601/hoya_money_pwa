@@ -159,6 +159,16 @@ describe('drive.ts', () => {
       stubGis()
       expect(await driveLogin('client.apps')).toBeUndefined()
     })
+
+    it('交進來上一次登入的人 → 照那個帳號要，同意過的不再問；沒有交進來 → 不帶帳號', async () => {
+      const asked = stubGis({ access_token: 'tok', expires_in: 3600 })
+      await driveLogin('client.apps', 'me@example.com')
+      await driveLogin('client.apps')
+      expect(asked).toEqual([
+        expect.objectContaining({ login_hint: 'me@example.com', prompt: '' }),
+        expect.not.objectContaining({ prompt: '' }),
+      ])
+    })
   })
 
   describe('driveSpace', () => {
@@ -234,7 +244,9 @@ describe('drive.ts', () => {
 
     it('請求送不出去 → 交回連不上，請人檢查網路', async () => {
       vi.stubGlobal('fetch', async () => Promise.reject(new TypeError('Failed to fetch')))
-      const failed = await driveSpace(async () => 'tok').list().catch((e: unknown) => e)
+      const failed = await driveSpace(async () => 'tok')
+        .list()
+        .catch((e: unknown) => e)
       expect(failed instanceof MessageError ? failed.detail : failed).toEqual({
         key: 'file.stores.offline',
       })

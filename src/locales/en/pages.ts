@@ -109,6 +109,9 @@ export default {
     target: 'Storage',
     choose: 'Choose a side',
     syncNow: 'Sync now',
+    loginSync: 'Sign in again and sync',
+    syncSay:
+      'Syncing compares this device with the cloud first: changes made only here are uploaded, changes made only in the cloud replace the copy here, and when both changed you choose',
     backupNow: 'Back up now',
     handoff: 'Transfer to another device',
     receive: 'Receive from another device',
@@ -720,6 +723,8 @@ export default {
     doing: {
       sync: 'Syncing',
       backup: 'Backing up',
+      login: 'Signing in',
+      link: 'Reading the chosen storage',
     },
     undone: 'Not finished, please try again',
     restored: 'Restored this backup',

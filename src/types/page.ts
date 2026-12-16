@@ -2,6 +2,7 @@
 
 import type {
   AppEvent,
+  Doing,
   GoEvent,
   HandbookEvent,
   MoreEvent,
@@ -231,6 +232,8 @@ export interface TopBarOptions {
   route?: SyncRoute
   /** 本裝置有還沒上傳的修改 */
   dirty?: boolean
+  /** 儲存的地方的登入過期了 */
+  expired?: boolean
   /** 展開 */
   open?: boolean
   /** 隱藏金額 */
@@ -394,8 +397,10 @@ export interface SyncPanelInput extends PanelState {
   today?: string
   /** 儲存的地方的名稱 */
   target?: string
-  /** 正在等儲存的地方做完的那一件事 */
-  doing?: 'sync' | 'backup'
+  /** 正在等儲存的地方或登入的視窗做完的那一件事 */
+  doing?: Doing
+  /** 儲存的地方的登入過期了 */
+  expired?: boolean
 }
 
 /** 面板的事件的結果 */

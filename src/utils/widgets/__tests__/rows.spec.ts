@@ -759,6 +759,18 @@ describe('rows.ts', () => {
       expect(syncRow(ENV, 'same', false).on).toEqual({ press: { type: 'sync' } })
     })
 
+    it('儲存的地方的登入過期了 → 寫需要重新登入，本裝置有修改時是注意，沒有時不分等級', () => {
+      expect(
+        [false, true].map((dirty) => {
+          const row = syncRow(ENV, 'same', dirty, { expired: true })
+          return [row.level, row.name, row.note]
+        }),
+      ).toEqual([
+        ['neutral', '需要重新登入', '登入過期了，重新登入之後才能同步'],
+        ['warning', '需要重新登入', '登入過期了，重新登入之後才能同步'],
+      ])
+    })
+
     it('同步交回讀不出遠端的檔案的問題 → 嚴重，說明寫那一句', () => {
       const row = syncRow(
         ENV,

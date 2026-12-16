@@ -11,7 +11,7 @@ import type {
   Secret,
   StorageSpace,
   StorageTarget,
-  SyncRoute,
+  SyncStatus,
   UnsealResult,
 } from './file'
 import type {
@@ -160,6 +160,9 @@ export interface PlugListing {
   custom?: boolean
 }
 
+/** 正在等的那一件事：備份、接上儲存的地方、登入的視窗與同步 */
+export type Doing = 'backup' | 'link' | 'login' | 'sync'
+
 /** 本裝置上的憑證的狀態 */
 export interface Cred {
   /** 有憑證 */
@@ -168,6 +171,8 @@ export interface Cred {
   expired?: boolean
   /** 登入的人 */
   who?: string
+  /** 正在等登入的視窗 */
+  busy?: boolean
 }
 
 /** 應用程式的設定 */
@@ -216,7 +221,7 @@ export interface AppConfig {
     until: string,
   ) => Promise<BarsReply>
   /** OAuth2 登入那一個地方：等登入的視窗回來，沒有登入時是沒有 */
-  login?: (target: StorageTarget) => Promise<OAuthSecret | undefined>
+  login?: (target: StorageTarget, who?: string) => Promise<OAuthSecret | undefined>
   /** 轉移到另一台裝置：用轉移碼封裝本裝置的那一筆，轉移碼是空的時產生一個 */
   seal?: (record: DeviceRecord, code: string) => Promise<SealResult>
   /** 從另一台裝置接收：用轉移碼解開轉移的內容 */
@@ -235,14 +240,6 @@ export interface AppConfig {
 
 /** 設定裡照語系寫的名稱：資料源的實作與內建的儲存的地方，換了語系時重寫 */
 export type ConfigNames = Pick<AppConfig, 'plugs' | 'stores'>
-
-/** 同步的狀態 */
-export interface SyncStatus {
-  /** 走了哪一條，選的地方還沒有同步過時是沒有 */
-  route?: SyncRoute
-  /** 上次同步的那一刻 */
-  last?: string
-}
 
 /** 月份的回放的狀態 */
 export interface ReplayState {
@@ -438,8 +435,8 @@ export interface AppState {
   masked: boolean
   /** 正在向資料源問價格 */
   asking: boolean
-  /** 正在等儲存的地方做完的那一件事 */
-  doing?: 'sync' | 'backup'
+  /** 正在等儲存的地方或登入的視窗做完的那一件事 */
+  doing?: Doing
   /** 手機上頂列的四格資源展開 */
   top: boolean
   /** 導覽的更多開著 */

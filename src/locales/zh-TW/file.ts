@@ -19,7 +19,7 @@ export default {
     },
     drive: {
       name: 'Google 雲端硬碟',
-      note: '存在你雲端硬碟裡的 Hoya 資料夾，用 Google 帳號連結，檔案在雲端硬碟裡看得到',
+      note: '存在你雲端硬碟裡的 Hoya 資料夾，用 Google 帳號連結，檔案在雲端硬碟裡看得到。Google 的登入大約一小時過期，過期之後同步時再登入一次',
       field: 'OAuth 用戶端 ID',
       fieldHint: '0000-abc.apps.googleusercontent.com',
       login: '連結 Google 雲端硬碟',

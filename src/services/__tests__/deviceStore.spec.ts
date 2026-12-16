@@ -50,6 +50,19 @@ describe('deviceStore.ts', () => {
       ]).toEqual([{ secrets: {} }, { copy: COPY, secrets, target }, { secrets: {} }])
     })
 
+    it('本裝置的名稱與同步的狀態 → 名稱是字時留下；走了哪一條與上次同步的那一刻照形狀留下，形狀不對的不留', () => {
+      const last = '2026-12-14T04:00:00.000Z'
+      expect([
+        deviceRecordOf({ name: 'Mac 1A2B', secrets: {}, sync: { last, route: 'upload' } }),
+        deviceRecordOf({ name: 42, secrets: {}, sync: { last: '2026-12-14', route: 'gone' } }),
+        deviceRecordOf({ secrets: {}, sync: 'same' }),
+      ]).toEqual([
+        { name: 'Mac 1A2B', secrets: {}, sync: { last, route: 'upload' } },
+        { secrets: {}, sync: {} },
+        { secrets: {} },
+      ])
+    })
+
     it('備份的提醒按否的那一刻 → 世界時間的寫法時留下，其餘不留', () => {
       const declined = '2026-12-14T04:00:00.000Z'
       expect([
