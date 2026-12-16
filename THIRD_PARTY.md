@@ -77,6 +77,3 @@
 | `public/icons/icon.svg` | 任意大小的 PWA 圖示 |
 | `public/icons/icon-192.png` | 192 × 192 的 PWA 圖示 |
 | `public/icons/icon-512.png` | 512 × 512 的 PWA 圖示 |
-| `public/icons/icon-maskable-192.png` | 192 × 192、四周留邊的 PWA 圖示 |
-| `public/icons/icon-maskable-512.png` | 512 × 512、四周留邊的 PWA 圖示 |
-| `public/icons/apple-touch-icon.png` | 180 × 180，加到 iOS 主畫面的圖示 |

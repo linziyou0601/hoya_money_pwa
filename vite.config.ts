@@ -116,18 +116,6 @@ function manifestOf(base: string): Partial<ManifestOptions> {
     icons: [
       { purpose: 'any', sizes: '192x192', src: `${base}icons/icon-192.png`, type: 'image/png' },
       { purpose: 'any', sizes: '512x512', src: `${base}icons/icon-512.png`, type: 'image/png' },
-      {
-        purpose: 'maskable',
-        sizes: '192x192',
-        src: `${base}icons/icon-maskable-192.png`,
-        type: 'image/png',
-      },
-      {
-        purpose: 'maskable',
-        sizes: '512x512',
-        src: `${base}icons/icon-maskable-512.png`,
-        type: 'image/png',
-      },
       { purpose: 'any', sizes: 'any', src: `${base}icons/icon.svg`, type: 'image/svg+xml' },
     ],
     id: 'com.hoyamoney.app',
