@@ -55,10 +55,11 @@ import { dayNumber, dayOf, dayText, isInstantText } from '@/utils/ledger/date'
 import { keptOf } from '@/utils/ledger/market'
 import { message, MessageError } from '@/utils/ledger/message'
 import { isSystemLens } from '@/utils/lens/lensSpec'
-import { replayOf } from '@/utils/widgets/picks'
+import { iconSetsOf, replayOf } from '@/utils/widgets/picks'
 import { envOf, marketOptions, monthEnd, monthPlus } from '@/utils/widgets/shared'
 import { sizeOf, viewsOf } from '@/utils/widgets/views'
 import { shownLook } from '@/utils/world/unlock'
+import { store } from '@/utils/world/world'
 import { phaseOn } from '@/utils/write/rule'
 import { realize, writeOf } from '@/utils/write/write'
 
@@ -585,7 +586,7 @@ function mainOf(s: AppState, env: Env): PageView | null {
         expired: expiredOf(s),
       })
     case 'settings':
-      return settingsBlock(env, { ...ps, locales: s.cfg.locales, state: s.dev.file.state })
+      return settingsBlock(env, { ...ps, locales: s.cfg.locales, state: store(env.world, s.dev.file.state) })
     default:
       return null
   }
@@ -600,7 +601,7 @@ function mainOf(s: AppState, env: Env): PageView | null {
  */
 function formOf(s: AppState, env: Env, o: OpenForm): PageView {
   const { cfg, secrets } = s
-  const icons = cfg.icons ?? []
+  const icons = cfg.icons ? iconSetsOf(env, cfg.icons.own, cfg.icons.meta) : []
   const busy = s.doing === 'login' ? { busy: true } : {}
   switch (o.form) {
     case 'sheet':
@@ -814,10 +815,10 @@ function onOpen(s: AppState, e: AppEvent, env: Env): AppState {
           ),
     )
 
-  // 鏡頭的檢視器與分類帳：換視角與期間記在那一頁
+  // 鏡頭的檢視器與分類帳：換視角、期間與表的排序、選取記在那一頁
   if (
     (o.kind === 'lens' || o.kind === 'ledger') &&
-    ['view', 'open', 'span', 'day', 'month'].includes(e.type)
+    ['view', 'open', 'span', 'day', 'month', 'sort', 'row'].includes(e.type)
   )
     return keep(panelEvent(page, e))
 
@@ -1409,6 +1410,98 @@ async function step(s: AppState, e: AppEvent, where: From): Promise<AppState> {
 }
 
 /**
+ * 事件換成下一個狀態：要碰儲存空間的同步、備份、清空、還原與刪除備份，與讀服務的規格、登入由 run 處理，這裡不改狀態。
+ * @param s 狀態
+ * @param e 事件
+ * @param where 從哪一塊來
+ * @returns 新的狀態
+ */
+function reduce(s: AppState, e: AppEvent, where: From): AppState {
+  const env = envFor(s)
+  const top = s.stack.at(-1)
+
+  // AI 代理經工具送出的：只收寫入，不看目前在哪一頁、打開了什麼
+  if (where === 'agent') return e.type === 'write' ? commit(s, e.action).state : s
+
+  // 畫面的選擇、任務追蹤、提示訊息、開始使用與搜尋：在哪裡都一樣，網站的語言選單也送畫面的選擇
+  if (e.type === 'screen')
+    return apply(
+      s,
+      { ledger: s.dev.file.ledger },
+      {
+        ...s.dev.file.state,
+        screen: { ...s.dev.file.state.screen, [e.key]: e.value },
+      },
+    )
+  if (e.type === 'tracker') return { ...s, trackerShut: !e.open }
+  if (e.type === 'toast') return { ...s, toast: null }
+  if (e.type === 'guide')
+    return isPage(top) && top.kind === 'guide'
+      ? swap(s, { kind: 'guide', step: e.step })
+      : push(s, { kind: 'guide', step: e.step })
+  if (e.type === 'open' && e.what === 'search')
+    return isPage(top) && top.kind === 'search' ? s : push(s, { kind: 'search' })
+  if (where === 'open' && s.stack.length) return onOpen(s, e, env)
+
+  // 島上點到的東西、導覽上的月份的回放、任務追蹤裡按的
+  if (where === 'island') {
+    const thing = e.type === 'pick' ? thingOf(env, e.what, e.id) : undefined
+    return thing ? push(s, { kind: 'thing', thing }) : s
+  }
+  if (where === 'nav' && ['month', 'play', 'pause', 'tick'].includes(e.type))
+    return onReplay(s, e, env)
+  if (where === 'tracker') {
+    if (e.type === 'fold')
+      return { ...s, pages: { ...s.pages, tracker: panelEvent(s.pages.tracker ?? {}, e) } }
+    if (e.type === 'realize') return realizeFlow(s, e.rule, e.day)
+    if (e.type === 'lens') return push(s, { id: e.id, kind: 'lens' })
+    if (e.type === 'how') return push(s, { kind: 'how', topic: e.topic })
+    return e.type === 'progressItem' ? push(s, { id: e.id, kind: 'progressItem', what: e.what }) : s
+  }
+
+  // 換頁、導覽的更多、頂列；百科是打開的一本書，不換頁
+  switch (e.type) {
+    case 'handbook':
+      return readFlow(s, e.topic, e.page)
+    case 'go':
+      if (e.to === 'handbook') return readFlow(s, s.pages.handbook?.selected ?? '')
+      return {
+        ...s,
+        more: false,
+        route: e.to,
+        stack: [],
+        trackerShut: shutOn(s.cfg, e.to, s.trackerShut),
+        ...(e.board
+          ? { pages: { ...s.pages, boards: { ...s.pages.boards, board: e.board } } }
+          : {}),
+      }
+    case 'more':
+      return { ...s, more: e.open }
+    case 'top':
+      return { ...s, top: e.open }
+    case 'mask':
+      return { ...s, masked: e.value }
+    case 'how':
+      return push(s, { kind: 'how', topic: e.topic })
+    case 'new':
+      if (where !== 'main') return push(s, { draft: addSheetDraft(env), form: 'sheet' })
+  }
+  return onMain(s, e, env)
+}
+
+/**
+ * 達成存進檔案：帳本換了的那一次，算出來的達成併進檔案裡存的，沒有新的達成時狀態不動。
+ * @param s 事件之前的狀態
+ * @param next 事件之後的狀態
+ * @returns 新的狀態
+ */
+function kept(s: AppState, next: AppState): AppState {
+  if (next.dev.file.ledger === s.dev.file.ledger) return next
+  const state = store(envFor(next).world, next.dev.file.state)
+  return state === next.dev.file.state ? next : apply(next, { ledger: next.dev.file.ledger }, state)
+}
+
+/**
  * 開始：在島嶼那一頁，什麼都沒有打開，沒有在問價格，本裝置的帳本是交進來的那一本、和雲端相同；第一次打開時種好可選的鏡頭，先打開開始使用。
  * @param ledger 帳本
  * @param cfg 設定
@@ -1666,7 +1759,7 @@ export function screenOf(s: AppState): ScreenView {
   const page = sub ? mainOf({ ...s, pages: { ...s.pages, [s.route]: quiet } }, env) : main
   const taken = (page?.actions ?? []).flatMap((a) => (a.shortcut ? [a.shortcut] : []))
   const island = month && month !== s.cfg.today.slice(0, 7) ? envFor(s, monthEnd(month)) : env
-  const look = { ...shownLook(s.dev.file.state), locale: localeOf(s) }
+  const look = { ...shownLook(store(env.world, s.dev.file.state)), locale: localeOf(s) }
   return {
     env,
     island,
@@ -1698,83 +1791,14 @@ export function screenOf(s: AppState): ScreenView {
 }
 
 /**
- * 事件：換成下一個狀態；要碰儲存空間的同步、備份、清空、還原與刪除備份，與讀服務的規格、登入由 run 處理，這裡不改狀態。
+ * 事件：換成下一個狀態，帳本換了時達成一起存進檔案；要碰儲存空間的同步、備份、清空、還原與刪除備份，與讀服務的規格、登入由 run 處理，這裡不改狀態。
  * @param s 狀態
  * @param e 事件
  * @param where 從哪一塊來
  * @returns 新的狀態
  */
 export function event(s: AppState, e: AppEvent, where: From = 'main'): AppState {
-  const env = envFor(s)
-  const top = s.stack.at(-1)
-
-  // AI 代理經工具送出的：只收寫入，不看目前在哪一頁、打開了什麼
-  if (where === 'agent') return e.type === 'write' ? commit(s, e.action).state : s
-
-  // 畫面的選擇、任務追蹤、提示訊息、開始使用與搜尋：在哪裡都一樣，網站的語言選單也送畫面的選擇
-  if (e.type === 'screen')
-    return apply(
-      s,
-      { ledger: s.dev.file.ledger },
-      {
-        ...s.dev.file.state,
-        screen: { ...s.dev.file.state.screen, [e.key]: e.value },
-      },
-    )
-  if (e.type === 'tracker') return { ...s, trackerShut: !e.open }
-  if (e.type === 'toast') return { ...s, toast: null }
-  if (e.type === 'guide')
-    return isPage(top) && top.kind === 'guide'
-      ? swap(s, { kind: 'guide', step: e.step })
-      : push(s, { kind: 'guide', step: e.step })
-  if (e.type === 'open' && e.what === 'search')
-    return isPage(top) && top.kind === 'search' ? s : push(s, { kind: 'search' })
-  if (where === 'open' && s.stack.length) return onOpen(s, e, env)
-
-  // 島上點到的東西、導覽上的月份的回放、任務追蹤裡按的
-  if (where === 'island') {
-    const thing = e.type === 'pick' ? thingOf(env, e.what, e.id) : undefined
-    return thing ? push(s, { kind: 'thing', thing }) : s
-  }
-  if (where === 'nav' && ['month', 'play', 'pause', 'tick'].includes(e.type))
-    return onReplay(s, e, env)
-  if (where === 'tracker') {
-    if (e.type === 'fold')
-      return { ...s, pages: { ...s.pages, tracker: panelEvent(s.pages.tracker ?? {}, e) } }
-    if (e.type === 'realize') return realizeFlow(s, e.rule, e.day)
-    if (e.type === 'lens') return push(s, { id: e.id, kind: 'lens' })
-    if (e.type === 'how') return push(s, { kind: 'how', topic: e.topic })
-    return e.type === 'progressItem' ? push(s, { id: e.id, kind: 'progressItem', what: e.what }) : s
-  }
-
-  // 換頁、導覽的更多、頂列；百科是打開的一本書，不換頁
-  switch (e.type) {
-    case 'handbook':
-      return readFlow(s, e.topic, e.page)
-    case 'go':
-      if (e.to === 'handbook') return readFlow(s, s.pages.handbook?.selected ?? '')
-      return {
-        ...s,
-        more: false,
-        route: e.to,
-        stack: [],
-        trackerShut: shutOn(s.cfg, e.to, s.trackerShut),
-        ...(e.board
-          ? { pages: { ...s.pages, boards: { ...s.pages.boards, board: e.board } } }
-          : {}),
-      }
-    case 'more':
-      return { ...s, more: e.open }
-    case 'top':
-      return { ...s, top: e.open }
-    case 'mask':
-      return { ...s, masked: e.value }
-    case 'how':
-      return push(s, { kind: 'how', topic: e.topic })
-    case 'new':
-      if (where !== 'main') return push(s, { draft: addSheetDraft(env), form: 'sheet' })
-  }
-  return onMain(s, e, env)
+  return kept(s, reduce(s, e, where))
 }
 
 /**

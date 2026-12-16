@@ -4,6 +4,7 @@ import type { AppConfig, ConfigNames } from '@/types/app'
 import type { Locale } from '@/types/message'
 import type { Translate } from '@/types/message'
 import type { ScreenSize } from '@/types/page'
+import type { IconIndex } from '@/types/widgets'
 
 import { i18n, LANGUAGE_NAMES, LOCALES } from '@/locales'
 import { dayOf } from '@/utils/ledger/date'
@@ -59,13 +60,19 @@ export function namesOf(): ConfigNames {
 }
 
 /**
- * 這台裝置的設定：可以選的語系是支援的每一種，名稱是那一種語言自己的寫法；資料源的實作與儲存的地方是內建的每一種，K 棒與候選照帳本的資料源問，讀服務的規格讀網址根的規格，登入自訂的服務用授權碼加 PKCE、Google 雲端硬碟用它自己的登入；轉移到其他裝置用轉移碼封裝與解開，內容經剪貼簿與檔帶走與讀進來；刪除所有資料刪掉這個網站在本裝置的每一個資料庫。
+ * 這台裝置的設定：可以選的語系是支援的每一種，名稱是那一種語言自己的寫法；資料源的實作與儲存的地方是內建的每一種，K 棒與候選照帳本的資料源問，讀服務的規格讀網址根的規格，登入自訂的服務用授權碼加 PKCE、Google 雲端硬碟用它自己的登入；轉移到其他裝置用轉移碼封裝與解開，內容經剪貼簿與檔帶走與讀進來；刪除所有資料刪掉這個網站在本裝置的每一個資料庫；挑圖示用的資料是交進來的那一份。
  * @param locale 語系：畫面的選擇沒有選語系時用它
  * @param size 螢幕的種類
+ * @param icons 挑圖示用的資料，載入圖示之後讀出來的
  * @param at 現在，預設是這一刻
  * @returns 設定
  */
-export function configOf(locale: Locale, size: ScreenSize, at = new Date()): AppConfig {
+export function configOf(
+  locale: Locale,
+  size: ScreenSize,
+  icons: IconIndex,
+  at = new Date(),
+): AppConfig {
   const say = sayOf()
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
   const now = at.toISOString()
@@ -76,6 +83,7 @@ export function configOf(locale: Locale, size: ScreenSize, at = new Date()): App
     copyText,
     discover,
     erase: dropAll,
+    icons,
     locale,
     locales: LOCALES.map((key) => ({ key, name: say({ key: LANGUAGE_NAMES[key] }) })),
     login: loginTo,

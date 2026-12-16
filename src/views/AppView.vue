@@ -1,11 +1,11 @@
 <script setup lang="ts">
-/** 應用程式那一頁：撐滿螢幕的應用程式。圖示、場景與本裝置存的那一筆都讀好之後，照選的語系與螢幕的種類打開；畫面交給撐滿螢幕的應用程式，事件交給應用程式的 store；整個應用程式的語言照畫面的選擇的語系，換了語系與回到這一頁時換成它；打開之後登記給瀏覽器裡的 AI 代理的工具，離開這一頁時取消 */
+/** 應用程式那一頁：撐滿螢幕的應用程式。圖示、場景與本裝置存的那一筆都讀好之後，照選的語系與螢幕的種類打開，挑圖示用的資料一起交進設定；畫面交給撐滿螢幕的應用程式，事件交給應用程式的 store；整個應用程式的語言照畫面的選擇的語系，換了語系與回到這一頁時換成它；打開之後登記給瀏覽器裡的 AI 代理的工具，離開這一頁時取消 */
 
 import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppScreen from '@/components/pages/AppScreen.vue'
-import { loadIcons } from '@/composables/useIcons'
+import { iconIndex, loadIcons } from '@/composables/useIcons'
 import { useScene } from '@/composables/useScene'
 import { useScreenSize } from '@/composables/useScreenSize'
 import { pickLocale } from '@/locales'
@@ -29,7 +29,8 @@ const { locale } = useI18n()
 // 圖示、場景與本裝置存的那一筆都讀好才打開，場景讀不出來時也打開，島嶼那一層由它自己寫畫不出來；已經打開過時接著用；打開之後登記工具，工具讀現在的畫面、經 store 送出事件
 onMounted(async () => {
   const [record] = await Promise.all([loadDevice(), loadIcons(), useScene().catch(() => undefined)])
-  if (!store.state) store.open(record, configOf(pickLocale([locale.value]), size.value))
+  if (!store.state)
+    store.open(record, configOf(pickLocale([locale.value]), size.value, iconIndex()))
   registerTools({ send: store.send, view: () => store.view }, tools.signal)
 })
 

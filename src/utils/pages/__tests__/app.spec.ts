@@ -1,4 +1,4 @@
-/** app.ts 的測試：開始、打開時問要不要備份、換上照語系寫的名稱、向資料源問 K 棒與換上問到的、畫面、事件與要碰儲存空間的事件：記一筆、同步與備份、問要不要備份、市場與單位那一頁先換頁、K 棒還在問、面板、進展、標籤、併入、設定、島上的東西、任務追蹤、自訂的服務與驗證、報表與月份的回放、搜尋、換儲存空間、AI 代理的寫入、清空記帳資料與刪除所有資料、轉移到其他裝置與從其他裝置接收、儲存空間交回的問題 */
+/** app.ts 的測試：開始、打開時問要不要備份、換上照語系寫的名稱、向資料源問 K 棒與換上問到的、畫面、事件與要碰儲存空間的事件：記一筆、同步與備份、問要不要備份、市場與單位那一頁先換頁、K 棒還在問、面板、進展、標籤、併入、選圖示、設定、解鎖與達成的儲存、島上的東西、任務追蹤、自訂的服務與驗證、結果的表的排序與選取、報表與月份的回放、搜尋、換儲存空間、AI 代理的寫入、清空記帳資料與刪除所有資料、轉移到其他裝置與從其他裝置接收、儲存空間交回的問題 */
 
 import { describe, expect, it } from 'vitest'
 
@@ -941,6 +941,37 @@ describe('app.ts', () => {
       ])
     })
 
+    it('設定帶著挑圖示用的資料、科目的表單打開選圖示 → 照分類列出，自己的圖示在最前面；沒有帶時沒有分類', async () => {
+      const icons = {
+        meta: [{ categories: ['finances'], name: 'bank', tags: ['money'] }],
+        own: [{ categories: ['payment'], name: 'alipay', tags: ['支付寶'] }],
+      }
+      const groupsOf = async (cfg: AppConfig): Promise<unknown[]> => {
+        const form = await play(
+          start(LEDGER, cfg),
+          [{ to: 'nodes', type: 'go' }, 'nav'],
+          [{ type: 'new' }, 'main'],
+        )
+        const picking = {
+          ...form,
+          stack: form.stack.map((o) =>
+            'form' in o && o.form === 'node' ? { ...o, draft: { ...o.draft, open: 'icon' } } : o,
+          ),
+        }
+        return list(at(piece(screenOf(picking).open, 'icons'), 'grid', 'groups')).map((g) => [
+          at(g, 'key'),
+          list(at(g, 'items')).map((x) => at(x, 'key')),
+        ])
+      }
+      expect([await groupsOf(config({ icons })), await groupsOf(config())]).toEqual([
+        [
+          ['own', ['none', 'hoya:alipay']],
+          ['finances', ['ph:bank']],
+        ],
+        [],
+      ])
+    })
+
     it('設定換成海圖紙、打開歸帳的單位 → 畫面照存在狀態的選擇換，挑選那一頁是打開的一頁、下面是設定', async () => {
       const v7 = screenOf(await paper())
       expect([v7.look.surface, v7.open?.lead, v7.main?.key]).toEqual(['paper', 'back', 'settings'])
@@ -958,6 +989,45 @@ describe('app.ts', () => {
         'neoclassical',
         'otter',
       ])
+    })
+
+    it('成就卡達成的夠了、檔案裡還沒有存 → 選了的島主照選的畫，還不夠的建築風格照預設', async () => {
+      const s = await play(
+        S0,
+        [{ key: 'style', type: 'screen', value: 'futurist' }, 'main'],
+        [{ key: 'keeper', type: 'screen', value: 'cat' }, 'main'],
+      )
+      const { look } = screenOf(s)
+      expect([s.dev.file.state.cards, look.style, look.keeper]).toEqual([
+        undefined,
+        'neoclassical',
+        'cat',
+      ])
+    })
+
+    it('記一筆 → 這一次的達成存進檔案的狀態，畫面的選擇留著；帳本沒有換的事件狀態是原來那一份', async () => {
+      const chosen = await play(S0, [{ key: 'keeper', type: 'screen', value: 'cat' }, 'main'])
+      const body = {
+        at: '2026-12-07T01:00:00.000Z',
+        id: 'agent-1',
+        lines: [{ amount: 100, from: 'opening', to: 'bankA', unit: 'TWD' }],
+        note: '',
+      }
+      const written = event(
+        chosen,
+        { action: { body, kind: 'entry', write: 'add' }, type: 'write' },
+        'agent',
+      )
+      const { cards = [], era = [], screen } = written.dev.file.state
+      const reached = screenOf(written).env.world.cards.flatMap((c) =>
+        c.reached.map((t) => `${c.id}@${t}`),
+      )
+      expect([
+        cards.length > 0 && reached.every((key) => cards.includes(key)),
+        era.length > 0,
+        screen,
+        event(chosen, { to: 'nodes', type: 'go' }, 'nav').dev.file.state === chosen.dev.file.state,
+      ]).toEqual([true, true, { keeper: 'cat' }, true])
     })
 
     it('設定的語言選 English → 存在狀態的畫面的選擇，畫面與數字的語系照它；沒有選過時照設定，設定標出選的那一個', async () => {
@@ -1303,6 +1373,32 @@ describe('app.ts', () => {
           ?.edit?.sizes.map((x) => x.key),
         PINNED_SIZES,
       ]).toEqual(['w', ['w'], ['w', 'm', 'l']])
+    })
+
+    it('鏡頭的檢視器換成表、按欄名與一列 → 排序與選取記在那一頁，表照它畫', async () => {
+      const viewer = await play(
+        S0,
+        [{ to: 'lenses', type: 'go' }, 'nav'],
+        [{ id: '@flowMonthly', type: 'lens' }, 'main'],
+        [{ type: 'view', value: 'table' }, 'open'],
+      )
+      const tableOf = (s: AppState): unknown =>
+        at(
+          screenOf(s).open?.body.find((x) => x.ui === 'table'),
+          'table',
+        )
+      const row = at(tableOf(viewer), 'rows', 0)
+      const sorted = await play(
+        viewer,
+        [{ card: 'lens', column: 1, type: 'sort' }, 'open'],
+        [eventOf(at(row, 'on', 'press')), 'open'],
+      )
+      expect([
+        at(tableOf(viewer), 'sort'),
+        [at(tableOf(sorted), 'sort'), at(tableOf(sorted), 'dir')],
+        list(at(tableOf(sorted), 'rows')).filter((r) => at(r, 'selected')).length,
+        sorted.stack.length,
+      ]).toEqual([undefined, [1, 'descending'], 1, viewer.stack.length])
     })
 
     it('分類帳 → 按期間開挑選，選上個月收起、記在那一頁，下一段回到這個月', async () => {

@@ -1170,7 +1170,7 @@ export function lensPage(
   state: PanelState & { boards?: Board[] } = {},
 ): PageView {
   const { say } = env
-  const { boards = [], open, spans = {}, view } = state
+  const { boards = [], open, spans = {}, tables = {}, view } = state
   const lens = env.all.find((l) => l.id === id)
   const how = action(
     'how',
@@ -1186,6 +1186,7 @@ export function lensPage(
   const views = viewsOf(lens)
   const v = viewKeyOf(lens, view)
   const span = spans.lens
+  const table = tables.lens
   const has = (b: Board): boolean => b.cards.some((c) => c.lens === id)
 
   // 視角的名稱與圖示照資訊卡換視角的那一排
@@ -1222,7 +1223,7 @@ export function lensPage(
     ],
     body: [
       { key: 'view', name: say({ key: 'pages.panels.view' }), options, pin: true, ui: 'switch' },
-      ...viewOf(env, lens, v, 'full', { card: 'lens', span }),
+      ...viewOf(env, lens, v, 'full', { card: 'lens', span, ...(table ? { table } : {}) }),
       {
         key: 'use',
         text: say({ key: 'pages.panels.use', params: { use: useName(env, lens) } }),
@@ -1262,7 +1263,7 @@ export function lensPage(
  */
 export function boardsPanel(env: Env, boards: Board[], state: PanelState = {}): PageView {
   const { say } = env
-  const { board, editing = false, open, spanCard, spans = {} } = state
+  const { board, editing = false, open, spanCard, spans = {}, tables = {} } = state
   const cur = boards.find((b) => b.id === board) ?? boards[0]
   const island = cur?.id === PINNED_BOARD
   const addCard = action('addCard', say({ key: 'pages.panels.addCard' }), 'ph:plus', {
@@ -1325,6 +1326,7 @@ export function boardsPanel(env: Env, boards: Board[], state: PanelState = {}): 
               cardOf(env, c, {
                 editing,
                 span: spans[c.id],
+                ...(tables[c.id] ? { table: tables[c.id] } : {}),
                 ...(island ? { sizes: PINNED_SIZES } : {}),
               }),
             ),
@@ -1900,7 +1902,7 @@ export function reorderWrites(env: Env, what: 'node' | 'source', order: string[]
 }
 
 /**
- * 一頁自己記著的狀態照事件換：收合、換哪一邊、換月份、換看法、選一天、選取一個單位、市場、頁首的選單、排序的模式、拖放之後的順序、K 線的長度與指標，與期間的挑選。
+ * 一頁自己記著的狀態照事件換：收合、換哪一邊、換月份、換看法、選一天、選取一個單位、市場、頁首的選單、排序的模式、結果的表的排序與選取、拖放之後的順序、K 線的長度與指標，與期間的挑選。
  * @param s 狀態
  * @param e 事件
  * @returns 新的狀態
@@ -1953,8 +1955,24 @@ export function panelEvent(s: PanelState, e: AppEvent): PanelState {
       return { ...s, market: e.key ?? undefined }
     case 'reorder':
       return { ...s, order: e.order }
-    case 'sort':
-      return { ...s, sorting: !s.sorting }
+
+    // 排序：按結果的表的欄名時記在那一張卡，同一欄再按一次換方向，換一欄時名稱由小到大、數字由大到小；其餘是排序的模式
+    case 'sort': {
+      const { card, column } = e
+      if (card === undefined || column === undefined) return { ...s, sorting: !s.sorting }
+      const was = s.tables?.[card]
+      const first = column === 0 ? 'ascending' : 'descending'
+      const flipped = was?.dir === 'ascending' ? 'descending' : 'ascending'
+      const dir = was?.sort === column ? flipped : first
+      return { ...s, tables: { ...s.tables, [card]: { ...was, dir, sort: column } } }
+    }
+
+    // 按結果的表的一列：選取那一列，再按一次取消
+    case 'row': {
+      const was = s.tables?.[e.card]
+      const selected = was?.selected === e.row ? undefined : e.row
+      return { ...s, tables: { ...s.tables, [e.card]: { ...was, selected } } }
+    }
     case 'menu':
       return { ...s, menu: e.id ?? undefined }
     case 'new':

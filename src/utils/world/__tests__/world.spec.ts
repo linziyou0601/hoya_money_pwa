@@ -368,7 +368,7 @@ describe('world.ts', () => {
         w.land.cells,
         w.boats.length,
         store(w),
-      ]).toEqual([0, 0, 0, 0, 0, { cards: [], era: [], goals: [] }])
+      ]).toEqual([0, 0, 0, 0, 0, {}])
     })
 
     it('只記收支、有預算的帳本 → 沒有對帳點，沒有迷霧', () => {
@@ -509,6 +509,10 @@ describe('world.ts', () => {
         JSON.stringify(S),
         JSON.stringify(S),
       ])
+    })
+
+    it('沒有新的達成 → 交回上一份狀態', () => {
+      expect(store(worldFor(LEDGER, S), S)).toBe(S)
     })
 
     it('人調過的配置 → 再儲存一次還在', () => {

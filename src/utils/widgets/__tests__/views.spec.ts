@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Lens } from '@/types/lens'
 import type { Section } from '@/types/sections'
-import type { PlotSpec } from '@/types/widgets'
+import type { PlotSpec, ResultTableProps } from '@/types/widgets'
 
 import { lensLedger } from '@/__fixtures__/smallLedger'
 import { seen, widgetEnv } from '@/__fixtures__/widgetEnv'
@@ -508,6 +508,38 @@ describe('views.ts', () => {
         table?.ui === 'table' && 'name' in table.table,
       ]).toEqual(['2026 年', false])
     })
+
+    it('表帶著記著的排序與選取 → 照那一欄與方向排、標出選取的列；報表的欄名不能排序、順序不變，只標出選取的列', () => {
+      const tableOf = (sections: Section[]): ResultTableProps => {
+        const found = sections.find((x) => x.ui === 'table')
+        if (found?.ui !== 'table') throw new Error('table')
+        return found.table
+      }
+      const plain = tableOf(viewOf(ENV, PNL, 'table', 'full'))
+      const first = plain.rows[0]?.key ?? ''
+      const kept = { dir: 'ascending' as const, selected: first, sort: 0 }
+      const sorted = tableOf(viewOf(ENV, PNL, 'table', 'full', { table: kept }))
+      const report = tableOf(viewOf(ENV, PNL, 'report', 'full', { table: kept }))
+      const picked = (t: ResultTableProps): string[] =>
+        t.rows.filter((r) => r.selected).map((r) => r.key)
+      expect([
+        plain.sort,
+        [sorted.sort, sorted.dir],
+        sorted.rows.map((r) => r.name),
+        picked(sorted),
+        [plain.fixed, report.fixed, report.sort],
+        report.rows.map((r) => r.key),
+        picked(report),
+      ]).toEqual([
+        undefined,
+        [0, 'ascending'],
+        plain.rows.map((r) => r.name).sort((a, b) => a.localeCompare(b, ENV.locale)),
+        [first],
+        [undefined, true, undefined],
+        tableOf(viewOf(ENV, PNL, 'report', 'full')).rows.map((r) => r.key),
+        [first],
+      ])
+    })
   })
 
   describe('cardOf', () => {
@@ -534,6 +566,20 @@ describe('views.ts', () => {
         '這個鏡頭已經刪除',
         true,
         '移除這張卡',
+      ])
+    })
+
+    it('資訊卡帶著記著的排序 → 卡裡的表照它排', () => {
+      const card = cardOf(
+        ENV,
+        { id: 'c1', lens: '@flowMonthly', size: 'xl', view: 'table' },
+        { table: { dir: 'descending', sort: 1 } },
+      )
+      const found = card.body.find((x) => x.ui === 'table')
+      expect(found?.ui === 'table' && [card.view, found.table.sort, found.table.dir]).toEqual([
+        'table',
+        1,
+        'descending',
       ])
     })
   })

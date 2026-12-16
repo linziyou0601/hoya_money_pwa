@@ -1,10 +1,10 @@
-/** useIcons.ts 的測試：載入每一個圖示集，讀一個圖示的邊長與路徑 */
+/** useIcons.ts 的測試：載入每一個圖示集，讀出挑圖示用的資料，讀一個圖示的邊長與路徑 */
 
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { stubIconFetch } from '@/__fixtures__/icons'
 
-import { loadIcons, useIcons, useSolidIcons } from '../useIcons'
+import { iconIndex, loadIcons, useIcons, useSolidIcons } from '../useIcons'
 
 describe('useIcons.ts', () => {
   beforeAll(() => {
@@ -14,6 +14,19 @@ describe('useIcons.ts', () => {
   describe('loadIcons', () => {
     it('載入兩次 → 交回同一個載入', () => {
       expect(loadIcons()).toBe(loadIcons())
+    })
+  })
+
+  describe('iconIndex', () => {
+    it('載入好之後 → 自己的與 Phosphor 的每一個圖示的說明', async () => {
+      await loadIcons()
+      const { meta, own } = iconIndex()
+      const house = meta.find((m) => m.name === 'house')
+      expect([
+        own.some((m) => m.name === 'alipay'),
+        own.some((m) => m.name === 'house'),
+        Array.isArray(house?.categories),
+      ]).toEqual([true, false, true])
     })
   })
 

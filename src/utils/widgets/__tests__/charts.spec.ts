@@ -182,8 +182,8 @@ describe('charts.ts', () => {
       const x = resultTable(ENV, OUT, { last: 3, selected: 'food' })
       expect([x.rows.filter((r) => r.selected).map((r) => r.name), x.rows[0]?.on, x.on]).toEqual([
         ['餐飲'],
-        { press: { lens: 'out_month', row: 'housing', type: 'row' } },
-        { sort: { lens: 'out_month', type: 'sort' } },
+        { press: { card: 'lens', row: 'housing', type: 'row' } },
+        { sort: { card: 'lens', type: 'sort' } },
       ])
     })
 

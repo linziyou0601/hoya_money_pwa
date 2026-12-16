@@ -406,18 +406,21 @@ export function restoreParts<T extends Pick<World, 'cards' | 'era' | 'goals'>>(
  * 儲存：有儲存的元件把這一次的達成併進自己上一份存的，存過的鍵一直留著。
  * @param parts 世界的量
  * @param prev 上一份狀態
- * @returns 狀態，人的選擇與配置原樣留著
+ * @returns 狀態，人的選擇與配置原樣留著；沒有新的達成時是上一份狀態
  */
 export function storeParts(
   parts: Pick<World, 'cards' | 'era' | 'goals'>,
   prev: WorldState,
 ): WorldState {
-  return {
-    ...prev,
+  const next = {
     era: PARTS.era.store(parts.era, prev.era ?? []),
     goals: PARTS.goals.store(parts.goals, prev.goals ?? []),
     cards: PARTS.cards.store(parts.cards, prev.cards ?? []),
   }
+  const same = (['era', 'goals', 'cards'] as const).every(
+    (k) => next[k].length === (prev[k]?.length ?? 0),
+  )
+  return same ? prev : { ...prev, ...next }
 }
 
 /**

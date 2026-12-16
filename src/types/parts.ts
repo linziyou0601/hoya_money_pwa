@@ -23,7 +23,17 @@ export interface IconPath {
   fillRule?: 'evenodd' | 'nonzero'
 }
 
-/** 一個圖示集：名稱的開頭、邊長與每一種變體的每一個圖示 */
+/** 圖示集的資料裡一個圖示的說明 */
+export interface IconMeta {
+  /** 名稱 */
+  name: string
+  /** 所屬的分類 */
+  categories: string[]
+  /** 搜尋用的標籤 */
+  tags: string[]
+}
+
+/** 一個圖示集：名稱的開頭、邊長、每一種變體的每一個圖示與每一個圖示的說明 */
 export interface IconSet {
   /** 名稱的開頭 */
   set: string
@@ -31,6 +41,8 @@ export interface IconSet {
   box: number
   /** 變體 → 名稱 → 每一段路徑；沒有畫線條的圖示集只有實心 */
   shapes: Partial<Record<IconVariant, Record<string, IconPath[]>>>
+  /** 每一個圖示的說明，挑圖示時分類與搜尋用 */
+  meta: IconMeta[]
 }
 
 /** 圖示的屬性 */

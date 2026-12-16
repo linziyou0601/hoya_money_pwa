@@ -277,10 +277,10 @@ describe('picks.ts', () => {
   })
 
   describe('iconSetsOf', () => {
-    it('自己的圖示與 Phosphor 的圖示 → 自己的在最前面，每一個放在它所屬的第一個分類，都不屬於的放在系統，沒有圖示的分類不列', () => {
+    it('自己的圖示與 Phosphor 的圖示 → 自己的在最前面，每一個放在它所屬的第一個分類，都不屬於的放在系統，沒有圖示的分類不列；每一個帶著搜尋用的標籤', () => {
       const sets = iconSetsOf(
         ENV,
-        ['island'],
+        [{ categories: ['payment'], name: 'island', tags: ['島'] }],
         [
           { categories: ['commerce', 'finances'], name: 'bank', tags: ['money'] },
           { categories: ['maps & travel'], name: 'car', tags: [] },
@@ -292,6 +292,10 @@ describe('picks.ts', () => {
         ['finances', '金融', ['ph:bank']],
         ['travel', '交通與地點', ['ph:car']],
         ['system', '系統', ['ph:gear']],
+      ])
+      expect(sets.slice(0, 2).map((set) => set.icons.map((icon) => icon.tags))).toEqual([
+        ['島'],
+        ['money'],
       ])
     })
   })

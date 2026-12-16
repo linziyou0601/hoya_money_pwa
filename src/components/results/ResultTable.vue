@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** 結果的表：鏡頭的表畫成零件的表，有值的格子是數字、沒有值的是一槓；按了欄名送出排序的事件並補上第幾欄，按了一列送出那一列的事件 */
+/** 結果的表：鏡頭的表畫成零件的表，有值的格子是數字、沒有值的是一槓；按了欄名送出排序的事件並補上第幾欄，欄名不能排序的表欄名是字，按了一列送出那一列的事件 */
 
 import { computed } from 'vue'
 
@@ -80,6 +80,7 @@ function pick(index: number): void {
   <BaseTable
     :data-key="table.key"
     :dir="table.dir"
+    :fixed="table.fixed"
     :head="table.head"
     :name="table.name"
     :rows="rows"

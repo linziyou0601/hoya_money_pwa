@@ -1,4 +1,4 @@
-/** ResultTable.vue 的測試：有值的格子畫成數字、沒有值的是一槓，換不了的格子寫錯誤；按了欄名送出補上第幾欄的排序，按了一列送出那一列的事件 */
+/** ResultTable.vue 的測試：有值的格子畫成數字、沒有值的是一槓，換不了的格子寫錯誤；按了欄名送出補上第幾欄的排序，按了一列送出那一列的事件；欄名不能排序的表欄名是字 */
 
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
@@ -25,7 +25,7 @@ const FIRST: ResultRowView = {
 /** 一張表：兩列兩欄與合計，第二列的第二格沒有值 */
 const TABLE: ResultTableProps = {
   head: ['分類', '十一月', '十二月'],
-  on: { sort: { lens: 'monthly', type: 'sort' } },
+  on: { sort: { card: 'lens', type: 'sort' } },
   rows: [
     FIRST,
     {
@@ -79,8 +79,15 @@ describe('ResultTable.vue', () => {
     await wrapper.findAll('thead button').at(1)?.trigger('click')
     await wrapper.findAll('tbody tr').at(0)?.trigger('click')
     expect(wrapper.emitted('send')).toEqual([
-      [{ column: 1, lens: 'monthly', type: 'sort' }],
+      [{ card: 'lens', column: 1, type: 'sort' }],
       [FOOD],
+    ])
+  })
+
+  it('欄名不能排序的表 → 欄名是字，沒有按鈕', () => {
+    const wrapper = mount(ResultTable, { props: { table: { ...TABLE, fixed: true } } })
+    expect([wrapper.findAll('thead button').length, wrapper.findAll('thead th').length]).toEqual([
+      0, 3,
     ])
   })
 })

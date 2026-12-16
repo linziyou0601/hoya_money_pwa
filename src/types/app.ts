@@ -45,11 +45,12 @@ import type {
   DetailThing,
   Env,
   HowTopic,
-  IconSetGroup,
+  IconIndex,
   NodeSide,
   PressOn,
   ReplayProps,
   SourceAsk,
+  TableState,
 } from './widgets'
 import type { CardSize, ViewKey, WorldConfig, WorldState } from './world'
 import type { Draft, WriteKind } from './write'
@@ -234,8 +235,8 @@ export interface AppConfig {
   pickText?: () => Promise<PickedFile | undefined>
   /** 刪掉本裝置上這個應用程式存的每一樣：本機的那一份、憑證、選的儲存的地方與這個瀏覽器裡的備份 */
   erase?: () => Promise<void>
-  /** 挑圖示時的每一個分類，載入圖示之後由畫面交進來 */
-  icons?: IconSetGroup[]
+  /** 挑圖示用的資料，載入圖示之後讀出來的 */
+  icons?: IconIndex
 }
 
 /** 設定裡照語系寫的名稱：資料源的實作與內建的儲存的地方，換了語系時重寫 */
@@ -301,6 +302,8 @@ export interface PanelState {
   spanEdge?: 'since' | 'until'
   /** 正在自訂 */
   spanCustom?: boolean
+  /** 每一張卡的表照哪一欄排、方向與選取的列，檢視器用一個固定的鍵；沒有記的照結果的順序 */
+  tables?: Record<string, TableState>
   /** 選取的市場 */
   market?: string
   /** 開著的選單 */
@@ -906,8 +909,8 @@ export interface CardEvent {
 export interface RowEvent {
   /** 種類 */
   type: 'row'
-  /** 鏡頭的識別 */
-  lens: string
+  /** 哪一張卡 */
+  card: string
   /** 列的識別 */
   row: string
 }
@@ -916,8 +919,8 @@ export interface RowEvent {
 export interface SortEvent {
   /** 種類 */
   type: 'sort'
-  /** 鏡頭的識別 */
-  lens?: string
+  /** 哪一張卡的表，排序的模式沒有 */
+  card?: string
   /** 第幾欄，畫的地方補上 */
   column?: number
 }

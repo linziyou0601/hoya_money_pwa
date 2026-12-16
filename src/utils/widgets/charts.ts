@@ -221,7 +221,7 @@ export function columnSum(
  * 結果的表：列是組、欄是段；每一段都是 0 的列不列，留著的列除外；不只一列時最下面是合計；排序依據的欄 0 是名稱，其餘是第幾段。
  * @param env 環境
  * @param lens 鏡頭
- * @param options 最多幾段、排序、選取的列、留著的列與期間
+ * @param options 最多幾段、排序、選取的列、留著的列、期間與哪一張卡
  * @returns 結果的表的屬性
  */
 export function resultTable(
@@ -229,7 +229,7 @@ export function resultTable(
   lens: Lens,
   options: ResultTableOptions = {},
 ): ResultTableProps {
-  const { dir = 'descending', keep, last = 6, selected, sort, span } = options
+  const { card = 'lens', dir = 'descending', keep, last = 6, selected, sort, span } = options
   const result = env.evaluator.resultOf(lens)
   const cells = result.rows[0]?.cells ?? []
   const pick = pickOf(cells, { last, span })
@@ -267,7 +267,7 @@ export function resultTable(
     ],
     key: lens.id,
     name: lensName(env, lens),
-    on: { sort: { lens: lens.id, type: 'sort' } },
+    on: { sort: { card, type: 'sort' } },
     rows: rows.map((x) => {
       const hue = hueOf(env, x.key)
       return {
@@ -276,7 +276,7 @@ export function resultTable(
         name: x.name,
         ...(hue ? { hue } : {}),
         ...(x.key === selected ? { selected: true } : {}),
-        on: { press: { lens: lens.id, row: x.key, type: 'row' } },
+        on: { press: { card, row: x.key, type: 'row' } },
       }
     }),
     ...(rows.length > 1

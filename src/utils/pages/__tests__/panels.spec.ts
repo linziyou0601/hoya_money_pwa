@@ -853,6 +853,16 @@ describe('panels.ts', () => {
       ).toContain('table')
     })
 
+    it('表的視角、那一頁記著排序 → 表照那一欄與方向排', () => {
+      const page = lensPage(MORE, 'out', {
+        boards: BOARDS,
+        tables: { lens: { dir: 'ascending', sort: 1 } },
+        view: 'table',
+      })
+      const found = piece(page, 'table')
+      expect(found?.ui === 'table' && [found.table.sort, found.table.dir]).toEqual([1, 'ascending'])
+    })
+
     it('換成交易清單 → 期間預設今天所在的那一段，開期間的挑選時選取的是這個月', () => {
       const list = lensPage(MORE, 'out', { boards: BOARDS, open: 'span', view: 'entries' })
       const span = piece(list, 'span')
@@ -919,6 +929,16 @@ describe('panels.ts', () => {
         ['editBoard', 'newBoard'],
         ['empty'],
       ])
+    })
+
+    it('面板記著一張卡的表的排序 → 那一張卡裡的表照它排', () => {
+      const boards: Board[] = [
+        { cards: [{ id: 'c1', lens: 'out', size: 'xl', view: 'table' }], id: 'stats', name: '統計' },
+      ]
+      const b = boardsPanel(MORE, boards, { tables: { c1: { dir: 'ascending', sort: 0 } } })
+      const board = b.body.find((x) => x.ui === 'board')
+      const found = board?.ui === 'board' ? board.cards[0]?.body.find((x) => x.ui === 'table') : null
+      expect(found?.ui === 'table' && [found.table.sort, found.table.dir]).toEqual([0, 'ascending'])
     })
   })
 
@@ -1452,6 +1472,31 @@ describe('panels.ts', () => {
         picked.selected,
         panelEvent(picked, { code: 'USD', type: 'unit' }).selected,
       ]).toEqual([['a'], 'reason', 'USD', undefined])
+    })
+
+    it('按結果的表的欄名與一列 → 記在那一張卡：名稱先由小到大、數字先由大到小，同一欄再按換方向，選取的列再按一次取消；沒有帶哪一張卡的排序是排序的模式', () => {
+      const sort = (s: PanelState, column: number): PanelState =>
+        panelEvent(s, { card: 'c1', column, type: 'sort' })
+      const row = (s: PanelState): PanelState =>
+        panelEvent(s, { card: 'c1', row: 'food', type: 'row' })
+      const named = sort({}, 0)
+      const valued = sort(named, 1)
+      const picked = row(valued)
+      expect([
+        named.tables,
+        valued.tables,
+        sort(valued, 1).tables,
+        picked.tables,
+        row(picked).tables?.c1?.selected,
+        [named.sorting, panelEvent({}, { type: 'sort' }).sorting],
+      ]).toEqual([
+        { c1: { dir: 'ascending', sort: 0 } },
+        { c1: { dir: 'descending', sort: 1 } },
+        { c1: { dir: 'ascending', sort: 1 } },
+        { c1: { dir: 'descending', selected: 'food', sort: 1 } },
+        undefined,
+        [undefined, true],
+      ])
     })
 
     it('市場的 K 線 → 換一根多長，主圖的指標開或關，副圖換成一個或沒有，不在清單的不換', () => {

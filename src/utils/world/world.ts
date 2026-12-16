@@ -93,7 +93,7 @@ export function worldOf(input: {
  * 儲存：各個元件自己要存的收在一起，人做了動作的那一次寫入時呼叫。
  * @param world 世界的描述
  * @param prev 上一份狀態，沒有給時是空的
- * @returns 狀態，人調過的配置、畫面的選擇與面板原樣留著
+ * @returns 狀態，人調過的配置、畫面的選擇與面板原樣留著；沒有新的達成時是上一份狀態
  */
 export function store(
   world: Pick<World, 'cards' | 'era' | 'goals'>,

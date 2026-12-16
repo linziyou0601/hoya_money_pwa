@@ -585,6 +585,11 @@ describe('parts.ts', () => {
       expect(Object.keys(storeParts(PARTS, {}))).toEqual(['era', 'goals', 'cards'])
     })
 
+    it('沒有新的達成 → 交回上一份狀態', () => {
+      const kept = storeParts(PARTS, {})
+      expect(storeParts(PARTS, kept)).toBe(kept)
+    })
+
     it('上一份狀態 → 存過的鍵留著，人調過的配置與畫面的選擇原樣', () => {
       const prev: WorldState = {
         cards: ['zz@1'],

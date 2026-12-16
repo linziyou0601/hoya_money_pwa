@@ -16,7 +16,7 @@ const SECTION: TableSection = {
   key: 'table',
   table: {
     head: ['分類', '十一月', '十二月'],
-    on: { sort: { lens: 'monthly', type: 'sort' } },
+    on: { sort: { card: 'lens', type: 'sort' } },
     rows: [
       {
         cells: [
@@ -46,7 +46,7 @@ describe('SectionTable.vue', () => {
     await wrapper.findAll('thead button').at(1)?.trigger('click')
     await wrapper.get('tbody tr').trigger('click')
     expect(wrapper.emitted('send')).toEqual([
-      [{ column: 1, lens: 'monthly', type: 'sort' }],
+      [{ card: 'lens', column: 1, type: 'sort' }],
       [FOOD],
     ])
   })

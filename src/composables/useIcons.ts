@@ -4,6 +4,7 @@ import { shallowRef } from 'vue'
 
 import type { IconId, IconPath, IconSet, IconVariant } from '@/types/parts'
 import type { IconShapeOf } from '@/types/scene'
+import type { IconIndex } from '@/types/widgets'
 
 import hoyaUrl from '@/assets/icons/hoya.json?url'
 import phosphorUrl from '@/assets/icons/phosphor.json?url'
@@ -19,7 +20,7 @@ let loading: Promise<void> | undefined
 const sets = shallowRef<Record<string, IconSet>>({})
 
 /**
- * 讀進來的資料是一個圖示集：有名稱的開頭、邊長與每一種變體。
+ * 讀進來的資料是一個圖示集：有名稱的開頭、邊長、每一種變體與每一個圖示的說明。
  * @param value 讀進來的資料
  * @returns 是圖示集時是 true
  */
@@ -28,7 +29,8 @@ function isIconSet(value: unknown): value is IconSet {
     isRecord(value) &&
     typeof value.set === 'string' &&
     typeof value.box === 'number' &&
-    isRecord(value.shapes)
+    isRecord(value.shapes) &&
+    Array.isArray(value.meta)
   )
 }
 
@@ -61,6 +63,15 @@ export function loadIcons(): Promise<void> {
     },
   )
   return loading
+}
+
+/**
+ * 挑圖示用的資料：自己的與 Phosphor 的每一個圖示的說明，由載入好的圖示集讀出來。
+ * @returns 資料，還沒載入好時兩邊都是空的
+ */
+export function iconIndex(): IconIndex {
+  const { hoya, ph } = sets.value
+  return { meta: ph?.meta ?? [], own: hoya?.meta ?? [] }
 }
 
 /**

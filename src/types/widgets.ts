@@ -53,6 +53,7 @@ import type {
   FlowProps,
   HeatmapProps,
   IconId,
+  IconMeta,
   KeypadKey,
   KlineProps,
   LineProps,
@@ -814,14 +815,12 @@ export type IconSetKey =
   | 'system'
   | 'brands'
 
-/** 圖示集的資料裡一個圖示的說明 */
-export interface IconMeta {
-  /** 名稱 */
-  name: string
-  /** 所屬的分類 */
-  categories: string[]
-  /** 搜尋用的標籤 */
-  tags: string[]
+/** 挑圖示用的資料：載入圖示之後讀出來，照語系分成每一個分類 */
+export interface IconIndex {
+  /** 自己的每一個圖示的說明 */
+  own: IconMeta[]
+  /** Phosphor 的每一個圖示的說明 */
+  meta: IconMeta[]
 }
 
 /** 挑圖示時的一個分類：鍵、名稱與每一個圖示，圖示帶搜尋用的標籤 */
@@ -1239,6 +1238,8 @@ export interface CardOfOptions {
   sizes?: CardSize[]
   /** 報表與交易清單看哪一段期間：undefined 照預設，null 是全部 */
   span?: DateSpan | null
+  /** 表照哪一欄排、方向與選取的列 */
+  table?: TableState
 }
 
 /** 一個視角的內容的選項 */
@@ -1247,6 +1248,8 @@ export interface ViewOfOptions {
   span?: DateSpan | null
   /** 哪一張卡 */
   card?: string
+  /** 表照哪一欄排、方向與選取的列 */
+  table?: TableState
 }
 
 /** 結果的表的選項 */
@@ -1263,7 +1266,12 @@ export interface ResultTableOptions {
   keep?: Set<string>
   /** 期間 */
   span?: DateSpan
+  /** 哪一張卡，預設檢視器的那一張 */
+  card?: string
 }
+
+/** 一張表記著的：照哪一欄排、方向與選取的列 */
+export type TableState = Pick<ResultTableOptions, 'dir' | 'selected' | 'sort'>
 
 /** 結果的表的一格，有值的 */
 export interface ResultCellValue extends AmountValue {
@@ -1316,6 +1324,8 @@ export interface ResultTableProps {
   sort?: number
   /** 方向 */
   dir?: SortDir
+  /** 欄名不能排序 */
+  fixed?: boolean
   /** 按欄名排序，欄由畫的地方補上 */
   on: { sort: SortEvent }
 }

@@ -491,21 +491,23 @@ export function viewKeyOf(lens: Lens, wanted?: string): ViewKey {
 }
 
 /**
- * 報表：照科目樹的最上層分段，段與段裡的每一列都照科目樹的先後，每一段先一列小計再列它底下的每一列；有分段時最前面多一欄上期結轉；最後一列合計，全是帳戶寫淨值，全是收入與支出寫本期損益。
+ * 報表：欄名不能排序，照科目樹的最上層分段，段與段裡的每一列都照科目樹的先後，每一段先一列小計再列它底下的每一列；有分段時最前面多一欄上期結轉；最後一列合計，全是帳戶寫淨值，全是收入與支出寫本期損益。
  * @param env 環境
  * @param lens 鏡頭
- * @param options 最多幾段與期間
+ * @param options 最多幾段、期間、選取的列與哪一張卡
  * @param options.last 最多幾段，預設 6
  * @param options.span 期間
+ * @param options.selected 選取的列
+ * @param options.card 哪一張卡，預設檢視器的那一張
  * @returns 結果的表的屬性
  */
 export function reportTable(
   env: Env,
   lens: Lens,
-  options: { last?: number; span?: DateSpan } = {},
+  options: { last?: number; span?: DateSpan; selected?: string; card?: string } = {},
 ): ResultTableProps {
   const { book } = env
-  const { last = 6, span } = options
+  const { card = 'lens', last = 6, selected, span } = options
   const cells = env.evaluator.resultOf(lens).rows[0]?.cells ?? []
   const pick = pickOf(cells, { last, span })
   const timed = keysOf(lens).some((k) => isCutKey(k))
@@ -518,7 +520,7 @@ export function reportTable(
       .filter(([, x]) => (isFiniteNumber(x.value) && x.value !== 0) || x.fail)
       .map(([k]) => k),
   )
-  const base = resultTable(env, lens, { keep, last, span })
+  const base = resultTable(env, lens, { card, keep, last, selected, span })
   const dd = base.rows[0]?.cells.find(Boolean)?.decimals ?? 0
   const table = carry
     ? {
@@ -572,13 +574,14 @@ export function reportTable(
   const flows = sections.every((s) => s.key !== '-' && !book.isHeld(s.key))
   return {
     ...table,
+    fixed: true,
     rows: sections.flatMap((s) => [
       {
         cells: sum(s.rows),
         depth: 0,
         key: `section:${s.key}`,
         name: s.name,
-        on: s.rows[0]?.on ?? { press: { lens: lens.id, row: s.key, type: 'row' } },
+        on: s.rows[0]?.on ?? { press: { card, row: s.key, type: 'row' } },
       },
       ...s.rows.map((r) => ({ ...r, cells: own.get(r.key) ?? r.cells, depth: 1 })),
     ]),
@@ -695,12 +698,12 @@ export function spanOf(
 }
 
 /**
- * 一個視角的內容：幾段，小的卡只放數字或小的圖，大的放完整的圖與表；報表與交易清單照期間，沒有選時照各自預設的。
+ * 一個視角的內容：幾段，小的卡只放數字或小的圖，大的放完整的圖與表；報表與交易清單照期間，沒有選時照各自預設的；表照記著的欄排、標出選取的列，報表只標出選取的列。
  * @param env 環境
  * @param lens 鏡頭
  * @param view 視角
  * @param size 大小
- * @param options 報表與交易清單看哪一段期間、哪一張卡
+ * @param options 報表與交易清單看哪一段期間、哪一張卡與表記著的排序與選取
  * @returns 每一段
  */
 export function viewOf(
@@ -710,7 +713,7 @@ export function viewOf(
   size: CardSize = 'm',
   options: ViewOfOptions = {},
 ): Section[] {
-  const { card = 'lens', span } = options
+  const { card = 'lens', span, table: kept } = options
   const small = size === 's' || size === 'w'
   const wide = size === 'full' || size === 'xl'
   const last = wide ? 12 : view === 'periods' ? (size === 'w' ? 3 : 4) : 6
@@ -960,7 +963,12 @@ export function viewOf(
     // 報表：每月一段的多一段期間的切換
     case 'report': {
       const at = spanOf(env, lens, view, span)
-      const table = reportTable(env, lens, { last, ...(at ? { span: at } : {}) })
+      const table = reportTable(env, lens, {
+        card,
+        last,
+        ...(at ? { span: at } : {}),
+        ...(kept?.selected === undefined ? {} : { selected: kept.selected }),
+      })
       return [
         ...(isMonthly(lens) ? [spanSwitch(env, at, card)] : []),
         { key: 'report', table: unnamed(table), ui: 'table' },
@@ -1000,7 +1008,9 @@ export function viewOf(
       ]
     }
     default:
-      return [{ key: 'table', table: unnamed(resultTable(env, lens, { last })), ui: 'table' }]
+      return [
+        { key: 'table', table: unnamed(resultTable(env, lens, { card, last, ...kept })), ui: 'table' },
+      ]
   }
 }
 
@@ -1008,11 +1018,11 @@ export function viewOf(
  * 一張資訊卡：按了打開那個鏡頭的檢視器，旁邊一顆怎麼算；鏡頭不見了時寫這個鏡頭已經刪除；視角與大小不能用時用預設的；編輯中多換視角、換大小與移除。
  * @param env 環境
  * @param card 卡
- * @param options 編輯中、能用的大小與報表看哪一段期間
+ * @param options 編輯中、能用的大小、報表看哪一段期間與表記著的排序與選取
  * @returns 資訊卡的屬性
  */
 export function cardOf(env: Env, card: StoredCard, options: CardOfOptions = {}): InfoCardProps {
-  const { editing = false, sizes, span } = options
+  const { editing = false, sizes, span, table } = options
   const lens = env.all.find((l) => l.id === card.lens)
   if (!lens)
     return {
@@ -1026,7 +1036,7 @@ export function cardOf(env: Env, card: StoredCard, options: CardOfOptions = {}):
   const view = viewKeyOf(lens, card.view)
   const size = sizeOf(view, card.size, sizes)
   return {
-    body: viewOf(env, lens, view, size, { card: card.id, span }),
+    body: viewOf(env, lens, view, size, { card: card.id, span, ...(table ? { table } : {}) }),
     key: card.id,
     name: lensName(env, lens),
     ...(lens.badge ? { badge: lens.badge } : {}),

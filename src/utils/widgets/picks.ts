@@ -3,7 +3,7 @@
 import type { BadgePart, ReplayState } from '@/types/app'
 import type { Badge, Hue, Line } from '@/types/ledger'
 import type { DateSpan } from '@/types/lens'
-import type { IconId } from '@/types/parts'
+import type { IconId, IconMeta } from '@/types/parts'
 import type {
   BadgeFace,
   BadgePickerOptions,
@@ -18,7 +18,6 @@ import type {
   Env,
   IconGroup,
   IconItem,
-  IconMeta,
   IconSetGroup,
   IconSetKey,
   ListRowProps,
@@ -372,26 +371,28 @@ export function iconItems(env: Env, icons: IconId[], picked?: string): IconItem[
 }
 
 /**
- * 挑圖示時的每一個分類：自己的圖示在最前面，Phosphor 的每一個圖示放在它所屬的分類裡照分類的順序的第一個，都不屬於的放在系統；沒有圖示的分類不列。
+ * 挑圖示時的每一個分類：自己的圖示在最前面，Phosphor 的每一個圖示放在它所屬的分類裡照分類的順序的第一個，都不屬於的放在系統；每一個圖示帶著搜尋用的標籤，沒有圖示的分類不列。
  * @param env 環境
- * @param own 自己的圖示的名稱
+ * @param own 自己的每一個圖示的說明
  * @param meta Phosphor 的每一個圖示的說明
  * @returns 每一個分類：鍵、名稱與每一個圖示
  */
-export function iconSetsOf(env: Env, own: string[], meta: IconMeta[]): IconSetGroup[] {
+export function iconSetsOf(env: Env, own: IconMeta[], meta: IconMeta[]): IconSetGroup[] {
   const home = (categories: string[]): IconSetKey =>
     ICON_CATEGORIES.find(([category]) => categories.includes(category))?.[1] ?? 'system'
+  const icon = (set: string, m: IconMeta): { id: IconId; tags: string } => ({
+    id: `${set}:${m.name}`,
+    tags: m.tags.join(' '),
+  })
   const mine: IconSetGroup = {
-    icons: own.map((name): { id: IconId } => ({ id: `hoya:${name}` })),
+    icons: own.map((m) => icon('hoya', m)),
     key: 'own',
     name: env.say({ key: 'widgets.iconSets.own' }),
   }
   return [
     mine,
     ...ICON_CATEGORIES.map(([, key]) => ({
-      icons: meta
-        .filter((m) => home(m.categories) === key)
-        .map((m): { id: IconId; tags: string } => ({ id: `ph:${m.name}`, tags: m.tags.join(' ') })),
+      icons: meta.filter((m) => home(m.categories) === key).map((m) => icon('ph', m)),
       key,
       name: env.say({ key: `widgets.iconSets.${key}` }),
     })),
