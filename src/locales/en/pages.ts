@@ -346,6 +346,9 @@ export default {
       rule: 'Posted by rule',
       edit: 'Edit',
     },
+    worse: {
+      name: 'Needs attention',
+    },
     progress: {
       levels: 'Each level',
       levelsGroup: 'Levels',

@@ -1,10 +1,11 @@
-/** dialogs.ts 的測試：帳本的數量、併入、刪除備份、問要不要備份、還原備份、兩邊都修改了、匯出與匯入、怎麼算、搜尋、開始使用、清空記帳資料、刪除所有資料、刪除標籤、加一張卡、一樣東西的詳細、交易的收據、進展的詳細與放大的成就卡 */
+/** dialogs.ts 的測試：帳本的數量、併入、刪除備份、問要不要備份、還原備份、兩邊都修改了、匯出與匯入、怎麼算、搜尋、開始使用、清空記帳資料、刪除所有資料、刪除標籤、加一張卡、一樣東西的詳細、交易的收據、需要留意的、進展的詳細與放大的成就卡 */
 
 import { describe, expect, it } from 'vitest'
 
 import type { Ledger } from '@/types/ledger'
 import type { PageView } from '@/types/page'
 import type { Section, SlipSection } from '@/types/sections'
+import type { ListRowProps } from '@/types/widgets'
 
 import { lensLedger } from '@/__fixtures__/smallLedger'
 import { NOW, seen, widgetEnv } from '@/__fixtures__/widgetEnv'
@@ -32,6 +33,7 @@ import {
   thingDialog,
   transferDialog,
   wipeConfirm,
+  worseDialog,
 } from '../dialogs'
 
 /** 虛構的帳本 */
@@ -581,6 +583,20 @@ describe('dialogs.ts', () => {
           ['複製', null, { type: 'copy' }],
           ['修改', 'primary', { id: 'e5', type: 'form' }],
         ],
+      ])
+    })
+  })
+
+  describe('worseDialog', () => {
+    it('變嚴重的幾列 → 一個視窗，照交進來的每一列一張卡，只有標題列的關閉', () => {
+      const rows: ListRowProps[] = [{ key: 'budget', name: '餐飲的預算', note: '危急・129%' }]
+      const d = worseDialog(ENV, rows)
+      expect([d.dialog, d.lead, d.name, d.actions, d.body]).toEqual([
+        true,
+        'close',
+        '需要留意',
+        [],
+        [{ key: 'rows', rows, ui: 'cards' }],
       ])
     })
   })

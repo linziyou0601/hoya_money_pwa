@@ -254,7 +254,7 @@ export default {
     },
     p2: {
       title: 'Afterwards',
-      text: 'Budgets show on the budgets board and change to the warning color near the limit.',
+      text: 'Budgets show on the budgets board and change to the warning color near the limit. If an entry you save brings a budget near or over its limit, “Needs attention” opens.',
       marks: 'How much this month used',
     },
   },

@@ -1352,6 +1352,24 @@ export function entryDialog(env: Env, entry: Entry): PageView {
 }
 
 /**
+ * 需要留意的：存了一筆交易之後變嚴重的每一列，按了打開那一個鏡頭。
+ * @param env 環境
+ * @param rows 每一列
+ * @returns 一頁的屬性
+ */
+export function worseDialog(env: Env, rows: ListRowProps[]): PageView {
+  return {
+    actions: [],
+    body: [{ key: 'rows', rows, ui: 'cards' }],
+    dialog: true,
+    icon: 'ph:warning',
+    key: 'worse',
+    lead: 'close',
+    name: env.say({ key: 'pages.dialogs.worse.name' }),
+  }
+}
+
+/**
  * 進展的詳細：任務、目標與燈號按了打開，和放大的成就卡同一個骨架；最上面是現在的值，接著說明，任務多每一級與現在；最下面是怎麼算與在鏡頭裡看。
  * @param env 環境
  * @param kind 任務、目標或燈號

@@ -1,8 +1,8 @@
-/** rows.ts 的測試：交易的卡、科目的卡、分類帳、規則與每一期、鏡頭的結果畫成的列、同步、備份、單位與資料源 */
+/** rows.ts 的測試：交易的卡、科目的卡、分類帳、規則與每一期、鏡頭的結果與變嚴重的畫成的列、同步、備份、單位與資料源 */
 
 import { describe, expect, it } from 'vitest'
 
-import type { Entry, Ledger, Rule } from '@/types/ledger'
+import type { Entry, Ledger, Line, Rule } from '@/types/ledger'
 import type { LedgerNode } from '@/types/ledger'
 import type { Lens, Level } from '@/types/lens'
 
@@ -34,6 +34,7 @@ import {
   templateAmount,
   toProgress,
   unitRow,
+  worseRows,
 } from '../rows'
 import { envOf } from '../shared'
 
@@ -744,6 +745,197 @@ describe('rows.ts', () => {
     it('淨值以外的目標、沒有旗 → 說明只寫還差多少', () => {
       const row = goalRow(ENV, goal, { done: false, left: 796067, progress: 0.2, value: 203933 })
       expect(row.note).toBe('還差 \u2068796,067\u2069')
+    })
+  })
+
+  describe('worseRows', () => {
+    // 這個月的餐飲用了 500，預算 700
+    const budget: Lens = {
+      aim: 700,
+      by: ['month'],
+      id: 'budget',
+      in: 'TWD',
+      name: '餐飲的預算',
+      take: 'sum(amount)',
+      test: TEST,
+      where: { under: ['food'] },
+    }
+
+    // 今天的一筆，沒有給的欄位是用活存付餐飲 120
+    const paid = (id: string, line: Partial<Line> = {}, day = TODAY): Entry => ({
+      at: `${day}T04:00:00.000Z`,
+      id,
+      lines: [{ amount: 120, from: 'bankA', to: 'food', unit: 'TWD', ...line }],
+      note: '',
+    })
+
+    // 之後與之前的交易各配上同一個鏡頭，變嚴重的每一列：名稱、說明與值
+    const worse = (more: Partial<Lens>, next: Entry[], first: Entry[] = []): unknown => {
+      const lenses = [{ ...budget, ...more }]
+      const [before, after] = [first, next].map((list) => {
+        const ids = new Set(list.map((e) => e.id))
+        const entries = [...MORE.entries.filter((e) => !ids.has(e.id)), ...list]
+        return widgetEnv({ ...MORE, entries, lenses })
+      })
+      const rows = before && after ? worseRows(before, after) : []
+      return seen(rows.map((row) => [row.name, row.note, row.value ?? null]))
+    }
+
+    // 最近三天，存之前沒有餐飲
+    const recent = { by: ['node'], range: { last: { n: 3, unit: 'day' } } } satisfies Partial<Lens>
+
+    it('良好變成注意 → 寫等級、百分之幾與值，畫長條，按了打開鏡頭；一樣嚴重、沒有判定 → 不列', () => {
+      const lenses = [budget]
+      const [row] = worseRows(
+        widgetEnv({ ...LEDGER, lenses }),
+        widgetEnv({ ...LEDGER, entries: [...LEDGER.entries, paid('x')], lenses }),
+      )
+      expect(seen([row?.name, row?.note, row?.value, row?.meter, row?.on])).toEqual([
+        '餐飲的預算',
+        '注意・89%',
+        '620',
+        { level: 'warning', value: 620 / 700 },
+        { press: { id: 'budget', type: 'lens' } },
+      ])
+      expect([worse({ aim: 400 }, [paid('x')]), worse({ test: undefined }, [paid('x')])]).toEqual([
+        [],
+        [],
+      ])
+    })
+
+    it('照科目分組、每一列各有目標值 → 只列變嚴重的那一列', () => {
+      const more: Partial<Lens> = {
+        aim: { food: 600, housing: 100000 },
+        by: ['month', 'node'],
+        where: { under: ['expense'] },
+      }
+      expect(worse(more, [paid('x')])).toEqual([['餐飲的預算・餐飲', '危急・103%', '620']])
+    })
+
+    it('之前沒有那一列 → 和一筆交易都沒有時比：超過預算的列出來，還沒到最少的、照天數算進度的、剩下多少的照判定', () => {
+      const least: Partial<Lens> = {
+        aim: 5000,
+        test: [
+          ['value >= aim', 'good'],
+          ['1', 'serious'],
+        ],
+      }
+      const pace: Partial<Lens> = {
+        aim: 5000,
+        test: [
+          ['value < aim * elapsed / days', 'warning'],
+          ['1', 'good'],
+        ],
+      }
+      const left: Partial<Lens> = {
+        aim: 130,
+        take: { left: 'aim - sum(amount)' },
+        test: [
+          ['left < aim * 0.2', 'warning'],
+          ['1', 'good'],
+        ],
+      }
+      const counted: Partial<Lens> = { aim: 100, test: [['sum(amount) > aim', 'critical']] }
+      expect(
+        [{ aim: 100 }, least, pace, left, counted].map((more) =>
+          worse({ ...recent, ...more }, [paid('x')]),
+        ),
+      ).toEqual([
+        [['餐飲的預算・餐飲', '危急・120%', '120']],
+        [],
+        [],
+        [['餐飲的預算・餐飲', '注意・8%', '10']],
+        [['餐飲的預算・餐飲', '危急・120%', '120']],
+      ])
+    })
+
+    it('一筆事實一段 → 只列新的或改成更多的那一筆，寫那一天，補記前幾天的也列；同一筆交易只改別的不列', () => {
+      const each: Partial<Lens> = { aim: 5000, by: ['entry'], test: [['value > aim', 'critical']] }
+      const small = paid('a', { amount: 200 })
+      const large = paid('b', { amount: 9000 })
+      expect([
+        worse(each, [small, large], [small]),
+        worse(each, [paid('a', { amount: 6000 }), large], [small, large]),
+        worse(each, [paid('c', { amount: 8000 }, '2026-12-01')]),
+        worse(each, [{ ...large, note: '晚餐' }], [large]),
+      ]).toEqual([
+        [['餐飲的預算', '12/07・危急・180%', '9,000']],
+        [['餐飲的預算', '12/07・危急・120%', '6,000']],
+        [['餐飲的預算', '12/01・危急・160%', '8,000']],
+        [],
+      ])
+    })
+
+    it('一筆交易的明細歸帳在不同的日期 → 各是一段，只改備註、補一段更早的不列，改成更多的那一段才列', () => {
+      const each: Partial<Lens> = { aim: 5000, by: ['entry'], test: [['value > aim', 'critical']] }
+      const split = (last: number, note = ''): Entry => {
+        const [line] = paid('s', { amount: 9000, on: '2026-11-30' }).lines
+        const lines = line ? [line, { ...line, amount: last, on: '2026-12-01' }] : []
+        return { ...paid('s'), lines, note }
+      }
+      const early = paid('s', { amount: 100, on: '2026-11-01' })
+      expect([
+        worse(each, [split(100, '年費')], [split(100)]),
+        worse(each, [split(7000)], [split(100)]),
+        worse(
+          each,
+          [{ ...split(100), lines: [...early.lines, ...split(100).lines] }],
+          [split(100)],
+        ),
+      ]).toEqual([[], [['餐飲的預算', '12/01・危急・140%', '7,000']], []])
+    })
+
+    it('平均之前沒有交易可以算 → 和一筆交易都沒有時一樣比', () => {
+      const average: Partial<Lens> = {
+        aim: 100,
+        take: 'sum(amount) / count()',
+        where: { under: ['traffic'] },
+      }
+      expect(worse(average, [paid('x', { amount: 5000, to: 'traffic' })])).toEqual([
+        ['餐飲的預算', '危急・5000%', '5,000'],
+      ])
+    })
+
+    it('離目標更近、之前是 neutral、現在或之前換不了匯率、判定算不出來 → 不列', () => {
+      const goal = (rest: Array<[string, Level]>): Partial<Lens> => ({
+        test: [['value >= aim', 'good'], ['value >= aim * 0.8', 'warning'], ...rest],
+      })
+      const strict: Partial<Lens> = {
+        aim: 100,
+        test: [
+          ['value >= aim', 'good'],
+          ['1', 'serious'],
+        ],
+      }
+      expect([
+        worse(goal([]), [paid('x')]),
+        worse(goal([['1', 'neutral']]), [paid('x')]),
+        worse(strict, [paid('x', { unit: 'MILE' })]),
+        worse(strict, [paid('x')], [paid('x', { unit: 'MILE' })]),
+        worse({ by: ['entry'], test: [['day > 5', 'critical']] }, [paid('x')]),
+      ]).toEqual([[], [], [], [], []])
+    })
+
+    it('幾個一起變嚴重 → 嚴重的在前，開啟的燈號也列，算幾欄互相比的不寫值', () => {
+      const entries = LEDGER.entries.filter((e) =>
+        e.lines.every((l) => l.unit === 'TWD' && !l.toUnit),
+      )
+      const soft: Lens = {
+        ...budget,
+        id: 'soft',
+        name: '餐飲先提醒',
+        test: [['value > aim', 'warning']],
+      }
+      const lenses = [soft, budget]
+      const rows = worseRows(
+        widgetEnv({ ...LEDGER, entries, lenses }),
+        widgetEnv({ ...LEDGER, entries: [...entries, paid('x', { amount: 110000 })], lenses }),
+      )
+      expect(rows.map((row) => [row.name, 'value' in row])).toEqual([
+        ['餐飲的預算', true],
+        ['餐飲先提醒', true],
+        ['槓桿倍數高於 2', false],
+      ])
     })
   })
 

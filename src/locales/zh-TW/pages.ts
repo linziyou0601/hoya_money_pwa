@@ -339,6 +339,9 @@ export default {
       rule: '入帳的規則',
       edit: '修改',
     },
+    worse: {
+      name: '需要留意',
+    },
     progress: {
       levels: '每一個等級',
       levelsGroup: '每一級',

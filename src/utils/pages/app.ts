@@ -56,6 +56,7 @@ import { keptOf } from '@/utils/ledger/market'
 import { message, MessageError } from '@/utils/ledger/message'
 import { isSystemLens } from '@/utils/lens/lensSpec'
 import { iconSetsOf, replayOf } from '@/utils/widgets/picks'
+import { worseRows } from '@/utils/widgets/rows'
 import { envOf, marketOptions, monthEnd, monthPlus } from '@/utils/widgets/shared'
 import { sizeOf, viewsOf } from '@/utils/widgets/views'
 import { shownLook } from '@/utils/world/unlock'
@@ -83,6 +84,7 @@ import {
   thingDialog,
   transferDialog,
   wipeConfirm,
+  worseDialog,
 } from './dialogs'
 import {
   addLensDraft,
@@ -424,9 +426,10 @@ function commit(s: AppState, a: WriteAction): { state: AppState; problems: Messa
   const r = writeOf(s.dev.file.ledger, a, BUILTIN)
   if ('problems' in r) return { problems: r.problems, state: s }
 
-  // 疊裡指到已經不在的科目、規則、交易與鏡頭的那幾頁收掉
+  // 疊裡指到已經不在的科目、規則、交易與鏡頭的那幾頁收掉，需要留意的不再列鏡頭不在的，一列都沒有時收掉
   const next = apply(s, r)
   const l = next.dev.file.ledger
+  const hasLens = (id: string): boolean => l.lenses.some((x) => x.id === id) || isSystemLens(id)
   const alive = (o: StackItem): boolean =>
     !isPage(o) ||
     (o.kind === 'ledger'
@@ -435,14 +438,27 @@ function commit(s: AppState, a: WriteAction): { state: AppState; problems: Messa
         ? l.rules.some((x) => x.id === o.id)
         : o.kind === 'entry'
           ? l.entries.some((x) => x.id === o.id)
-          : o.kind !== 'lens' || l.lenses.some((x) => x.id === o.id) || isSystemLens(o.id ?? ''))
+          : o.kind === 'worse'
+            ? Boolean(o.worse?.length)
+            : o.kind !== 'lens' || hasLens(o.id ?? ''))
+  const trimmed = (o: StackItem): StackItem =>
+    isPage(o) && o.worse
+      ? {
+          ...o,
+          worse: o.worse.filter(({ on: { press } }) => press.type !== 'lens' || hasLens(press.id)),
+        }
+      : o
   const secret =
     a.write !== 'merge' && 'secret' in a && a.secret !== undefined && 'key' in a.body
       ? { [a.body.key]: a.secret }
       : {}
   return {
     problems: [],
-    state: { ...next, secrets: { ...s.secrets, ...secret }, stack: next.stack.filter(alive) },
+    state: {
+      ...next,
+      secrets: { ...s.secrets, ...secret },
+      stack: next.stack.map(trimmed).filter(alive),
+    },
   }
 }
 
@@ -706,6 +722,8 @@ function openOf(s: AppState, env: Env, o: StackItem): PageView {
       const entry = env.ledger.entries.find((x) => x.id === o.id)
       return entry ? entryDialog(env, entry) : guideDialog(env, 0)
     }
+    case 'worse':
+      return worseDialog(env, o.worse ?? [])
     case 'addCard':
       return addCardPage(env, ps)
     case 'thing':
@@ -892,7 +910,10 @@ function onOpen(s: AppState, e: AppEvent, env: Env): AppState {
     case 'rule':
       return push(s, { id: e.id, kind: 'rule' })
     case 'lens':
-      return push(s, { id: e.id, kind: 'lens' })
+      // 需要留意的只有一列時換成那個鏡頭，有幾列時疊上去，關掉還看得到其餘的
+      return o.kind === 'worse' && o.worse?.length === 1
+        ? swap(s, { id: e.id, kind: 'lens' })
+        : push(s, { id: e.id, kind: 'lens' })
     case 'how':
       return push(s, { kind: 'how', topic: e.topic })
     case 'drop':
@@ -938,7 +959,7 @@ function onOpen(s: AppState, e: AppEvent, env: Env): AppState {
 }
 
 /**
- * 表單的事件：交給那一張表單；讀服務的規格、登入與登出由應用程式處理；交出寫入的動作時寫入，寫上就收起，寫不進去把問題放回草稿。
+ * 表單的事件：交給那一張表單；讀服務的規格、登入與登出由應用程式處理；交出寫入的動作時寫入，寫上就收起，存了一筆交易讓鏡頭變嚴重時打開需要留意的，寫不進去把問題放回草稿。
  * @param s 狀態
  * @param o 表單
  * @param e 事件
@@ -989,10 +1010,12 @@ function onForm(s: AppState, o: OpenForm, e: AppEvent, env: Env): AppState {
       : a.write === 'add'
         ? 'added'
         : 'saved'
-  return said(
+  const next = said(
     pop(w.state),
     message(`pages.app.${verb}`, { kind: message(`pages.app.kinds.${kind}`) }),
   )
+  const worse = kind === 'entry' && verb !== 'removed' ? worseRows(env, envFor(next)) : []
+  return worse.length ? push(next, { kind: 'worse', worse }) : next
 }
 
 /**

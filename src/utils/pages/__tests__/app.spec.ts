@@ -1,10 +1,11 @@
-/** app.ts 的測試：開始、打開時問要不要備份、換上照語系寫的名稱、向資料源問 K 棒與換上問到的、畫面、事件與要碰儲存空間的事件：記一筆、同步與備份、問要不要備份、市場與單位那一頁先換頁、K 棒還在問、交易的收據、面板、進展、標籤、併入、選圖示、設定、解鎖與達成的儲存、島上的東西、任務追蹤、自訂的服務與驗證、結果的表的排序與選取、報表與月份的回放、搜尋、換儲存空間、AI 代理的寫入、清空記帳資料與刪除所有資料、轉移到其他裝置與從其他裝置接收、儲存空間交回的問題 */
+/** app.ts 的測試：開始、打開時問要不要備份、換上照語系寫的名稱、向資料源問 K 棒與換上問到的、畫面、事件與要碰儲存空間的事件：記一筆、同步與備份、問要不要備份、市場與單位那一頁先換頁、K 棒還在問、交易的收據、存了之後需要留意的、面板、進展、標籤、併入、選圖示、設定、解鎖與達成的儲存、島上的東西、任務追蹤、自訂的服務與驗證、結果的表的排序與選取、報表與月份的回放、搜尋、換儲存空間、AI 代理的寫入、清空記帳資料與刪除所有資料、轉移到其他裝置與從其他裝置接收、儲存空間交回的問題 */
 
 import { describe, expect, it } from 'vitest'
 
 import type { AppConfig, AppEvent, AppState, From, PickedFile } from '@/types/app'
 import type { DeviceRecord, SealResult, StorageTarget, UnsealResult } from '@/types/file'
 import type { Rule } from '@/types/ledger'
+import type { Lens } from '@/types/lens'
 import type { Candidate } from '@/types/market'
 import type { PageView } from '@/types/page'
 import type { BoardSection, Section } from '@/types/sections'
@@ -14,6 +15,7 @@ import { lensLedger, lensMarket, TODAY, TZ } from '@/__fixtures__/smallLedger'
 import { spaceOf } from '@/__fixtures__/space'
 import { callsOf } from '@/__fixtures__/spec'
 import { NOW, seen, widgetEnv } from '@/__fixtures__/widgetEnv'
+import { BUDGET_TEST } from '@/constants/lens'
 import { PINNED_SIZES } from '@/constants/seeds'
 import { LANGUAGE_NAMES, LOCALES } from '@/locales'
 import { backup, deviceOf, storedOf } from '@/utils/file/device'
@@ -232,10 +234,11 @@ function keys(text: string): Array<[AppEvent, From]> {
 
 /**
  * 記帳單選餐飲打 120 儲存之後的狀態：由紀錄那一頁的記一筆開始。
+ * @param from 開始的狀態，沒有給時是手機上開始的
  * @returns 狀態
  */
-async function lunch(): Promise<AppState> {
-  const s1 = await play(S0, [{ to: 'entries', type: 'go' }, 'nav'], [{ type: 'new' }, 'nav'])
+async function lunch(from = S0): Promise<AppState> {
+  const s1 = await play(from, [{ to: 'entries', type: 'go' }, 'nav'], [{ type: 'new' }, 'nav'])
   return play(
     s1,
     [{ node: 'food', type: 'to' }, 'open'],
@@ -244,6 +247,26 @@ async function lunch(): Promise<AppState> {
     [EQUALS, 'open'],
     [{ type: 'save' }, 'open'],
   )
+}
+
+/**
+ * 手機上開始的狀態，帳本的鏡頭是餐飲這個月的預算 700，存之前用了 500。
+ * @param more 每一個鏡頭換掉的欄位，沒有給時只有一個、照預算
+ * @returns 狀態
+ */
+function budgeted(...more: Array<Partial<Lens>>): AppState {
+  const lens: Lens = {
+    aim: 700,
+    by: ['month'],
+    id: 'budget',
+    in: 'TWD',
+    name: '餐飲的預算',
+    take: 'sum(amount)',
+    test: BUDGET_TEST,
+    where: { under: ['food'] },
+  }
+  const lenses = more.length ? more.map((x) => ({ ...lens, ...x })) : [lens]
+  return start({ ...LEDGER, lenses }, config())
 }
 
 /**
@@ -1775,6 +1798,80 @@ describe('app.ts', () => {
         screenOf(s2).toast?.name,
         screenOf(event(s2, { type: 'toast' }, 'hud')).toast,
       ]).toEqual(['新增了一筆交易', null])
+    })
+
+    it('存了午餐讓預算變成注意 → 提示新增了一筆，打開需要留意的；只有一列時按了換成那個鏡頭，有幾列時疊上去，關掉回到需要留意的', async () => {
+      const press = async (s: AppState): Promise<AppState> =>
+        play(s, [
+          eventOf(at(list(at(screenOf(s).open?.body[0], 'rows'))[0], 'on', 'press')),
+          'open',
+        ])
+      const one = await lunch(budgeted())
+      const two = await lunch(budgeted({}, { aim: 750, id: 'loose', name: '寬一點的預算' }))
+      const [row] = list(at(screenOf(one).open?.body[0], 'rows'))
+      const closed = await play(await press(one), [{ type: 'close' }, 'open'])
+      const back = await play(await press(two), [{ type: 'close' }, 'open'])
+      expect([
+        [screenOf(one).open?.key, at(row, 'name'), at(row, 'note'), screenOf(one).toast?.name],
+        screenOf(await press(one)).open?.key,
+        [closed.stack.length, back.stack.map((o) => at(o, 'kind'))],
+      ]).toEqual([
+        ['worse', '餐飲的預算', '注意・89%', '新增了一筆交易'],
+        'lens:budget',
+        [0, ['worse']],
+      ])
+    })
+
+    it('由需要留意的打開一個鏡頭刪掉它 → 那一列不見，其餘的留著；都刪掉時那一頁也收起', async () => {
+      const drop = async (s: AppState, id: string): Promise<AppState> =>
+        play(
+          s,
+          [{ id, type: 'lens' }, 'open'],
+          [{ id, type: 'form' }, 'open'],
+          [{ type: 'delete' }, 'open'],
+        )
+      const s = await lunch(budgeted({}, { aim: 750, id: 'loose', name: '寬一點的預算' }))
+      const one = await drop(s, 'budget')
+      const none = await drop(one, 'loose')
+      expect([
+        list(at(screenOf(one).open?.body[0], 'rows')).map((row) => at(row, 'name')),
+        none.stack.length,
+      ]).toEqual([['寬一點的預算'], 0])
+    })
+
+    it('存之前就超過、鏡頭的判定算不出來、判定用到合計而沒有超過 → 交易存了，不打開', async () => {
+      const cases: Array<Partial<Lens>> = [
+        { aim: 400 },
+        { by: ['entry'], test: [['day > 5', 'critical']] },
+        { by: ['entry'], test: [['sum(amount) > aim', 'critical']] },
+      ]
+      const saved = await Promise.all(cases.map((more) => lunch(budgeted(more))))
+      expect(
+        saved.map((s) => [
+          s.stack.length,
+          s.dev.file.ledger.entries.length - LEDGER.entries.length,
+          screenOf(s).toast?.name,
+        ]),
+      ).toEqual(cases.map(() => [0, 1, '新增了一筆交易']))
+    })
+
+    it('從收據進記帳單改成更多的餐飲 → 疊在收據上面，關掉回到收據；收據按刪除 → 不打開', async () => {
+      const slip = await play(budgeted(), [{ id: 'e30', type: 'entry' }, 'main'])
+      const s = await play(
+        slip,
+        [{ id: 'e30', type: 'form' }, 'open'],
+        [{ field: 'amount', type: 'edit' }, 'open'],
+        ...keys('900'),
+        [EQUALS, 'open'],
+        [{ type: 'save' }, 'open'],
+      )
+      const closed = await play(s, [{ type: 'close' }, 'open'])
+      const removed = await play(slip, [{ type: 'delete' }, 'open'])
+      expect([
+        s.stack.map((o) => at(o, 'kind')),
+        screenOf(closed).open?.key,
+        removed.stack.length,
+      ]).toEqual([['entry', 'worse'], 'entry', 0])
     })
 
     it('每月的電費按入帳、度數打 300＝、按入帳 → 換成記帳單，數字照參數算出 1050', async () => {

@@ -1,4 +1,4 @@
-/** 清單裡的一列：交易的卡、科目的卡、分類帳、規則與每一期、鏡頭的結果、同步、備份、單位與資料源，每一個函式交出畫成一列要的屬性 */
+/** 清單裡的一列：交易的卡、科目的卡、分類帳、規則與每一期、鏡頭的結果與變嚴重的、同步、備份、單位與資料源，每一個函式交出畫成一列要的屬性 */
 
 import type { ProgressItemEvent, ProgressKind } from '@/types/app'
 import type { Book } from '@/types/book'
@@ -18,7 +18,7 @@ import type {
 import type { DateSpan, Lens, Level, LineKind } from '@/types/lens'
 import type { Message } from '@/types/message'
 import type { MoneyKind } from '@/types/parts'
-import type { LensResult } from '@/types/result'
+import type { Cell, LensResult, ResultRow } from '@/types/result'
 import type { PeriodState, PlannedEntry, RulePeriod } from '@/types/rule'
 import type {
   BackupCardOptions,
@@ -55,9 +55,12 @@ import type {
 import type { Flag, LensState, Task } from '@/types/world'
 import type { ItemKind, ItemOf, WriteKind } from '@/types/write'
 
+import { SEVERITY } from '@/constants/lens'
 import { clockOf, dayNumber, dayOf, dayText } from '@/utils/ledger/date'
 import { sumOf } from '@/utils/ledger/decimal'
+import { MessageError } from '@/utils/ledger/message'
 import { isFiniteNumber } from '@/utils/ledger/value'
+import { hasParams } from '@/utils/lens/lensSpec'
 import { kindOfLens } from '@/utils/lens/valueKind'
 import { amountText } from '@/utils/parts/format'
 import { periodsOf, plannedOf } from '@/utils/write/rule'
@@ -82,6 +85,7 @@ import {
   nameOf,
   ownFace,
   pathName,
+  percentText,
   priceDecimals,
   pricingText,
   reasonOf,
@@ -186,6 +190,81 @@ function valueText(env: Env, lens: Lens, value: number): string {
   if (kindOfLens(lens, env.all).value !== 'money') return countOf(env, value)
   const text = moneyText(env, value, env.book.decimalsOf(lens.in) ?? 0)
   return lens.in === env.ledger.unit ? text : `${text} ${lens.in}`
+}
+
+/**
+ * 一列每一段的識別：最後一天；一筆事實一段時先照那一筆交易、單位與日子認，再照它的第幾段認，沒有交易的是那一天與單位。
+ * @param row 結果的一列
+ * @returns 每一段的識別，照段的先後，先認的在前
+ */
+function cellKeysOf(row: ResultRow): string[][] {
+  const seen = new Map<string, number>()
+  return row.cells.map(({ fact, until }) => {
+    if (!fact) return [String(until)]
+    const key = JSON.stringify([
+      'entry' in fact ? fact.entry : until,
+      'unit' in fact ? fact.unit : '',
+    ])
+    const n = seen.get(key) ?? 0
+    seen.set(key, n + 1)
+    return [`${key}@${until}`, `${key}#${n}`]
+  })
+}
+
+/**
+ * 一段的哪幾樣換不了匯率：整段的值，與拿來比的每一欄。
+ * @param row 結果的一列
+ * @param at 第幾段
+ * @returns 每一樣換不換得了，接成一句
+ */
+function failsOf(row: ResultRow, at: number): string {
+  const others = Object.values(row.columns).filter((column) => column !== row.value)
+  return [row.errors[at] === undefined, ...others.map((x) => isFiniteNumber(x[at]))].join()
+}
+
+/**
+ * 一個鏡頭的一列在一筆交易都沒有時，那一段的等級。
+ * @param env 環境
+ * @param lens 鏡頭
+ * @param row 列的識別，每一列各有目標值時取那一列的
+ * @param cell 那一段，期間照它的起訖
+ * @returns 等級，沒有成立的條件時是沒有
+ */
+function emptyLevelOf(env: Env, lens: Lens, row: string, cell: Cell): Level | undefined {
+  const aim = typeof lens.aim === 'object' ? (lens.aim[row] ?? lens.aim) : lens.aim
+  const range = { span: { since: dayText(cell.since), until: dayText(cell.until) } }
+  return env.evaluator.resultOf({ ...lens, aim, by: undefined, range, where: { any: [] } }).level
+}
+
+/**
+ * 變嚴重的一列：鏡頭與那一列的名稱、等級，一筆事實一段時多寫那一天，有目標值時多寫走到百分之幾與長條；值在有目標值或只算一欄時寫，算幾欄互相比的看不出是哪一欄。
+ * @param env 環境
+ * @param lens 鏡頭
+ * @param row 結果的那一列
+ * @param at 第幾段
+ * @returns 列的屬性，按了打開鏡頭
+ */
+function worseRow(env: Env, lens: Lens, row: ResultRow, at: number): LensRowProps {
+  const name = lensName(env, lens)
+  const level = row.levels[at] ?? 'neutral'
+  const value = row.value[at] ?? NaN
+  const aim = typeof lens.aim === 'object' ? lens.aim[row.id] : lens.aim
+  const ratio = isFiniteNumber(aim) && aim > 0 && value >= 0 ? value / aim : undefined
+  const single = Object.keys(row.columns).length === 1
+  const cell = row.cells[at]
+  return {
+    key: `${lens.id}|${row.id}|${at}`,
+    ...ownFace({ ...lens, name }),
+    ...(ratio === undefined ? {} : { meter: { level, value: Math.min(1, ratio) } }),
+    name: dotted(env, [name, row.label]),
+    note: dotted(env, [
+      cell?.fact && shortDay(dayText(cell.until), env.today),
+      levelName(env, level),
+      ratio === undefined ? undefined : percentText(env, ratio),
+    ]),
+    on: { press: { id: lens.id, type: 'lens' } },
+    ...(ratio !== undefined || single ? { value: valueText(env, lens, value) } : {}),
+  }
 }
 
 /**
@@ -869,6 +948,66 @@ export function goalRow(env: Env, lens: Lens, goal: LensState, flag?: Flag['flag
     meter: { value: goal.done ? 1 : (goal.progress ?? 0), ...(goal.done ? { level: 'good' } : {}) },
     on: { press: { id: lens.id, type: 'lens' } },
   }
+}
+
+/**
+ * 變嚴重的每一列：帳本裡有判定的鏡頭與開啟的燈號，每一列今天所在的那一段和之前的同一段比，一筆事實一段時每一段都比；之前沒有那一段時和一筆交易都沒有時比。
+ * @param before 之前的環境
+ * @param after 之後的環境
+ * @returns 每一列，嚴重的在前；換不了匯率、之前還沒有等級而判定裡有良好、判定算不出來的鏡頭不列
+ */
+export function worseRows(before: Env, after: Env): LensRowProps[] {
+  const today = dayNumber(after.today)
+  const good = SEVERITY.indexOf('good')
+  const ids = new Set([
+    ...after.ledger.lenses.filter((l) => l.test && !hasParams(l)).map((l) => l.id),
+    ...after.world.signals.filter((s) => s.open).map((s) => s.id),
+  ])
+
+  // 一個鏡頭變嚴重的每一列與它在嚴重的先後裡的位置，越嚴重越小
+  const worseIn = (lens: Lens): Array<[number, LensRowProps]> => {
+    // 之後不良好的每一段，沒有時不用算之前的
+    const bad = after.evaluator.resultOf(lens).rows.flatMap((row) => {
+      const places = row.cells.flatMap((cell, i) => {
+        const rank = SEVERITY.indexOf(row.levels[i] ?? 'neutral')
+        const here = cell.fact ?? (cell.since <= today && today <= cell.until)
+        return here && rank >= 0 && rank < good && isFiniteNumber(row.value[i])
+          ? [{ cell, i, rank }]
+          : []
+      })
+      return places.length ? [{ places, row }] : []
+    })
+    if (!bad.length) return []
+
+    // 和之前的同一段比：換不換得了匯率和之前不同時不比；之前沒有等級時，判定裡沒有良好的當成良好
+    const past = new Map(before.evaluator.resultOf(lens).rows.map((row) => [row.id, row]))
+    const graded = lens.test?.some(([, level]) => level === 'good')
+    return bad.flatMap(({ places, row }) => {
+      const was = past.get(row.id)
+      const keys = cellKeysOf(row)
+      const spots = new Map(was && cellKeysOf(was).flatMap((all, i) => all.map((key) => [key, i])))
+      return places.flatMap(({ cell, i, rank }): Array<[number, LensRowProps]> => {
+        const at = keys[i]?.map((key) => spots.get(key)).find((x) => x !== undefined)
+        const known = was && at !== undefined
+        if (known && failsOf(was, at) !== failsOf(row, i)) return []
+        const level = known ? was.levels[at] : emptyLevelOf(before, lens, row.id, cell)
+        const from = SEVERITY.indexOf(level ?? 'neutral')
+        if (from < 0 && graded) return []
+        return rank < (from < 0 ? good : from) ? [[rank, worseRow(after, lens, row, i)]] : []
+      })
+    })
+  }
+  return [...ids]
+    .flatMap((id) => {
+      try {
+        return worseIn(after.evaluator.lensById(id))
+      } catch (e) {
+        if (!(e instanceof MessageError)) throw e
+        return []
+      }
+    })
+    .sort(([a], [b]) => a - b)
+    .map(([, row]) => row)
 }
 
 /**

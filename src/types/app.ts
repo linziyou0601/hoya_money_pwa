@@ -46,6 +46,7 @@ import type {
   Env,
   HowTopic,
   IconIndex,
+  LensRowProps,
   NodeSide,
   PressOn,
   ReplayProps,
@@ -355,6 +356,7 @@ export type OpenKind =
   | 'lens'
   | 'unit'
   | 'entry'
+  | 'worse'
   | 'addCard'
   | 'thing'
   | 'how'
@@ -387,6 +389,8 @@ export interface OpenPage {
   board?: string
   /** 島上的東西 */
   thing?: DetailThing
+  /** 存了一筆交易之後變嚴重的每一列 */
+  worse?: LensRowProps[]
   /** 怎麼算或百科的主題 */
   topic?: string
   /** 開始使用的第幾步，百科的主題裡的第幾頁 */
