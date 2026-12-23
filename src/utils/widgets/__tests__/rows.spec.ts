@@ -208,12 +208,12 @@ describe('rows.ts', () => {
       ])
     })
 
-    it('按了 → 發出修改那一筆的事件；選取的那一筆 → 標選取', () => {
+    it('按了 → 發出打開那一筆的收據的事件；選取的那一筆 → 標選取', () => {
       expect([
         entryCard(ENV, entry('e5')).on,
         entryCard(ENV, entry('e5'), { selected: 'e5' }).selected,
         entryCard(ENV, entry('e5'), { selected: 'e3' }).selected ?? null,
-      ]).toEqual([{ press: { id: 'e5', type: 'edit' } }, true, null])
+      ]).toEqual([{ press: { id: 'e5', type: 'entry' } }, true, null])
     })
 
     it('說明寫日期 → 最前面是發生的那一天', () => {
@@ -449,6 +449,12 @@ describe('rows.ts', () => {
       ])
     })
 
+    it('按了 → 發出打開那一筆的收據的事件', () => {
+      const pay = ends.find((f) => f.entry === 'e4')
+      if (!pay) throw new Error('e4')
+      expect(ledgerRow(ENV, pay, 68000).on).toEqual({ press: { id: 'e4', type: 'entry' } })
+    })
+
     it('來去的理由的一筆 → 支出是負的，下面寫累計；今天之後的淡掉', () => {
       const first = housing[0]
       const last = housing.at(-1)
@@ -546,7 +552,7 @@ describe('rows.ts', () => {
       expect(periodRow(ENV, rule('loan'), next).amount?.value).toBe(-(want ?? NaN))
     })
 
-    it('已實現的一期 → 名稱是那一期的日，說明是對到的那一筆的備註，按了修改那一筆', () => {
+    it('已實現的一期 → 名稱是那一期的日，說明是對到的那一筆的備註，按了打開那一筆的收據', () => {
       const done = periods.find((p) => p.state === 'done')
       if (!done) throw new Error('done')
       const row = periodRow(ENV, rule('salary'), done)
@@ -557,7 +563,7 @@ describe('rows.ts', () => {
           { decimals: 0, kind: 'inflow', signed: true, value: 60000 },
           ['已實現'],
         ],
-        { press: { id: 'e3', type: 'edit' } },
+        { press: { id: 'e3', type: 'entry' } },
         null,
       ])
     })

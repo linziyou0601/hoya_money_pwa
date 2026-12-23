@@ -69,10 +69,11 @@ describe('BaseTable.vue', () => {
     )
   })
 
-  it('不能排序 → 欄名是字，沒有按鈕', () => {
+  it('不能排序 → 欄名是字，沒有按鈕，左右的內距和下面的格子相同', () => {
     const wrapper = mount(BaseTable, { props: { ...SPEND, fixed: true } })
     expect(wrapper.find('thead button').exists()).toBe(false)
     expect(wrapper.get('thead th').text()).toBe('分類')
+    expect(wrapper.findAll('thead th > span').every((x) => x.classes('px-item'))).toBe(true)
   })
 
   it('樹裡的列 → 列名帶 --depth，每多一層往右縮一個圖示的寬', () => {

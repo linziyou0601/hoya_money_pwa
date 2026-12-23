@@ -127,7 +127,7 @@ function scroll(event: Event): void {
               :class="headClasses(i, i === sort)"
               scope="col"
             >
-              <span v-if="fixed" :class="i === 0 && 'block truncate'">
+              <span v-if="fixed" :class="['px-item', i === 0 && 'block truncate']">
                 <BaseFractions>{{ title }}</BaseFractions>
               </span>
               <button

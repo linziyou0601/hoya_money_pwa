@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** 結果的表：鏡頭的表畫成零件的表，有值的格子是數字、沒有值的是一槓；按了欄名送出排序的事件並補上第幾欄，欄名不能排序的表欄名是字，按了一列送出那一列的事件 */
+/** 結果的表：鏡頭的表與收據的分錄畫成零件的表，有值的格子是數字、沒有值的是一槓或空著；按了欄名送出排序的事件並補上第幾欄，欄名不能排序的表欄名是字，按了一列送出那一列的事件 */
 
 import { computed } from 'vue'
 
@@ -63,7 +63,8 @@ function amountsAt(row: number | undefined, column: number): AmountValue[] {
  * @param column 第幾欄
  */
 function sort(column: number): void {
-  emit('send', { ...props.table.on.sort, column })
+  const { on } = props.table
+  if (on) emit('send', { ...on.sort, column })
 }
 
 /**
@@ -92,7 +93,7 @@ function pick(index: number): void {
   >
     <template #cells="{ row, column }">
       <BaseAmount v-for="(amount, i) in amountsAt(row, column)" :key="i" v-bind="amount" />
-      <template v-if="!amountsAt(row, column).length">-</template>
+      <template v-if="!table.blank && !amountsAt(row, column).length">-</template>
     </template>
   </BaseTable>
 </template>

@@ -1,10 +1,10 @@
-/** dialogs.ts 的測試：帳本的數量、併入、刪除備份、問要不要備份、還原備份、兩邊都修改了、匯出與匯入、怎麼算、搜尋、開始使用、清空記帳資料、刪除所有資料、刪除標籤、加一張卡、一樣東西的詳細、進展的詳細與放大的成就卡 */
+/** dialogs.ts 的測試：帳本的數量、併入、刪除備份、問要不要備份、還原備份、兩邊都修改了、匯出與匯入、怎麼算、搜尋、開始使用、清空記帳資料、刪除所有資料、刪除標籤、加一張卡、一樣東西的詳細、交易的收據、進展的詳細與放大的成就卡 */
 
 import { describe, expect, it } from 'vitest'
 
 import type { Ledger } from '@/types/ledger'
 import type { PageView } from '@/types/page'
-import type { Section } from '@/types/sections'
+import type { Section, SlipSection } from '@/types/sections'
 
 import { lensLedger } from '@/__fixtures__/smallLedger'
 import { NOW, seen, widgetEnv } from '@/__fixtures__/widgetEnv'
@@ -18,6 +18,7 @@ import {
   countRows,
   dropBackupConfirm,
   dropTagConfirm,
+  entryDialog,
   eraseConfirm,
   guideDialog,
   handoffDialog,
@@ -509,6 +510,77 @@ describe('dialogs.ts', () => {
           ],
         ],
         ['怎麼算'],
+      ])
+    })
+  })
+
+  describe('entryDialog', () => {
+    // 照識別找一筆交易的收據
+    const slipOf = (id: string): SlipSection => {
+      const entry = LEDGER.entries.find((e) => e.id === id)
+      const slip = entry && entryDialog(ENV, entry).body[0]
+      if (slip?.ui !== 'slip') throw new Error(id)
+      return slip
+    }
+
+    // 分錄的每一列：名稱、層與每一格的數字和單位
+    const journal = (slip: SlipSection): unknown[] =>
+      slip.table.rows.map((r) => [r.name, r.depth, ...r.cells.map((c) => c && [c.value, c.unit])])
+
+    it('由規則入帳、同一個帳戶付的幾筆明細 → 時間、備註與規則的戳記，借方在前、貸方縮一層合成一列，下面是總計、幾項與規則', () => {
+      const slip = slipOf('e18')
+      expect([
+        [slip.name, slip.when, slip.note, slip.stamp],
+        journal(slip),
+        slip.table.rows[0]?.on,
+        [slip.total.name, slip.total.amount.value, slip.count],
+        slip.rows,
+      ]).toEqual([
+        ['稅與手續費 等 2 筆', '2026/11/10 週二 23:30', '信貸第一期', '規則入帳'],
+        [
+          ['稅與手續費', 0, [255, undefined], null],
+          ['虛構信貸', 0, [4043, undefined], null],
+          ['虛構銀行活存', 1, null, [4298, undefined]],
+        ],
+        { press: { id: 'tax', type: 'node' } },
+        ['總計', -4298, '共 2 項'],
+        [
+          {
+            key: 'rule',
+            name: '入帳的規則',
+            on: { press: { id: 'loan', type: 'rule' } },
+            value: '信貸',
+          },
+        ],
+      ])
+    })
+
+    it('換了單位的 → 兩邊各寫自己的數字與單位；有標籤、沒有規則的 → 有標籤那一列，沒有戳記', () => {
+      const trip = slipOf('e20')
+      expect([journal(slipOf('e29')), trip.rows]).toEqual([
+        [
+          ['日圓現鈔', 0, [15000, 'JPY'], null],
+          ['虛構銀行外幣', 1, null, [100, 'USD']],
+        ],
+        [{ key: 'tags', name: '標籤', value: '#旅行' }],
+      ])
+      expect('stamp' in trip).toBe(false)
+    })
+
+    it('分錄的表 → 欄名是科目、借方與貸方，不能排序，沒有數字的格子空著；最下面是刪除、複製與主要的修改', () => {
+      const entry = LEDGER.entries.find((e) => e.id === 'e5')
+      if (!entry) throw new Error('e5')
+      const { blank, fixed, head } = slipOf('e5').table
+      expect([
+        [head, fixed, blank],
+        entryDialog(ENV, entry).actions.map((a) => [a.name, a.kind ?? null, a.on.press]),
+      ]).toEqual([
+        [['科目', '借方', '貸方'], true, true],
+        [
+          ['刪除', null, { type: 'delete' }],
+          ['複製', null, { type: 'copy' }],
+          ['修改', 'primary', { id: 'e5', type: 'form' }],
+        ],
       ])
     })
   })

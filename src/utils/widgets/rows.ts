@@ -200,7 +200,7 @@ export function entryCard(env: Env, entry: Entry, options: EntryCardOptions = {}
   const { day, selected, withDay } = options
   const at = dayOf(entry.at, tz)
   const booked = (line: Line): string => bookedDay(line, at, book)
-  const on = { press: { id: entry.id, type: 'edit' as const } }
+  const on = { press: { id: entry.id, type: 'entry' as const } }
 
   // 這張卡算哪幾筆明細：清單的那一天和發生的那一天不同時，只算歸帳在那一天的
   const moved = day !== undefined && day !== at
@@ -567,7 +567,7 @@ export function ledgerRow(
     ...(note ? { note } : {}),
     ...tail,
     ...(end.dayNumber > dayNumber(today) ? { away: true } : {}),
-    on: { press: { id: end.entry, type: 'edit' } },
+    on: { press: { id: end.entry, type: 'entry' } },
   }
 }
 
@@ -675,7 +675,7 @@ export function ruleCard(env: Env, rule: Rule, options: RuleCardOptions = {}): R
 }
 
 /**
- * 每一期的列：名稱是那一期的日，標籤是狀態；已實現的數字是對到的那一筆記的、按了修改那一筆，其餘按了入帳那一期，還沒成為交易的標還沒成立。
+ * 每一期的列：名稱是那一期的日，標籤是狀態；已實現的數字是對到的那一筆記的、按了打開那一筆的收據，其餘按了入帳那一期，還沒成為交易的標還沒成立。
  * @param env 環境
  * @param rule 規則
  * @param period 一期
@@ -717,8 +717,8 @@ export function periodRow(env: Env, rule: Rule, period: RulePeriod): PeriodRowPr
     ...(period.state === 'done' ? {} : { ghost: true }),
     on: {
       press:
-        period.state === 'done'
-          ? { id: entryId, type: 'edit' }
+        period.state === 'done' && entryId !== undefined
+          ? { id: entryId, type: 'entry' }
           : { day, rule: rule.id, type: 'realize' },
     },
   }

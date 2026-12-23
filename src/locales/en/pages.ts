@@ -336,6 +336,16 @@ export default {
       node: 'Open the account',
       lens: 'Open the lens',
     },
+    entry: {
+      name: 'Entry',
+      stamp: 'By rule',
+      debit: 'Debit',
+      credit: 'Credit',
+      total: 'Total',
+      count: '{n} item | {n} items',
+      rule: 'Posted by rule',
+      edit: 'Edit',
+    },
     progress: {
       levels: 'Each level',
       levelsGroup: 'Levels',

@@ -1,4 +1,4 @@
-/** ResultTable.vue 的測試：有值的格子畫成數字、沒有值的是一槓，換不了的格子寫錯誤；按了欄名送出補上第幾欄的排序，按了一列送出那一列的事件；欄名不能排序的表欄名是字 */
+/** ResultTable.vue 的測試：有值的格子畫成數字、沒有值的是一槓或空著，換不了的格子寫錯誤；按了欄名送出補上第幾欄的排序，按了一列送出那一列的事件；欄名不能排序的表欄名是字 */
 
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
@@ -51,6 +51,11 @@ describe('ResultTable.vue', () => {
     expect(wrapper.findAll('tbody [data-ui="amount"]')).toHaveLength(3)
     expect(wrapper.findAll('tbody td').at(3)?.text()).toBe('-')
     expect(wrapper.findAll('tfoot [data-ui="amount"]')).toHaveLength(2)
+  })
+
+  it('沒有值的格子空著的表 → 那一格沒有字', () => {
+    const wrapper = mount(ResultTable, { props: { table: { ...TABLE, blank: true } } })
+    expect(wrapper.findAll('tbody td').at(3)?.text()).toBe('')
   })
 
   it('換不了的格子 → 數字的位置寫錯誤的名稱', () => {

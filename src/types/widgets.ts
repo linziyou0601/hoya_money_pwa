@@ -8,7 +8,7 @@ import type {
   CardEvent,
   CursorEvent,
   DayEvent,
-  EditEvent,
+  EntryEvent,
   FnEvent,
   GoEvent,
   HowEvent,
@@ -223,8 +223,8 @@ export interface EntryRowProps extends ListRowProps {
   amount: AmountValue
   /** 帳戶與另一種日子 */
   minor: string
-  /** 按了修改那一筆 */
-  on: { press: EditEvent }
+  /** 按了打開那一筆的收據 */
+  on: { press: EntryEvent }
 }
 
 /** 交易的卡的選項 */
@@ -294,8 +294,8 @@ export interface LedgerRowProps extends ListRowProps {
   amount: AmountValue
   /** 餘額或累計 */
   minor: string
-  /** 按了修改那一筆 */
-  on: { press: EditEvent }
+  /** 按了打開那一筆的收據 */
+  on: { press: EntryEvent }
 }
 
 /** 範本的數字：數字或「算式」 */
@@ -317,8 +317,8 @@ export interface RuleRowProps extends ListRowProps {
 export interface PeriodRowProps extends ListRowProps {
   /** 狀態的標籤 */
   chips: RowChip[]
-  /** 已實現的按了修改，其餘按了入帳 */
-  on: { press: EditEvent | RealizeEvent }
+  /** 已實現的按了打開那一筆的收據，其餘按了入帳 */
+  on: { press: EntryEvent | RealizeEvent }
 }
 
 /** 燈號的列 */
@@ -721,7 +721,7 @@ export type DetailArt =
 /** 怎麼算的主題 */
 export type HowTopic = 'resources' | 'land' | 'era' | 'freedom' | 'lighthouse' | 'flags' | 'boats'
 
-/** 詳細的卡的大的數字 */
+/** 詳細的卡與收據的大的數字 */
 export interface DetailTotal {
   /** 名稱 */
   name: string
@@ -1326,8 +1326,10 @@ export interface ResultTableProps {
   dir?: SortDir
   /** 欄名不能排序 */
   fixed?: boolean
-  /** 按欄名排序，欄由畫的地方補上 */
-  on: { sort: SortEvent }
+  /** 沒有值的格子空著，預設是一槓 */
+  blank?: boolean
+  /** 按欄名排序，欄由畫的地方補上，欄名不能排序的可以沒有 */
+  on?: { sort: SortEvent }
 }
 
 /** 每一段的圖的屬性 */

@@ -1,4 +1,4 @@
-/** app.ts 的測試：開始、打開時問要不要備份、換上照語系寫的名稱、向資料源問 K 棒與換上問到的、畫面、事件與要碰儲存空間的事件：記一筆、同步與備份、問要不要備份、市場與單位那一頁先換頁、K 棒還在問、面板、進展、標籤、併入、選圖示、設定、解鎖與達成的儲存、島上的東西、任務追蹤、自訂的服務與驗證、結果的表的排序與選取、報表與月份的回放、搜尋、換儲存空間、AI 代理的寫入、清空記帳資料與刪除所有資料、轉移到其他裝置與從其他裝置接收、儲存空間交回的問題 */
+/** app.ts 的測試：開始、打開時問要不要備份、換上照語系寫的名稱、向資料源問 K 棒與換上問到的、畫面、事件與要碰儲存空間的事件：記一筆、同步與備份、問要不要備份、市場與單位那一頁先換頁、K 棒還在問、交易的收據、面板、進展、標籤、併入、選圖示、設定、解鎖與達成的儲存、島上的東西、任務追蹤、自訂的服務與驗證、結果的表的排序與選取、報表與月份的回放、搜尋、換儲存空間、AI 代理的寫入、清空記帳資料與刪除所有資料、轉移到其他裝置與從其他裝置接收、儲存空間交回的問題 */
 
 import { describe, expect, it } from 'vitest'
 
@@ -1594,7 +1594,7 @@ describe('app.ts', () => {
       ])
     })
 
-    it('頂列的搜尋打午餐、按一筆 → 交易照那一天分段，按一筆收起搜尋、打開那一筆的記帳單', async () => {
+    it('頂列的搜尋打午餐、按一筆 → 交易照那一天分段，按一筆收起搜尋、打開那一筆的收據', async () => {
       const s12 = await play(S0, [eventOf(V0.top.search.on.press), 'hud'])
       const typed = await play(s12, [{ type: 'query', value: '午餐' }, 'open'])
       const body = screenOf(typed).open?.body ?? []
@@ -1604,8 +1604,8 @@ describe('app.ts', () => {
         V0.top.search.shortcut,
         screenOf(s12).open?.key,
         body.some((x) => x.ui === 'group' && x.heading && /^\d{2}\/\d{2}|^\d{4}/.test(x.name)),
-        [opened.stack.length, at(opened.stack[0], 'form')],
-      ]).toEqual(['Mod+K', 'search', true, [1, 'sheet']])
+        [opened.stack.length, at(opened.stack[0], 'kind')],
+      ]).toEqual(['Mod+K', 'search', true, [1, 'entry']])
     })
 
     it('搜尋沒有打字、按紀錄 → 跳到哪一頁與動作，按紀錄收起搜尋、換到紀錄', async () => {
@@ -1719,6 +1719,54 @@ describe('app.ts', () => {
         s2.stack.length,
         screenOf(s2).top.sync.name,
       ]).toEqual([1, 0, '有尚未同步的修改'])
+    })
+
+    it('按一筆交易 → 打開收據，按分錄的一列與規則疊上那一頁', async () => {
+      const slip = await play(S0, [{ id: 'e18', type: 'entry' }, 'main'])
+      const part = screenOf(slip).open?.body[0]
+      const node = await play(slip, [eventOf(at(part, 'table', 'rows', 0, 'on', 'press')), 'open'])
+      const rule = await play(slip, [eventOf(at(part, 'rows', 0, 'on', 'press')), 'open'])
+      expect([slip, node, rule].map((s) => screenOf(s).open?.key)).toEqual([
+        'entry',
+        'ledger:tax',
+        'rule:loan',
+      ])
+    })
+
+    it('收據按修改、儲存 → 回到收據，寫的是改好的；按複製 → 換成記帳單，存了多一筆', async () => {
+      const slip = await play(S0, [{ id: 'e18', type: 'entry' }, 'main'])
+      const edited = await play(
+        slip,
+        [{ id: 'e18', type: 'form' }, 'open'],
+        [{ type: 'note', value: '改好的備註' }, 'open'],
+        [{ type: 'save' }, 'open'],
+      )
+      const copied = await play(slip, [{ type: 'copy' }, 'open'])
+      const saved = await play(copied, [{ type: 'save' }, 'open'])
+      const countOf = (s: AppState): number => s.dev.file.ledger.entries.length
+      expect([
+        [edited.stack.length, at(screenOf(edited).open?.body[0], 'note')],
+        copied.stack.map((o) => at(o, 'form')),
+        [saved.stack.length, countOf(saved) - countOf(slip)],
+      ]).toEqual([[1, '改好的備註'], ['sheet'], [0, 1]])
+    })
+
+    it('收據按刪除，或進記帳單再刪除 → 那一筆不見，打開的都收起，提示刪除了一筆', async () => {
+      const slip = await play(S0, [{ id: 'e5', type: 'entry' }, 'main'])
+      const here = await play(slip, [{ type: 'delete' }, 'open'])
+      const form = await play(
+        slip,
+        [{ id: 'e5', type: 'form' }, 'open'],
+        [{ type: 'delete' }, 'open'],
+      )
+      const has = (s: AppState): boolean => s.dev.file.ledger.entries.some((e) => e.id === 'e5')
+      expect(
+        [slip, here, form].map((s) => [s.stack.length, has(s), screenOf(s).toast?.name]),
+      ).toEqual([
+        [1, true, undefined],
+        [0, false, '刪除了一筆交易'],
+        [0, false, '刪除了一筆交易'],
+      ])
     })
 
     it('存了一筆交易、再按關閉 → 畫面下方出現一下新增了一筆交易，按了收起', async () => {

@@ -329,6 +329,16 @@ export default {
       node: '打開科目',
       lens: '打開鏡頭',
     },
+    entry: {
+      name: '交易',
+      stamp: '規則入帳',
+      debit: '借方',
+      credit: '貸方',
+      total: '總計',
+      count: '共 {n} 項',
+      rule: '入帳的規則',
+      edit: '修改',
+    },
     progress: {
       levels: '每一個等級',
       levelsGroup: '每一級',

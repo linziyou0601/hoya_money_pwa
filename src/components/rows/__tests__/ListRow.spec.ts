@@ -12,10 +12,10 @@ import { loadIcons } from '@/composables/useIcons'
 import ListRow from '../ListRow.vue'
 
 /** 按了列送出的事件 */
-const EDIT: AppEvent = { id: 'e5', type: 'edit' }
+const OPEN: AppEvent = { id: 'e5', type: 'entry' }
 
 /** 一列 */
-const ROW: ListRowProps = { key: 'e5', name: '餐飲', note: '咖啡 拿鐵', on: { press: EDIT } }
+const ROW: ListRowProps = { key: 'e5', name: '餐飲', note: '咖啡 拿鐵', on: { press: OPEN } }
 
 describe('ListRow.vue', () => {
   beforeAll(async () => {
@@ -28,7 +28,7 @@ describe('ListRow.vue', () => {
     const row = wrapper.get('[data-ui="row"]')
     expect(row.attributes('data-key')).toBe('e5')
     await row.trigger('click')
-    expect(wrapper.emitted('send')).toEqual([[EDIT]])
+    expect(wrapper.emitted('send')).toEqual([[OPEN]])
   })
 
   it('沒有事件的列 → 不能按，按了沒有事件', async () => {

@@ -13,7 +13,7 @@ export default {
     },
     p2: {
       title: 'Recorded the wrong way round',
-      text: 'Open the entry and tap Swap ends.',
+      text: 'Open the entry, tap Edit, then tap Swap ends.',
       marks: 'From\nTo',
     },
     p3: {

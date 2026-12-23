@@ -47,6 +47,7 @@ import SectionProse from '@/components/sections/SectionProse.vue'
 import SectionSay from '@/components/sections/SectionSay.vue'
 import SectionSearch from '@/components/sections/SectionSearch.vue'
 import SectionSlider from '@/components/sections/SectionSlider.vue'
+import SectionSlip from '@/components/sections/SectionSlip.vue'
 import SectionSpan from '@/components/sections/SectionSpan.vue'
 import SectionStepper from '@/components/sections/SectionStepper.vue'
 import SectionSwitch from '@/components/sections/SectionSwitch.vue'
@@ -114,6 +115,7 @@ const PIECES: Record<Exclude<SectionUi, 'looks'>, Component> = {
   say: SectionSay,
   search: SectionSearch,
   slider: SectionSlider,
+  slip: SectionSlip,
   span: SectionSpan,
   stepper: SectionStepper,
   switch: SectionSwitch,

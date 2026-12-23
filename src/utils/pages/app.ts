@@ -69,6 +69,7 @@ import {
   conflictDialog,
   dropBackupConfirm,
   dropTagConfirm,
+  entryDialog,
   eraseConfirm,
   guideDialog,
   handoffDialog,
@@ -136,7 +137,7 @@ import {
   unitsPanel,
 } from './panels'
 import { defaultBoards, seeded, starterLedger } from './seeds'
-import { addSheetDraft, editSheetDraft, realizeSheetDraft } from './sheet'
+import { addSheetDraft, copySheetDraft, editSheetDraft, realizeSheetDraft } from './sheet'
 
 /** 記下來的市場讀成的市場：同一份記下來的市場共用一個 */
 const READERS = new WeakMap<KeptMarket[], MarketReader>()
@@ -423,7 +424,7 @@ function commit(s: AppState, a: WriteAction): { state: AppState; problems: Messa
   const r = writeOf(s.dev.file.ledger, a, BUILTIN)
   if ('problems' in r) return { problems: r.problems, state: s }
 
-  // 疊裡指到已經不在的科目、規則與鏡頭的那幾頁收掉
+  // 疊裡指到已經不在的科目、規則、交易與鏡頭的那幾頁收掉
   const next = apply(s, r)
   const l = next.dev.file.ledger
   const alive = (o: StackItem): boolean =>
@@ -432,7 +433,9 @@ function commit(s: AppState, a: WriteAction): { state: AppState; problems: Messa
       ? l.nodes.some((n) => n.id === o.id)
       : o.kind === 'rule'
         ? l.rules.some((x) => x.id === o.id)
-        : o.kind !== 'lens' || l.lenses.some((x) => x.id === o.id) || isSystemLens(o.id ?? ''))
+        : o.kind === 'entry'
+          ? l.entries.some((x) => x.id === o.id)
+          : o.kind !== 'lens' || l.lenses.some((x) => x.id === o.id) || isSystemLens(o.id ?? ''))
   const secret =
     a.write !== 'merge' && 'secret' in a && a.secret !== undefined && 'key' in a.body
       ? { [a.body.key]: a.secret }
@@ -699,6 +702,10 @@ function openOf(s: AppState, env: Env, o: StackItem): PageView {
       return lensPage(env, o.id ?? '', { ...ps, boards: boardsOf(s, env) })
     case 'unit':
       return unitPage(env, o.code ?? '', s.bars)
+    case 'entry': {
+      const entry = env.ledger.entries.find((x) => x.id === o.id)
+      return entry ? entryDialog(env, entry) : guideDialog(env, 0)
+    }
     case 'addCard':
       return addCardPage(env, ps)
     case 'thing':
@@ -865,13 +872,15 @@ function onOpen(s: AppState, e: AppEvent, env: Env): AppState {
         const unit = ledger.units.find((u) => u.code === e.code)
         return unit ? push(s, { draft: editUnitDraft(unit), form: 'unit' }) : s
       }
+      if (o.kind === 'entry') {
+        const entry = ledger.entries.find((x) => x.id === id)
+        return entry ? push(s, { draft: editSheetDraft(entry), form: 'sheet' }) : s
+      }
       const lens = ledger.lenses.find((l) => l.id === id)
       return lens ? push(s, { draft: editLensDraft(lens), form: 'lens' }) : s
     }
-    case 'edit': {
-      const entry = s.dev.file.ledger.entries.find((x) => x.id === e.id)
-      return entry ? push(s, { draft: editSheetDraft(entry), form: 'sheet' }) : s
-    }
+    case 'entry':
+      return push(s, { id: e.id, kind: 'entry' })
     case 'realize':
       return realizeFlow(s, e.rule, e.day)
     case 'ledger':
@@ -880,12 +889,27 @@ function onOpen(s: AppState, e: AppEvent, env: Env): AppState {
       return o.kind === 'how'
         ? keep({ ...page, node: e.key })
         : push(s, { id: e.id, kind: 'ledger' })
+    case 'rule':
+      return push(s, { id: e.id, kind: 'rule' })
     case 'lens':
       return push(s, { id: e.id, kind: 'lens' })
     case 'how':
       return push(s, { kind: 'how', topic: e.topic })
     case 'drop':
       return keep({ ...page, dropBetween: e.value })
+
+    // 收據的複製換成記帳單；刪除寫上之後那一張收據一起收掉
+    case 'copy': {
+      const entry = s.dev.file.ledger.entries.find((x) => x.id === o.id)
+      return entry ? swap(s, { draft: copySheetDraft(env, entry), form: 'sheet' }) : s
+    }
+    case 'delete': {
+      if (o.kind !== 'entry' || o.id === undefined) return s
+      const w = commit(s, { id: o.id, kind: 'entry', write: 'remove' })
+      return w.problems.length
+        ? s
+        : said(w.state, message('pages.app.removed', { kind: message('pages.app.kinds.entry') }))
+    }
 
     // 併入：寫上之後收起確認與那一個科目的表單
     case 'merge': {
@@ -1006,10 +1030,8 @@ function onMain(s: AppState, e: AppEvent, env: Env): AppState {
       }
     case 'new':
       return create(s, env, e.kind)
-    case 'edit': {
-      const entry = s.dev.file.ledger.entries.find((x) => x.id === e.id)
-      return entry ? push(s, { draft: editSheetDraft(entry), form: 'sheet' }) : s
-    }
+    case 'entry':
+      return push(s, { id: e.id, kind: 'entry' })
     case 'node':
       return e.id ? push(s, { id: e.id, kind: 'ledger' }) : s
     case 'rule':

@@ -354,6 +354,7 @@ export type OpenKind =
   | 'rule'
   | 'lens'
   | 'unit'
+  | 'entry'
   | 'addCard'
   | 'thing'
   | 'how'
@@ -378,7 +379,7 @@ export type OpenKind =
 export interface OpenPage {
   /** 種類 */
   kind: OpenKind
-  /** 科目、規則、鏡頭或成就卡的識別 */
+  /** 科目、規則、鏡頭、成就卡或交易的識別 */
   id?: string
   /** 單位的代號 */
   code?: string
@@ -626,12 +627,18 @@ export interface FoldEvent {
   id: string
 }
 
-/** 事件：修改一筆 */
+/** 事件：打開一筆交易的收據 */
+export interface EntryEvent {
+  /** 種類 */
+  type: 'entry'
+  /** 交易的識別 */
+  id: string
+}
+
+/** 事件：打開記帳單的數字鍵盤 */
 export interface EditEvent {
   /** 種類 */
   type: 'edit'
-  /** 交易的識別 */
-  id?: string
   /** 第幾筆明細 */
   index?: number
   /** 哪一個數字 */
@@ -744,7 +751,7 @@ export interface ThingEvent {
 export interface FormEvent {
   /** 種類 */
   type: 'form'
-  /** 科目、規則或鏡頭的識別 */
+  /** 科目、規則、鏡頭或交易的識別 */
   id?: string
   /** 單位的代號 */
   code?: string
@@ -1413,6 +1420,7 @@ export type AppEvent =
   | GoEvent
   | OpenEvent
   | FoldEvent
+  | EntryEvent
   | EditEvent
   | NodeEvent
   | RuleEvent

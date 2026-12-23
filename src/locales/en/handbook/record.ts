@@ -114,7 +114,7 @@ export default {
     },
     p2: {
       title: 'Edit, copy and delete',
-      text: 'Tap an entry to open its sheet, where the title bar copies or deletes it.',
+      text: 'Tap an entry to open its receipt, then delete, copy or edit it below.',
       marks: 'An entry\nAn entry with several lines',
     },
   },

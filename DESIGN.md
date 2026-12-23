@@ -235,7 +235,7 @@ Hoya Money 介面的權威參照，AI agent 與維護者修改畫面時引用本
 
 | 資料夾 | 零件 |
 |---|---|
-| `src/components/base/container/` | 面板 `BasePanel`、整頁 `BasePage`、視窗 `BaseDialog`、彈出的一層 `BasePop`、卡 `BaseCard`、暗幕 `BaseScrim`、捲動的容器 `BaseScroller`、浮著的導覽後面的底 `BaseShade`、把手 `BaseGrab` |
+| `src/components/base/container/` | 面板 `BasePanel`、整頁 `BasePage`、視窗 `BaseDialog`、彈出的一層 `BasePop`、卡 `BaseCard`、票券 `BaseTicket`、暗幕 `BaseScrim`、捲動的容器 `BaseScroller`、浮著的導覽後面的底 `BaseShade`、把手 `BaseGrab` |
 | `src/components/base/control/` | 按鈕 `BaseButton`、一排按鈕 `BaseActions`、輸入框 `BaseInput`、一欄 `BaseField`、搜尋框 `BaseSearch`、標籤的輸入 `BaseTagInput`、開關 `BaseToggle`、勾選框 `BaseCheckbox` 與 `BaseChecks`、切換鈕 `BaseSwitches`、一排籤 `BaseStrip`、滑桿 `BaseSlider`、加減 `BaseStepper`、滾輪 `BaseWheel` 與 `BaseWheels`、月曆 `BaseCalendar`、期間的切換 `BasePeriodSwitch`、月份的回放 `BaseMonths`、拖曳的把手 `BaseHandle` |
 | `src/components/base/list/` | 清單 `BaseList`、分開的清單 `BaseCards`、列 `BaseRow`、一段 `BaseGroup`、小標 `BaseHeading`、收合列 `BaseFold`、設定的卡 `BaseSettings` 與一列 `BaseSetting`、格子 `BaseTile` 與 `BaseTiles`、搜尋清單 `BasePicker`、空的狀態 `BaseEmpty` |
 | `src/components/base/label/` | 字 `BaseText`、數字 `BaseAmount`、字裡的小數 `BaseFractions`、總數 `BaseTotal`、標籤 `BaseChip`、色點 `BaseDot`、長條 `BaseMeter`、鍵帽 `BaseKey` |
@@ -373,7 +373,7 @@ Hoya Money 介面的權威參照，AI agent 與維護者修改畫面時引用本
 
 | 元件 | 圓角 |
 |---|---|
-| 面板、視窗、設定的卡 | `--radius-panel` 1rem |
+| 面板、視窗、設定的卡、票券的上緣 | `--radius-panel` 1rem |
 | 按鈕、列、輸入框 | `--radius-control` 0.5rem |
 | 鍵帽、標籤 | `--radius-key` 0.25rem |
 | 色塊 | `--radius-swatch` 0.1875rem |

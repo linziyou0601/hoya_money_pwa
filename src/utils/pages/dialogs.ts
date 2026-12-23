@@ -8,7 +8,7 @@ import type {
   RestoreOptions,
   TransferOptions,
 } from '@/types/app'
-import type { Ledger, LedgerSettings } from '@/types/ledger'
+import type { Entry, Ledger, LedgerSettings } from '@/types/ledger'
 import type { Lens } from '@/types/lens'
 import type { Message } from '@/types/message'
 import type { ActionProps, PageView } from '@/types/page'
@@ -22,6 +22,7 @@ import type {
   ListRowProps,
   NumberCardProps,
   PrizeState,
+  ResultRowView,
 } from '@/types/widgets'
 import type { ItemKind, ItemOf, WriteKind } from '@/types/write'
 
@@ -30,8 +31,10 @@ import { ITEM_KINDS } from '@/constants/write'
 import { action, find, group, input, toggle } from '@/utils/blocks/sections'
 import { placesOf } from '@/utils/blocks/shell'
 import { changedOf, keyOf } from '@/utils/file/sync'
-import { dayNumber, dayOf } from '@/utils/ledger/date'
+import { dayNumber, dayOf, localOf } from '@/utils/ledger/date'
+import { sumOf } from '@/utils/ledger/decimal'
 import { isMessage, locatedOf, message } from '@/utils/ledger/message'
+import { endsOf } from '@/utils/ledger/posting'
 import { pointsOf } from '@/utils/lens/lensSpec'
 import { amountText, search } from '@/utils/parts/format'
 import {
@@ -46,11 +49,15 @@ import { howOf } from '@/utils/widgets/flows'
 import { testText } from '@/utils/widgets/formula'
 import { diffRow, entryCard, lensRow, ruleCard, signalRow } from '@/utils/widgets/rows'
 import {
+  amountOf,
   faceOf,
+  fullDay,
   lensName,
   levelName,
+  mergeKey,
   nameOf,
   newestFirst,
+  pathName,
   pathOf,
   shortDay,
 } from '@/utils/widgets/shared'
@@ -193,6 +200,36 @@ function levelsGroup(env: Env, rows: ListRowProps[], closed: string[]): Section[
         ),
       ]
     : []
+}
+
+/**
+ * 一筆交易的分錄：到那一端是借方，寫在第一格；從那一端是貸方，寫在第二格、往右縮一層。同一個科目的同一種單位合成一列，按了打開那個科目。
+ * @param env 環境
+ * @param entry 交易
+ * @returns 每一列，借方在前
+ */
+function journalOf(env: Env, entry: Entry): ResultRowView[] {
+  const { book, ledger } = env
+  const sums = new Map<string, { debit: boolean; node: string; unit: string; values: number[] }>()
+  const add = (debit: boolean, node: string, unit: string, value: number): void => {
+    const key = JSON.stringify([debit, node, unit])
+    const sum = sums.get(key) ?? { debit, node, unit, values: [] }
+    sum.values.push(value)
+    sums.set(key, sum)
+  }
+  const ends = entry.lines.map((l) => endsOf(book, entry, l))
+  for (const [to] of ends) add(true, to.node, to.unit, to.amount)
+  for (const [, from] of ends) add(false, from.node, from.unit, -from.amount)
+  return [...sums].map(([key, { debit, node, unit, values }]) => {
+    const cell = amountOf(sumOf(values), unit, book, ledger.unit)
+    return {
+      cells: debit ? [cell, null] : [null, cell],
+      depth: debit ? 0 : 1,
+      key,
+      name: book.isHeld(node) ? nameOf(book, node) : pathName(book, node),
+      on: { press: { id: node, type: 'node' } },
+    }
+  })
 }
 
 /**
@@ -1231,6 +1268,86 @@ export function thingDialog(env: Env, thing: DetailThing): PageView {
     key: 'thing',
     lead: 'close',
     name: c.name,
+  }
+}
+
+/**
+ * 一筆交易的收據：徽章、名稱、時間與備註，由規則入帳的印上規則的戳記，中間是分錄，下面是總計、標籤與入帳的規則，按規則打開那一條規則；最下面是刪除、複製與修改。
+ * @param env 環境
+ * @param entry 交易
+ * @returns 一頁的屬性
+ */
+export function entryDialog(env: Env, entry: Entry): PageView {
+  const { ledger, say, tz } = env
+  const { amount, badge, hue, name } = entryCard(env, entry)
+  const { day, time } = localOf(entry.at, tz)
+  const rule = ledger.rules.find((r) => r.id === entry.rule)
+  const tags = [...new Set(entry.lines.flatMap((l) => l.tags ?? []))]
+  return {
+    actions: [
+      action('delete', say({ key: 'pages.sheet.delete' }), 'ph:trash', { type: 'delete' }),
+      action('copy', say({ key: 'pages.sheet.copy' }), 'ph:copy', { type: 'copy' }),
+      action(
+        'form',
+        say({ key: 'pages.dialogs.entry.edit' }),
+        'ph:pencil-simple',
+        { id: entry.id, type: 'form' },
+        { kind: 'primary' },
+      ),
+    ],
+    body: [
+      {
+        count: say({
+          key: 'pages.dialogs.entry.count',
+          params: { n: new Set(entry.lines.map(mergeKey)).size },
+        }),
+        key: 'slip',
+        name,
+        ...(badge ? { badge } : {}),
+        ...(hue ? { hue } : {}),
+        ...(entry.note ? { note: entry.note } : {}),
+        rows: [
+          ...(tags.length
+            ? [
+                {
+                  key: 'tags',
+                  name: say({ key: 'widgets.sheet.tags' }),
+                  value: tags.map((tag) => say({ key: 'widgets.tag', params: { tag } })).join(' '),
+                },
+              ]
+            : []),
+          ...(rule
+            ? [
+                {
+                  key: 'rule',
+                  name: say({ key: 'pages.dialogs.entry.rule' }),
+                  on: { press: { id: rule.id, type: 'rule' as const } },
+                  value: rule.name,
+                },
+              ]
+            : []),
+        ],
+        ...(rule ? { stamp: say({ key: 'pages.dialogs.entry.stamp' }) } : {}),
+        table: {
+          blank: true,
+          fixed: true,
+          head: [
+            say({ key: 'widgets.table.groups.node' }),
+            say({ key: 'pages.dialogs.entry.debit' }),
+            say({ key: 'pages.dialogs.entry.credit' }),
+          ],
+          rows: journalOf(env, entry),
+        },
+        total: { amount, name: say({ key: 'pages.dialogs.entry.total' }) },
+        ui: 'slip',
+        when: `${fullDay(day)} ${weekdayOf(env, day)} ${time}`,
+      },
+    ],
+    dialog: true,
+    icon: 'ph:receipt',
+    key: 'entry',
+    lead: 'close',
+    name: say({ key: 'pages.dialogs.entry.name' }),
   }
 }
 

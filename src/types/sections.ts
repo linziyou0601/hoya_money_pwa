@@ -15,7 +15,7 @@ import type {
 import type { Hue } from './ledger'
 import type { Level } from './lens'
 import type { ActionProps } from './page'
-import type { AmountValue, FlowProps, IconId, MenuItem, TimelineProps } from './parts'
+import type { AmountValue, BadgeProps, FlowProps, IconId, MenuItem, TimelineProps } from './parts'
 import type {
   BadgeFace,
   BadgePickerProps,
@@ -23,6 +23,7 @@ import type {
   ChoiceOption,
   CyclePickerProps,
   DetailCardProps,
+  DetailTotal,
   EndRowProps,
   EntryHeadProps,
   FormulaPart,
@@ -234,6 +235,32 @@ export interface DetailSection extends SectionBase {
   ui: 'detail'
   /** 詳細的卡 */
   card: DetailCardProps
+}
+
+/** 一段：一筆交易的收據 */
+export interface SlipSection extends SectionBase {
+  /** 種類 */
+  ui: 'slip'
+  /** 名稱 */
+  name: string
+  /** 徽章 */
+  badge?: BadgeProps
+  /** 色系 */
+  hue?: Hue
+  /** 日期、星期與時間 */
+  when: string
+  /** 備註 */
+  note?: string
+  /** 規則的戳記上的字，由規則入帳的才有 */
+  stamp?: string
+  /** 分錄：科目、借方與貸方 */
+  table: ResultTableProps
+  /** 總計 */
+  total: DetailTotal
+  /** 總計的說明：共幾項 */
+  count: string
+  /** 總計下面的幾列：標籤與入帳的規則 */
+  rows: Array<Pick<ListRowProps, 'key' | 'name' | 'on' | 'value'>>
 }
 
 /** 一段：一張成就卡 */
@@ -691,6 +718,7 @@ export type Section =
   | TimelineSection
   | FlowSection
   | DetailSection
+  | SlipSection
   | PrizeSection
   | TableSection
   | ProgressHeadSection
