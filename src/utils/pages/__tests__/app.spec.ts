@@ -1068,12 +1068,17 @@ describe('app.ts', () => {
       ])
     })
 
-    it('島上點一片地 → 打開一樣東西的詳細', async () => {
+    it('島上點一片地 → 打開一樣東西的詳細，島上選取那一片；收起詳細 → 不選取', async () => {
       const s8 = await play(await paper(), [
         { id: 'bankUSD|USD', type: 'pick', what: 'holding' },
         'island',
       ])
-      expect(screenOf(s8).open?.key).toBe('thing')
+      const shut = await play(s8, [{ type: 'close' }, 'open'])
+      expect([screenOf(s8).open?.key, screenOf(s8).picked, screenOf(shut).picked]).toEqual([
+        'thing',
+        'bankUSD|USD',
+        undefined,
+      ])
     })
 
     it('進展展開成就卡、按一張 → 打開放大的成就卡', async () => {

@@ -364,6 +364,20 @@ export interface IslandSource {
   style: StyleKey
   /** 島主的樣子 */
   keeper: KeeperLook
+  /** 選取的一片地，寫成「科目|單位」，沒有時沒有選取 */
+  picked?: string
+}
+
+/** 島現在畫的一份：內容相同時是同一份 */
+export interface IslandScene {
+  /** 風格、島主與選取的一片地寫成的鍵 */
+  key: string
+  /** 排一批的選項 */
+  options: Omit<IslandSource, 'world'>
+  /** 同一張圖共用的鍵 */
+  reuse: string
+  /** 世界 */
+  world: World
 }
 
 /** 島的屬性 */

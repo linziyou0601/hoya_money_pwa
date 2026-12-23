@@ -293,22 +293,23 @@ export function keeperLook(look: KeeperLook): KeeperLook {
 }
 
 /**
- * 島：世界、科目的名稱、建築風格、島主的樣子與照時刻的晝夜。
- * @param view 畫面裡島用的環境與畫面的選擇
+ * 島：世界、科目的名稱、建築風格、島主的樣子、選取的一片地與照時刻的晝夜。
+ * @param view 畫面裡島用的環境、畫面的選擇與選取的一片地
  * @param live 島可以操作
  * @returns 島的屬性
  */
 export function islandOf(
-  view: Pick<ScreenView, 'env' | 'island' | 'look'>,
+  view: Pick<ScreenView, 'env' | 'island' | 'look' | 'picked'>,
   live: boolean,
 ): IslandProps {
-  const { env, island, look } = view
+  const { env, island, look, picked } = view
   return {
     live,
     sky: skyOf(look.sky, env.now, env.tz),
     source: () => ({
       keeper: keeperLook(look),
       nameOf: (id, unit) => dotted(env, [nameOf(env.book, id), unit]),
+      ...(picked === undefined ? {} : { picked }),
       style: look.style,
       world: island.world,
     }),

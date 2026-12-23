@@ -2,7 +2,7 @@
 
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, useTemplateRef } from 'vue'
+import { defineComponent, h, shallowReactive, useTemplateRef } from 'vue'
 
 import type { SceneStageProps } from '@/types/parts'
 import type { StageEvent } from '@/types/scene'
@@ -162,16 +162,24 @@ describe('useStage.ts', () => {
       expect(events).toEqual([['view']])
     })
 
-    it('點一片地 → 選取那一片重畫一批再拍；點到別的 → 只交出去', async () => {
+    it('點到島上的東西 → 只交出去，不重畫', async () => {
       const { events } = stageOf({ world: WORLD })
       await flushPromises()
       fake.emit?.('pick', 'holding', 'n|TWD')
-      fake.emit?.('pick', 'flow', 0)
+      expect([fake.draws, fake.shots]).toEqual([[undefined], 1])
+      expect(events).toEqual([['pick', 'holding', 'n|TWD']])
+    })
+
+    it('選項換成選取一片地 → 選取那一片重畫一批再拍；換上同一份選項 → 不重畫', async () => {
+      const props = shallowReactive<SceneStageProps>({ options: {}, world: WORLD })
+      stageOf(props)
+      await flushPromises()
+      const options = { picked: 'n|TWD' }
+      props.options = options
+      await flushPromises()
+      props.options = options
+      await flushPromises()
       expect([fake.draws, fake.shots]).toEqual([[undefined, 'n|TWD'], 2])
-      expect(events).toEqual([
-        ['pick', 'holding', 'n|TWD'],
-        ['pick', 'flow', 0],
-      ])
     })
 
     it('排一批時出錯 → 畫不出來', async () => {

@@ -490,6 +490,8 @@ export interface ScreenView {
   main: PageView | null
   /** 打開的那一頁 */
   open: PageView | null
+  /** 島上選取的一片地，寫成「科目|單位」：打開它的詳細時選取，收起時沒有 */
+  picked?: string
 }
 
 /** 撐滿螢幕的應用程式的屬性 */

@@ -4,7 +4,7 @@
 import { computed } from 'vue'
 
 import type { AppEvent, IslandPick } from '@/types/app'
-import type { IslandProps } from '@/types/page'
+import type { IslandProps, IslandScene } from '@/types/page'
 import type { PickKind, StageInset } from '@/types/scene'
 
 import ScenePicture from '@/components/scene/ScenePicture.vue'
@@ -29,10 +29,12 @@ const PICKS: PickKind[] = ['holding', 'loan', 'flag', 'flow']
 /** 撐滿的場景：放在螢幕的那一層裡，填滿它 */
 const FILL = '[[data-island]>&]:h-full'
 
-/** 現在畫什麼：世界與排一批的選項 */
-const scene = computed(() => {
-  const { keeper, nameOf, style, world } = props.island.source()
-  return { options: { keeper, nameOf, style }, reuse: `island|${style}`, world }
+/** 現在畫什麼：世界與排一批的選項；世界、風格、島主與選取的一片地都沒有換時沿用上一份，場景不重畫。世界沒有換時科目的名稱也相同 */
+const scene = computed((before?: IslandScene): IslandScene => {
+  const { nameOf, world, ...rest } = props.island.source()
+  const key = JSON.stringify(rest)
+  if (before?.world === world && before.key === key) return before
+  return { key, options: { nameOf, ...rest }, reuse: `island|${rest.style}`, world }
 })
 
 /**

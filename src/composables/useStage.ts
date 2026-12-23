@@ -1,4 +1,4 @@
-/** 可以操作的舞台：畫布上一個自己處理拖曳、旋轉、縮放與點選的舞台，每一次移動之後重拍一張、重擺島上的名稱，點一片地時重畫一批、選取那一片；所在的地方改變大小或讓出的範圍改變時重拍，世界改變時重畫一批。元件在 setup 裡交進場景的一塊與畫布的 template ref */
+/** 可以操作的舞台：畫布上一個自己處理拖曳、旋轉、縮放與點選的舞台，每一次移動之後重拍一張、重擺島上的名稱；所在的地方改變大小或讓出的範圍改變時重拍，世界或選項改變時重畫一批。元件在 setup 裡交進場景的一塊與畫布的 template ref */
 
 import { onBeforeUnmount, onMounted, type ShallowRef, shallowRef, watch } from 'vue'
 
@@ -64,16 +64,14 @@ export function useStage(
     size.value = { width: r.width, height: r.height }
   }
 
-  // 照現在的世界畫一批，點了一片地時選取那一片
-  const draw = (picked?: string): void => {
+  // 照現在的世界與選項畫一批
+  const draw = (): void => {
     const { options, world } = request()
     if (!stage || !kits || !world) return
-    stage.draw(
-      batchOf(world, kits, { ...options, iconOf, ...(picked === undefined ? {} : { picked }) }),
-    )
+    stage.draw(batchOf(world, kits, { ...options, iconOf }))
   }
 
-  // 建舞台，只建一次：素材載入好之後還在畫面上才建；視角改變時重拍，點一片地時重畫一批再拍，每一個事件都交出去；畫好第一批之後所在的地方改變大小時重拍
+  // 建舞台，只建一次：素材載入好之後還在畫面上才建；視角改變時重拍，每一個事件都交出去；畫好第一批之後所在的地方改變大小時重拍
   const start = async (): Promise<void> => {
     if (starting || !request().world) return
     starting = true
@@ -86,10 +84,6 @@ export function useStage(
       canvas: surface,
       emit: (...event) => {
         if (event[0] === 'view') paint(true)
-        else if (event[0] === 'pick' && event[1] === 'holding') {
-          draw(String(event[2]))
-          paint(true)
-        }
         emit(...event)
       },
     })
@@ -101,7 +95,7 @@ export function useStage(
     state.value = 'ready'
   }
 
-  // 放上畫面時建舞台；世界改變時建舞台或重畫一批，時刻改變時換天色，讓出的範圍改變時重拍；畫不出來時記下來
+  // 放上畫面時建舞台；世界或選項改變時建舞台或重畫一批，時刻改變時換天色，讓出的範圍改變時重拍；畫不出來時記下來
   const failed = (): void => {
     state.value = 'failed'
   }

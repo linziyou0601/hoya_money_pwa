@@ -1,9 +1,9 @@
-/** TheIsland.vue 的測試：不能操作的是一張撐滿的圖，同一個風格共用一張；可以操作的是舞台，點到島上的東西送出選取的事件；讓出的四邊照螢幕裡的頂列、目前的頁面、任務追蹤與導覽 */
+/** TheIsland.vue 的測試：不能操作的是一張撐滿的圖，同一個風格共用一張；可以操作的是舞台，點到島上的東西送出選取的事件，內容相同時交給舞台的是同一份；讓出的四邊照螢幕裡的頂列、目前的頁面、任務追蹤與導覽 */
 
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 
-import type { IslandProps } from '@/types/page'
+import type { IslandProps, IslandSource } from '@/types/page'
 import type { StageInset } from '@/types/scene'
 
 import { widgetEnv } from '@/__fixtures__/widgetEnv'
@@ -66,6 +66,24 @@ describe('TheIsland.vue', () => {
     stage.vm.$emit('pick', 'holding', 'bankA')
     stage.vm.$emit('pick', 'station', 1)
     expect(wrapper.emitted('send')).toEqual([[{ id: 'bankA', type: 'pick', what: 'holding' }]])
+  })
+
+  it('換上內容相同的一座島 → 交給舞台的世界與選項是同一份；選取了一片地或換了世界 → 換上新的', async () => {
+    const wrapper = mount(TheIsland, {
+      global: { stubs: { SceneStage: true } },
+      props: { island: { ...ISLAND, live: true } },
+    })
+    const optionsAfter = async (more: Partial<IslandSource>): Promise<unknown> => {
+      const source = (): IslandSource => ({ ...ISLAND.source(), nameOf: (id) => id, ...more })
+      await wrapper.setProps({ island: { live: true, source } })
+      return wrapper.getComponent({ name: 'SceneStage' }).props('options')
+    }
+    const first = wrapper.getComponent({ name: 'SceneStage' }).props('options')
+    const same = await optionsAfter({})
+    const picked = await optionsAfter({ picked: 'bankA|TWD' })
+    const moved = await optionsAfter({ picked: 'bankA|TWD', world: { ...WORLD } })
+    expect([same === first, picked === first, moved === picked]).toEqual([true, false, false])
+    expect(picked).toMatchObject({ picked: 'bankA|TWD', style: 'neoclassical' })
   })
 
   it('平板與桌機的螢幕裡 → 上面讓出頂列、下面讓出導覽、左邊讓出目前的頁面、右邊讓出任務追蹤', () => {

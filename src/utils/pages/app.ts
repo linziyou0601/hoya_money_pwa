@@ -586,7 +586,11 @@ function mainOf(s: AppState, env: Env): PageView | null {
         expired: expiredOf(s),
       })
     case 'settings':
-      return settingsBlock(env, { ...ps, locales: s.cfg.locales, state: store(env.world, s.dev.file.state) })
+      return settingsBlock(env, {
+        ...ps,
+        locales: s.cfg.locales,
+        state: store(env.world, s.dev.file.state),
+      })
     default:
       return null
   }
@@ -1741,7 +1745,7 @@ export function remind(s: AppState): AppState {
 }
 
 /**
- * 畫面：環境、島與頂列用的環境、提示訊息、月份的回放、畫面的選擇、頂列、導覽、任務追蹤、目前的頁面與打開的那一頁；目前的頁面交出往下一層的一頁時，它當成打開的一頁，下面是收起挑選的樣子。
+ * 畫面：環境、島與頂列用的環境、提示訊息、月份的回放、畫面的選擇、頂列、導覽、任務追蹤、目前的頁面、打開的那一頁與島上選取的一片地；目前的頁面交出往下一層的一頁時，它當成打開的一頁，下面是收起挑選的樣子。
  * @param s 狀態
  * @returns 一個畫面要畫的每一塊
  */
@@ -1760,6 +1764,9 @@ export function screenOf(s: AppState): ScreenView {
   const taken = (page?.actions ?? []).flatMap((a) => (a.shortcut ? [a.shortcut] : []))
   const island = month && month !== s.cfg.today.slice(0, 7) ? envFor(s, monthEnd(month)) : env
   const look = { ...shownLook(store(env.world, s.dev.file.state)), locale: localeOf(s) }
+
+  // 疊裡打開著詳細的那一片地，島上選取它
+  const land = s.stack.flatMap((o) => (isPage(o) && o.thing?.kind === 'land' ? [o.thing] : []))[0]
   return {
     env,
     island,
@@ -1769,6 +1776,7 @@ export function screenOf(s: AppState): ScreenView {
     ...(month ? { month } : {}),
     nav: navOf(env, { current: s.route, open: s.more, taken }),
     open: last ? openOf(s, env, last) : sub,
+    ...(land ? { picked: `${land.node}|${land.unit}` } : {}),
     replay: s.route === 'island' ? replayOf(env, s.replay ?? {}) : null,
     route: s.route,
     toast: s.toast ?? null,

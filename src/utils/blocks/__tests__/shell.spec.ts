@@ -252,5 +252,13 @@ describe('shell.ts', () => {
         ['餐飲', '不存在', '餐飲・USD'],
       ])
     })
+
+    it('畫面選取了一片地 → 島選取它；沒有選取時沒有', () => {
+      const view = { env: ENV, island: ENV, look: { ...SCREEN, locale: 'zh-TW' as const } }
+      expect([
+        islandOf({ ...view, picked: 'bankA|TWD' }, true).source().picked,
+        'picked' in islandOf(view, true).source(),
+      ]).toEqual(['bankA|TWD', false])
+    })
   })
 })
