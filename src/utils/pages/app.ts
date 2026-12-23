@@ -61,6 +61,7 @@ import { envOf, marketOptions, monthEnd, monthPlus } from '@/utils/widgets/share
 import { sizeOf, viewsOf } from '@/utils/widgets/views'
 import { shownLook } from '@/utils/world/unlock'
 import { store } from '@/utils/world/world'
+import { itemIdOf, itemsOf } from '@/utils/write/check'
 import { phaseOn } from '@/utils/write/rule'
 import { realize, writeOf } from '@/utils/write/write'
 
@@ -69,6 +70,7 @@ import {
   backupAskDialog,
   conflictDialog,
   dropBackupConfirm,
+  dropConfirm,
   dropTagConfirm,
   entryDialog,
   eraseConfirm,
@@ -426,21 +428,30 @@ function commit(s: AppState, a: WriteAction): { state: AppState; problems: Messa
   const r = writeOf(s.dev.file.ledger, a, BUILTIN)
   if ('problems' in r) return { problems: r.problems, state: s }
 
-  // 疊裡指到已經不在的科目、規則、交易與鏡頭的那幾頁收掉，需要留意的不再列鏡頭不在的，一列都沒有時收掉
+  // 疊裡指到已經不在的科目、規則、單位、交易與鏡頭的那幾頁收掉，要刪除的東西已經不在的確認也收掉；需要留意的不再列鏡頭不在的，一列都沒有時收掉
   const next = apply(s, r)
   const l = next.dev.file.ledger
   const hasLens = (id: string): boolean => l.lenses.some((x) => x.id === id) || isSystemLens(id)
+  const isThere = (drop: OpenPage['drop']): boolean => {
+    if (!drop || 'cards' in drop || drop.kind === 'ledger') return true
+    const { id, kind } = drop
+    return itemsOf(l, kind).some((x) => itemIdOf(kind, x) === id)
+  }
   const alive = (o: StackItem): boolean =>
     !isPage(o) ||
     (o.kind === 'ledger'
       ? l.nodes.some((n) => n.id === o.id)
       : o.kind === 'rule'
         ? l.rules.some((x) => x.id === o.id)
-        : o.kind === 'entry'
-          ? l.entries.some((x) => x.id === o.id)
-          : o.kind === 'worse'
-            ? Boolean(o.worse?.length)
-            : o.kind !== 'lens' || hasLens(o.id ?? ''))
+        : o.kind === 'unit'
+          ? l.units.some((x) => x.code === o.code)
+          : o.kind === 'entry'
+            ? l.entries.some((x) => x.id === o.id)
+            : o.kind === 'worse'
+              ? Boolean(o.worse?.length)
+              : o.kind === 'drop'
+                ? isThere(o.drop)
+                : o.kind !== 'lens' || hasLens(o.id ?? ''))
   const trimmed = (o: StackItem): StackItem =>
     isPage(o) && o.worse
       ? {
@@ -736,6 +747,8 @@ function openOf(s: AppState, env: Env, o: StackItem): PageView {
       return wipeConfirm(env, s.dev.file.ledger)
     case 'erase':
       return eraseConfirm(env)
+    case 'drop':
+      return o.drop ? dropConfirm(env, o.drop) : guideDialog(env, 0)
     case 'dropTag':
       return dropTagConfirm(env, o.tag ?? '')
     case 'prize': {
@@ -806,6 +819,21 @@ function onReplay(s: AppState, e: AppEvent, env: Env): AppState {
     ...s,
     replay: next >= now ? { month: now, playing: false } : { month: next, playing: true },
   }
+}
+
+/**
+ * 面板那一頁的事件：面板存在檔案的狀態，選哪一個與編輯中存在那一頁。
+ * @param s 狀態
+ * @param e 事件
+ * @param env 環境
+ * @returns 新的狀態，面板以外的事件是沒有
+ */
+function onBoards(s: AppState, e: AppEvent, env: Env): AppState | undefined {
+  const boards = boardsOf(s, env)
+  const be = boardsEvent(boards, s.pages.boards ?? {}, e, env)
+  if (!be) return undefined
+  const w = be.boards === boards ? s : boardsTo(s, env, () => be.boards)
+  return { ...w, pages: { ...w.pages, boards: be.page } }
 }
 
 /**
@@ -919,17 +947,42 @@ function onOpen(s: AppState, e: AppEvent, env: Env): AppState {
     case 'drop':
       return keep({ ...page, dropBetween: e.value })
 
-    // 收據的複製換成記帳單；刪除寫上之後那一張收據一起收掉
+    // 收據的複製換成記帳單，刪除先確認
     case 'copy': {
       const entry = s.dev.file.ledger.entries.find((x) => x.id === o.id)
       return entry ? swap(s, { draft: copySheetDraft(env, entry), form: 'sheet' }) : s
     }
-    case 'delete': {
-      if (o.kind !== 'entry' || o.id === undefined) return s
-      const w = commit(s, { id: o.id, kind: 'entry', write: 'remove' })
-      return w.problems.length
-        ? s
-        : said(w.state, message('pages.app.removed', { kind: message('pages.app.kinds.entry') }))
+    case 'delete':
+      return o.kind === 'entry' && o.id !== undefined
+        ? push(s, { drop: { id: o.id, kind: 'entry', write: 'remove' }, kind: 'drop' })
+        : s
+
+    // 確認刪除：寫上之後收掉確認、它下面的表單與指到那一樣東西的頁，寫不進去時回到表單，把問題放回草稿
+    case 'write': {
+      if (o.kind !== 'drop') return s
+      const under = pop(s)
+      const top = under.stack.at(-1)
+      const form = top && isForm(top) ? top : undefined
+      const w = commit(form ? pop(under) : under, e.action)
+      if (w.problems.length)
+        return form
+          ? swap(under, formEvent(form, { problems: w.problems, type: 'written' }, env).form)
+          : under
+      const kind = 'kind' in e.action ? e.action.kind : 'ledger'
+      return said(
+        w.state,
+        message('pages.app.removed', { kind: message(`pages.app.kinds.${kind}`) }),
+      )
+    }
+
+    // 確認刪除面板：刪確認上寫的那一個，已經不在時只收掉確認
+    case 'dropBoard': {
+      const id = o.drop?.id
+      if (o.kind !== 'drop' || id === undefined) return s
+      const under = pop(s)
+      if (!boardsOf(s, env).some((b) => b.id === id)) return under
+      const boards = { ...under.pages.boards, board: id }
+      return onBoards({ ...under, pages: { ...under.pages, boards } }, e, env) ?? under
     }
 
     // 併入：寫上之後收起確認與那一個科目的表單
@@ -959,7 +1012,7 @@ function onOpen(s: AppState, e: AppEvent, env: Env): AppState {
 }
 
 /**
- * 表單的事件：交給那一張表單；讀服務的規格、登入與登出由應用程式處理；交出寫入的動作時寫入，寫上就收起，存了一筆交易讓鏡頭變嚴重時打開需要留意的，寫不進去把問題放回草稿。
+ * 表單的事件：交給那一張表單；讀服務的規格、登入與登出由應用程式處理；交出寫入的動作時寫入，寫上就收起，存了一筆交易讓鏡頭變嚴重時打開需要留意的，刪除寫得進去時先打開確認，寫不進去把問題放回草稿。
  * @param s 狀態
  * @param o 表單
  * @param e 事件
@@ -1003,18 +1056,15 @@ function onForm(s: AppState, o: OpenForm, e: AppEvent, env: Env): AppState {
   const w = commit(mine, a)
   if (w.problems.length)
     return swap(mine, formEvent(r.form, { problems: w.problems, type: 'written' }, env).form)
+  if (a.write === 'remove' || a.write === 'removeRule') return push(mine, { drop: a, kind: 'drop' })
   const kind = 'kind' in a ? a.kind : 'ledger'
-  const verb =
-    a.write === 'remove' || a.write === 'removeRule'
-      ? 'removed'
-      : a.write === 'add'
-        ? 'added'
-        : 'saved'
   const next = said(
     pop(w.state),
-    message(`pages.app.${verb}`, { kind: message(`pages.app.kinds.${kind}`) }),
+    message(`pages.app.${a.write === 'add' ? 'added' : 'saved'}`, {
+      kind: message(`pages.app.kinds.${kind}`),
+    }),
   )
-  const worse = kind === 'entry' && verb !== 'removed' ? worseRows(env, envFor(next)) : []
+  const worse = kind === 'entry' ? worseRows(env, envFor(next)) : []
   return worse.length ? push(next, { kind: 'worse', worse }) : next
 }
 
@@ -1030,13 +1080,15 @@ function onMain(s: AppState, e: AppEvent, env: Env): AppState {
   const page = s.pages[route] ?? {}
   const keep = (next: typeof page): AppState => ({ ...s, pages: { ...s.pages, [route]: next } })
 
-  // 面板那一頁：面板存在檔案的狀態，選哪一個與編輯中存在那一頁
+  // 面板那一頁：刪除面板先確認，其餘的照面板的事件
   if (route === 'boards') {
-    const be = boardsEvent(boardsOf(s, env), page, e, env)
-    if (be) {
-      const w = be.boards === boardsOf(s, env) ? s : boardsTo(s, env, () => be.boards)
-      return { ...w, pages: { ...w.pages, boards: be.page } }
+    const next = onBoards(s, e, env)
+    if (next && e.type === 'dropBoard') {
+      const left = boardsOf(next, env)
+      const drop = boardsOf(s, env).find((b) => left.every((x) => x.id !== b.id))
+      return drop ? push(s, { drop, kind: 'drop' }) : s
     }
+    if (next) return next
   }
 
   // 市場那一頁：關閉以外的每一個事件都換那一頁自己記著的狀態
@@ -1491,6 +1543,9 @@ function reduce(s: AppState, e: AppEvent, where: From): AppState {
   if (e.type === 'open' && e.what === 'search')
     return isPage(top) && top.kind === 'search' ? s : push(s, { kind: 'search' })
   if (where === 'open' && s.stack.length) return onOpen(s, e, env)
+
+  // 確認刪除面板連按時，收起之後多出來的不算
+  if (where === 'open' && e.type === 'dropBoard') return s
 
   // 島上點到的東西、導覽上的月份的回放、任務追蹤裡按的
   if (where === 'island') {

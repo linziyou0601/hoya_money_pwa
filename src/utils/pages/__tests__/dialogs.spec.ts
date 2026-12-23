@@ -1,11 +1,13 @@
-/** dialogs.ts 的測試：帳本的數量、併入、刪除備份、問要不要備份、還原備份、兩邊都修改了、匯出與匯入、怎麼算、搜尋、開始使用、清空記帳資料、刪除所有資料、刪除標籤、加一張卡、一樣東西的詳細、交易的收據、需要留意的、進展的詳細與放大的成就卡 */
+/** dialogs.ts 的測試：帳本的數量、併入、刪除備份、問要不要備份、還原備份、兩邊都修改了、匯出與匯入、怎麼算、搜尋、開始使用、清空記帳資料、刪除所有資料、刪除一樣東西、刪除標籤、加一張卡、一樣東西的詳細、交易的收據、需要留意的、進展的詳細與放大的成就卡 */
 
 import { describe, expect, it } from 'vitest'
 
+import type { RemoveWrite } from '@/types/app'
 import type { Ledger } from '@/types/ledger'
 import type { PageView } from '@/types/page'
 import type { Section, SlipSection } from '@/types/sections'
 import type { ListRowProps } from '@/types/widgets'
+import type { Board } from '@/types/world'
 
 import { lensLedger } from '@/__fixtures__/smallLedger'
 import { NOW, seen, widgetEnv } from '@/__fixtures__/widgetEnv'
@@ -18,6 +20,7 @@ import {
   conflictDialog,
   countRows,
   dropBackupConfirm,
+  dropConfirm,
   dropTagConfirm,
   entryDialog,
   eraseConfirm,
@@ -453,6 +456,38 @@ describe('dialogs.ts', () => {
           ['danger', { type: 'erase' }],
         ],
       ])
+    })
+  })
+
+  describe('dropConfirm', () => {
+    it('帳本裡的每一種東西與面板 → 標題寫哪一種，內容寫是哪一個；取消，刪除是危險的', () => {
+      const cases: Array<Board | RemoveWrite> = [
+        { id: 'e18', kind: 'entry', write: 'remove' },
+        { id: 'food', kind: 'node', write: 'remove' },
+        { id: 'loan', kind: 'rule', write: 'removeRule' },
+        { id: 'USD', kind: 'unit', write: 'remove' },
+        { id: 'yahoo', kind: 'source', write: 'remove' },
+        { cards: [], id: 'mine', name: '我的面板' },
+      ]
+      const pages = cases.map((drop) => dropConfirm(ENV, drop))
+      expect(
+        pages.map((d) => {
+          const what = piece(d, 'what')
+          return [d.name, what?.ui === 'say' ? what.text : null]
+        }),
+      ).toEqual([
+        ['刪除一筆交易', '「稅與手續費 等 2 筆・2026/11/10」刪了就找不回來'],
+        ['刪除科目', '「餐飲」刪了就找不回來'],
+        ['刪除規則', '「信貸」刪了就找不回來'],
+        ['刪除單位', '「美元」刪了就找不回來'],
+        ['刪除資料源', '「yahoo」刪了就找不回來'],
+        ['刪除這個面板', '「我的面板」刪了就找不回來'],
+      ])
+      expect(pages[0]?.actions.map((a) => [a.name, a.kind ?? null, a.on.press])).toEqual([
+        ['取消', null, { type: 'close' }],
+        ['刪除', 'danger', { action: cases[0], type: 'write' }],
+      ])
+      expect(pages.at(-1)?.actions.at(-1)?.on.press).toEqual({ type: 'dropBoard' })
     })
   })
 

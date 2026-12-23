@@ -1,6 +1,6 @@
 /** 自己做的擺設：3D 的徽章、燈塔、施工中的地、迷霧與奇蹟，與把 SVG 的路徑換成 three 的輪廓；全部用呼叫端交進來的素材建模，單位是格子的外接圓半徑為 1，底面中心在原點，正面朝 +z；徽章的圖示的形狀由呼叫端交進來 */
 
-import type { Group, Object3D } from 'three'
+import type { BufferGeometry, Group, Object3D } from 'three'
 
 import {
   CanvasTexture,
@@ -15,6 +15,7 @@ import {
   ShapeUtils,
   SRGBColorSpace,
   Vector2,
+  Vector3,
 } from 'three'
 
 import type { BadgeShape } from '@/types/parts'
@@ -40,11 +41,23 @@ import { bevelled } from '@/scene/render/clay'
 import { blend, shade } from '@/scene/render/colors'
 import { CLAY } from '@/scene/settings'
 
+/** 看一段路徑在不在另一段裡面時最多取幾個點 */
+const WITHIN_SAMPLES = 12
+
 /** 路徑的每一個指令接幾個數字 */
 const ARGS: Record<string, number> = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 }
 
-/** 徽章的大小：整個高是 1；底形的厚、主體浮出來的厚、裝飾的厚、邊緣圓角的大小，曲線與圓角各分幾段 */
-const BADGE = { deep: 0.16, relief: 0.07, trim: 0.1, round: 0.018, curve: 28, bevel: 5 } as const
+/** 徽章的大小：整個高是 1；底形的厚、主體浮出來的厚、裝飾的厚、邊緣圓角的大小與最小縮到多小、封好的立體的體積差幾成以內，曲線與圓角各分幾段 */
+const BADGE = {
+  deep: 0.16,
+  relief: 0.07,
+  trim: 0.1,
+  round: 0.018,
+  thin: 0.002,
+  leak: 0.002,
+  curve: 28,
+  bevel: 5,
+} as const
 
 /** 燈室：一個時代一種，由舊到新是火盆、木造的燈室、鐵框的燈室、銅頂的燈室、金頂的雙層燈室 */
 const ROOMS: readonly [TowerRoomMaker, ...TowerRoomMaker[]] = [
@@ -864,116 +877,72 @@ function arcOf(
 }
 
 /**
- * 一點在不在多邊形裡：由這一點往右的射線穿過幾條邊，落在邊上也算在裡面。
+ * 一點在不在多邊形裡：由這一點往右的射線穿過奇數條邊時在裡面，每一條邊算一端、不算另一端，穿過頂點時只數一次。
  * @param point 一點
  * @param polygon 多邊形的每一個頂點
  * @returns 在裡面時是 true
  */
 function isInside(point: Vector2, polygon: readonly Vector2[]): boolean {
-  const n = polygon.length
   let inside = false
-  for (let p = n - 1, q = 0; q < n; p = q++) {
-    // 一條邊的兩端，由下往上
-    let low = polygon[p]
-    let high = polygon[q]
-    if (!low || !high) continue
-    let dx = high.x - low.x
-    let dy = high.y - low.y
-
-    // 斜的邊：照射線穿過的方向數；水平的邊只看這一點在不在邊上
-    if (Math.abs(dy) > Number.EPSILON) {
-      if (dy < 0) {
-        low = polygon[q] ?? low
-        dx = -dx
-        high = polygon[p] ?? high
-        dy = -dy
-      }
-      if (point.y < low.y || point.y > high.y) continue
-      if (point.y === low.y) {
-        if (point.x === low.x) return true
-      } else {
-        const side = dy * (point.x - low.x) - dx * (point.y - low.y)
-        if (side === 0) return true
-        if (side < 0) continue
-        inside = !inside
-      }
-    } else {
-      if (point.y !== low.y) continue
-      if ((high.x <= point.x && point.x <= low.x) || (low.x <= point.x && point.x <= high.x))
-        return true
-    }
-  }
+  polygon.forEach((b, i) => {
+    const a = polygon.at(i - 1) ?? b
+    if (a.y > point.y === b.y > point.y) return
+    const x = a.x + ((point.y - a.y) / (b.y - a.y)) * (b.x - a.x)
+    if (point.x < x) inside = !inside
+  })
   return inside
 }
 
 /**
- * 路徑換成輪廓，洞照繞的方向判定：逆時針繞的是實心，其餘是洞，洞歸到第一個包住它的輪廓；只有一段時那一段是實心。
+ * 一段路徑在不在另一段裡面：沿著它取幾個點，過半在裡面才算，只碰到一點時不算。
+ * @param inner 一段的每一個頂點
+ * @param outer 另一段的每一個頂點
+ * @returns 在裡面時是 true
+ */
+function isWithin(inner: readonly Vector2[], outer: readonly Vector2[]): boolean {
+  const step = Math.ceil(inner.length / WITHIN_SAMPLES)
+  const picked = inner.filter((_, i) => i % step === 0)
+  return picked.filter((point) => isInside(point, outer)).length * 2 > picked.length
+}
+
+/**
+ * 路徑換成輪廓，照 SVG 填色的規則：有繞數的地方有顏色。外面沒有顏色、裡面有的那一段是實心，外面有、裡面沒有的是洞，兩邊都有的不畫；洞歸到包住它的最小的實心。
  * @param path 畫好的路徑
  * @returns 每一個輪廓，帶著它的洞
  */
 function solidsOf(path: ShapePath): Shape[] {
-  // 一段路徑原樣換成一個輪廓
-  const plain = (sub: (typeof path.subPaths)[number]): Shape => {
-    const shape = new Shape()
-    shape.curves = sub.curves
-    return shape
-  }
-  const subs = path.subPaths
-  const [first] = subs
-  if (!first) return []
-  if (subs.length === 1) return [plain(first)]
-
-  // 依序分成實心與洞：第一段是洞時，洞接在它後面的實心；其餘的洞接在它前面的實心
-  const holesFirst = ShapeUtils.isClockWise(first.getPoints())
-  const solids: Array<{ shape: Shape; points: Vector2[] } | undefined> = [undefined]
-  let holes: Array<Array<{ hole: (typeof subs)[number]; point: Vector2 }>> = [[]]
-  let at = 0
-  for (const sub of subs) {
+  const subs = path.subPaths.map((sub) => {
     const points = sub.getPoints()
-    if (!ShapeUtils.isClockWise(points)) {
-      if (!holesFirst && solids[at]) at++
-      solids[at] = { shape: plain(sub), points }
-      if (holesFirst) at++
-      holes[at] = []
-    } else {
-      const [point] = points
-      if (point) holes[at]?.push({ hole: sub, point })
-    }
-  }
-  if (!solids[0]) return subs.map(plain)
-
-  // 幾個實心時，每一個洞歸到第一個包住它的實心；包住它的不只一個時照原本的，最後一個實心之後的洞不算
-  if (solids.length > 1) {
-    let ambiguous = false
-    let moved = 0
-    const better: typeof holes = solids.map(() => [])
-    holes.slice(0, solids.length).forEach((list, s) => {
-      for (const one of list) {
-        let unassigned = true
-        solids.forEach((solid, t) => {
-          if (!solid || !isInside(one.point, solid.points)) return
-          if (s !== t) moved++
-          if (unassigned) {
-            unassigned = false
-            better[t]?.push(one)
-          } else ambiguous = true
-        })
-        if (unassigned) better[s]?.push(one)
-      }
-    })
-    if (moved > 0 && !ambiguous) holes = better
-  }
-
-  // 每一個實心帶上它的洞
-  return solids.flatMap((solid, i) => {
-    if (!solid) return []
-    for (const one of holes[i] ?? []) solid.shape.holes.push(one.hole)
-    return [solid.shape]
+    const area = ShapeUtils.area(points)
+    return { points, size: Math.abs(area), sub, turn: Math.sign(area) }
   })
+
+  // 每一段外面與裡面的繞數
+  const parts = subs.map((one) => {
+    const outside = subs
+      .filter((x) => x.size > one.size && isWithin(one.points, x.points))
+      .reduce((sum, x) => sum + x.turn, 0)
+    return { ...one, outside, inside: outside + one.turn }
+  })
+
+  // 實心：洞歸到包住它的最小的那一個
+  const solids = parts
+    .filter((x) => x.outside === 0 && x.inside !== 0)
+    .map((x) => {
+      const shape = new Shape()
+      shape.curves = x.sub.curves
+      return { points: x.points, shape, size: x.size }
+    })
+  const smallest = [...solids].sort((a, b) => a.size - b.size)
+  for (const hole of parts.filter((x) => x.outside !== 0 && x.inside === 0))
+    smallest
+      .find((x) => x.size > hole.size && isWithin(hole.points, x.points))
+      ?.shape.holes.push(hole.sub)
+  return solids.map((x) => x.shape)
 }
 
 /**
- * 路徑的字換成輪廓：方框的中心對到原點，y 往上；洞照繞的方向判定。
+ * 路徑的字換成輪廓：方框的中心對到原點，y 往上；洞照 SVG 填色的規則判定。
  * @param ds 每一段路徑的字
  * @param box 畫它的方框的邊長
  * @param size 畫出來多大
@@ -1055,12 +1024,59 @@ function shapesOf(ds: readonly string[], box: number, size: number): Shape[] {
       } else if (C === 'Z') {
         x = sx
         y = sy
-        path.currentPath?.closePath()
+        if (path.currentPath?.curves.length) path.currentPath.closePath()
       }
       last = C
     }
   }
   return solidsOf(path)
+}
+
+/**
+ * 一個幾何封好了沒有：封好的立體由 x 方向與 z 方向算出的體積相同，正面切的三角形和側面的邊緣對不上時不同。
+ * @param form 沒有索引的幾何
+ * @returns 封好了時是 true
+ */
+function isSealed(form: BufferGeometry): boolean {
+  const at = form.getAttribute('position')
+  const [a, b, c] = [new Vector3(), new Vector3(), new Vector3()]
+  let alongX = 0
+  let alongZ = 0
+  for (let i = 0; i < at.count; i += 3) {
+    a.fromBufferAttribute(at, i)
+    b.fromBufferAttribute(at, i + 1)
+    c.fromBufferAttribute(at, i + 2)
+    const x = a.x + b.x + c.x
+    const z = a.z + b.z + c.z
+    b.sub(a).cross(c.sub(a))
+    alongX += x * b.x
+    alongZ += z * b.z
+  }
+  return Math.abs(alongX - alongZ) <= Math.abs(alongX) * BADGE.leak
+}
+
+/**
+ * 站著的一片：輪廓擠出厚度，邊緣修圓，以 z = 0 為中心。細的地方兩邊的圓角收進去會交叉，正面封不好，圓角縮小到封得好為止，最小的也封不好時不修圓。
+ * @param shape 輪廓
+ * @param deep 厚度
+ * @returns 幾何
+ */
+function plateOf(shape: Shape, deep: number): BufferGeometry {
+  const built = (b: number): BufferGeometry =>
+    bevelled(shape, deep - 2 * b, b, { segments: BADGE.bevel, curve: BADGE.curve }).translate(
+      0,
+      0,
+      -deep / 2 + b,
+    )
+  let round = Math.min(BADGE.round, deep * 0.3)
+  let form = built(round)
+  while (!isSealed(form) && round > 0) {
+    form.dispose()
+    round = round > BADGE.thin ? round * 0.6 : 0
+    form = built(round)
+  }
+  form.computeVertexNormals()
+  return form
 }
 
 /**
@@ -1331,13 +1347,7 @@ export function badge3d(kits: AssetKits, badge: Badge3dInput, iconOf: IconShapeO
     kind: 'enamel' | 'metal' = 'enamel',
   ): Mesh[] =>
     shapes.map((sh, i) => {
-      const b = Math.min(BADGE.round, deep * 0.3)
-      const form = tools.geometry(key('solid', k, i, deep), () => {
-        const g = bevelled(sh, deep - 2 * b, b, { segments: BADGE.bevel, curve: BADGE.curve })
-        g.translate(0, 0, -deep / 2 + b)
-        g.computeVertexNormals()
-        return g
-      })
+      const form = tools.geometry(key('solid', k, i, deep), () => plateOf(sh, deep))
       return tools.put(new Mesh(form, finishOf(kind, hex)), 0, 0, z)
     })
   const outline = (scale = 1): Shape[] => (B.shape ? shapesOf([dOf(B.shape)], 100, scale) : [])

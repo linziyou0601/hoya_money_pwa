@@ -310,6 +310,10 @@ export default {
       outside: '放在 GitHub、Google 雲端硬碟或本機資料夾的檔不會刪除，要自己到那裡刪除',
       go: '全部刪除',
     },
+    drop: {
+      name: '刪除{kind}',
+      what: '「{name}」刪了就找不回來',
+    },
     dropTag: {
       name: '刪除標籤 {tag}',
       what: '會從 {lines} 筆明細移除這個標籤，交易與規則都留著',

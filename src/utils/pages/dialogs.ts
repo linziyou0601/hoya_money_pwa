@@ -5,6 +5,7 @@ import type {
   PanelState,
   ProgressKind,
   QueryOptions,
+  RemoveWrite,
   RestoreOptions,
   TransferOptions,
 } from '@/types/app'
@@ -24,6 +25,7 @@ import type {
   PrizeState,
   ResultRowView,
 } from '@/types/widgets'
+import type { Board } from '@/types/world'
 import type { ItemKind, ItemOf, WriteKind } from '@/types/write'
 
 import { BUILTIN } from '@/constants/builtinLenses'
@@ -50,6 +52,7 @@ import { testText } from '@/utils/widgets/formula'
 import { diffRow, entryCard, lensRow, ruleCard, signalRow } from '@/utils/widgets/rows'
 import {
   amountOf,
+  dotted,
   faceOf,
   fullDay,
   lensName,
@@ -230,6 +233,22 @@ function journalOf(env: Env, entry: Entry): ResultRowView[] {
       on: { press: { id: node, type: 'node' } },
     }
   })
+}
+
+/**
+ * 帳本裡一樣東西給人看的名稱：交易是清單上的名稱與發生的那一天，其餘是名稱或鍵。
+ * @param env 環境
+ * @param write 刪除那一樣東西的寫入
+ * @returns 名稱，帳本裡沒有時是識別
+ */
+function dropNameOf(env: Env, write: RemoveWrite): string {
+  const { id, kind } = write
+  const { ledger, tz } = env
+  if (kind === 'ledger') return id
+  const item = itemsOf(ledger, kind).find((x) => itemIdOf(kind, x) === id)
+  if (!item) return id
+  if ('at' in item) return dotted(env, [entryCard(env, item).name, fullDay(dayOf(item.at, tz))])
+  return 'name' in item ? item.name : id
 }
 
 /**
@@ -1141,6 +1160,49 @@ export function eraseConfirm(env: Env): PageView {
     key: 'erase',
     lead: 'close',
     name: say({ key: 'pages.dialogs.erase.name' }),
+  }
+}
+
+/**
+ * 刪除一樣東西的確認：標題寫是哪一種，下面寫是哪一個、刪了就找不回來；按刪除發出寫入或刪除面板的事件。
+ * @param env 環境
+ * @param drop 帳本裡的一樣東西或一個面板
+ * @returns 一頁的屬性
+ */
+export function dropConfirm(env: Env, drop: Board | RemoveWrite): PageView {
+  const { say } = env
+  const board = 'cards' in drop
+  return {
+    actions: [
+      cancelOf(env),
+      action(
+        'drop',
+        say({ key: 'pages.sheet.delete' }),
+        'ph:trash',
+        board ? { type: 'dropBoard' } : { action: drop, type: 'write' },
+        { kind: 'danger' },
+      ),
+    ],
+    body: [
+      {
+        key: 'what',
+        text: say({
+          key: 'pages.dialogs.drop.what',
+          params: { name: board ? drop.name : dropNameOf(env, drop) },
+        }),
+        ui: 'say',
+      },
+    ],
+    dialog: true,
+    icon: 'ph:trash',
+    key: 'drop',
+    lead: 'close',
+    name: board
+      ? say({ key: 'pages.panels.dropBoard' })
+      : say({
+          key: 'pages.dialogs.drop.name',
+          params: { kind: message(`pages.app.kinds.${drop.kind}`) },
+        }),
   }
 }
 

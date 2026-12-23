@@ -53,7 +53,7 @@ import type {
   SourceAsk,
   TableState,
 } from './widgets'
-import type { CardSize, ViewKey, WorldConfig, WorldState } from './world'
+import type { Board, CardSize, ViewKey, WorldConfig, WorldState } from './world'
 import type { Draft, WriteKind } from './write'
 
 /** 每一頁的鍵 */
@@ -363,6 +363,7 @@ export type OpenKind =
   | 'guide'
   | 'wipe'
   | 'erase'
+  | 'drop'
   | 'dropTag'
   | 'prize'
   | 'progressItem'
@@ -395,6 +396,8 @@ export interface OpenPage {
   topic?: string
   /** 開始使用的第幾步，百科的主題裡的第幾頁 */
   step?: number
+  /** 按了確認要刪除的：帳本裡的一樣東西或一個面板 */
+  drop?: Board | RemoveWrite
   /** 標籤 */
   tag?: string
   /** 進展的詳細的種類 */

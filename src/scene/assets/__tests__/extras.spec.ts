@@ -1,8 +1,9 @@
-/** extras.ts 的測試：3D 的徽章的底形、主體、名稱與裝飾，每一種風格的燈塔與光，施工中的地建到幾成，迷霧的種子與奇蹟的台座 */
+/** extras.ts 的測試：3D 的徽章的底形、主體、名稱、圖示的實心與洞、細的地方的圓角與裝飾，每一種風格的燈塔與光，施工中的地建到幾成，迷霧的種子與奇蹟的台座 */
 
 import { ExtrudeGeometry, Mesh, MeshBasicMaterial, type Object3D } from 'three'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
+import type { IconId } from '@/types/parts'
 import type { IconShapeOf, TowerInput } from '@/types/scene'
 
 import { fakePalette } from '@/__fixtures__/scenePalette'
@@ -87,6 +88,45 @@ describe('extras.ts', () => {
       const named = badge3d(kits, { base: 'shield', name: '帳' }, SQUARE)
       const face = meshesIn(named).find((m) => m.material instanceof MeshBasicMaterial)
       expect(face?.material instanceof MeshBasicMaterial && face.material.transparent).toBe(true)
+    })
+
+    it('圖示的幾段路徑 → 照 SVG 填色的規則：並排的繞的方向相反也各是實心，裡面反方向的是洞、同方向的不挖，空的一段不畫', () => {
+      const kits = kitsOf(fakePalette())
+      // 主體擠出的每一個輪廓有幾個洞：每一種路徑一個名稱，形狀照名稱只建一次
+      const holesOf = (name: IconId, d: string): number[] => {
+        const badge = badge3d(kits, { base: 'none', main: name }, () => ({
+          box: 10,
+          paths: [{ d }],
+        }))
+        return meshesIn(badge).flatMap(({ geometry }) =>
+          geometry instanceof ExtrudeGeometry
+            ? [geometry.parameters.shapes].flat().map((shape) => shape.holes.length)
+            : [],
+        )
+      }
+      const big = 'M1 1H9V9H1Z'
+      expect([
+        holesOf('ph:bank', 'M1 1H4V9H1ZM6 1V9H9V1Z'),
+        holesOf('ph:coin', `${big}M3 3V7H7V3Z`),
+        holesOf('ph:coins', `${big}M3 3H7V7H3Z`),
+        holesOf('ph:target', `${big}M2 2V8H8V2ZM4 4H6V6H4Z`),
+        holesOf('ph:axe', `${big}M5 5Z`),
+      ]).toEqual([[0, 0], [1], [0], [1, 0], [0]])
+    })
+
+    it('細的框 → 圓角縮小到兩邊不交叉；洞和洞碰在角上 → 不修圓；粗的框 → 圓角和其他的主體相同', () => {
+      const kits = kitsOf(fakePalette())
+      // 主體修圓的大小，照給的路徑的字
+      const roundOf = (name: IconId, d: string): number | undefined => {
+        const shape: IconShapeOf = () => ({ box: 100, paths: [{ d: `M0 0H100V100H0Z${d}` }] })
+        const [only] = meshesIn(badge3d(kits, { base: 'none', main: name }, shape))
+        const form = only?.geometry
+        return form instanceof ExtrudeGeometry ? form.parameters.options.bevelSize : undefined
+      }
+      const thin = roundOf('ph:square', 'M3 3V97H97V3Z') ?? 0
+      const touching = roundOf('ph:checkerboard', 'M20 20V50H50V20ZM50 50V80H80V50Z')
+      const thick = roundOf('ph:frame-corners', 'M20 20V80H80V20Z') ?? 0
+      expect([thin > 0, thin < thick, touching, thick]).toEqual([true, true, 0, 0.018])
     })
 
     it('每一種裝飾 → 建得出來，沒有裝飾的零件最少', () => {

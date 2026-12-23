@@ -316,6 +316,10 @@ export default {
       outside: 'Files on GitHub, Google Drive or a local folder stay; delete them there yourself',
       go: 'Delete all',
     },
+    drop: {
+      name: 'Delete {kind}',
+      what: '“{name}” cannot be recovered once deleted',
+    },
     dropTag: {
       name: 'Delete tag {tag}',
       what: 'Removes this tag from {lines} lines; entries and rules stay',

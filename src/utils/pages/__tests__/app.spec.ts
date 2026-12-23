@@ -1,10 +1,10 @@
-/** app.ts 的測試：開始、打開時問要不要備份、換上照語系寫的名稱、向資料源問 K 棒與換上問到的、畫面、事件與要碰儲存空間的事件：記一筆、同步與備份、問要不要備份、市場與單位那一頁先換頁、K 棒還在問、交易的收據、存了之後需要留意的、面板、進展、標籤、併入、選圖示、設定、解鎖與達成的儲存、島上的東西、任務追蹤、自訂的服務與驗證、結果的表的排序與選取、報表與月份的回放、搜尋、換儲存空間、AI 代理的寫入、清空記帳資料與刪除所有資料、轉移到其他裝置與從其他裝置接收、儲存空間交回的問題 */
+/** app.ts 的測試：開始、打開時問要不要備份、換上照語系寫的名稱、向資料源問 K 棒與換上問到的、畫面、事件與要碰儲存空間的事件：記一筆、同步與備份、問要不要備份、市場與單位那一頁先換頁、K 棒還在問、交易的收據、存了之後需要留意的、刪除之前的確認、面板、進展、標籤、併入、選圖示、設定、解鎖與達成的儲存、島上的東西、任務追蹤、自訂的服務與驗證、結果的表的排序與選取、報表與月份的回放、搜尋、換儲存空間、AI 代理的寫入、清空記帳資料與刪除所有資料、轉移到其他裝置與從其他裝置接收、儲存空間交回的問題 */
 
 import { describe, expect, it } from 'vitest'
 
 import type { AppConfig, AppEvent, AppState, From, PickedFile } from '@/types/app'
 import type { DeviceRecord, SealResult, StorageTarget, UnsealResult } from '@/types/file'
-import type { Rule } from '@/types/ledger'
+import type { Ledger, Rule } from '@/types/ledger'
 import type { Lens } from '@/types/lens'
 import type { Candidate } from '@/types/market'
 import type { PageView } from '@/types/page'
@@ -16,7 +16,7 @@ import { spaceOf } from '@/__fixtures__/space'
 import { callsOf } from '@/__fixtures__/spec'
 import { NOW, seen, widgetEnv } from '@/__fixtures__/widgetEnv'
 import { BUDGET_TEST } from '@/constants/lens'
-import { PINNED_SIZES } from '@/constants/seeds'
+import { PINNED_BOARD, PINNED_SIZES } from '@/constants/seeds'
 import { LANGUAGE_NAMES, LOCALES } from '@/locales'
 import { backup, deviceOf, storedOf } from '@/utils/file/device'
 import { message, MessageError } from '@/utils/ledger/message'
@@ -267,6 +267,16 @@ function budgeted(...more: Array<Partial<Lens>>): AppState {
   }
   const lenses = more.length ? more.map((x) => ({ ...lens, ...x })) : [lens]
   return start({ ...LEDGER, lenses }, config())
+}
+
+/**
+ * 按下確認視窗的刪除。
+ * @param s 開著確認的狀態
+ * @returns 新的狀態
+ */
+async function confirmed(s: AppState): Promise<AppState> {
+  const go = screenOf(s).open?.actions.find((a) => a.key === 'drop')
+  return play(s, [go?.on.press, 'open'])
 }
 
 /**
@@ -1774,22 +1784,176 @@ describe('app.ts', () => {
       ]).toEqual([[1, '改好的備註'], ['sheet'], [0, 1]])
     })
 
-    it('收據按刪除，或進記帳單再刪除 → 那一筆不見，打開的都收起，提示刪除了一筆', async () => {
+    it('收據按刪除，或進記帳單再刪除 → 先問，連按兩下也停在確認；取消時留在原本的地方，確認之後那一筆不見，打開的都收起，提示刪除了一筆', async () => {
       const slip = await play(S0, [{ id: 'e5', type: 'entry' }, 'main'])
-      const here = await play(slip, [{ type: 'delete' }, 'open'])
-      const form = await play(
-        slip,
-        [{ id: 'e5', type: 'form' }, 'open'],
+      const form = await play(slip, [{ id: 'e5', type: 'form' }, 'open'])
+      const has = (s: AppState): boolean => s.dev.file.ledger.entries.some((e) => e.id === 'e5')
+      const seenAt = (s: AppState): unknown[] => [
+        s.stack.length,
+        has(s),
+        screenOf(s).open?.key,
+        screenOf(s).toast?.name,
+      ]
+      const steps = [slip, form].map(async (from) => {
+        const asked = await play(from, [{ type: 'delete' }, 'open'])
+        const kept = await play(asked, [{ type: 'close' }, 'open'])
+        const twice = await play(asked, [{ type: 'delete' }, 'open'])
+        return [asked, twice, kept, await confirmed(asked)].map(seenAt)
+      })
+      expect(await Promise.all(steps)).toEqual([
+        [
+          [2, true, 'drop', undefined],
+          [2, true, 'drop', undefined],
+          [1, true, 'entry', undefined],
+          [0, false, undefined, '刪除了一筆交易'],
+        ],
+        [
+          [3, true, 'drop', undefined],
+          [3, true, 'drop', undefined],
+          [2, true, 'sheet', undefined],
+          [0, false, undefined, '刪除了一筆交易'],
+        ],
+      ])
+    })
+
+    it('規則、鏡頭、科目、單位與資料源的表單按刪除 → 先問是哪一個，確認才刪、下面那一頁也收起；還有交易用到的科目 → 不問，原因寫在表單上', async () => {
+      const ledger: Ledger = {
+        ...LEDGER,
+        lenses: [{ id: 'mine', in: 'TWD', name: '我的鏡頭', take: 'entries()' }],
+        nodes: [...LEDGER.nodes, { id: 'spare', name: '沒用到的', up: 'expense' }],
+        sources: [{ key: 'yahoo', on: true, rank: 1 }],
+        units: [...LEDGER.units, { code: 'PT', decimals: 0, name: '點數' }],
+      }
+      const from = start(ledger, config())
+      const cases: Array<['lenses' | 'nodes' | 'rules' | 'sources' | 'units', AppEvent[]]> = [
+        [
+          'rules',
+          [
+            { id: 'loan', type: 'rule' },
+            { id: 'loan', type: 'form' },
+          ],
+        ],
+        [
+          'lenses',
+          [
+            { id: 'mine', type: 'lens' },
+            { id: 'mine', type: 'form' },
+          ],
+        ],
+        [
+          'nodes',
+          [
+            { id: 'spare', type: 'node' },
+            { id: 'spare', type: 'form' },
+          ],
+        ],
+        [
+          'units',
+          [
+            { code: 'PT', type: 'unit' },
+            { code: 'PT', type: 'form' },
+          ],
+        ],
+        ['sources', [{ key: 'yahoo', type: 'source' }]],
+      ]
+      const openForm = async ([first, ...rest]: AppEvent[]): Promise<AppState> =>
+        inOpen(await play(from, [first, 'main']), ...rest, { type: 'delete' })
+      const rows = cases.map(async ([key, events]) => {
+        const asked = await openForm(events)
+        const gone = await confirmed(asked)
+        const countOf = (s: AppState): number =>
+          s.dev.file.ledger[key].length - from.dev.file.ledger[key].length
+        return [
+          screenOf(asked).open?.name,
+          at(piece(screenOf(asked).open, 'what'), 'text'),
+          [countOf(asked), countOf(gone)],
+          screenOf(gone).toast?.name,
+          gone.stack.length,
+        ]
+      })
+      const used = await openForm([
+        { id: 'food', type: 'node' },
+        { id: 'food', type: 'form' },
+      ])
+      expect(await Promise.all(rows)).toEqual([
+        ['刪除規則', '「信貸」刪了就找不回來', [0, -1], '刪除了規則', 0],
+        ['刪除鏡頭', '「我的鏡頭」刪了就找不回來', [0, -1], '刪除了鏡頭', 0],
+        ['刪除科目', '「沒用到的」刪了就找不回來', [0, -1], '刪除了科目', 0],
+        ['刪除單位', '「點數」刪了就找不回來', [0, -1], '刪除了單位', 0],
+        ['刪除資料源', '「yahoo」刪了就找不回來', [0, -1], '刪除了資料源', 0],
+      ])
+      expect(at(used.stack.at(-1), 'form')).toBe('node')
+      expect(list(at(used.stack.at(-1), 'draft', 'problems')).length).toBeGreaterThan(0)
+    })
+
+    it('面板按刪除 → 先問，取消時留著，確認之後少那一個，確認開著時換了選的面板也刪確認上寫的那一個，那一個已經不在時不刪別的，連按也只刪一個；島嶼上的釘選不問也不刪', async () => {
+      const boards = await play(S0, [{ to: 'boards', type: 'go' }, 'nav'])
+      const idsOf = (s: AppState): string[] =>
+        (screenOf(s).main?.pick?.options ?? []).map((o) => String(o.key))
+      const [first = ''] = idsOf(boards)
+      const asked = await play(boards, [{ type: 'dropBoard' }, 'main'])
+      const kept = await play(asked, [{ type: 'close' }, 'open'])
+      const gone = await confirmed(asked)
+      const turned = await confirmed({
+        ...asked,
+        pages: { ...asked.pages, boards: { board: idsOf(boards)[1] } },
+      })
+      const missing = await confirmed({ ...gone, stack: asked.stack })
+      const thrice = await inOpen(gone, { type: 'dropBoard' }, { type: 'dropBoard' })
+      const pinned = await play(
+        boards,
+        [{ id: PINNED_BOARD, type: 'board' }, 'main'],
+        [{ type: 'dropBoard' }, 'main'],
+      )
+      expect([
+        [screenOf(asked).open?.name, asked.stack.length, idsOf(asked).includes(first)],
+        [kept.stack.length, idsOf(kept).includes(first)],
+        [gone.stack.length, idsOf(gone).includes(first), idsOf(boards).length - idsOf(gone).length],
+        [pinned.stack.length, idsOf(pinned).length === idsOf(boards).length],
+        [turned, missing, thrice].map((s) => [s.stack.length, idsOf(s)]),
+      ]).toEqual([
+        ['刪除這個面板', 1, true],
+        [0, true],
+        [0, false, 1],
+        [0, true],
+        [turned, missing, thrice].map(() => [0, idsOf(boards).filter((id) => id !== first)]),
+      ])
+    })
+
+    it('確認開著時 AI 代理先刪了那一筆 → 確認收起；代理讓那個科目有交易用到 → 按刪除回到表單，原因寫在上面', async () => {
+      const slip = await play(
+        S0,
+        [{ id: 'e5', type: 'entry' }, 'main'],
         [{ type: 'delete' }, 'open'],
       )
-      const has = (s: AppState): boolean => s.dev.file.ledger.entries.some((e) => e.id === 'e5')
-      expect(
-        [slip, here, form].map((s) => [s.stack.length, has(s), screenOf(s).toast?.name]),
-      ).toEqual([
-        [1, true, undefined],
-        [0, false, '刪除了一筆交易'],
-        [0, false, '刪除了一筆交易'],
+      const gone = await play(slip, [
+        { action: { id: 'e5', kind: 'entry', write: 'remove' }, type: 'write' },
+        'agent',
       ])
+      const spare = { id: 'spare', name: '沒用到的', up: 'expense' }
+      const asked = await play(
+        start({ ...LEDGER, nodes: [...LEDGER.nodes, spare] }, config()),
+        [{ id: 'spare', type: 'node' }, 'main'],
+        [{ id: 'spare', type: 'form' }, 'open'],
+        [{ type: 'delete' }, 'open'],
+      )
+      const body = {
+        at: '2026-12-07T01:00:00.000Z',
+        id: 'agent-1',
+        lines: [{ amount: 100, from: 'bankA', to: 'spare', unit: 'TWD' }],
+        note: '',
+      }
+      const used = await play(asked, [
+        { action: { body, kind: 'entry', write: 'add' }, type: 'write' },
+        'agent',
+      ])
+      const back = await confirmed(used)
+      expect([
+        gone.stack.length,
+        [screenOf(used).open?.key, at(back.stack.at(-1), 'form')],
+        back.dev.file.ledger.nodes.some((n) => n.id === 'spare'),
+      ]).toEqual([0, ['drop', 'node'], true])
+      expect(list(at(back.stack.at(-1), 'draft', 'problems')).length).toBeGreaterThan(0)
     })
 
     it('存了一筆交易、再按關閉 → 畫面下方出現一下新增了一筆交易，按了收起', async () => {
@@ -1824,11 +1988,13 @@ describe('app.ts', () => {
 
     it('由需要留意的打開一個鏡頭刪掉它 → 那一列不見，其餘的留著；都刪掉時那一頁也收起', async () => {
       const drop = async (s: AppState, id: string): Promise<AppState> =>
-        play(
-          s,
-          [{ id, type: 'lens' }, 'open'],
-          [{ id, type: 'form' }, 'open'],
-          [{ type: 'delete' }, 'open'],
+        confirmed(
+          await play(
+            s,
+            [{ id, type: 'lens' }, 'open'],
+            [{ id, type: 'form' }, 'open'],
+            [{ type: 'delete' }, 'open'],
+          ),
         )
       const s = await lunch(budgeted({}, { aim: 750, id: 'loose', name: '寬一點的預算' }))
       const one = await drop(s, 'budget')
@@ -1866,7 +2032,7 @@ describe('app.ts', () => {
         [{ type: 'save' }, 'open'],
       )
       const closed = await play(s, [{ type: 'close' }, 'open'])
-      const removed = await play(slip, [{ type: 'delete' }, 'open'])
+      const removed = await confirmed(await play(slip, [{ type: 'delete' }, 'open']))
       expect([
         s.stack.map((o) => at(o, 'kind')),
         screenOf(closed).open?.key,
