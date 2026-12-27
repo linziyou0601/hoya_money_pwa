@@ -7,7 +7,7 @@ import type { TechNode, WorldState } from '@/types/world'
 
 import { minus, plus } from '@/utils/ledger/decimal'
 import { isIndexSymbol } from '@/utils/ledger/market'
-import { hasParams, isCutKey, keyName, sourcesOf } from '@/utils/lens/lensSpec'
+import { hasParams, isCutKey, keyName, refsOf, sourcesOf } from '@/utils/lens/lensSpec'
 
 /** 不算股票的市場：法幣與加密貨幣 */
 const NOT_STOCKS = ['fiat', 'crypto']
@@ -486,7 +486,7 @@ const TECH: Array<{
     key: 'chain',
     name: 'world.tech.chain',
     up: 'lens',
-    has: ({ ledger }) => ledger.lenses.some((l) => textOf(l).includes('result(')),
+    has: ({ ledger }) => ledger.lenses.some((l) => refsOf(l).length > 0),
   },
   {
     key: 'cost',

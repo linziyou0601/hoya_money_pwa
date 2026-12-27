@@ -41,11 +41,11 @@ describe('formula.ts', () => {
     }
   })
 
-  it('只用來指名的字串 → 只有 result 與 asif 要', () => {
+  it('只用來指名的字串 → 只有 aim、asif 與 result 要', () => {
     const named = Object.entries(SIGNATURES)
       .filter(([, kinds]) => kinds.includes('s'))
       .map(([name]) => name)
-    expect(named.sort()).toEqual(['asif', 'result'])
+    expect(named.sort()).toEqual(['aim', 'asif', 'result'])
   })
 
   it('每一個函式 → 每一個語系有說明，參數的名稱和參數的個數相同', () => {

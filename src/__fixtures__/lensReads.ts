@@ -31,7 +31,7 @@ export function namedIn(value: unknown): string[] {
 }
 
 /**
- * 一個鏡頭讀到的別的鏡頭的識別：篩選的 lenses、期間的 after 與算式裡的 result。
+ * 一個鏡頭讀到的別的鏡頭的識別：篩選的 lenses、期間的 after 與算式裡的 result、aim。
  * @param lens 鏡頭
  * @returns 識別
  */
@@ -41,7 +41,9 @@ export function readLensesOf(lens: BuiltinLens): string[] {
     [...(m[1] ?? '').matchAll(/"(@\w+)"/g)].map((x) => x[1] ?? ''),
   )
   const called = [
-    ...JSON.stringify([lens.take, lens.then, lens.test]).matchAll(/result\(\\"(@\w+)\\"\)/g),
+    ...JSON.stringify([lens.take, lens.then, lens.test]).matchAll(
+      /(?:result|aim)\(\\"(@\w+)\\"\)/g,
+    ),
   ]
   const after = lens.range && 'after' in lens.range ? [lens.range.after.lens] : []
   return [...listed, ...called.map((m) => m[1] ?? ''), ...after]

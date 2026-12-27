@@ -363,7 +363,7 @@ export function pointsOf(lens: Lens): Array<{
 }
 
 /**
- * 鏡頭讀的鏡頭：from 寫的、result 讀的、期間的 after 讀的。
+ * 鏡頭讀的鏡頭：from 寫的、算式指名的、期間的 after 讀的。
  * @param lens 鏡頭
  * @returns 識別，不重複
  */
@@ -378,7 +378,7 @@ export function readsOf(lens: Lens): string[] {
 }
 
 /**
- * 算式裡 result 讀的鏡頭。
+ * 算式裡指名的鏡頭。
  * @param lens 鏡頭
  * @returns 識別，不重複
  */

@@ -241,6 +241,19 @@ describe('tech.ts', () => {
       expect(tech.filter((n) => !n.lit).map((n) => n.key)).toEqual([])
     })
 
+    it('算式讀別的鏡頭的值或目標值 → 鏡頭的連鎖亮，只讀明細時不亮', () => {
+      const chained = (take: string): boolean =>
+        litOf({
+          ...LEDGER,
+          lenses: [{ id: 'x', in: 'TWD', name: 'x', take, where: { held: true } }],
+        }).includes('chain')
+      expect(['result("@netWorth")', 'aim("@freedom")', 'sum(amount)'].map(chained)).toEqual([
+        true,
+        true,
+        false,
+      ])
+    })
+
     it('市場在法幣與加密貨幣以外的單位 → 股票，代號以 ^ 開頭的單位 → 指數', () => {
       const unitsOf = (market: string, symbol: string): Ledger => ({
         ...LEDGER,

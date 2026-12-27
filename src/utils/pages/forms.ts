@@ -66,7 +66,7 @@ import { over, sumOf, times } from '@/utils/ledger/decimal'
 import { locatedOf, message } from '@/utils/ledger/message'
 import { linesFacts } from '@/utils/ledger/posting'
 import { cleaned } from '@/utils/ledger/value'
-import { isCutKey, keyName } from '@/utils/lens/lensSpec'
+import { hasParams, isCutKey, keyName } from '@/utils/lens/lensSpec'
 import { amountText, decimalsIn, shareText, weekdayNames } from '@/utils/parts/format'
 import { figureCard } from '@/utils/widgets/cards'
 import {
@@ -84,6 +84,7 @@ import {
   formulaLabel,
   formulaParts,
   formulaText,
+  isLensSlot,
   keyed,
   lensNamesOf,
   padOf,
@@ -117,6 +118,7 @@ import {
   lookOf,
   moneyText,
   nameOf,
+  ownFace,
   pathOf,
   reasonOf,
   rowName,
@@ -132,7 +134,7 @@ import { realize } from '@/utils/write/write'
 
 import { nodeDraftEvent } from './nodeForm'
 import { customKey, isCustom, readSpec, specLines, specVersion } from './openApi'
-import { lensUses } from './panels'
+import { lensUses, systemLenses } from './panels'
 import { sheetDraftEvent, sheetView, templateSheetDraft } from './sheet'
 
 /** 鏡頭的分段：不分段、每天、每週、每月、每年、一筆一段 */
@@ -2805,14 +2807,24 @@ export function lensFormBlock(env: Env, draft: LensDraft, icons: IconSetGroup[] 
   const take = typeof b.take === 'string' ? b.take : null
   const names = factNames(env)
 
-  // 彈出的一層：算式是和規則同一個鍵盤，名稱是這個來源的欄位；目標值是數字鍵盤
+  // 彈出的一層：算式是和規則同一個鍵盤，名稱是這個來源的欄位，游標在指名鏡頭的那一格時是其他的鏡頭，自己的在前；目標值是數字鍵盤
   const takeText = draft.typing?.text ?? take ?? ''
-  const tokens: ListRowProps[] = lensNamesOf(b.from).map((n) => ({
-    icon: ['aim', 'days', 'elapsed', 'left'].includes(n) ? 'ph:calendar' : 'ph:list-numbers',
-    key: n,
-    name: names[n] ?? n,
-    on: { press: { text: n, type: 'token' } },
-  }))
+  const takeCursor = draft.typing?.cursor ?? takeText.length
+  const tokens: ListRowProps[] = isLensSlot(takeText, takeCursor)
+    ? [...env.ledger.lenses, ...systemLenses(env)]
+        .filter((l) => l.id !== b.id && !hasParams(l))
+        .map((l) => ({
+          ...ownFace({ ...l, name: lensName(env, l) }),
+          key: l.id,
+          name: lensName(env, l),
+          on: { press: { text: `"${l.id}"`, type: 'token' } },
+        }))
+    : lensNamesOf(b.from).map((n) => ({
+        icon: ['aim', 'days', 'elapsed', 'left'].includes(n) ? 'ph:calendar' : 'ph:list-numbers',
+        key: n,
+        name: names[n] ?? n,
+        on: { press: { text: n, type: 'token' } },
+      }))
   const rowText = rowTextOf(aim, draft.row, draft.typing?.text)
   const rowPercent = typedValue(rowText)
   const rowPad: PadProps = {
@@ -2854,8 +2866,9 @@ export function lensFormBlock(env: Env, draft: LensDraft, icons: IconSetGroup[] 
         {
           key: 'keypad',
           pad: padOf(env, takeText, {
-            cursor: draft.typing?.cursor ?? takeText.length,
+            cursor: takeCursor,
             formula: true,
+            lensName: lensTitle,
             names,
           }),
           ui: 'keypad',

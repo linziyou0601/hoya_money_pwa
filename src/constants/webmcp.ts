@@ -22,7 +22,7 @@ export const WEBMCP_PARAM_KINDS: Record<ParamKind, string> = {
   grain: 'one of the grains',
   int: 'a whole number',
   kind: 'one of the line kinds',
-  lens: 'the id of a lens whose result is read',
+  lens: 'the id of a lens to read',
   lensIn: 'the id of a lens whose results are matched',
   node: 'the id of a node, which also covers its lower nodes',
   num: 'a number',

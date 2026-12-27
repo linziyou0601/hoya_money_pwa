@@ -42,6 +42,7 @@ export const SIGNATURES: Record<string, Array<'+' | 'd' | 'n' | 'n?' | 's' | 'w'
   worth: [],
   cost: [],
   result: ['s'],
+  aim: ['s'],
   asif: ['n', 'd', 's'],
 }
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** 算式的每一段：參數、科目與名稱是大的標籤，數字與運算子是加粗的等寬字，函式的每一個參數是一格，格裡的段照同樣的畫法；可以點的算式按了一格送出游標移到那一格的結尾 */
+/** 算式的每一段：參數、科目、鏡頭與名稱是大的標籤，數字與運算子是加粗的等寬字，函式的每一個參數是一格，格裡的段照同樣的畫法；可以點的算式按了一格送出游標移到那一格的結尾 */
 
 import type { CursorEvent } from '@/types/app'
 import type { IconId } from '@/types/parts'
@@ -53,6 +53,8 @@ function press(end: number): void {
     />
     <!-- 科目 -->
     <BaseChip v-else-if="part.k === 'node'" icon="ph:tree-structure" large :name="part.name" />
+    <!-- 鏡頭 -->
+    <BaseChip v-else-if="part.k === 'lens'" icon="ph:binoculars" large :name="part.name" />
     <!-- 函式：每一個參數一格，格裡的段照同樣的畫法，空的格寫要填什麼 -->
     <BaseFormulaCall v-else-if="part.k === 'call'" :name="part.name">
       <BaseFormulaCell

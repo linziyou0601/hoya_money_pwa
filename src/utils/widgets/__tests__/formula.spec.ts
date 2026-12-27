@@ -15,6 +15,7 @@ import {
   formulaTokens,
   formulaView,
   isBlank,
+  isLensSlot,
   keyed,
   lensFormula,
   lensNamesOf,
@@ -53,12 +54,28 @@ describe('formula.ts', () => {
     })
   })
 
+  describe('isLensSlot', () => {
+    it('游標在 result 與 aim 的括號裡 → 在指名鏡頭的那一格；在別的函式裡、括號外面、asif 的單位那一格 → 在別的地方；括號還沒關、字串裡有括號與逗號 → 結果相同', () => {
+      expect([
+        isLensSlot('result()', 7),
+        isLensSlot('sum(amount) / aim()', 18),
+        isLensSlot('abs(result())', 11),
+        isLensSlot('sum(amount)', 4),
+        isLensSlot('aim("x")', 8),
+        isLensSlot('asif(1,"2026-01-01",)', 20),
+        isLensSlot('aim(', 4),
+        isLensSlot('aim("x),y")', 10),
+      ]).toEqual([true, true, true, false, false, false, true, true])
+    })
+  })
+
   describe('formulaLabel', () => {
-    it('算式 → 函式寫成短名稱與參數，欄位寫成名稱；讀別的鏡頭 → 那個鏡頭的名稱', () => {
+    it('算式 → 函式寫成短名稱與參數，欄位寫成名稱；讀別的鏡頭 → 那個鏡頭的名稱，讀它的目標值時前面寫目標值', () => {
       expect([
         formulaLabel(ENV, 'sum(amount) / count()'),
         formulaLabel(ENV, 'result("@netWorth")', { lensName: () => '淨值' }),
-      ]).toEqual(['合計（數字）÷ 筆數', '「淨值」'])
+        formulaLabel(ENV, 'aim("@netWorth")', { lensName: () => '淨值' }),
+      ]).toEqual(['合計（數字）÷ 筆數', '「淨值」', '目標值（「淨值」）'])
     })
   })
 

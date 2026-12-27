@@ -69,6 +69,7 @@ export const AGG_NAMES: string[] = [
   'worth',
   'cost',
   'result',
+  'aim',
 ]
 
 /**
@@ -94,7 +95,7 @@ export const SPEC: {
     year: null,
     every: { rrule: 'rrule', since: 'day' },
   },
-  call: { result: [[0, 'lens']], asif: [[2, 'unitOf']] },
+  call: { result: [[0, 'lens']], aim: [[0, 'lens']], asif: [[2, 'unitOf']] },
   range: {
     all: {},
     span: { since: 'day', until: 'day' },

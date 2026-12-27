@@ -117,6 +117,10 @@ export default {
     says: 'The latest value of another lens at the end of this segment',
     param1: 'Lens id',
   },
+  aim: {
+    says: 'The latest target of another lens at the end of this segment',
+    param1: 'Lens id',
+  },
   asif: {
     says: "An amount converted into that unit on that day, then converted back at today's price",
     param1: 'Amount',

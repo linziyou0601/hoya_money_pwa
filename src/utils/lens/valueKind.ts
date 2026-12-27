@@ -216,7 +216,8 @@ export function kindOfLens(
       case 'asif':
         arg(0)
         return 'money'
-      case 'result': {
+      case 'result':
+      case 'aim': {
         const id = t.args[0]
         return id?.kind === 'text' ? other(id.value) : 'unknown'
       }

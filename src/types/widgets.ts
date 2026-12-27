@@ -1410,6 +1410,7 @@ export type FormulaPart =
       end?: number
     }
   | { k: 'node'; id: string; name: string; at?: number; end?: number }
+  | { k: 'lens'; id: string; name: string; at?: number; end?: number }
   | { k: 'op'; text: string; at?: number; end?: number }
   | { k: 'call'; fn: string; name: string; at: number; end?: number; args: FormulaArg[] }
   | { k: 'caret' }
@@ -1454,6 +1455,8 @@ export interface PadOptions {
   names?: Record<string, string>
   /** 科目的名稱 */
   nodeName?: (id: string) => string
+  /** 鏡頭的名稱 */
+  lensName?: (id: string) => string
   /** 試算的一句 */
   trial?: string
 }

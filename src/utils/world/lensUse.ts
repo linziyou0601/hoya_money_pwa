@@ -103,7 +103,7 @@ export function isOpen(
     if (!SOURCES.some((s) => s === source) && !opened(source)) return false
   }
 
-  // 算式裡用 result 讀的每一個鏡頭也要開啟
+  // 算式裡指名的每一個鏡頭也要開啟
   return refsOf(lens).every(opened)
 }
 

@@ -3505,7 +3505,7 @@
       "year",
       "every"
     ],
-    "agg": ["sum", "quantity", "count", "entries", "balance", "worth", "cost", "result"],
+    "agg": ["sum", "quantity", "count", "entries", "balance", "worth", "cost", "result", "aim"],
     "scalar": [
       "abs",
       "round",
@@ -3575,6 +3575,7 @@
       "worth": "worth（）",
       "cost": "cost（）",
       "result": "result（鏡頭的識別：字串）",
+      "aim": "aim（鏡頭的識別：字串）",
       "asif": "asif（金額, 日, 單位的代號：字串）"
     },
     "tables": {
@@ -3619,6 +3620,7 @@
           ["worth（）", "take、test", "到這一段結束時的現值"],
           ["cost（）", "take、test", "到這一段結束時的成本"],
           ["result（鏡頭的識別：字串）", "take、test", "另一個鏡頭到這一段結束時最新的值"],
+          ["aim（鏡頭的識別：字串）", "take、test", "另一個鏡頭到這一段結束時最新的目標值"],
           [
             "asif（金額, 日, 單位的代號：字串）",
             "take、test",

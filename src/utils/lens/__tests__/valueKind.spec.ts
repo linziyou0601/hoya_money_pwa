@@ -118,6 +118,12 @@ describe('valueKind.ts', () => {
       expect(kindOfLens(self, [self]).value).toBe('unknown')
     })
 
+    it('aim → 指名的鏡頭的值的種類，金額除以金額的目標值是比例', () => {
+      expect(lensKindText({ take: 'aim("@netWorth")' })).toBe('money')
+      expect(lensKindText({ take: 'aim("@bookDays")' })).toBe('number')
+      expect(lensKindText({ take: 'sum(amount) / aim("@netWorth")' })).toBe('number')
+    })
+
     it('來源是 results 的 result → 照篩選挑出的鏡頭，amount 推不出來', () => {
       expect(
         lensKindText({ from: 'results', take: 'sum(result)', where: { lenses: ['@booked'] } }),

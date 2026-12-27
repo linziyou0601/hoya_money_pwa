@@ -262,14 +262,14 @@ describe('lensSpec.ts', () => {
   })
 
   describe('refsOf', () => {
-    it('算式裡的 result → 讀的鏡頭，from 與 after 不算', () => {
+    it('算式裡的 result 與 aim → 指名的鏡頭，from 與 after 不算', () => {
       const lens = lensOf({
         from: 'base',
         range: { after: { lens: 'check', n: 30, unit: 'day' } },
-        take: { a: 'result("nw")', b: 'result("out")' },
+        take: { a: 'result("nw")', b: 'result("out") / aim("plan")' },
         test: [['result("nw") > 0', 'good']],
       })
-      expect(refsOf(lens)).toEqual(['nw', 'out'])
+      expect(refsOf(lens)).toEqual(['nw', 'out', 'plan'])
     })
   })
 

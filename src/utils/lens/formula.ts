@@ -125,6 +125,7 @@ const DOCS = new Map<string, [MessageKey, ...MessageKey[]]>([
   ['worth', ['formula.worth.says']],
   ['cost', ['formula.cost.says']],
   ['result', ['formula.result.says', 'formula.result.param1']],
+  ['aim', ['formula.aim.says', 'formula.aim.param1']],
   [
     'asif',
     ['formula.asif.says', 'formula.asif.param1', 'formula.asif.param2', 'formula.asif.param3'],

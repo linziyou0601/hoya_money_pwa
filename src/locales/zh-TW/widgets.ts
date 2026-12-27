@@ -570,6 +570,7 @@ export default {
     worth: '現值',
     cost: '成本',
     result: '另一個鏡頭',
+    aim: '目標值',
     asif: '看成',
     mean: '平均',
     highest: '最高',

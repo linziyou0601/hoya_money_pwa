@@ -1368,6 +1368,73 @@ describe('evaluator.ts', () => {
       expect(E.resultOf(each).rows[0]?.value.map(r4OrNull)).toEqual([null, null, 5502.5])
     })
 
+    it('aim 讀另一個鏡頭的目標值 → 一個數字每一段都是它，每一列各有的相加，沒有的沒有值', () => {
+      const plan = (id: string, aim?: Lens['aim']): Lens => ({
+        id,
+        in: 'TWD',
+        name: id,
+        take: 'sum(amount)',
+        ...(aim === undefined ? {} : { aim }),
+      })
+      const plans = [plan('one', 700), plan('rows', { food: 600, traffic: 100 }), plan('none')]
+      const E = makeEvaluator(PLAIN_BOOK, plans, TODAY)
+      const read = (id: string): Lens => ({
+        by: ['month'],
+        id: 'read',
+        in: 'TWD',
+        name: '讀到的目標值',
+        take: `aim("${id}")`,
+        where: { held: true },
+      })
+      expect(plans.map((l) => E.resultOf(read(l.id)).rows[0]?.value.map(r4OrNull))).toEqual([
+        [700, 700, 700],
+        [700, 700, 700],
+        [null, null, null],
+      ])
+    })
+
+    it('aim 讀的鏡頭每一個日期各有目標值 → 和 result 讀同一段的，日期在月中或過了最後一個日期也相同', () => {
+      const read = (id: string): Lens => ({
+        by: ['month'],
+        id: 'read',
+        in: 'TWD',
+        name: '讀到的值與目標值',
+        take: { a: `aim("${id}")`, v: `result("${id}")` },
+        where: { held: true },
+      })
+      const plan: Lens = {
+        aim: { '2026-10-15': 100, '2026-11-15': 200 },
+        id: 'plan',
+        in: 'TWD',
+        name: '每一個日期的餘額',
+        take: 'balance()',
+        where: { under: ['bankA'] },
+      }
+      const E = makeEvaluator(PLAIN_BOOK, [plan], TODAY)
+      const own = E.resultOf(plan).rows[0]
+      const [oct = NaN, nov = NaN] = own?.value ?? []
+      const row = E.resultOf(read('plan')).rows[0]
+      expect([row?.columns.a, row?.columns.v]).toEqual([
+        [100, 200, 200],
+        [oct, nov, nov],
+      ])
+    })
+
+    it('aim 讀的鏡頭用別的單位 → 目標值是金額時換成要看的單位，換不到的寫出它的單位，沒有目標值的不寫；是數時不換', () => {
+      const plan: Lens = { aim: 10, id: 'usd', in: 'USD', name: '美元', take: 'sum(amount)' }
+      const days: Lens = { ...plan, id: 'days', take: 'count()' }
+      const lost: Lens = { ...plan, id: 'lost', in: 'ZZZ' }
+      const blank: Lens = { ...lost, aim: undefined, id: 'blank' }
+      const read = (id: string): Lens => ({ id: 'r', in: 'TWD', name: 'r', take: `aim("${id}")` })
+      const E = makeEvaluator(PLAIN_BOOK, [plan, days, lost, blank], TODAY)
+      expect([
+        E.resultOf(read('usd')).value,
+        E.resultOf(read('days')).value,
+        E.resultOf(read('lost')).error,
+        E.resultOf(read('blank')).error,
+      ]).toEqual([10 * PLAIN_BOOK.priceOf('USD', 'TWD', TODAY), 10, [['ZZZ', 1]], undefined])
+    })
+
     it('result 讀不存在的鏡頭 → 拋出錯誤', () => {
       const E = makeEvaluator(PLAIN_BOOK, [], TODAY)
       expect(() => E.resultOf({ id: 'z', in: 'TWD', name: 'z', take: 'result("nope")' })).toThrow(

@@ -136,6 +136,7 @@ describe('lens.ts', () => {
 
   it('指到別的東西的算式參數 → 函式的那個參數是字串或單位的字串', () => {
     expect(SIGNATURES.result?.[0]).toBe('s')
+    expect(SIGNATURES.aim?.[0]).toBe('s')
     expect(SIGNATURES.asif?.[2]).toBe('s')
   })
 })

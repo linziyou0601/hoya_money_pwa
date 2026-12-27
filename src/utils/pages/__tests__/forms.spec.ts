@@ -12,6 +12,7 @@ import type {
   SheetDraft,
   UnitDraft,
 } from '@/types/app'
+import type { Lens } from '@/types/lens'
 import type { PageView } from '@/types/page'
 
 import { lensLedger, TODAY, TZ } from '@/__fixtures__/smallLedger'
@@ -1252,6 +1253,53 @@ describe('forms.ts', () => {
         [['ghost', '50.0%']],
         null,
         '現值 ÷ 「平均一個月的支出」',
+      ])
+    })
+
+    it('算式讀別的鏡頭的目標值 → 放進函式之後全部名稱列出別的鏡頭，自己的在前，不列這一個與帶參數的；選了的寫成名稱，再選一個時換掉它；游標在外面時列出欄位', () => {
+      const own = (id: string, more: Partial<Lens> = {}): Lens => ({
+        id,
+        in: 'TWD',
+        name: id,
+        take: 'sum(amount)',
+        ...more,
+      })
+      const env = widgetEnv({
+        ...LEDGER,
+        lenses: [own('甲'), own('乙'), own('丙', { where: { units: ['$unit'] } })],
+      })
+      const keysOf = (draft: LensDraft): unknown[] =>
+        list(at(lensFormBlock(env, draft).pop, 'body', 0, 'list', 'items')).map((x) => at(x, 'key'))
+      const slot = lensGo(
+        { ...NEW_LENS, body: { ...own('甲'), take: 'sum(amount) / ' }, existing: true },
+        { type: 'open', what: 'take' },
+        { name: 'aim', type: 'fn' },
+        { key: 'vars', type: 'key' },
+      )
+      const picked = lensGo(slot, { text: '"乙"', type: 'token' })
+      const again = lensGo(picked, { text: '"@netWorth"', type: 'token' })
+      const outside = lensGo(NEW_LENS, { type: 'open', what: 'take' }, { key: 'vars', type: 'key' })
+      const listed = keysOf(slot)
+      expect([
+        listed[0],
+        listed.includes('@netWorth'),
+        listed.includes('甲'),
+        listed.includes('丙'),
+        keysOf(outside).includes('@netWorth'),
+        lensGo(picked, { type: 'commit' }).body.take,
+        lensGo(again, { type: 'commit' }).body.take,
+        JSON.stringify(at(lensFormBlock(env, again).pop, 'body', 0, 'pad', 'view')).includes(
+          '"k":"lens","name":"淨值"',
+        ),
+      ]).toEqual([
+        '乙',
+        true,
+        false,
+        false,
+        false,
+        'sum(amount) / aim("乙")',
+        'sum(amount) / aim("@netWorth")',
+        true,
       ])
     })
 

@@ -18,6 +18,7 @@ import type {
 
 import { SIGNS } from '@/constants/formula'
 import { MAX_DECIMALS } from '@/constants/ledger'
+import { SPEC } from '@/constants/lens'
 import { describeFunctions } from '@/utils/lens/formula'
 import { amountText, decimalsIn } from '@/utils/parts/format'
 
@@ -58,6 +59,7 @@ const FN_NAMES = [
   'worth',
   'cost',
   'result',
+  'aim',
   'asif',
   'mean',
   'highest',
@@ -97,6 +99,7 @@ const TAKE_FNS = [
   'worth',
   'cost',
   'result',
+  'aim',
   'asif',
   'abs',
   'round',
@@ -170,6 +173,17 @@ const COMPARE: Record<string, string> = {
 function fnLabel(env: Env, fn: string, names: Record<string, string> = {}): string {
   const known = FN_NAMES.find((n) => n === fn)
   return known ? env.say({ key: `widgets.fn.${known}` }) : (names[fn] ?? fn)
+}
+
+/**
+ * 判斷函式的一個參數指名鏡頭：照鏡頭的寫法的定義。
+ * @param fn 函式的名稱
+ * @param index 第幾個參數
+ * @returns 指名鏡頭時是 true
+ */
+function isLensArg(fn: string, index: number): boolean {
+  const named = Object.hasOwn(SPEC.call, fn) ? SPEC.call[fn] : undefined
+  return named?.some(([at, kind]) => at === index && kind === 'lens') ?? false
 }
 
 /**
@@ -254,25 +268,48 @@ export function lensNamesOf(from: string | string[] | undefined): string[] {
 }
 
 /**
- * 算式寫成一句話：函式寫成短名稱與參數，讀別的鏡頭的 result 寫成那個鏡頭的名稱，沒有參數的函式只寫名稱。
+ * 判斷游標在函式指名鏡頭的那一格裡。
+ * @param text 算式
+ * @param cursor 游標
+ * @returns 在那一格裡時是 true
+ */
+export function isLensSlot(text: string, cursor: number): boolean {
+  // 由左讀到游標：左括號進到那個函式的第一格，逗號到下一格，右括號回到外面
+  const slots: Array<{ at: number; fn: string }> = []
+  const toks = formulaTokens(text).filter((tk) => tk.end <= cursor)
+  toks.forEach((tk, i) => {
+    const before = toks[i - 1]
+    const slot = slots.at(-1)
+    if (tk.t === 'open') slots.push({ at: 0, fn: before?.t === 'name' ? before.text : '' })
+    else if (tk.t === 'close') slots.pop()
+    else if (tk.t === 'comma' && slot) slot.at++
+  })
+
+  // 最裡面的那一格
+  const inner = slots.at(-1)
+  return inner !== undefined && isLensArg(inner.fn, inner.at)
+}
+
+/**
+ * 算式寫成一句話：函式寫成短名稱與參數，指名的鏡頭寫成它的名稱，result 只寫那個名稱，沒有參數的函式只寫名稱。
  * @param env 環境
  * @param text 算式
  * @param options 參數、名稱的寫法、科目的名稱與鏡頭的名稱
  * @returns 字
  */
 export function formulaLabel(env: Env, text: string, options: FormulaViewOptions = {}): string {
-  const { lensName: nameOf = (id: string) => id, names = factNames(env), ...rest } = options
+  const { names = factNames(env), ...rest } = options
   const separator = env.say({ key: 'common.listSeparator' })
   const say = (parts: FormulaPart[]): string =>
     parts
       .map((p) => {
         if (p.k === 'caret') return ''
         if (p.k === 'num' || p.k === 'op') return p.text
+        if (p.k === 'lens')
+          return env.say({ key: 'widgets.formula.quote', params: { name: p.name } })
         if (p.k !== 'call') return p.name
-        const only = p.args.length === 1 ? p.args[0]?.parts : undefined
-        const ref = only?.length === 1 && only[0]?.k === 'node' ? only[0].id : undefined
-        if (p.fn === 'result' && ref !== undefined)
-          return env.say({ key: 'widgets.formula.quote', params: { name: nameOf(ref) } })
+        const [only, ...others] = p.args.flatMap((a) => a.parts)
+        if (p.fn === 'result' && only?.k === 'lens' && !others.length) return say([only])
         if (p.args.every((a) => !a.parts.length)) return p.name
         return `${p.name}${OPEN}${p.args.map((a) => say(a.parts)).join(separator)}${CLOSE}`
       })
@@ -348,7 +385,7 @@ export function fnParamsOf(fn: string): Array<{ name: Message; optional: boolean
  * @param env 環境
  * @param text 算式
  * @param cursor 游標，-1 時不畫
- * @param options 參數、名稱的寫法與科目的名稱
+ * @param options 參數、名稱的寫法、科目的名稱與鏡頭的名稱
  * @returns 每一段
  */
 export function formulaView(
@@ -357,7 +394,12 @@ export function formulaView(
   cursor = -1,
   options: FormulaViewOptions = {},
 ): FormulaPart[] {
-  const { names = {}, nodeName = (id: string) => id, vars = [] } = options
+  const {
+    lensName: lensTitle = (id: string) => id,
+    names = {},
+    nodeName = (id: string) => id,
+    vars = [],
+  } = options
   const toks = formulaTokens(text)
   let i = 0
 
@@ -388,7 +430,11 @@ export function formulaView(
         let at = toks[i - 1]?.end ?? text.length
         let end = text.length
         for (;;) {
-          const inner = seq()
+          const inner = seq().map((part): FormulaPart =>
+            part.k === 'node' && isLensArg(tk.text, args.length)
+              ? { ...part, k: 'lens', name: lensTitle(part.id) }
+              : part,
+          )
           const stop = toks[i]
           const hint = hints[args.length]
           args.push({
@@ -596,7 +642,16 @@ export function formulaEdit(
       text: `${text.slice(0, at)}${fn}(${','.repeat(n - 1)})${text.slice(at)}`,
     }
   }
-  if (key.startsWith('token:')) return put(key.slice(6))
+  if (key.startsWith('token:')) {
+    // 一格只指名一樣東西：游標前面已經有時換掉它
+    const word = key.slice(6)
+    const named = word.startsWith('"')
+      ? toks.find((tk) => tk.t === 'str' && tk.end === at)
+      : undefined
+    return named
+      ? { cursor: named.at + word.length, text: text.slice(0, named.at) + word + text.slice(at) }
+      : put(word)
+  }
 
   // 數字：一個數字裡的小數點只有一個，還沒打數字時補上 0
   const num = /\d*\.?\d*$/.exec(text.slice(0, at))?.[0] ?? ''
@@ -662,7 +717,7 @@ export function keyed(text: string, key: string): string {
  * 鍵盤：上面一行是打了什麼；只打數字時下面一行是算出來的數字，算不出來時是一個問題；打算式時下面是試算的一句與參數的籤。
  * @param env 環境
  * @param text 打了什麼
- * @param options 游標、單位、小數位數、打算式、參數、名稱的寫法、科目的名稱與試算的一句
+ * @param options 游標、單位、小數位數、打算式、參數、名稱的寫法、科目的名稱、鏡頭的名稱與試算的一句
  * @returns 鍵盤的屬性
  */
 export function padOf(env: Env, text = '', options: PadOptions = {}): PadProps {
@@ -670,13 +725,14 @@ export function padOf(env: Env, text = '', options: PadOptions = {}): PadProps {
     cursor = text.length,
     decimals,
     formula = false,
+    lensName: lensTitle,
     names,
     nodeName,
     trial,
     unit,
     vars = [],
   } = options
-  const view = formulaView(env, text, cursor, { names, nodeName, vars })
+  const view = formulaView(env, text, cursor, { lensName: lensTitle, names, nodeName, vars })
   if (formula)
     return {
       extra: formulaKeys(env),

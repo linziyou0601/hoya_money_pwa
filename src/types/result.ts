@@ -93,6 +93,8 @@ export interface LensResult {
   cellError: (index: number) => ConvertError | undefined
   /** 第幾段的等級，都沒有時是沒有 */
   cellLevel: (index: number) => Level | undefined
+  /** 第幾段的目標值，每一列各有時是各列的合計，沒有時是 NaN */
+  cellAim: (index: number) => number
   /** 第幾期的值 */
   periodValue: (index: number) => number
   /** 第幾期換算不了的，有值時是沒有 */

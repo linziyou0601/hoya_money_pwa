@@ -451,6 +451,12 @@ export function makeEvaluator(
     return i < 0 ? undefined : r.cellError(i)
   }
 
+  // 和 valueAt 同一段的目標值，用鏡頭自己的單位
+  const aimAt = (id: string, day: number): number => {
+    const r = cached(lensById(id))
+    return r.cellAim(cellIndexAt(r.cellEnds, today, day))
+  }
+
   // 求值：值用要看的單位算，等級用鏡頭自己的單位算，沒有參數、用自己的單位看的鏡頭物件算一次就留著
   const resultOf = (
     lens: Lens,
@@ -748,11 +754,21 @@ export function makeEvaluator(
                   (isCellName(n) ? cellVar(c, n) : undefined)),
           })
           const formula = args[0]
-          if (name === 'result') {
+          if (name === 'result' || name === 'aim') {
             const id = String(formula ? ev(formula, { get: () => undefined }) : '')
             const day = Math.min(c.until, today)
-            for (const [code, n] of errorAt(id, day, inUnit) ?? []) fail(ci, code, n)
-            return valueAt(id, day, inUnit)
+            if (name === 'result') {
+              for (const [code, n] of errorAt(id, day, inUnit) ?? []) fail(ci, code, n)
+              return valueAt(id, day, inUnit)
+            }
+
+            // 目標值：那個鏡頭的值是金額時換成要看的單位，換不到的記下它的單位
+            const target = aimAt(id, day)
+            const other = lensById(id)
+            const isMoney = kindOfLens(other, all).value === 'money'
+            const rate = isMoney ? book.priceOf(other.in, inUnit, day) : 1
+            if (isFiniteNumber(target) && !rate) fail(ci, other.in, 1)
+            return times(target, rate || NaN)
           }
           if (name === 'sum' || name === 'quantity') {
             // 換成要看的單位：明細上有記的用記的，沒有時用這一端那一天的換算，查不到的記下它的單位
@@ -885,6 +901,12 @@ export function makeEvaluator(
     })
     const now = at(todayCell)
     return {
+      cellAim: (i) => {
+        if (typeof lens.aim === 'number') return lens.aim
+        const c = rows[0]?.cells[i]
+        if (aimDates) return c ? dateAim(c) : NaN
+        return aimTable ? sumOf(Object.values(aimTable)) : NaN
+      },
       cellEnds: (rows[0]?.cells ?? []).map((c) => c.until),
       cellError: (i) => mergeErrors(rows.map((r) => r.errors[i])),
       cellLevel: (i) => worst(rows.map((r) => r.levels[i])),

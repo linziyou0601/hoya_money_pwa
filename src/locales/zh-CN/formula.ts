@@ -66,6 +66,7 @@ export default {
   worth: { says: '到这一段结束时的现值' },
   cost: { says: '到这一段结束时的成本' },
   result: { says: '另一个镜头到这一段结束时最新的值', param1: '镜头的识别' },
+  aim: { says: '另一个镜头到这一段结束时最新的目标值', param1: '镜头的识别' },
   asif: {
     says: '一笔金额在那一天换成那个单位，再以今天的价格换回来',
     param1: '金额',

@@ -597,6 +597,7 @@ export default {
     worth: 'Value',
     cost: 'Cost',
     result: 'Another lens',
+    aim: 'Target',
     asif: 'As if',
     mean: 'Average',
     highest: 'Highest',

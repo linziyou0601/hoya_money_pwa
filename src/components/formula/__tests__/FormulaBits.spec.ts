@@ -14,12 +14,13 @@ describe('FormulaBits.vue', () => {
     await loadIcons()
   })
 
-  it('游標、科目、數字與函式 → 游標、標籤、加粗的字與函式的格', () => {
+  it('游標、科目、鏡頭、數字與函式 → 游標、標籤、加粗的字與函式的格', () => {
     const wrapper = mount(FormulaBits, {
       props: {
         parts: [
           { k: 'caret' },
           { id: 'food', k: 'node', name: '餐飲' },
+          { id: 'budget', k: 'lens', name: '生活的預算' },
           { k: 'num', text: '2' },
           {
             args: [{ at: 4, end: 4, hint: '數字', parts: [] }],
@@ -32,7 +33,10 @@ describe('FormulaBits.vue', () => {
       },
     })
     expect(wrapper.find('[data-ui="caret"]').exists()).toBe(true)
-    expect(wrapper.get('[data-ui="chip"]').text()).toBe('餐飲')
+    expect(wrapper.findAll('[data-ui="chip"]').map((x) => x.text())).toEqual([
+      '餐飲',
+      '生活的預算',
+    ])
     expect(wrapper.find('[data-ui="call"] [data-ui="slot"]').text()).toBe('數字')
   })
 
