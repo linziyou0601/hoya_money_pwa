@@ -38,6 +38,7 @@ export default {
       title: 'How to count',
       text: 'Pick the unit, how to split, how to group, then what to count.',
       marks: 'Unit\nSplit\nGroup\nTotal, balance, value or count\nYour own formula',
+      more: 'When split by week, month or year, pick the day it starts on: with May 1, a year runs from May to April.',
     },
     p2: {
       title: 'Then',

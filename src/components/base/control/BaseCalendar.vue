@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** 月曆：一個月的格子。上面是上個月、年月、下個月，下面七欄，第一列是星期幾、其餘每一天一顆按鈕，一週由指定的那一天開始。別的月份的日子最淡，今天的字是強調色、加粗，選取的那一天的底是強調色，有交易的日子下面一個點。按一天發出 pick，按上個月與下個月發出 prev、next */
+/** 月曆：一個月的格子。上面是上一年、上個月、年月、下個月、下一年，下面七欄，第一列是星期幾、其餘每一天一顆按鈕，一週由指定的那一天開始。別的月份的日子最淡，今天的字是強調色、加粗，選取的那一天的底是強調色，有交易的日子下面一個點。按一天發出 pick，按上個月、下個月、上一年與下一年發出 prev、next、prevYear、nextYear */
 
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -21,9 +21,13 @@ const emit = defineEmits<{
   prev: []
   /** 按了下個月 */
   next: []
+  /** 按了上一年 */
+  prevYear: []
+  /** 按了下一年 */
+  nextYear: []
 }>()
 
-/** 放在面板或內容裡時：上個月與下個月的透明按鈕往外推，箭頭和內容的左右緣對齊 */
+/** 放在面板或內容裡時：上一年與下一年的透明按鈕往外推，箭頭和內容的左右緣對齊 */
 const PUSH = {
   next: '[:is([data-ui=panel],[data-body])_&]:me-[calc((var(--spacing-icon)-var(--spacing-control))/2)]',
   prev: '[:is([data-ui=panel],[data-body])_&]:ms-[calc((var(--spacing-icon)-var(--spacing-control))/2)]',
@@ -80,11 +84,19 @@ function dayClass(cell: CalendarDay): string[] {
 
 <template>
   <div class="grid min-w-0 gap-item" data-ui="calendar">
-    <!-- 上個月、年月、下個月 -->
+    <!-- 上一年、上個月、年月、下個月、下一年 -->
     <header class="flex items-center gap-item text-body-strong tabular-nums">
-      <!-- 上個月 -->
+      <!-- 上一年 -->
       <BaseButton
         :class="PUSH.prev"
+        icon="ph:caret-double-left"
+        icon-only
+        kind="ghost"
+        :name="$t('parts.calendar.prevYear')"
+        @press="emit('prevYear')"
+      />
+      <!-- 上個月 -->
+      <BaseButton
         icon="ph:caret-left"
         icon-only
         kind="ghost"
@@ -97,12 +109,20 @@ function dayClass(cell: CalendarDay): string[] {
       </b>
       <!-- 下個月 -->
       <BaseButton
-        :class="PUSH.next"
         icon="ph:caret-right"
         icon-only
         kind="ghost"
         :name="$t('parts.calendar.next')"
         @press="emit('next')"
+      />
+      <!-- 下一年 -->
+      <BaseButton
+        :class="PUSH.next"
+        icon="ph:caret-double-right"
+        icon-only
+        kind="ghost"
+        :name="$t('parts.calendar.nextYear')"
+        @press="emit('nextYear')"
       />
     </header>
     <!-- 七欄：星期幾與每一天 -->

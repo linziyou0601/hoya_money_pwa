@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** 月曆：零件的月曆，按一天送出那一天，按上個月與下個月送出翻到哪一個月 */
+/** 月曆：零件的月曆，按一天送出那一天，按上個月、下個月、上一年與下一年送出翻到哪一個月 */
 
 import type { AppEvent } from '@/types/app'
 import type { CalendarPickProps } from '@/types/widgets'
@@ -36,7 +36,9 @@ function pick(day: string): void {
     :week-start="calendar.weekStart"
     :year="calendar.year"
     @next="emit('send', calendar.on.next)"
+    @next-year="emit('send', calendar.on.nextYear)"
     @pick="pick"
     @prev="emit('send', calendar.on.prev)"
+    @prev-year="emit('send', calendar.on.prevYear)"
   />
 </template>

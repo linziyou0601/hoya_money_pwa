@@ -164,8 +164,10 @@ export function calendarOf(env: Env, options: CalendarOfOptions = {}): CalendarP
     month: Number(month.slice(5, 7)),
     on: {
       next: { type: 'month', value: monthPlus(month, 1) },
+      nextYear: { type: 'month', value: monthPlus(month, 12) },
       pick: { type: 'day' },
       prev: { type: 'month', value: monthPlus(month, -1) },
+      prevYear: { type: 'month', value: monthPlus(month, -12) },
     },
     ...(picked ? { picked } : {}),
     today,
@@ -737,4 +739,17 @@ export function spanPicker(
           },
         }),
   }
+}
+
+/**
+ * 自訂的期間換一頭：新的起點晚於終點或新的終點早於起點時，另一頭換成同一天。
+ * @param span 現在的期間
+ * @param edge 換哪一頭
+ * @param day 那一天
+ * @returns 新的期間
+ */
+export function spanWith(span: DateSpan, edge: 'since' | 'until', day: string): DateSpan {
+  return edge === 'since'
+    ? { since: day, until: day > span.until ? day : span.until }
+    : { since: day < span.since ? day : span.since, until: day }
 }

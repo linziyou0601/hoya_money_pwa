@@ -1,4 +1,4 @@
-/** SectionCalendar.vue 的測試：一個月的每一天，按了一天送出那一天，按了上個月與下個月送出翻到哪一個月 */
+/** SectionCalendar.vue 的測試：一個月的每一天，按了一天送出那一天，按了上個月、下個月、上一年與下一年送出翻到哪一個月 */
 
 import { mount } from '@vue/test-utils'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -17,8 +17,10 @@ const SECTION: CalendarSection = {
     month: 12,
     on: {
       next: { type: 'month', value: '2027-01' },
+      nextYear: { type: 'month', value: '2027-12' },
       pick: { type: 'day' },
       prev: { type: 'month', value: '2026-11' },
+      prevYear: { type: 'month', value: '2025-12' },
     },
     today: '2026-12-07',
     weekStart: 0,
@@ -41,16 +43,16 @@ describe('SectionCalendar.vue', () => {
     expect(wrapper.find('[data-day="2026-12-31"]').exists()).toBe(true)
   })
 
-  it('按一天、上個月與下個月 → 送出那一天與翻到哪一個月', async () => {
+  it('按一天、上一年、上個月、下個月與下一年 → 送出那一天與翻到哪一個月', async () => {
     const wrapper = mount(SectionCalendar, { props: { section: SECTION } })
     await wrapper.get('[data-day="2026-12-25"]').trigger('click')
-    const [prev, next] = wrapper.findAll('header [data-ui="button"]')
-    await prev?.trigger('click')
-    await next?.trigger('click')
+    for (const button of wrapper.findAll('header [data-ui="button"]')) await button.trigger('click')
     expect(wrapper.emitted('send')).toEqual([
       [{ type: 'day', value: '2026-12-25' }],
+      [{ type: 'month', value: '2025-12' }],
       [{ type: 'month', value: '2026-11' }],
       [{ type: 'month', value: '2027-01' }],
+      [{ type: 'month', value: '2027-12' }],
     ])
   })
 })

@@ -24,6 +24,7 @@ import {
   replayOf,
   searchList,
   spanPicker,
+  spanWith,
   tagPicker,
   tagUses,
   unitItems,
@@ -157,14 +158,18 @@ describe('picks.ts', () => {
       ]).toEqual([true, true, ['2027-03-01']])
     })
 
-    it('翻月 → 上個月與下個月跨年也對', () => {
+    it('翻月與翻年 → 上個月與下個月跨年也對，上一年與下一年是同一個月', () => {
       expect([
         calendarOf(ENV, { month: '2026-12' }).on.next,
         calendarOf(ENV, { month: '2027-01' }).on.prev,
+        nov.on.prevYear,
+        nov.on.nextYear,
         nov.on.pick,
       ]).toEqual([
         { type: 'month', value: '2027-01' },
         { type: 'month', value: '2026-12' },
+        { type: 'month', value: '2025-11' },
+        { type: 'month', value: '2027-11' },
         { type: 'day' },
       ])
     })
@@ -600,6 +605,23 @@ describe('picks.ts', () => {
         { press: { type: 'open', what: 'until' } },
         '2026/11/25 - 2027/01/24',
         '全部',
+      ])
+    })
+  })
+
+  describe('spanWith', () => {
+    it('換一頭 → 另一頭留著；起點晚於終點或終點早於起點 → 另一頭換成同一天', () => {
+      const span = { since: '2026-03-01', until: '2026-03-31' }
+      expect([
+        spanWith(span, 'since', '2018-08-01'),
+        spanWith(span, 'until', '2026-05-10'),
+        spanWith(span, 'since', '2026-04-02'),
+        spanWith(span, 'until', '2022-01-21'),
+      ]).toEqual([
+        { since: '2018-08-01', until: '2026-03-31' },
+        { since: '2026-03-01', until: '2026-05-10' },
+        { since: '2026-04-02', until: '2026-04-02' },
+        { since: '2022-01-21', until: '2022-01-21' },
       ])
     })
   })

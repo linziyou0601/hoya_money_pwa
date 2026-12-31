@@ -23,7 +23,7 @@ import type {
 import type { DayEvent } from '@/types/app'
 import type { StorageTarget } from '@/types/file'
 import type { Badge, Line, PricingStep, Rule, Source, Unit } from '@/types/ledger'
-import type { Lens, LineKind, Range, Test, Where } from '@/types/lens'
+import type { ByKey, DateSpan, Lens, LineKind, Range, Test, Where } from '@/types/lens'
 import type { Message, MessageKey } from '@/types/message'
 import type { ActionProps, PagePop, PageView } from '@/types/page'
 import type { KeeperLook, LockedPick } from '@/types/screen'
@@ -100,6 +100,7 @@ import {
   nodeTree,
   noteSuggestions,
   searchList,
+  spanWith,
   tagPicker,
   tagUses,
   unitItems,
@@ -107,6 +108,7 @@ import {
 import { ruleFace, templateAmount } from '@/utils/widgets/rows'
 import {
   amountOf,
+  cycleFrom,
   cycleRule,
   cycleText,
   dotted,
@@ -117,6 +119,7 @@ import {
   levelName,
   lookOf,
   moneyText,
+  monthSpan,
   nameOf,
   ownFace,
   pathOf,
@@ -146,6 +149,13 @@ const CUTS: Array<[string, MessageKey]> = [
   ['year', 'pages.forms.lens.cuts.year'],
   ['entry', 'pages.forms.lens.cuts.entry'],
 ]
+
+/** 可以選起算日的分段與它的週期的頻率 */
+const CUT_FREQS = [
+  ['week', 'WEEKLY'],
+  ['month', 'MONTHLY'],
+  ['year', 'YEARLY'],
+] as const
 
 /** 鏡頭的分組：不分組、類別、科目、標籤、單位、種類 */
 const GROUPS: Array<[string, MessageKey]> = [
@@ -179,7 +189,7 @@ const TESTS: Array<[string, MessageKey, Test[] | undefined]> = [
   ['reach', 'pages.forms.lens.tests.reach', [['value >= aim', 'good']]],
 ]
 
-/** 鏡頭的期間：全部、最近一年、最近一季、最近一個月 */
+/** 鏡頭的期間：全部、最近一年、最近一季、最近一個月；自訂的起訖另外寫 */
 const RANGES: Array<[string, MessageKey, Range | undefined]> = [
   ['all', 'pages.forms.lens.ranges.all', undefined],
   ['year', 'pages.forms.lens.ranges.year', { last: { n: 1, unit: 'year' } }],
@@ -678,27 +688,67 @@ function commitAmount(draft: RuleDraft, env: Env): RuleDraft {
 }
 
 /**
+ * 一個鍵是分段的哪一個選項：照週期分段的，週期和從起算日算起的每週、每月或每年相同時是那一個，其餘照鍵的名稱。
+ * @param key 分段或分組的鍵
+ * @returns 選項的鍵，表單上沒有選項時是空的
+ */
+function cutOf(key: ByKey): string {
+  if (typeof key !== 'object' || !('every' in key))
+    return CUTS.find(([k]) => k === keyName(key))?.[0] ?? ''
+  const { rrule, since } = key.every
+  const plain = Number(since.slice(8)) <= 28
+  const hit = CUT_FREQS.find(
+    ([, freq]) => rrule === cycleFrom(freq, since) || (plain && rrule === `FREQ=${freq}`),
+  )
+  return hit?.[0] ?? ''
+}
+
+/**
+ * 分段從起算日算起：每週、每月與每年換成照週期一段，沒有起算日與其他的分段照原來的鍵。
+ * @param key 分段的鍵
+ * @param since 起算日，沒有時照日曆
+ * @returns 分段的鍵，不分段時是沒有
+ */
+function cutFrom(key: ByKey | undefined, since: string | undefined): ByKey | undefined {
+  const freq = CUT_FREQS.find(([k]) => k === key)?.[1]
+  return freq === undefined || since === undefined
+    ? key
+    : { every: { rrule: cycleFrom(freq, since), since } }
+}
+
+/**
  * 鏡頭的分段的鍵與分組的鍵：各取第一個在表裡的，帶參數的物件原樣留著，其餘的也原樣留著。
  * @param by 分段與分組的鍵
- * @returns 分段與分組的名稱與鍵，與其餘的鍵
+ * @returns 分段與分組的名稱與鍵、分段的起算日，與其餘的鍵
  */
 function byOf(by: Lens['by']): {
   cut: string
   group: string
-  cutKey?: NonNullable<Lens['by']>[number]
-  groupKey?: NonNullable<Lens['by']>[number]
-  rest: NonNullable<Lens['by']>
+  since?: string
+  cutKey?: ByKey
+  groupKey?: ByKey
+  rest: ByKey[]
 } {
   const keys = by ?? []
-  const cut = keys.find((k) => CUTS.some(([key]) => key && key === keyName(k)))
+  const cut = keys.find((k) => cutOf(k) !== '')
   const group = keys.find((k) => GROUPS.some(([key]) => key && key === keyName(k)))
   return {
-    cut: cut === undefined ? '' : keyName(cut),
+    cut: cut === undefined ? '' : cutOf(cut),
     ...(cut === undefined ? {} : { cutKey: cut }),
+    ...(typeof cut === 'object' && 'every' in cut ? { since: cut.every.since } : {}),
     group: group === undefined ? '' : keyName(group),
     ...(group === undefined ? {} : { groupKey: group }),
     rest: keys.filter((k) => k !== cut && k !== group),
   }
+}
+
+/**
+ * 鏡頭的期間是自訂的起訖時的那一段。
+ * @param range 鏡頭的期間
+ * @returns 起訖，別的寫法時是沒有
+ */
+function spanOf(range: Lens['range']): DateSpan | undefined {
+  return range !== undefined && 'span' in range ? range.span : undefined
 }
 
 /**
@@ -725,7 +775,7 @@ function numberOf(text: string): number | undefined {
  * @param name 名稱
  * @returns 鍵，不在清單裡時是沒有
  */
-function byKeyOf(name: string): NonNullable<Lens['by']>[number] | undefined {
+function byKeyOf(name: string): ByKey | undefined {
   return BY_NAMES.find((k) => k === name)
 }
 
@@ -2454,6 +2504,19 @@ export function lensFormEvent(draft: LensDraft, e: AppEvent): FormResult<LensDra
   const aimText = draft.typing?.text ?? (typeof b.aim === 'number' ? String(b.aim) : '')
   const rowText = rowTextOf(b.aim, draft.row, draft.typing?.text)
 
+  // 換分段與分組的鍵：其餘的鍵原樣留著，一個鍵都沒有時不分段也不分組
+  const current = byOf(b.by)
+  const setBy = (cut: ByKey | undefined, group: ByKey | undefined): Draft<Lens> => {
+    const keys = [
+      ...(group === undefined ? [] : [group]),
+      ...current.rest,
+      ...(cut === undefined ? [] : [cut]),
+    ]
+    const body: Draft<Lens> = { ...b, by: keys }
+    if (!keys.length) delete body.by
+    return body
+  }
+
   // 打完：算式存進算什麼，目標值存成數字，一列的目標值存成比例
   const commitTake = (): LensDraft => ({
     ...draft,
@@ -2505,26 +2568,30 @@ export function lensFormEvent(draft: LensDraft, e: AppEvent): FormResult<LensDra
     case 'unit':
       return { draft: { ...draft, body: { ...b, in: e.code }, open: undefined } }
 
-    // 分段與分組：只換按的那一個，沒有換的與按了同一個名稱的鍵原樣留著
+    // 分段與分組：只換按的那一個，沒有換的與按了同一個選項的鍵原樣留著；換分段時起算日留著
     case 'by': {
-      const current = byOf(b.by)
-      const keyOf = (
-        part: 'cut' | 'group',
-        kept: NonNullable<Lens['by']>[number] | undefined,
-      ): NonNullable<Lens['by']>[number] | undefined => {
-        if (e.part !== part || (kept !== undefined && keyName(kept) === e.value)) return kept
-        return byKeyOf(e.value)
-      }
-      const cut = keyOf('cut', current.cutKey)
-      const group = keyOf('group', current.groupKey)
-      const keys = [
-        ...(group === undefined ? [] : [group]),
-        ...current.rest,
-        ...(cut === undefined ? [] : [cut]),
-      ]
-      const body: Draft<Lens> = { ...b, by: keys }
-      if (!keys.length) delete body.by
+      if (current[e.part] === e.value) return { draft }
+      const key = byKeyOf(e.value)
+      const body =
+        e.part === 'cut'
+          ? setBy(cutFrom(key, current.since), current.groupKey)
+          : setBy(current.cutKey, key)
       return { draft: { ...draft, body } }
+    }
+
+    // 自訂的期間，與月曆上選的一天：期間的一頭或分段的起算日，沒有給那一天時分段照日曆
+    case 'span':
+      return e.value ? { draft: { ...draft, body: { ...b, range: { span: e.value } } } } : { draft }
+    case 'day': {
+      const closed = { ...draft, month: undefined, open: undefined }
+      if (e.field === 'cutSince') {
+        const cut = cutFrom(byKeyOf(current.cut), e.value)
+        return { draft: { ...closed, body: setBy(cut, current.groupKey) } }
+      }
+      const span = spanOf(b.range)
+      if (!span || !e.value || (e.field !== 'since' && e.field !== 'until')) return { draft }
+      const range = { span: spanWith(span, e.field, e.value) }
+      return { draft: { ...closed, body: { ...b, range } } }
     }
     case 'badge':
       return {
@@ -2804,6 +2871,7 @@ export function lensFormBlock(env: Env, draft: LensDraft, icons: IconSetGroup[] 
     (k) => !['kinds', 'held', 'under', 'tags'].includes(k),
   )
   const range = RANGES.find(([, , v]) => same(v, b.range))
+  const span = spanOf(b.range)
   const take = typeof b.take === 'string' ? b.take : null
   const names = factNames(env)
 
@@ -2848,6 +2916,10 @@ export function lensFormBlock(env: Env, draft: LensDraft, icons: IconSetGroup[] 
       ],
     ],
     aimRow: ['pages.forms.lens.rowAim', [{ key: 'keypad', pad: rowPad, ui: 'keypad' }]],
+    cutSince: [
+      'pages.forms.lens.cutSince',
+      [calendar(env, draft, by.since, { field: 'cutSince', type: 'day' })],
+    ],
     fn: [
       'pages.forms.pickFn',
       [
@@ -2859,6 +2931,10 @@ export function lensFormBlock(env: Env, draft: LensDraft, icons: IconSetGroup[] 
           ui: 'search',
         },
       ],
+    ],
+    since: [
+      'pages.forms.lens.sinceName',
+      [calendar(env, draft, span?.since, { field: 'since', type: 'day' })],
     ],
     take: [
       'pages.forms.lens.formula',
@@ -2874,6 +2950,10 @@ export function lensFormBlock(env: Env, draft: LensDraft, icons: IconSetGroup[] 
           ui: 'keypad',
         },
       ],
+    ],
+    until: [
+      'pages.forms.lens.untilName',
+      [calendar(env, draft, span?.until, { field: 'until', type: 'day' })],
     ],
     vars: [
       'pages.forms.lens.allNames',
@@ -3006,13 +3086,24 @@ export function lensFormBlock(env: Env, draft: LensDraft, icons: IconSetGroup[] 
             },
           ]
         : []),
-      range
+      range || span
         ? choice(
             'range',
             say({ key: 'pages.forms.lens.range' }),
-            RANGES.map(([k, n, v]) =>
-              option(k, say({ key: n }), range[0] === k, { field: 'range', type: 'set', value: v }),
-            ),
+            [
+              ...RANGES.map(([k, n, v]) =>
+                option(k, say({ key: n }), range?.[0] === k, {
+                  field: 'range',
+                  type: 'set',
+                  value: v,
+                }),
+              ),
+              option('custom', say({ key: 'widgets.span.presets.custom' }), span !== undefined, {
+                custom: true,
+                type: 'span',
+                value: span ?? monthSpan(env.today.slice(0, 7)),
+              }),
+            ],
             at.of('range') ? { problem: at.of('range') } : {},
           )
         : {
@@ -3023,6 +3114,12 @@ export function lensFormBlock(env: Env, draft: LensDraft, icons: IconSetGroup[] 
             }),
             ui: 'say',
           },
+      ...(span
+        ? [
+            press('since', say({ key: 'widgets.span.since' }), fullDay(span.since), 'since'),
+            press('until', say({ key: 'widgets.span.until' }), fullDay(span.until), 'until'),
+          ]
+        : []),
       { key: 'howHead', name: say({ key: 'pages.forms.lens.howHead' }), ui: 'heading' },
       press(
         'unit',
@@ -3039,6 +3136,20 @@ export function lensFormBlock(env: Env, draft: LensDraft, icons: IconSetGroup[] 
         ),
         at.of('by') ? { problem: at.of('by') } : {},
       ),
+      ...(CUT_FREQS.some(([k]) => k === by.cut)
+        ? [
+            press(
+              'cutSince',
+              say({ key: 'pages.forms.lens.cutSince' }),
+              by.since ? fullDay(by.since) : say({ key: 'pages.forms.lens.cutCalendar' }),
+              'cutSince',
+              {
+                note: say({ key: 'pages.forms.lens.cutSinceNote' }),
+                ...(by.since ? { clear: { field: 'cutSince', type: 'day' } } : { faint: true }),
+              },
+            ),
+          ]
+        : []),
       choice(
         'group',
         say({ key: 'pages.forms.lens.group' }),

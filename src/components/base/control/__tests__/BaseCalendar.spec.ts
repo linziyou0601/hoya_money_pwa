@@ -1,4 +1,4 @@
-/** BaseCalendar.vue 的測試：年月與一週由指定的那一天開始，今天、選取、有交易的日子與別的月份各有標記；按一天、上個月、下個月發出事件 */
+/** BaseCalendar.vue 的測試：年月與一週由指定的那一天開始，今天、選取、有交易的日子與別的月份各有標記；按一天、上個月、下個月、上一年、下一年發出事件 */
 
 import { mount } from '@vue/test-utils'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -49,14 +49,13 @@ describe('BaseCalendar.vue', () => {
     expect(day('2026-11-30').classes()).toContain('text-faint')
   })
 
-  it('按一天、上個月、下個月 → 發出 pick、prev、next', async () => {
+  it('按一天、上一年、上個月、下個月、下一年 → 發出 pick、prevYear、prev、next、nextYear', async () => {
     const wrapper = mount(BaseCalendar, { props: PROPS })
     await wrapper.get('[data-day="2026-12-31"]').trigger('click')
-    const [prev, next] = wrapper.findAll('header [data-ui="button"]')
-    await prev?.trigger('click')
-    await next?.trigger('click')
+    for (const button of wrapper.findAll('header [data-ui="button"]')) await button.trigger('click')
     expect(wrapper.emitted('pick')).toEqual([['2026-12-31']])
-    expect(wrapper.emitted('prev')).toHaveLength(1)
-    expect(wrapper.emitted('next')).toHaveLength(1)
+    expect(['prevYear', 'prev', 'next', 'nextYear'].map((x) => wrapper.emitted(x)?.length)).toEqual(
+      [1, 1, 1, 1],
+    )
   })
 })

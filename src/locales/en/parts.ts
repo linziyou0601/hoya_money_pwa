@@ -7,7 +7,9 @@ export default {
   calendar: {
     month: '{name} {year}',
     next: 'Next month',
+    nextYear: 'Next year',
     prev: 'Previous month',
+    prevYear: 'Previous year',
   },
   chart: {
     less: 'Less',

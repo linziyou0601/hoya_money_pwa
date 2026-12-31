@@ -785,6 +785,10 @@ export interface CalendarOn {
   prev: MonthEvent
   /** 下個月 */
   next: MonthEvent
+  /** 上一年的同一個月 */
+  prevYear: MonthEvent
+  /** 下一年的同一個月 */
+  nextYear: MonthEvent
 }
 
 /** 月曆的屬性，帶事件 */

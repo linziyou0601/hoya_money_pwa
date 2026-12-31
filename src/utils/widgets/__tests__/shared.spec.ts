@@ -13,6 +13,7 @@ import {
   cellsText,
   countDecimals,
   countOf,
+  cycleFrom,
   cycleParts,
   cycleRule,
   cycleText,
@@ -534,6 +535,24 @@ describe('shared.ts', () => {
       expect(cycleRule({ ...none, byday: ['FR', 'MO'], freq: 'WEEKLY' })).toBe(
         'FREQ=WEEKLY;BYDAY=MO,FR',
       )
+    })
+  })
+
+  describe('cycleFrom', () => {
+    it('從一天算起 → 每週照開始的那一天，每月照幾號，每年照幾月幾號；那個月沒有那一天時取月底', () => {
+      expect([
+        cycleFrom('WEEKLY', '2026-01-05'),
+        cycleFrom('MONTHLY', '2026-01-05'),
+        cycleFrom('YEARLY', '2023-05-01'),
+        cycleFrom('MONTHLY', '2026-01-31'),
+        cycleFrom('YEARLY', '2024-02-29'),
+      ]).toEqual([
+        'FREQ=WEEKLY',
+        'FREQ=MONTHLY;BYMONTHDAY=5',
+        'FREQ=YEARLY;BYMONTH=5;BYMONTHDAY=1',
+        'FREQ=MONTHLY;BYMONTHDAY=28,29,30,31;BYSETPOS=-1',
+        'FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=28,29;BYSETPOS=-1',
+      ])
     })
   })
 

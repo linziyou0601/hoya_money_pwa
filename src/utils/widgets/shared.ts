@@ -799,6 +799,23 @@ export function cycleRule(cycle: CycleParts): string | undefined {
 }
 
 /**
+ * 從一天算起的週期：每週照那一天是星期幾，每月照幾號，每年照幾月幾號，沒有那一天的月份取月底。
+ * @param freq 頻率
+ * @param since 起算日
+ * @returns 週期
+ */
+export function cycleFrom(freq: 'MONTHLY' | 'WEEKLY' | 'YEARLY', since: string): string {
+  const [, month, day] = since.split('-').map(Number)
+  const rule = cycleRule({
+    ...cycleParts(undefined),
+    bymonth: freq === 'YEARLY' ? String(month) : null,
+    freq,
+    monthday: freq === 'WEEKLY' ? null : String(day),
+  })
+  return rule ?? `FREQ=${freq}`
+}
+
+/**
  * 週期的字：照分解的週期寫頻率、幾月、幾號、星期幾，再接沒有那一天的月份、遇到週末與其餘的段。
  * @param env 環境
  * @param rrule 週期

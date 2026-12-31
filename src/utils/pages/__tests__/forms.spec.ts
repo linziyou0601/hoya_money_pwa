@@ -1185,6 +1185,60 @@ describe('forms.ts', () => {
       ])
     })
 
+    it('每年一段選起算日五月一日 → 照週期從那一天算起；換成每月時起算日留著，換成每天、清掉起算日時照日曆', () => {
+      const since = (value?: string): AppEvent => ({ field: 'cutSince', type: 'day', value })
+      const cut = (value: string): AppEvent => ({ part: 'cut', type: 'by', value })
+      const yearly = lensGo(NEW_LENS, cut('year'), since('2023-05-01'))
+      const cycle = (rrule: string): unknown => [{ every: { rrule, since: '2023-05-01' } }]
+      expect([
+        yearly.body.by,
+        yearly.open ?? null,
+        lensGo(yearly, cut('year')).body.by,
+        lensGo(yearly, { part: 'group', type: 'by', value: 'level' }).body.by?.[0],
+        lensGo(yearly, cut('month')).body.by,
+        lensGo(yearly, cut('day')).body.by,
+        lensGo(yearly, since()).body.by,
+      ]).toEqual([
+        cycle('FREQ=YEARLY;BYMONTH=5;BYMONTHDAY=1'),
+        null,
+        cycle('FREQ=YEARLY;BYMONTH=5;BYMONTHDAY=1'),
+        'level',
+        cycle('FREQ=MONTHLY;BYMONTHDAY=1'),
+        ['day'],
+        ['year'],
+      ])
+    })
+
+    it('期間選自訂再選由與到 → 存成那一段起訖，挑選收起；選回最近一年 → 換掉；沒有選自訂時選一天 → 不變', () => {
+      const day = (field: 'since' | 'until', value: string): AppEvent => ({
+        field,
+        type: 'day',
+        value,
+      })
+      const month = { since: '2026-12-01', until: '2026-12-31' }
+      const custom = lensGo(NEW_LENS, { custom: true, type: 'span', value: month })
+      const college = lensGo(
+        custom,
+        { type: 'open', what: 'since' },
+        day('since', '2018-08-01'),
+        day('until', '2022-01-21'),
+      )
+      const year = { last: { n: 1, unit: 'year' as const } }
+      expect([
+        custom.body.range,
+        college.body.range,
+        college.open ?? null,
+        lensGo(college, { field: 'range', type: 'set', value: year }).body.range,
+        lensGo(NEW_LENS, day('since', '2018-08-01')).body.range ?? null,
+      ]).toEqual([
+        { span: month },
+        { span: { since: '2018-08-01', until: '2022-01-21' } },
+        null,
+        year,
+        null,
+      ])
+    })
+
     it('目標值打 800、清空與表單上沒有選項的期間 → 打數字存數字、清空就沒有，沒有選項的期間寫成一行字', () => {
       expect([
         lensGo(NEW_LENS, { type: 'aim', value: '800' }).body.aim,
@@ -1229,6 +1283,73 @@ describe('forms.ts', () => {
         'node',
         '接著計算：value = value / 2',
         '目標值：2026/12/31 是 50,000',
+      ])
+    })
+
+    it('照週期分段的週期和從起算日算起的相同 → 選取每週、每月或每年並寫出起算日，可以清掉；照日曆時是淡的，每天、一筆一段與不分段沒有這一欄', () => {
+      const every = (rrule: string, since: string): PageView =>
+        lensForm({ by: [{ every: { rrule, since } }] })
+      const cut = (page: PageView): unknown => [
+        at(
+          list(at(piece(page, 'cut'), 'options')).find((o) => at(o, 'selected')),
+          'key',
+        ),
+        at(piece(page, 'cutSince'), 'value') ?? null,
+        at(piece(page, 'cutSince'), 'faint') ?? null,
+        at(piece(page, 'cutSince'), 'on', 'clear') ?? null,
+      ]
+      const clear = { field: 'cutSince', type: 'day' }
+      expect(
+        seen([
+          cut(every('FREQ=YEARLY', '2023-05-01')),
+          cut(every('FREQ=MONTHLY;BYMONTHDAY=1', '2021-06-01')),
+          cut(every('FREQ=MONTHLY', '2026-01-31')),
+          cut(lensForm({ by: ['week'] })),
+          cut(lensForm({ by: ['day'] })),
+          cut(lensForm({ by: [] })),
+        ]),
+      ).toEqual([
+        ['year', '2023/05/01', null, clear],
+        ['month', '2021/06/01', null, clear],
+        ['none', null, null, null],
+        ['week', '照日曆', true, null],
+        ['day', null, null, null],
+        ['none', null, null, null],
+      ])
+    })
+
+    it('自訂的期間 → 選取自訂，多由與到兩列，按了打開月曆、翻到那一天的月份；其他的期間沒有這兩列', () => {
+      const span = { since: '2018-08-01', until: '2022-01-21' }
+      const page = lensForm({ range: { span } })
+      const open = lensFormBlock(ENV, {
+        ...NEW_LENS,
+        body: { ...NEW_LENS.body, range: { span } },
+        open: 'since',
+      })
+      const calendar = at(open.pop, 'body', 0, 'calendar')
+      expect(
+        seen([
+          at(
+            list(at(piece(page, 'range'), 'options')).find((o) => at(o, 'selected')),
+            'name',
+          ),
+          at(piece(page, 'since'), 'value'),
+          at(piece(page, 'until'), 'value'),
+          at(open.pop, 'anchor'),
+          at(open.pop, 'name'),
+          [at(calendar, 'year'), at(calendar, 'month'), at(calendar, 'picked')],
+          at(calendar, 'on', 'pick'),
+          piece(lensForm({}), 'since') ?? null,
+        ]),
+      ).toEqual([
+        '自訂',
+        '2018/08/01',
+        '2022/01/21',
+        'since',
+        '第一天',
+        [2018, 8, '2018-08-01'],
+        { field: 'since', type: 'day' },
+        null,
       ])
     })
 

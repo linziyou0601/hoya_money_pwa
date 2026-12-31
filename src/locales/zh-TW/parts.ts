@@ -7,7 +7,9 @@ export default {
   calendar: {
     month: '{year} 年 {month} 月',
     next: '下個月',
+    nextYear: '下一年',
     prev: '上個月',
+    prevYear: '上一年',
   },
   chart: {
     less: '少',

@@ -605,6 +605,7 @@ export type OpenWhat =
   | 'under'
   | 'aim'
   | 'aimRow'
+  | 'cutSince'
   | 'take'
   | 'quote'
   | 'value'
@@ -795,7 +796,7 @@ export interface DayEvent {
   /** 那一天，月曆補上 */
   value?: string
   /** 填進哪一欄 */
-  field?: 'at' | 'on' | 'since' | 'until'
+  field?: 'at' | 'cutSince' | 'on' | 'since' | 'until'
 }
 
 /** 事件：換月份 */

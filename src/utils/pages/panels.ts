@@ -49,7 +49,7 @@ import { monthShort } from '@/utils/parts/format'
 import { prizeCard, progressHead } from '@/utils/widgets/cards'
 import { rulesTimeline, unitKline } from '@/utils/widgets/charts'
 import { priceRoute, techTree } from '@/utils/widgets/flows'
-import { calendarOf, spanPicker } from '@/utils/widgets/picks'
+import { calendarOf, spanPicker, spanWith } from '@/utils/widgets/picks'
 import {
   backupCard,
   dueRows,
@@ -1935,10 +1935,7 @@ export function panelEvent(s: PanelState, e: AppEvent): PanelState {
         const card = s.spanCard
         const sp = card === undefined ? undefined : s.spans?.[card]
         if (card === undefined || !sp) return { ...s, spanEdge: undefined }
-        const next =
-          s.spanEdge === 'since'
-            ? { since: value, until: value > sp.until ? value : sp.until }
-            : { since: value < sp.since ? value : sp.since, until: value }
+        const next = spanWith(sp, s.spanEdge, value)
         return { ...s, spanEdge: undefined, spans: { ...s.spans, [card]: next } }
       }
       return {
